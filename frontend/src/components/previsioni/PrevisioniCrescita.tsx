@@ -1,8 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { PiggyBank } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Patrimonio } from '../../lib/previsioniService';
-import { ASSE, COLORI, GRIGLIA, Nota, Riquadro, Suggerimento, ValoreEsatto, euroAsse, euroEsatto, meseAsse, meseLungo, percentuale } from './comune';
+import { ASSE, COLORI, GRIGLIA, Nota, Riquadro, Segmenti, Suggerimento, ValoreEsatto, euroAsse, euroEsatto, meseAsse, meseLungo, percentuale } from './comune';
 
 const decimale = (v: number | null) => (v === null ? '—' : v.toLocaleString('it-IT', { maximumFractionDigits: 1 }));
 
@@ -21,42 +21,52 @@ const VOCI = [
  * qui non c'è nessuna stima. La liquidità parte dai soldi già sui conti il
  * primo mese, così la linea arriva alla liquidità del foglio ("Andamento
  * Risparmio"), da confrontare con quella vera della scheda Patrimonio.
+ * Il fondo pensione si può togliere: non si può usare fino alla pensione, e
+ * senza di lui restano i soldi davvero a disposizione.
  */
 export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimonio }) {
   const { storico, oggi } = patrimonio;
   const mesi = useMemo(() => storico.mesi.map(m => ({ mese: m.mese, ...m.cumulato, tasso: m.tassoRisparmio12 })), [storico]);
+  const [fondo, setFondo] = useState<'con' | 'senza'>('con');
+  const conFondo = fondo === 'con';
+  const voci = conFondo ? VOCI : VOCI.filter(v => v.chiave !== 'fondoPensione');
   const u = storico.ultimi12;
-  const daTe = u.risparmio + u.versamenti + u.fondoPensione;
-  const quotaTe = u.totale ? daTe / u.totale : null;
+  const totale12 = u.totale - (conFondo ? 0 : u.fondoPensione);
+  const daTe = u.risparmio + u.versamenti + (conFondo ? u.fondoPensione : 0);
+  const quotaTe = totale12 ? daTe / totale12 : null;
+  const patrimonioOggi = oggi.totale - (conFondo ? 0 : oggi.fondoPensione);
+  const anniDiSpese = oggi.speseMedieMensili > 0 ? patrimonioOggi / (oggi.speseMedieMensili * 12) : null;
   const liquiditaFoglio = storico.mesi.at(-1)?.cumulato.risparmio ?? null;
   const tassoOra = storico.mesi.filter(m => !m.inCorso && m.tassoRisparmio12 !== null).at(-1)?.tassoRisparmio12 ?? null;
   const tassoAnnoPrima = storico.mesi.filter(m => !m.inCorso && m.tassoRisparmio12 !== null).at(-13)?.tassoRisparmio12 ?? null;
 
   return (
     <Riquadro icona={PiggyBank} titolo="Da dove viene la crescita"
-      sottotitolo={`Somma mese per mese dal ${storico.mesi[0] ? meseLungo(storico.mesi[0].mese) : '—'}: cifre del foglio, nessuna stima.`}>
+      sottotitolo={`Somma mese per mese dal ${storico.mesi[0] ? meseLungo(storico.mesi[0].mese) : '—'}: cifre del foglio, nessuna stima.`}
+      destra={<Segmenti voci={{ con: 'Con fondo pensione', senza: 'Senza fondo pensione' }} attiva={fondo} onChange={setFondo} etichetta="Fondo pensione" />}>
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="space-y-5">
-          <ValoreEsatto etichetta="Patrimonio di oggi" valore={oggi.totale}
-            nota={`liquidità ${euroEsatto(oggi.liquidita)} · investimenti ${euroEsatto(oggi.investimenti)} · fondo pensione ${euroEsatto(oggi.fondoPensione)}`} />
+          <ValoreEsatto etichetta={conFondo ? 'Patrimonio di oggi' : 'Patrimonio di oggi, senza fondo pensione'} valore={patrimonioOggi}
+            nota={`liquidità ${euroEsatto(oggi.liquidita)} · investimenti ${euroEsatto(oggi.investimenti)}`
+              + (conFondo ? ` · fondo pensione ${euroEsatto(oggi.fondoPensione)}` : ` (tolto il fondo pensione: ${euroEsatto(oggi.fondoPensione)})`)} />
 
           <ValoreEsatto etichetta="Liquidità libera di oggi" valore={oggi.liquiditaLibera}
             nota={`sui conti ${euroEsatto(oggi.liquidita)} − impegnato ${euroEsatto(oggi.impegnato)}`
               + (liquiditaFoglio !== null ? ` · il foglio ne segna ${euroEsatto(liquiditaFoglio)}` : '')} />
 
           <div>
-            <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft">Ultimi 12 mesi: +{euroEsatto(u.totale)}</div>
+            <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft">Ultimi 12 mesi: +{euroEsatto(totale12)}</div>
             <div className="flex h-3 rounded-full overflow-hidden mt-2 bg-canvas dark:bg-white/10">
-              {VOCI.map(v => {
+              {voci.map(v => {
                 const valore = u[v.chiave];
-                const positivi = VOCI.reduce((s, x) => s + Math.max(0, u[x.chiave]), 0);
+                const positivi = voci.reduce((s, x) => s + Math.max(0, u[x.chiave]), 0);
                 return valore > 0 && positivi > 0
                   ? <div key={v.chiave} style={{ width: `${(valore / positivi) * 100}%`, background: v.colore }} title={v.nome} />
                   : null;
               })}
             </div>
             <ul className="mt-2 space-y-1">
-              {VOCI.map(v => (
+              {voci.map(v => (
                 <li key={v.chiave} className="text-xs">
                   <div className="flex justify-between">
                     <span className="flex items-center gap-1.5 text-ink-soft"><span className="w-2 h-2 rounded-full" style={{ background: v.colore }} />{v.nome}</span>
@@ -79,7 +89,8 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
           <div className="grid grid-cols-2 gap-4">
             <ValoreEsatto etichetta="Mesi di autonomia" valore={decimale(oggi.mesiAutonomia)}
               nota={`liquidità libera ${euroEsatto(oggi.liquiditaLibera)} (tolto l'impegnato) / spese medie ${euroEsatto(oggi.speseMedieMensili)}`} />
-            <ValoreEsatto etichetta="Anni di spese" valore={decimale(oggi.anniDiSpese)} nota="patrimonio totale / spese di un anno" />
+            <ValoreEsatto etichetta="Anni di spese" valore={decimale(anniDiSpese)}
+              nota={conFondo ? 'patrimonio totale / spese di un anno' : 'patrimonio senza fondo pensione / spese di un anno'} />
           </div>
         </div>
 
@@ -92,7 +103,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
                 <AreaChart data={mesi} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <defs>
                     {/* Sfumature piene come la vista Cumulato della Home: le aree impilate si distinguono */}
-                    {VOCI.map(v => (
+                    {voci.map(v => (
                       <linearGradient key={v.chiave} id={`prevCrescita-${v.chiave}`} x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor={v.colore} stopOpacity={0.65} />
                         <stop offset="95%" stopColor={v.colore} stopOpacity={0.25} />
@@ -105,9 +116,9 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
                   <Tooltip content={({ active, payload }: any) => {
                     if (!active || !payload?.length) return null;
                     const p = payload[0].payload;
-                    return <Suggerimento titolo={meseLungo(p.mese)} righe={VOCI.map(v => ({ nome: 'nomeGrafico' in v ? v.nomeGrafico : v.nome, valore: euroEsatto(p[v.chiave]), colore: v.colore }))} />;
+                    return <Suggerimento titolo={meseLungo(p.mese)} righe={voci.map(v => ({ nome: 'nomeGrafico' in v ? v.nomeGrafico : v.nome, valore: euroEsatto(p[v.chiave]), colore: v.colore }))} />;
                   }} />
-                  {VOCI.map(v => (
+                  {voci.map(v => (
                     <Area key={v.chiave} type="monotone" dataKey={v.chiave} stackId="1" stroke={v.colore} strokeWidth={2}
                       fill={`url(#prevCrescita-${v.chiave})`} fillOpacity={1} />
                   ))}
