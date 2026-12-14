@@ -15,6 +15,10 @@ const VOCI = [
   { chiave: 'mercato', nome: 'Rendimento di mercato', colore: COLORI.mercato },
 ] as const;
 
+/** L'accantonato (capitale impegnato) è una parte della liquidità: stesso colore, più chiaro.
+ * Il foglio lo ha solo di oggi, quindi nel grafico si separa solo nell'ultimo mese. */
+const ACCANTONATO = { chiave: 'accantonato', nome: 'Accantonato (solo oggi)', colore: '#f0abfc' } as const;
+
 /**
  * C (prima parte). Da dove viene la crescita del patrimonio, mese per mese, e
  * come va il tasso di risparmio. Sono cifre vere del foglio, solo sommate:
@@ -26,10 +30,20 @@ const VOCI = [
  */
 export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimonio }) {
   const { storico, oggi } = patrimonio;
-  const mesi = useMemo(() => storico.mesi.map(m => ({ mese: m.mese, ...m.cumulato, tasso: m.tassoRisparmio12 })), [storico]);
+  // Nell'ultimo mese la liquidità si divide in libera + accantonata (il totale non cambia).
+  const mesi = useMemo(() => storico.mesi.map((m, i) => {
+    const ultimo = i === storico.mesi.length - 1;
+    const accantonato = ultimo ? oggi.impegnato : 0;
+    return { mese: m.mese, ...m.cumulato, risparmio: m.cumulato.risparmio - accantonato, accantonato, tasso: m.tassoRisparmio12 };
+  }), [storico, oggi.impegnato]);
+  // Il tasso solo sui mesi chiusi: il mese in corso non ha ancora la sua finestra di 12 mesi.
+  const mesiTasso = useMemo(() => storico.mesi.filter(m => !m.inCorso)
+    .map(m => ({ mese: m.mese, tasso: m.tassoRisparmio12, tassoMese: m.tassoRisparmio })), [storico]);
   const [fondo, setFondo] = useState<'con' | 'senza'>('con');
   const conFondo = fondo === 'con';
   const voci = conFondo ? VOCI : VOCI.filter(v => v.chiave !== 'fondoPensione');
+  // Nel grafico l'accantonato si impila subito sopra la liquidità, di cui fa parte.
+  const vociGrafico = oggi.impegnato > 0 ? [voci[0], ACCANTONATO, ...voci.slice(1)] : voci;
   const u = storico.ultimi12;
   const totale12 = u.totale - (conFondo ? 0 : u.fondoPensione);
   const daTe = u.risparmio + u.versamenti + (conFondo ? u.fondoPensione : 0);
@@ -96,14 +110,22 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
 
         <div className="xl:col-span-2 space-y-8">
           <div>
-            {/* La legenda è l'elenco "Ultimi 12 mesi" qui a sinistra, con gli stessi colori */}
-            <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft mb-3">Patrimonio costruito, per origine</div>
+            {/* La legenda è l'elenco "Ultimi 12 mesi" qui a sinistra, con gli stessi colori; l'accantonato ha la sua voce qui */}
+            <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+              <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft">Patrimonio costruito, per origine</div>
+              {oggi.impegnato > 0 && (
+                <span className="flex items-center gap-1.5 text-2xs text-ink-soft">
+                  <span className="w-2 h-2 rounded-full" style={{ background: ACCANTONATO.colore }} />
+                  di cui accantonato oggi {euroEsatto(oggi.impegnato)}
+                </span>
+              )}
+            </div>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={mesi} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <defs>
                     {/* Sfumature piene come la vista Cumulato della Home: le aree impilate si distinguono */}
-                    {voci.map(v => (
+                    {vociGrafico.map(v => (
                       <linearGradient key={v.chiave} id={`prevCrescita-${v.chiave}`} x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor={v.colore} stopOpacity={0.65} />
                         <stop offset="95%" stopColor={v.colore} stopOpacity={0.25} />
@@ -116,9 +138,14 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
                   <Tooltip content={({ active, payload }: any) => {
                     if (!active || !payload?.length) return null;
                     const p = payload[0].payload;
-                    return <Suggerimento titolo={meseLungo(p.mese)} righe={voci.map(v => ({ nome: 'nomeGrafico' in v ? v.nomeGrafico : v.nome, valore: euroEsatto(p[v.chiave]), colore: v.colore }))} />;
+                    return <Suggerimento titolo={meseLungo(p.mese)} righe={vociGrafico
+                      .filter(v => v.chiave !== 'accantonato' || p.accantonato > 0)
+                      .map(v => ({
+                        nome: v.chiave === 'risparmio' && p.accantonato > 0 ? 'Liquidità libera' : 'nomeGrafico' in v ? v.nomeGrafico : v.nome,
+                        valore: euroEsatto(p[v.chiave]), colore: v.colore,
+                      }))} />;
                   }} />
-                  {voci.map(v => (
+                  {vociGrafico.map(v => (
                     <Area key={v.chiave} type="monotone" dataKey={v.chiave} stackId="1" stroke={v.colore} strokeWidth={2}
                       fill={`url(#prevCrescita-${v.chiave})`} fillOpacity={1} />
                   ))}
@@ -137,7 +164,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
             </div>
             <div className="h-44">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={mesi} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                <AreaChart data={mesiTasso} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="prevTasso" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor={COLORI.risparmio} stopOpacity={0.15} />
@@ -150,7 +177,10 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
                   <Tooltip content={({ active, payload }: any) => {
                     if (!active || !payload?.length) return null;
                     const p = payload[0].payload;
-                    return <Suggerimento titolo={meseLungo(p.mese)} righe={[{ nome: 'Tasso di risparmio', valore: percentuale(p.tasso, 1), colore: COLORI.risparmio }]} />;
+                    return <Suggerimento titolo={meseLungo(p.mese)} righe={[
+                      { nome: 'Ultimi 12 mesi', valore: percentuale(p.tasso, 1), colore: COLORI.risparmio },
+                      ...(p.tassoMese !== null && p.tassoMese !== undefined ? [{ nome: 'Solo questo mese', valore: percentuale(p.tassoMese, 1) }] : []),
+                    ]} />;
                   }} />
                   <Area type="monotone" dataKey="tasso" stroke={COLORI.risparmio} strokeWidth={2.5} fill="url(#prevTasso)" fillOpacity={1}
                     dot={false} activeDot={{ r: 5 }} connectNulls />
@@ -164,7 +194,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
       <Nota>
         La liquidità nel grafico parte dai {euroEsatto(storico.liquiditaPartenza)} che c'erano sui conti prima del primo mese, poi si muove di entrate − spese − investiti di ogni mese.
         La piccola differenza con la liquidità vera sono movimenti che non passano da Entrate e Uscite (interessi, arrotondamenti).
-        Tasso di risparmio = (entrate - spese) / entrate, sommando gli ultimi 12 mesi chiusi: comprende sia quello che investi sia quello che resta sui conti.
+        Tasso di risparmio = (entrate - spese) / entrate, sommando gli ultimi 12 mesi chiusi: comprende sia quello che investi sia quello che resta sui conti. Il mese in corso entra nel grafico quando si chiude; nel suggerimento c'è anche il tasso del solo mese.
         Il rendimento del fondo pensione non è nello storico (il foglio ha solo i versamenti).
       </Nota>
     </Riquadro>
