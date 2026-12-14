@@ -43,7 +43,7 @@ export interface MovimentoDaConfermare {
   proposta?: PropostaBanca;
   regola?: string;             // nome della regola che l'ha riconosciuto
   riga: number;
-  giaInserito?: string;        // spesa inserita a mano che sembra già questa (es. "Spesa del 10/10")
+  giaInserito?: string;        // spesa o entrata inserita a mano che sembra già questa (es. "Spesa del 10/10", "Stipendio di novembre")
   dataProbabile: string;       // data del pagamento (Trade Republic contabilizza il giorno dopo)
   descrizioneBreve: string;    // la parte della causale dopo "PER", '' se non c'è
   contoNellaCausale?: string;  // altro conto di Wally nominato nella causale

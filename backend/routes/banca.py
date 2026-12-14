@@ -42,7 +42,7 @@ from backend.services.google_sheets import ErroreSheets, GoogleSheets
 
 router = APIRouter(prefix="/api/banca")
 
-TITOLI_PER_BANCA = ["Uscite", "Trasferimenti", "Scalable", "Trade Republic"]
+TITOLI_PER_BANCA = ["Uscite", "Entrate", "Trasferimenti", "Scalable", "Trade Republic"]
 log = logging.getLogger(__name__)
 
 # Ogni volta si riscaricano gli ultimi giorni: le banche contabilizzano con
@@ -352,8 +352,8 @@ class RichiestaElabora(BaseModel):
 
 
 def _dati_del_foglio(sheets: GoogleSheets, foglio: str, titoli: list[str]) -> dict:
-    """Uscite, Trasferimenti e broker, letti freschi: servono per il controllo
-    "c'è già?" e per gli importi già inseriti nei broker."""
+    """Uscite, Entrate, Trasferimenti e broker, letti freschi: servono per il
+    controllo "c'è già?" e per gli importi già inseriti nei broker."""
     presenti = schede_presenti((s for s in SCHEDE if s.titolo in TITOLI_PER_BANCA), titoli)
     return dati_principali(sheets.leggi_intervalli(foglio, [s.intervallo for s in presenti]), titoli, datetime.now().year)
 
@@ -411,15 +411,16 @@ def _registra(sheets: GoogleSheets, r: RichiestaElabora, righe: list[dict], rego
     return descrizioni, errore
 
 
-def _da_confermare(righe: list[dict], regole: list[dict], uscite: list[dict], conti: list[str]) -> list[dict]:
+def _da_confermare(righe: list[dict], regole: list[dict], uscite: list[dict], entrate: list[dict],
+                   conti: list[str]) -> list[dict]:
     """La lista "Da confermare", dal movimento più recente, con i suggerimenti per
-    il modulo: spesa già inserita a mano, data probabile, descrizione breve,
+    il modulo: spesa o entrata già inserita a mano, data probabile, descrizione breve,
     conto nominato nella causale."""
     lista = [c for c in _classificati(righe, regole) if c["esito"] == "da-confermare"]
     # I movimenti già registrati passano per primi: i loro record non vanno
     # proposti come "già inserito" per un altro movimento uguale.
     registrati = [{"movimento": m, "esito": "da-confermare"} for m in righe if m["stato"] == STATO_REGISTRATO]
-    gia_inseriti = trova_gia_inseriti(registrati + lista, uscite)
+    gia_inseriti = trova_gia_inseriti(registrati + lista, uscite, entrate)
 
     risultato = []
     for c in lista:
@@ -457,7 +458,7 @@ def elabora(request: Request, r: RichiestaElabora):
             righe = _righe_movimenti(sheets, r.foglio)
             if registrati:
                 dati = _dati_del_foglio(sheets, r.foglio, titoli)
-        return {"daConfermare": _da_confermare(righe, regole, dati.get("uscite") or [], r.conti),
+        return {"daConfermare": _da_confermare(righe, regole, dati.get("uscite") or [], dati.get("entrate") or [], r.conti),
                 "registrati": registrati, "errore": errore}
 
     return con_utente(request, "Elaborazione dei movimenti bancari non riuscita", lavoro)

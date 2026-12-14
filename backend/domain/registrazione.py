@@ -167,12 +167,67 @@ def _giorno_da_iso(data_iso: str) -> float:
         return math.nan
 
 
-def trova_gia_inseriti(classificati: list[dict], uscite: list[dict]) -> dict[str, str]:
+def _indice_mese(anno, mese) -> int | None:
+    """Mesi contati dall'anno 0, per misurare la distanza fra due mesi; None se
+    il mese non è un nome italiano. Esempio: (2026, "Novembre") → 24322.
     """
-    Per le uscite da confermare, la spesa inserita a mano che sembra già
-    corrispondere: stesso conto, stesso importo e data entro SCARTO_GIORNI. Ogni
-    spesa vale per un solo movimento. È solo un suggerimento: lo conferma
-    l'utente. Le entrate restano fuori.
+    nome = str(mese or "").strip().capitalize()
+    if nome not in MESI_ITALIANI or not anno:
+        return None
+    return int(anno) * 12 + MESI_ITALIANI.index(nome)
+
+
+def _uscita_gia_inserita(m: dict, uscite: list[dict], usati: set) -> tuple[dict | None, str]:
+    """La spesa a mano che sembra il movimento in uscita `m`: stesso conto,
+    stesso importo e data entro SCARTO_GIORNI (la più vicina).
+    Restituisce la spesa (o None) e il testo da mostrare ("Spesa del 10/10").
+    """
+    importo = abs(m["importo"])
+    giorno = _giorno_da_iso(m["data"])
+    candidati = sorted(
+        (t for t in uscite if t.get("id") not in usati and t.get("conto") == m["conto"]
+         and _stesso_importo(t.get("importo"), importo) and abs(_giorno_da_data_it(t.get("data")) - giorno) <= SCARTO_GIORNI),
+        key=lambda t: abs(_giorno_da_data_it(t.get("data")) - giorno),
+    )
+    if not candidati:
+        return None, ""
+    scelta = candidati[0]
+    return scelta, f"{scelta.get('descrizione')} del {str(scelta.get('data'))[:5]}"
+
+
+def _entrata_gia_inserita(m: dict, entrate: list[dict], usati: set) -> tuple[dict | None, str]:
+    """L'entrata a mano che sembra il movimento in entrata `m`: stesso conto,
+    stesso importo e mese uguale o vicino (Entrate ha solo mese e anno, e uno
+    stipendio arrivato a fine mese si può imputare al mese dopo). Vince lo
+    stesso mese. Restituisce l'entrata (o None) e il testo da mostrare
+    ("Stipendio di novembre").
+    """
+    anno, mese, _ = _mese_anno(m["data"])
+    mese_banca = _indice_mese(anno, mese)
+    distanza = lambda e: abs(_indice_mese(e.get("anno"), e.get("mese")) - mese_banca)  # noqa: E731
+    candidati = sorted(
+        (e for e in entrate if e.get("id") not in usati and e.get("conto") == m["conto"]
+         and _stesso_importo(e.get("importo"), m["importo"]) and _indice_mese(e.get("anno"), e.get("mese")) is not None
+         and distanza(e) <= 1),
+        key=distanza,
+    )
+    if not candidati:
+        return None, ""
+    scelta = candidati[0]
+    return scelta, f"{scelta.get('categoria')} di {str(scelta.get('mese')).lower()}"
+
+
+def trova_gia_inseriti(classificati: list[dict], uscite: list[dict], entrate: list[dict] | None = None) -> dict[str, str]:
+    """
+    Per i movimenti da confermare, il record inserito a mano che sembra già
+    corrispondere. È solo un suggerimento: lo conferma l'utente. Ogni record
+    vale per un solo movimento.
+
+    Riceve: i movimenti (prima quelli già registrati, che così "consumano" il
+    loro record), le uscite e le entrate del foglio.
+    Restituisce: {id del movimento: testo da mostrare}.
+    Esempio: stipendio di 1.689,28 € su Unicredit il 12/11/2026, e in Entrate
+    "Stipendio, Unicredit, 1.689,28 €, novembre 2026" → "Stipendio di novembre".
     """
     trovati: dict[str, str] = {}
     usati: set = set()
@@ -180,17 +235,11 @@ def trova_gia_inseriti(classificati: list[dict], uscite: list[dict]) -> dict[str
         if c["esito"] != "da-confermare":
             continue
         m = c["movimento"]
-        if m["importo"] >= 0:
-            continue
-        importo = abs(m["importo"])
-        giorno = _giorno_da_iso(m["data"])
-        candidati = sorted(
-            (t for t in uscite if t.get("id") not in usati and t.get("conto") == m["conto"]
-             and _stesso_importo(t.get("importo"), importo) and abs(_giorno_da_data_it(t.get("data")) - giorno) <= SCARTO_GIORNI),
-            key=lambda t: abs(_giorno_da_data_it(t.get("data")) - giorno),
-        )
-        if candidati:
-            scelta = candidati[0]
+        if m["importo"] < 0:
+            scelta, testo = _uscita_gia_inserita(m, uscite, usati)
+        else:
+            scelta, testo = _entrata_gia_inserita(m, entrate or [], usati)
+        if scelta:
             usati.add(scelta.get("id"))
-            trovati[m["id"]] = f"{scelta.get('descrizione')} del {str(scelta.get('data'))[:5]}"
+            trovati[m["id"]] = testo
     return trovati

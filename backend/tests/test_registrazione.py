@@ -89,6 +89,35 @@ def test_un_record_vale_per_un_solo_movimento():
     assert len(trovati) == 1
 
 
-def test_entrate_escluse():
+def entrata(id_, mese, anno, importo, conto="Unicredit", categoria="Stipendio"):
+    return {"id": id_, "mese": mese, "anno": anno, "categoria": categoria, "conto": conto, "importo": importo}
+
+
+def test_entrata_gia_inserita_stesso_conto_importo_e_mese():
+    trovati = trova_gia_inseriti([da_confermare("m1", "2026-11-12", 1689.28, "Unicredit"),
+                                  da_confermare("m2", "2026-12-01", 3.13)],
+                                 [], [entrata("e1", "Novembre", 2026, 1689.28),
+                                      entrata("e2", "Dicembre", 2026, 3.13, "Trade Republic", "Interessi")])
+    assert trovati == {"m1": "Stipendio di novembre", "m2": "Interessi di dicembre"}
+
+
+def test_entrata_nel_mese_vicino_vince_lo_stesso_mese():
+    # Stipendio arrivato il 27 e imputato al mese dopo.
+    assert trova_gia_inseriti([da_confermare("m1", "2026-10-27", 1800, "Unicredit")], [],
+                              [entrata("e1", "Novembre", 2026, 1800)]) == {"m1": "Stipendio di novembre"}
+    assert trova_gia_inseriti([da_confermare("m1", "2026-10-27", 1800, "Unicredit")], [],
+                              [entrata("e1", "Novembre", 2026, 1800, categoria="Altro"),
+                               entrata("e2", "Ottobre", 2026, 1800)]) == {"m1": "Stipendio di ottobre"}
+
+
+def test_entrata_niente_con_altro_conto_importo_o_mese_lontano():
+    assert trova_gia_inseriti([da_confermare("m1", "2026-11-12", 1689.28, "Unicredit")], [],
+                              [entrata("a", "Novembre", 2026, 1689.28, "Trade Republic"),
+                               entrata("b", "Novembre", 2026, 1689.29),
+                               entrata("c", "Settembre", 2026, 1689.28),
+                               entrata("d", "Novembre", 2025, 1689.28)]) == {}
+
+
+def test_entrata_non_confusa_con_una_uscita():
     assert trova_gia_inseriti([da_confermare("m1", "2026-10-27", 1800, "Unicredit")],
                               [uscita("a", "27/10/2026", 1800, "Unicredit")]) == {}
