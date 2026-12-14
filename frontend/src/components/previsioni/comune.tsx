@@ -82,7 +82,8 @@ export const COLORI = {
 };
 
 /** Props comuni di griglia e assi, gli stessi di Entrate/Uscite/Panoramica. */
-export const GRIGLIA = { strokeDasharray: '3 3', vertical: false, stroke: '#f1f5f9' } as const;
+/** Griglia dei grafici di Previsioni: solo linee orizzontali, tratteggiate e tenui (metà opacità). */
+export const GRIGLIA = { strokeDasharray: '3 3', vertical: false, stroke: '#f1f5f9', strokeOpacity: 0.5 } as const;
 export const ASSE = { stroke: '#94a3b8', fontSize: 11, tickLine: false, axisLine: false } as const;
 /** Pallino dei punti mensili veri: bianco con il bordo del colore della serie. */
 export const pallino = (colore: string) => ({ r: 3, fill: '#fff', stroke: colore, strokeWidth: 1.5 });

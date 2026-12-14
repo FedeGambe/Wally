@@ -115,7 +115,7 @@ export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | 
                     <stop offset="95%" stopColor={COLORI.spese} stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid {...GRIGLIA} strokeOpacity={0.5} />
+                <CartesianGrid {...GRIGLIA} />
                 <XAxis dataKey="giorno" {...ASSE} axisLine={{ stroke: '#cbd5e1' }} interval="preserveStartEnd" minTickGap={12} />
                 {/* l'asse arriva almeno alla soglia, così la linea si vede anche quando la spesa è lontana */}
                 <YAxis {...ASSE} width={60} tickFormatter={euroAsse}

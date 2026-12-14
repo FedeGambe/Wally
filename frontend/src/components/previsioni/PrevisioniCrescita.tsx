@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { PiggyBank } from 'lucide-react';
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Patrimonio } from '../../lib/previsioniService';
 import { ASSE, COLORI, GRIGLIA, Nota, Riquadro, Segmenti, Suggerimento, ValoreEsatto, euroAsse, euroEsatto, meseAsse, meseLungo, percentuale } from './comune';
 
@@ -26,7 +26,18 @@ const VOCI = [
  */
 export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimonio }) {
   const { storico, oggi } = patrimonio;
-  const mesi = useMemo(() => storico.mesi.map(m => ({ mese: m.mese, ...m.cumulato, tasso: m.tassoRisparmio12 })), [storico]);
+  // tassoMese: il tasso del solo mese (sfondo del grafico), non per il mese in corso che è a metà.
+  const mesi = useMemo(() => storico.mesi.map(m => ({
+    mese: m.mese, ...m.cumulato, tasso: m.tassoRisparmio12, tassoMese: m.inCorso ? null : m.tassoRisparmio,
+  })), [storico]);
+  // L'asse segue la media sui 12 mesi; i mesi singoli molto fuori scala (es. -200%) escono dal grafico
+  // invece di schiacciarlo, il valore esatto resta nel tooltip.
+  const dominioTasso = useMemo((): [number, number] => {
+    const valori = mesi.flatMap(m => [m.tasso, m.tassoMese]).filter((v): v is number => v !== null);
+    if (!valori.length) return [0, 1];
+    const giu = Math.max(-0.5, Math.min(0, ...valori)), su = Math.min(1, Math.max(...valori));
+    return [Math.floor(giu * 10) / 10, Math.ceil(su * 10) / 10];
+  }, [mesi]);
   const [fondo, setFondo] = useState<'con' | 'senza'>('con');
   const conFondo = fondo === 'con';
   const voci = conFondo ? VOCI : VOCI.filter(v => v.chiave !== 'fondoPensione');
@@ -129,7 +140,10 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
 
           <div>
             <div className="flex items-baseline justify-between mb-3">
-              <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft">Tasso di risparmio (ultimi 12 mesi)</div>
+              <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft">
+                Tasso di risparmio (ultimi 12 mesi)
+                <span className="ml-2 normal-case tracking-normal font-normal">· tratteggiato: il singolo mese</span>
+              </div>
               <div className="text-xs text-ink">
                 oggi <strong>{percentuale(tassoOra, 1)}</strong>
                 {tassoAnnoPrima !== null && <span className="text-ink-soft"> · un anno fa {percentuale(tassoAnnoPrima, 1)}</span>}
@@ -137,7 +151,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
             </div>
             <div className="h-44">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={mesi} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                <ComposedChart data={mesi} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="prevTasso" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor={COLORI.risparmio} stopOpacity={0.15} />
@@ -146,15 +160,20 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
                   </defs>
                   <CartesianGrid {...GRIGLIA} />
                   <XAxis dataKey="mese" tickFormatter={meseAsse} {...ASSE} axisLine={{ stroke: '#cbd5e1' }} minTickGap={24} />
-                  <YAxis {...ASSE} width={60} tickFormatter={v => percentuale(v)} />
+                  <YAxis {...ASSE} width={60} tickFormatter={v => percentuale(v)} domain={dominioTasso} allowDataOverflow />
                   <Tooltip content={({ active, payload }: any) => {
                     if (!active || !payload?.length) return null;
                     const p = payload[0].payload;
-                    return <Suggerimento titolo={meseLungo(p.mese)} righe={[{ nome: 'Tasso di risparmio', valore: percentuale(p.tasso, 1), colore: COLORI.risparmio }]} />;
+                    const righe = [{ nome: 'Ultimi 12 mesi', valore: percentuale(p.tasso, 1), colore: COLORI.risparmio }];
+                    if (p.tassoMese !== null) righe.push({ nome: 'Solo quel mese', valore: percentuale(p.tassoMese, 1), colore: COLORI.stima });
+                    return <Suggerimento titolo={meseLungo(p.mese)} righe={righe} />;
                   }} />
+                  {/* Sotto, tratteggiato e tenue: il tasso di ogni singolo mese */}
+                  <Line type="monotone" dataKey="tassoMese" stroke={COLORI.stima} strokeOpacity={0.4} strokeWidth={1.5} strokeDasharray="4 4"
+                    dot={false} activeDot={false} connectNulls isAnimationActive={false} />
                   <Area type="monotone" dataKey="tasso" stroke={COLORI.risparmio} strokeWidth={2.5} fill="url(#prevTasso)" fillOpacity={1}
                     dot={false} activeDot={{ r: 5 }} connectNulls />
-                </AreaChart>
+                </ComposedChart>
               </ResponsiveContainer>
             </div>
           </div>
