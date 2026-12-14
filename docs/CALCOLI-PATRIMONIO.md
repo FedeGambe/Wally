@@ -1,0 +1,99 @@
+# Come si calcolano liquidità e rendimenti
+
+Le voci della card **Previsioni → Patrimonio → "Da dove viene la crescita"** e le formule del foglio da cui arrivano. Serve a capire perché un numero è quello che è, e cosa controllare se non torna.
+
+Gli esempi usano cifre inventate.
+
+## 1. Liquidità
+
+Ci sono tre numeri diversi, e non vanno confusi.
+
+| Nome nell'app | Cos'è | Da dove arriva |
+|---|---|---|
+| **Liquidità** (nel "Patrimonio di oggi") | Tutti i soldi sui conti, oggi | Scheda **Patrimonio**: totale − capitale investito − fondo pensione |
+| **Liquidità libera di oggi** | La liquidità meno i soldi già impegnati (per esempio quelli messi da parte su Santander) | Liquidità − colonna "Capitale Impegnato". È il numero da guardare come "liquidità vera" |
+| **Variazione della liquidità** | Di quanto è salita o scesa la liquidità negli ultimi 12 mesi chiusi. **Non è un saldo** | Somma della colonna **Risparmio** del foglio (Entrate − Spese − Investiti), mese per mese |
+
+Sotto la "Variazione della liquidità" l'app scrive "da X € a Y € sui conti": sono i valori della colonna **Andamento Risparmio** all'inizio e alla fine dei 12 mesi.
+
+### La liquidità secondo il foglio
+
+La colonna **Andamento Risparmio** della scheda Risparmio è la liquidità ricostruita dal foglio:
+
+```
+primo mese:  soldi già sui conti all'inizio + Netto Totale del mese
+mesi dopo:   mese prima + Risparmio del mese
+```
+
+Nel grafico "Patrimonio costruito, per origine" la liquidità parte dai soldi che c'erano già sui conti, quindi arriva allo stesso valore dell'Andamento Risparmio. Nel backend questo valore iniziale si chiama `liquiditaPartenza` (`backend/domain/previsioni/patrimonio.py`, funzione `storico`).
+
+### Perché il foglio non coincide al centesimo con i conti
+
+Restano fuori dal foglio i movimenti che cambiano il saldo dei conti ma non passano da Entrate o Uscite:
+- gli **interessi sul conto** Trade Republic (colonna "Interessi conto" della scheda Trade Republic);
+- arrotondamenti, piccoli rimborsi, movimenti non registrati.
+
+Di solito la differenza è di qualche centinaio di euro. Se diventa grande, manca qualche movimento nel foglio.
+
+**Da controllare**: nella scheda Risparmio le righe dei mesi futuri devono restare vuote. Un valore nella colonna Risparmio di un mese futuro (successo con gennaio 27) sposta l'Andamento Risparmio. L'app ignora i mesi futuri, il foglio no.
+
+## 2. Fondo pensione
+
+In cima alla card c'è la scelta **Con / Senza fondo pensione**. Con "Senza":
+- il patrimonio di oggi non conta il fondo (la nota dice quanto vale);
+- sparisce la voce "Versamenti nel fondo pensione" dagli ultimi 12 mesi e dal grafico;
+- il totale dei 12 mesi, la quota "da te / dal mercato" e gli anni di spese si ricalcolano senza il fondo.
+
+Il fondo resta fuori dal **rendimento di mercato** in ogni caso: il foglio ha solo i versamenti, non il valore del fondo nel tempo.
+
+La proiezione ha un suo interruttore separato, che di solito tiene il fondo escluso.
+
+## 3. Rendimento di mercato
+
+Wally non lo calcola: lo legge dalla colonna **"Rendimento mensile €"** della scheda **Rendimenti** e somma i mesi. Quella colonna è
+
+```
+Rendimenti!B = Scalable "Rendimento Mensile €" + Trade Republic "Rendimento Mensile €"
+```
+
+È sempre la **variazione di valore che non viene da versamenti**. Conta anche il guadagno sui titoli non ancora venduti.
+
+### Scalable
+
+| Colonna | Formula |
+|---|---|
+| R, Rendimento cumulativo | **Scritto a mano**, copiato dall'app Scalable |
+| O, Rendimento Mensile € | `= R del mese − R del mese prima` |
+
+Il rendimento del mese di Scalable **non comprende i dividendi**: sono nella colonna S ("Rend. cum. dividendi"), che non entra nella colonna O. Finché i dividendi su Scalable sono pochi centesimi non conta.
+
+### Trade Republic
+
+| Colonna | Formula |
+|---|---|
+| S, Saldo Conto | **Scritto a mano**: il valore dei titoli, **senza i contanti** |
+| O, Importo investito Mensile | Acquisti del mese (colonne B:L) + commissioni (V) |
+| R, Totale investito | Somma di tutti gli Importi investiti mensili |
+| P, Rendimento cumulativo | `= S − R + dividendi incassati da sempre (X + Y)` |
+| M, Rendimento Mensile € | `= P del mese − P del mese prima` |
+
+Esempio: titoli che valgono 5.000 €, 4.800 € investiti in tutto, 15 € di dividendi incassati → rendimento cumulativo 215 €.
+
+Perché la formula del cumulativo è giusta:
+- **I dividendi si aggiungono** perché vengono pagati come contanti, quindi non sono nel Saldo Conto (che ha solo i titoli).
+- **Le commissioni sono dentro il Totale investito**, così abbassano il rendimento.
+- **Gli interessi sul conto restano fuori**: sono interessi sui contanti, non rendimento degli investimenti.
+
+### Correzione del 14 dicembre 2026
+
+Prima la colonna M era `= (P − P mese prima) + (X + Y)`. P comprende già i dividendi del mese, quindi i dividendi venivano **contati due volte** nel mese in cui arrivavano. In tutto erano poche decine di euro.
+
+La colonna M ora è `=P4-P3` (dalla riga 22: `=IF(P22<>"";P22-P21;"")`) fino alla riga 61. Il cumulativo non è cambiato, e la somma dei rendimenti mensili ora torna con il cumulativo.
+
+**Righe nuove**: se aggiungi righe alla scheda Trade Republic, la colonna M deve avere la formula nuova, senza `+(X+Y)`.
+
+## 4. Punti aperti
+
+1. **Saveback.** Trade Republic lo versa nell'S&P 500 (colonna C `=U`), quindi conta come "investito da te" e non come rendimento. In pratica il saveback non è né soldi tuoi né guadagno di mercato. È la scelta più prudente. Se lo si vuole contare come guadagno (è un regalo di Trade Republic), va tolto dal Totale investito.
+2. **Vendite.** Le formule di Trade Republic funzionano finché si compra e basta. Se si vende qualcosa, il Saldo Conto scende ma il Totale investito no, e il rendimento sembrerebbe crollare. In quel mese bisogna togliere dal Totale investito il costo di quello che si è venduto (o aggiungere una colonna "Venduto" e sottrarla in R).
+3. **Interessi sul conto.** Oggi non sono né entrate né rendimento, e spiegano buona parte della differenza tra la liquidità del foglio e quella vera. Si potrebbero registrare come entrata ogni mese.

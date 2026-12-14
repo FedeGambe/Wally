@@ -31,7 +31,7 @@ export interface IpotesiPrevisioni {
 
 export type NonDisponibile = { disponibile: false; motivo: string };
 
-export type PuntoCurva = { giorno: number; speso?: number } & Partial<Stima>;
+export type PuntoCurva = { giorno: number; speso?: number; precedente?: number } & Partial<Stima>;
 
 export interface FineMese {
   disponibile: true;
@@ -49,6 +49,8 @@ export interface FineMese {
   soglie: { nome: string; percentuale: number; limite: number | null; probabilitaSforamento: number | null }[];
   curva: PuntoCurva[];
   curve?: { totale: PuntoCurva[]; primarie: PuntoCurva[]; secondarie: PuntoCurva[] };
+  /** Il mese prima, "AAAA-MM": la sua spesa cumulata è "precedente" nei punti. */
+  mesePrecedente?: string | null;
   affidabilita: { erroreMedio: number; mesiProvati: number };
   mesiUsati: number;
   /** Primarie frequenti (es. Rifornimento) stimate per giorno della settimana: i giorni

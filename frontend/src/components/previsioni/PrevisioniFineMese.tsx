@@ -37,6 +37,8 @@ export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | 
     fascia: p.basso !== undefined && p.alto !== undefined ? [p.basso, p.alto] : undefined,
   }));
   const ultimoGiorno = f.giorno >= f.giorniMese;
+  // Il mese prima, sullo sfondo: la sua spesa cumulata giorno per giorno.
+  const nomePrecedente = f.mesePrecedente && curva.some(p => p.precedente !== undefined) ? meseLungo(f.mesePrecedente) : null;
   // Primarie stimate sui giorni della settimana rimasti (es. il rifornimento nel weekend).
   const perSettimana = tipo === 'secondarie' ? [] : (f.perGiornoSettimana ?? []);
 
@@ -101,6 +103,7 @@ export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | 
             { nome: 'Speso', colore: COLORI.spese },
             { nome: 'Stima', colore: COLORI.stima, forma: 'tratteggio' },
             { nome: '8 volte su 10 qui dentro', colore: COLORI.fascia, forma: 'fascia' },
+            ...(nomePrecedente ? [{ nome: nomePrecedente, colore: COLORI.precedente }] : []),
             ...(limite !== undefined ? [{ nome: `Soglia ${euroIntero(limite)}${ast}`, colore: COLORI.soglia, forma: 'puntini' as const }] : []),
           ]} />
           <div className="h-72">
@@ -112,8 +115,8 @@ export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | 
                     <stop offset="95%" stopColor={COLORI.spese} stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid {...GRIGLIA} />
-                <XAxis dataKey="giorno" {...ASSE} interval="preserveStartEnd" minTickGap={12} />
+                <CartesianGrid {...GRIGLIA} strokeOpacity={0.5} />
+                <XAxis dataKey="giorno" {...ASSE} axisLine={{ stroke: '#cbd5e1' }} interval="preserveStartEnd" minTickGap={12} />
                 {/* l'asse arriva almeno alla soglia, così la linea si vede anche quando la spesa è lontana */}
                 <YAxis {...ASSE} width={60} tickFormatter={euroAsse}
                   domain={[0, (max: number) => Math.max(max, (limite ?? 0) * 1.05)]} />
@@ -125,6 +128,7 @@ export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | 
                   if (!active || !payload?.length) return null;
                   const p = payload[0].payload;
                   const righe = [];
+                  if (p.precedente !== undefined && nomePrecedente) righe.push({ nome: nomePrecedente, valore: euroEsatto(p.precedente), colore: COLORI.precedente });
                   if (p.speso !== undefined) righe.push({ nome: 'Speso', valore: euroEsatto(p.speso), colore: COLORI.spese });
                   if (p.centrale !== undefined && p.giorno > f.giorno) {
                     righe.push({ nome: 'Stima', valore: `~ ${euroStima(p.centrale)}`, colore: COLORI.stima });
@@ -133,6 +137,9 @@ export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | 
                   if (limite !== undefined) righe.push({ nome: 'Soglia', valore: `${euroIntero(limite)}${ast}`, colore: COLORI.soglia });
                   return <Suggerimento titolo={`Giorno ${p.giorno}`} righe={righe} />;
                 }} />
+                {nomePrecedente && (
+                  <Line type="monotone" dataKey="precedente" stroke={COLORI.precedente} strokeWidth={2} dot={false} activeDot={false} isAnimationActive={false} />
+                )}
                 <Area type="monotone" dataKey="fascia" stroke="none" fill={COLORI.fascia} fillOpacity={0.15} connectNulls={false} activeDot={false} />
                 <Area type="monotone" dataKey="speso" stroke={COLORI.spese} strokeWidth={2.5} fill="url(#prevSpeso)" fillOpacity={1} dot={false} activeDot={{ r: 5 }} />
                 <Line type="monotone" dataKey="centrale" stroke={COLORI.stima} strokeWidth={2.5} strokeDasharray="6 4" dot={false} activeDot={{ r: 5 }} />

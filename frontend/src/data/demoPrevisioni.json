@@ -54,74 +54,92 @@
   "curva": [
    {
     "giorno": 1,
+    "precedente": 0,
     "speso": 0.0
    },
    {
     "giorno": 2,
+    "precedente": 59.9,
     "speso": 0.0
    },
    {
     "giorno": 3,
+    "precedente": 59.9,
     "speso": 180.0
    },
    {
     "giorno": 4,
+    "precedente": 59.9,
     "speso": 180.0
    },
    {
     "giorno": 5,
+    "precedente": 239.9,
     "speso": 180.0
    },
    {
     "giorno": 6,
+    "precedente": 239.9,
     "speso": 180.0
    },
    {
     "giorno": 7,
+    "precedente": 239.9,
     "speso": 219.9
    },
    {
     "giorno": 8,
+    "precedente": 239.9,
     "speso": 219.9
    },
    {
     "giorno": 9,
+    "precedente": 239.9,
     "speso": 219.9
    },
    {
     "giorno": 10,
+    "precedente": 239.9,
     "speso": 248.4
    },
    {
     "giorno": 11,
+    "precedente": 239.9,
     "speso": 248.4
    },
    {
     "giorno": 12,
+    "precedente": 281.1,
     "speso": 248.4
    },
    {
     "giorno": 13,
+    "precedente": 281.1,
     "speso": 248.4
    },
    {
     "giorno": 14,
+    "precedente": 281.1,
     "speso": 293.4
    },
    {
     "giorno": 15,
+    "precedente": 281.1,
     "speso": 293.4
    },
    {
     "giorno": 16,
+    "precedente": 281.1,
     "speso": 293.4
    },
    {
     "giorno": 17,
+    "precedente": 281.1,
     "speso": 293.4
    },
    {
     "giorno": 18,
+    "precedente": 281.1,
     "speso": 357.7,
     "basso": 357.7,
     "centrale": 357.7,
@@ -129,72 +147,84 @@
    },
    {
     "giorno": 19,
+    "precedente": 281.1,
     "basso": 357.7,
     "centrale": 357.7,
     "alto": 404.5
    },
    {
     "giorno": 20,
+    "precedente": 294.09,
     "basso": 357.7,
     "centrale": 357.7,
     "alto": 409.7
    },
    {
     "giorno": 21,
+    "precedente": 294.09,
     "basso": 357.7,
     "centrale": 357.7,
     "alto": 409.7
    },
    {
     "giorno": 22,
+    "precedente": 294.09,
     "basso": 357.7,
     "centrale": 370.69,
     "alto": 413.46
    },
    {
     "giorno": 23,
+    "precedente": 294.09,
     "basso": 357.7,
     "centrale": 370.69,
     "alto": 413.46
    },
    {
     "giorno": 24,
+    "precedente": 294.09,
     "basso": 362.9,
     "centrale": 380.1,
     "alto": 538.9
    },
    {
     "giorno": 25,
+    "precedente": 294.09,
     "basso": 362.9,
     "centrale": 380.1,
     "alto": 538.9
    },
    {
     "giorno": 26,
+    "precedente": 294.09,
     "basso": 362.9,
     "centrale": 380.1,
     "alto": 538.9
    },
    {
     "giorno": 27,
+    "precedente": 339.09,
     "basso": 366.66,
     "centrale": 415.69,
     "alto": 538.9
    },
    {
     "giorno": 28,
+    "precedente": 339.09,
     "basso": 394.34,
     "centrale": 435.7,
     "alto": 555.7
    },
    {
     "giorno": 29,
+    "precedente": 339.09,
     "basso": 394.34,
     "centrale": 435.7,
     "alto": 555.7
    },
    {
     "giorno": 30,
+    "precedente": 339.09,
     "basso": 394.34,
     "centrale": 435.7,
     "alto": 555.7
@@ -204,74 +234,92 @@
    "totale": [
     {
      "giorno": 1,
+     "precedente": 0,
      "speso": 0.0
     },
     {
      "giorno": 2,
+     "precedente": 59.9,
      "speso": 0.0
     },
     {
      "giorno": 3,
+     "precedente": 59.9,
      "speso": 180.0
     },
     {
      "giorno": 4,
+     "precedente": 59.9,
      "speso": 180.0
     },
     {
      "giorno": 5,
+     "precedente": 239.9,
      "speso": 180.0
     },
     {
      "giorno": 6,
+     "precedente": 239.9,
      "speso": 180.0
     },
     {
      "giorno": 7,
+     "precedente": 239.9,
      "speso": 219.9
     },
     {
      "giorno": 8,
+     "precedente": 239.9,
      "speso": 219.9
     },
     {
      "giorno": 9,
+     "precedente": 239.9,
      "speso": 219.9
     },
     {
      "giorno": 10,
+     "precedente": 239.9,
      "speso": 248.4
     },
     {
      "giorno": 11,
+     "precedente": 239.9,
      "speso": 248.4
     },
     {
      "giorno": 12,
+     "precedente": 281.1,
      "speso": 248.4
     },
     {
      "giorno": 13,
+     "precedente": 281.1,
      "speso": 248.4
     },
     {
      "giorno": 14,
+     "precedente": 281.1,
      "speso": 293.4
     },
     {
      "giorno": 15,
+     "precedente": 281.1,
      "speso": 293.4
     },
     {
      "giorno": 16,
+     "precedente": 281.1,
      "speso": 293.4
     },
     {
      "giorno": 17,
+     "precedente": 281.1,
      "speso": 293.4
     },
     {
      "giorno": 18,
+     "precedente": 281.1,
      "speso": 357.7,
      "basso": 357.7,
      "centrale": 357.7,
@@ -279,72 +327,84 @@
     },
     {
      "giorno": 19,
+     "precedente": 281.1,
      "basso": 357.7,
      "centrale": 357.7,
      "alto": 404.5
     },
     {
      "giorno": 20,
+     "precedente": 294.09,
      "basso": 357.7,
      "centrale": 357.7,
      "alto": 409.7
     },
     {
      "giorno": 21,
+     "precedente": 294.09,
      "basso": 357.7,
      "centrale": 357.7,
      "alto": 409.7
     },
     {
      "giorno": 22,
+     "precedente": 294.09,
      "basso": 357.7,
      "centrale": 370.69,
      "alto": 413.46
     },
     {
      "giorno": 23,
+     "precedente": 294.09,
      "basso": 357.7,
      "centrale": 370.69,
      "alto": 413.46
     },
     {
      "giorno": 24,
+     "precedente": 294.09,
      "basso": 362.9,
      "centrale": 380.1,
      "alto": 538.9
     },
     {
      "giorno": 25,
+     "precedente": 294.09,
      "basso": 362.9,
      "centrale": 380.1,
      "alto": 538.9
     },
     {
      "giorno": 26,
+     "precedente": 294.09,
      "basso": 362.9,
      "centrale": 380.1,
      "alto": 538.9
     },
     {
      "giorno": 27,
+     "precedente": 339.09,
      "basso": 366.66,
      "centrale": 415.69,
      "alto": 538.9
     },
     {
      "giorno": 28,
+     "precedente": 339.09,
      "basso": 394.34,
      "centrale": 435.7,
      "alto": 555.7
     },
     {
      "giorno": 29,
+     "precedente": 339.09,
      "basso": 394.34,
      "centrale": 435.7,
      "alto": 555.7
     },
     {
      "giorno": 30,
+     "precedente": 339.09,
      "basso": 394.34,
      "centrale": 435.7,
      "alto": 555.7
@@ -353,74 +413,92 @@
    "primarie": [
     {
      "giorno": 1,
+     "precedente": 0,
      "speso": 0.0
     },
     {
      "giorno": 2,
+     "precedente": 0,
      "speso": 0.0
     },
     {
      "giorno": 3,
+     "precedente": 0,
      "speso": 180.0
     },
     {
      "giorno": 4,
+     "precedente": 0,
      "speso": 180.0
     },
     {
      "giorno": 5,
+     "precedente": 180.0,
      "speso": 180.0
     },
     {
      "giorno": 6,
+     "precedente": 180.0,
      "speso": 180.0
     },
     {
      "giorno": 7,
+     "precedente": 180.0,
      "speso": 180.0
     },
     {
      "giorno": 8,
+     "precedente": 180.0,
      "speso": 180.0
     },
     {
      "giorno": 9,
+     "precedente": 180.0,
      "speso": 180.0
     },
     {
      "giorno": 10,
+     "precedente": 180.0,
      "speso": 180.0
     },
     {
      "giorno": 11,
+     "precedente": 180.0,
      "speso": 180.0
     },
     {
      "giorno": 12,
+     "precedente": 221.2,
      "speso": 180.0
     },
     {
      "giorno": 13,
+     "precedente": 221.2,
      "speso": 180.0
     },
     {
      "giorno": 14,
+     "precedente": 221.2,
      "speso": 225.0
     },
     {
      "giorno": 15,
+     "precedente": 221.2,
      "speso": 225.0
     },
     {
      "giorno": 16,
+     "precedente": 221.2,
      "speso": 225.0
     },
     {
      "giorno": 17,
+     "precedente": 221.2,
      "speso": 225.0
     },
     {
      "giorno": 18,
+     "precedente": 221.2,
      "speso": 289.3,
      "basso": 289.3,
      "centrale": 289.3,
@@ -428,72 +506,84 @@
     },
     {
      "giorno": 19,
+     "precedente": 221.2,
      "basso": 289.3,
      "centrale": 289.3,
      "alto": 336.1
     },
     {
      "giorno": 20,
+     "precedente": 221.2,
      "basso": 289.3,
      "centrale": 289.3,
      "alto": 336.1
     },
     {
      "giorno": 21,
+     "precedente": 221.2,
      "basso": 289.3,
      "centrale": 289.3,
      "alto": 336.1
     },
     {
      "giorno": 22,
+     "precedente": 221.2,
      "basso": 289.3,
      "centrale": 289.3,
      "alto": 345.06
     },
     {
      "giorno": 23,
+     "precedente": 221.2,
      "basso": 289.3,
      "centrale": 289.3,
      "alto": 345.06
     },
     {
      "giorno": 24,
+     "precedente": 221.2,
      "basso": 289.3,
      "centrale": 289.3,
      "alto": 345.06
     },
     {
      "giorno": 25,
+     "precedente": 221.2,
      "basso": 289.3,
      "centrale": 289.3,
      "alto": 345.06
     },
     {
      "giorno": 26,
+     "precedente": 221.2,
      "basso": 289.3,
      "centrale": 289.3,
      "alto": 345.06
     },
     {
      "giorno": 27,
+     "precedente": 266.2,
      "basso": 289.3,
      "centrale": 311.7,
      "alto": 354.1
     },
     {
      "giorno": 28,
+     "precedente": 266.2,
      "basso": 289.3,
      "centrale": 311.7,
      "alto": 354.1
     },
     {
      "giorno": 29,
+     "precedente": 266.2,
      "basso": 289.3,
      "centrale": 311.7,
      "alto": 354.1
     },
     {
      "giorno": 30,
+     "precedente": 266.2,
      "basso": 289.3,
      "centrale": 311.7,
      "alto": 354.1
@@ -502,74 +592,92 @@
    "secondarie": [
     {
      "giorno": 1,
+     "precedente": 0,
      "speso": 0.0
     },
     {
      "giorno": 2,
+     "precedente": 59.9,
      "speso": 0.0
     },
     {
      "giorno": 3,
+     "precedente": 59.9,
      "speso": 0.0
     },
     {
      "giorno": 4,
+     "precedente": 59.9,
      "speso": 0.0
     },
     {
      "giorno": 5,
+     "precedente": 59.9,
      "speso": 0.0
     },
     {
      "giorno": 6,
+     "precedente": 59.9,
      "speso": 0.0
     },
     {
      "giorno": 7,
+     "precedente": 59.9,
      "speso": 39.9
     },
     {
      "giorno": 8,
+     "precedente": 59.9,
      "speso": 39.9
     },
     {
      "giorno": 9,
+     "precedente": 59.9,
      "speso": 39.9
     },
     {
      "giorno": 10,
+     "precedente": 59.9,
      "speso": 68.4
     },
     {
      "giorno": 11,
+     "precedente": 59.9,
      "speso": 68.4
     },
     {
      "giorno": 12,
+     "precedente": 59.9,
      "speso": 68.4
     },
     {
      "giorno": 13,
+     "precedente": 59.9,
      "speso": 68.4
     },
     {
      "giorno": 14,
+     "precedente": 59.9,
      "speso": 68.4
     },
     {
      "giorno": 15,
+     "precedente": 59.9,
      "speso": 68.4
     },
     {
      "giorno": 16,
+     "precedente": 59.9,
      "speso": 68.4
     },
     {
      "giorno": 17,
+     "precedente": 59.9,
      "speso": 68.4
     },
     {
      "giorno": 18,
+     "precedente": 59.9,
      "speso": 68.4,
      "basso": 68.4,
      "centrale": 68.4,
@@ -577,78 +685,91 @@
     },
     {
      "giorno": 19,
+     "precedente": 59.9,
      "basso": 68.4,
      "centrale": 68.4,
      "alto": 68.4
     },
     {
      "giorno": 20,
+     "precedente": 72.89,
      "basso": 68.4,
      "centrale": 68.4,
      "alto": 76.19
     },
     {
      "giorno": 21,
+     "precedente": 72.89,
      "basso": 68.4,
      "centrale": 68.4,
      "alto": 76.19
     },
     {
      "giorno": 22,
+     "precedente": 72.89,
      "basso": 68.4,
      "centrale": 68.4,
      "alto": 76.19
     },
     {
      "giorno": 23,
+     "precedente": 72.89,
      "basso": 68.4,
      "centrale": 68.4,
      "alto": 76.19
     },
     {
      "giorno": 24,
+     "precedente": 72.89,
      "basso": 68.4,
      "centrale": 68.4,
      "alto": 223.6
     },
     {
      "giorno": 25,
+     "precedente": 72.89,
      "basso": 68.4,
      "centrale": 68.4,
      "alto": 223.6
     },
     {
      "giorno": 26,
+     "precedente": 72.89,
      "basso": 68.4,
      "centrale": 68.4,
      "alto": 223.6
     },
     {
      "giorno": 27,
+     "precedente": 72.89,
      "basso": 68.4,
      "centrale": 68.4,
      "alto": 223.6
     },
     {
      "giorno": 28,
+     "precedente": 72.89,
      "basso": 68.4,
      "centrale": 81.39,
      "alto": 266.4
     },
     {
      "giorno": 29,
+     "precedente": 72.89,
      "basso": 68.4,
      "centrale": 81.39,
      "alto": 266.4
     },
     {
      "giorno": 30,
+     "precedente": 72.89,
      "basso": 68.4,
      "centrale": 81.39,
      "alto": 266.4
     }
    ]
   },
+  "mesePrecedente": "2026-05",
   "affidabilita": {
    "erroreMedio": 72.52,
    "mesiProvati": 5

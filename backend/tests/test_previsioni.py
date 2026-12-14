@@ -110,6 +110,19 @@ def test_fine_mese_somma_speso_fissi_e_variabile():
     assert totali["percentuale"] == 50 and totali["limite"] == 1000
 
 
+def test_fine_mese_curva_del_mese_precedente():
+    # Settembre: 100 il 5, affitto 500 il 20, 200 il 25 → speso cumulato per giorno.
+    uscite = []
+    for m in range(4, 10):
+        uscite += [uscita(5, m, 2026, 100), uscita(25, m, 2026, 200), uscita(20, m, 2026, 500, True, "Affitto")]
+    r = previsione_fine_mese(uscite, [], [], [], OGGI)
+    assert r["mesePrecedente"] == "2026-09"
+    totale = {p["giorno"]: p["precedente"] for p in r["curve"]["totale"]}
+    assert (totale[4], totale[5], totale[20], totale[31]) == (0, 100, 600, 800)
+    assert r["curve"]["primarie"][-1]["precedente"] == 500
+    assert r["curve"]["secondarie"][-1]["precedente"] == 300
+
+
 def test_fine_mese_senza_stipendio_usa_quello_mediano():
     uscite = []
     for m in range(4, 10):

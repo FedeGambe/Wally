@@ -77,6 +77,8 @@ export const COLORI = {
   // Soglia delle spese (primarie + secondarie): linea a puntini nei grafici,
   // rossa come il limite da non superare (né arancio spese né viola stima).
   soglia: '#f43f5e',
+  /** Il mese precedente, sullo sfondo dei grafici: grigio tenue. */
+  precedente: '#cbd5e1',
 };
 
 /** Props comuni di griglia e assi, gli stessi di Entrate/Uscite/Panoramica. */

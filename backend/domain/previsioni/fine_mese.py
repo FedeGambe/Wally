@@ -112,7 +112,9 @@ def previsione_fine_mese(uscite: list[dict], preset_uscite: list[dict], entrate:
       fissiInArrivo    i preset non ancora registrati
       stima            spesa a fine mese: basso, centrale, alto
       soglie           ogni soglia in euro e la probabilità di superarla
-      curve            la stima giorno per giorno, per il grafico
+      curve            la stima giorno per giorno, per il grafico, con in
+                       "precedente" lo speso cumulato del mese prima allo stesso giorno
+      mesePrecedente   il mese prima, "AAAA-MM" (None se non ha uscite)
       affidabilita     di quanto sbagliava, provata sui mesi passati
       perGiornoSettimana  le primarie stimate sui giorni della settimana
     Oppure {"disponibile": False, "motivo": ...} se mancano i dati.
@@ -230,16 +232,23 @@ def previsione_fine_mese(uscite: list[dict], preset_uscite: list[dict], entrate:
 
         Fino a oggi: "speso" (quello vero). Da oggi in poi: basso, centrale e alto
         di già registrato + fissi arrivati entro quel giorno + variabile stimata.
+        Ogni giorno anche "precedente": quanto avevi speso il mese prima entro
+        quel giorno (straordinarie comprese), per il confronto sullo sfondo.
         """
         def del_tipo(x) -> bool:
             """True se l'uscita è del tipo mostrato (primarie, secondarie o tutte)."""
             return primaria is None or x["primaria"] == primaria
         curva = []
         gia = 0.0
+        del_prima = [t for t in per_mese.get(corrente - 1, []) if del_tipo(t)]
         registrato = sum(t["importo"] for t in di_questo_mese if del_tipo(t))
         for g in range(1, giorni_mese + 1):
             gia += sum(t["importo"] for t in di_questo_mese if t["giorno"] == g and del_tipo(t))
             punto: dict = {"giorno": g}
+            if del_prima:
+                # l'ultimo giorno prende anche i giorni in più di un mese più lungo
+                fine = g if g < giorni_mese else 99
+                punto["precedente"] = round(sum(t["importo"] for t in del_prima if t["giorno"] <= fine), 2)
             if g <= giorno:
                 punto["speso"] = round(gia, 2)
             if g >= giorno:
@@ -276,6 +285,7 @@ def previsione_fine_mese(uscite: list[dict], preset_uscite: list[dict], entrate:
         "soglie": soglie_esito,
         "curva": curve["totale"],
         "curve": curve,
+        "mesePrecedente": chiave_mese(corrente - 1) if per_mese.get(corrente - 1) else None,
         "affidabilita": {"erroreMedio": round(float(np.mean(errori)), 2), "mesiProvati": len(errori)},
         "mesiUsati": len(passati),
         "perGiornoSettimana": _per_giorno_settimana(frequenti, per_mese, passati, preset, oggi, giorni_mese),
