@@ -188,6 +188,14 @@ def test_storico_divide_la_crescita():
     assert s["liquiditaPartenza"] == 0 and s["ultimi12"]["liquiditaFine"] == 1500
 
 
+def test_storico_tasso_12_mesi_senza_il_mese_in_corso():
+    # Fino a ottobre (il mese in corso): il tasso a 12 mesi c'è solo per i mesi chiusi.
+    s = storico(righe_risparmio(8, fino_a=(2026, 10)), [], [], OGGI)
+    per_mese = {m["mese"]: m for m in s["mesi"]}
+    assert per_mese["2026-09"]["tassoRisparmio12"] == 0.4
+    assert per_mese["2026-10"]["inCorso"] and per_mese["2026-10"]["tassoRisparmio12"] is None
+
+
 def test_storico_parte_dalla_liquidita_del_foglio():
     # Foglio con "Andamento Risparmio": 5.000 € già sui conti, poi 500 € al mese.
     risparmio = righe_risparmio(3)

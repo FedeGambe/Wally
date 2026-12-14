@@ -160,9 +160,14 @@ def storico(risparmio: list[dict], rendimenti: list[dict], fondo_pensione: list[
                      "cumulato": {k: round(v, 2) for k, v in cumulato.items()},
                      "tassoRisparmio": None if tasso is None else round(tasso, 4)})
 
-    # Tasso di risparmio sugli ultimi 12 mesi chiusi, mese per mese.
+    # Tasso di risparmio sugli ultimi 12 mesi chiusi, mese per mese. Il mese in
+    # corso non ce l'ha: la sua finestra sarebbe di 11 mesi, senza lui stesso, e
+    # perderebbe solo lo stesso mese dell'anno prima (a dicembre la tredicesima).
     chiusi = [r for r in righe if r["mese"] < corrente]
     for i, voce in enumerate(mesi):
+        if voce["inCorso"]:
+            voce["tassoRisparmio12"] = None
+            continue
         finestra = [r for r in chiusi if righe[i]["mese"] - 12 < r["mese"] <= righe[i]["mese"]]
         entrate = sum(r["entrate"] for r in finestra)
         voce["tassoRisparmio12"] = (round(sum(r["entrate"] - r["spese"] for r in finestra) / entrate, 4)

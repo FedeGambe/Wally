@@ -1429,7 +1429,7 @@
       "fondoPensione": 1189.0
      },
      "tassoRisparmio": 0.5905,
-     "tassoRisparmio12": 0.5751
+     "tassoRisparmio12": null
     }
    ],
    "liquiditaPartenza": 580.0,
