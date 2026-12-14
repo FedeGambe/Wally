@@ -7,7 +7,7 @@
  * Componente radice dell'app. Contiene due cose distinte:
  *  1) `App`: gestisce login/logout, tema chiaro/scuro, e lo stato di
  *     filtro (anno/mese selezionati) che va passato "a mano" (via props)
- *     alle pagine perché non fa parte di FinanceDataContext (vedi docs/FRONTEND.md).
+ *     alle pagine perché non fa parte di FinanceDataContext (vedi docs/guide/FRONTEND.md).
  *  2) `DashboardShell`: la UI vera e propria una volta loggati (sidebar,
  *     header, pagina attiva). E' un componente separato perché deve stare
  *     DENTRO <FinanceDataProvider> per poter leggere i dati con
@@ -18,7 +18,7 @@
  * quando cambia, fa ridisegnare (re-render) il componente; uno `useEffect`
  * esegue del codice quando il componente viene montato o quando cambiano le
  * variabili elencate nell'array delle dipendenze `[...]` alla fine.
- * Vedi docs/GUIDA-REACT-TS.md per una spiegazione più estesa.
+ * Vedi docs/guide/GUIDA-REACT-TS.md per una spiegazione più estesa.
  */
 import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'motion/react';

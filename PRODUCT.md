@@ -34,7 +34,7 @@ Non è un'app di budgeting generica: è costruita sui conti, i broker e le abitu
 - Lingua dell'interfaccia: solo italiano (`lang="it"`), cifre in euro con formato italiano.
 - Terminologia in uso: Panoramica/Home, Entrate, Uscite, Trasferimenti, Patrimonio, Conti, Investimenti, Cruscotto, Rendimenti, Fondo pensione, Analisi consumi, Dati Base, Movimenti Banca, una tantum / ricorrente.
 - La demo non deve mai poter scrivere sul foglio reale; l'incognito non legge né modifica i dati reali.
-- Lavori decisi e non ancora fatti: `docs/PROSSIMI-AGGIORNAMENTI.md` (es. categorizzazione dei movimenti Trade Republic da Telegram).
+- Lavori decisi e non ancora fatti: `docs/guide/PROSSIMI-AGGIORNAMENTI.md` (es. categorizzazione dei movimenti Trade Republic da Telegram).
 
 ## Brand Commitments
 

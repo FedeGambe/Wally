@@ -12,14 +12,14 @@ Questa cartella spiega come è fatto il progetto, per chi lo deve mantenere senz
 | [GUIDA-PYTHON.md](./GUIDA-PYTHON.md) | La sintassi Python usata nel backend (dizionari, liste compresse, `x or []`, numpy, decoratori…), con esempi presi dal codice. Parti da qui se una riga del backend non si capisce |
 | [GUIDA-REACT-TS.md](./GUIDA-REACT-TS.md) | I concetti base di React e TypeScript usati nel progetto, con esempi presi dal codice. Parti da qui se "componente", "hook" o "props" non ti dicono niente |
 | [CALCOLI-PATRIMONIO.md](./CALCOLI-PATRIMONIO.md) | Come si calcolano liquidità, variazione della liquidità e rendimento di mercato (formule del foglio Scalable e Trade Republic), cosa controllare se non tornano, punti aperti |
-| [PRODUCT.md](./PRODUCT.md) | A chi serve Wally e con quale tono parla |
-| [DESIGN.md](./DESIGN.md) | Il sistema grafico: colori, caratteri, componenti, regole |
+| [PRODUCT.md](../../PRODUCT.md) | A chi serve Wally e con quale tono parla |
+| [DESIGN.md](../../DESIGN.md) | Il sistema grafico: colori, caratteri, componenti, regole |
 
-`PRODUCT.md` e `DESIGN.md` li legge anche la skill Impeccable quando lavora sull'interfaccia.
+`PRODUCT.md` e `DESIGN.md` stanno nella radice del progetto: li legge anche la skill Impeccable quando lavora sull'interfaccia, e li trova da sola solo lì o direttamente in `docs/`.
 
 ## Sito del progetto (GitHub Pages)
 
-Questi file non sono documentazione da leggere qui: sono le pagine pubblicate online.
+Stanno nella cartella `docs/`, accanto a questa cartella `guide/`.
 
 | File / cartella | Cosa sono |
 |---|---|

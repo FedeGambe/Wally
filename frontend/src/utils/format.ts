@@ -33,7 +33,7 @@ export function formatPercent(value: unknown, { minDecimals = 1, signed = false 
   return sign + num.toLocaleString('it-IT', { minimumFractionDigits: minDecimals, maximumFractionDigits: 1 }) + '%';
 }
 
-// Scala dei rendimenti per segno (regola Segno Semantico di docs/DESIGN.md): negativi
+// Scala dei rendimenti per segno (regola Segno Semantico di DESIGN.md): negativi
 // sempre rosa-rosso, positivi sempre verdi, più intensi quanto più ci si avvicina a
 // ±maxAbs. Prima c'era una scala unica rosso->arancio->giallo->verde, e un -40 €
 // risultava arancio e un +75 € giallo, cioè una perdita non rossa e un guadagno "avviso".

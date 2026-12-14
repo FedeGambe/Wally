@@ -11,10 +11,11 @@ Dashboard di finanza personale (single-user), tutta in italiano. Nessun database
 frontend/   app React (TypeScript + Vite)
 backend/    backend Python (FastAPI): routes/, services/, domain/, models/, security/, tests/
 api/        index.py, l'unica funzione Vercel, che serve il backend (deve stare in cima al progetto)
-docs/       documentazione e sito del progetto (GitHub Pages)
+docs/       sito del progetto (GitHub Pages): pagine html, demo, immagini, progetto.json
+  guide/    documentazione da leggere (file .md)
 ```
 
-Guide file per file: [docs/FRONTEND.md](./docs/FRONTEND.md) e [docs/BACKEND.md](./docs/BACKEND.md).
+Guide file per file: [docs/guide/FRONTEND.md](./docs/guide/FRONTEND.md) e [docs/guide/BACKEND.md](./docs/guide/BACKEND.md).
 
 ## Avvio rapido
 
@@ -40,13 +41,15 @@ Serve un file `.env.local` (non committato) con le variabili Firebase — copia 
 
 ## Documentazione
 
-La cartella [`docs/`](./docs/README.md) è pensata per chi non conosce bene React, TypeScript o FastAPI:
+La cartella [`docs/guide/`](./docs/guide/README.md) è pensata per chi non conosce bene React, TypeScript o FastAPI:
 
-- [docs/ARCHITETTURA.md](./docs/ARCHITETTURA.md) — come si muovono i dati (foglio Google ↔ backend ↔ cache locale ↔ schermo)
-- [docs/FRONTEND.md](./docs/FRONTEND.md) — guida al frontend, file per file
-- [docs/BACKEND.md](./docs/BACKEND.md) — guida al backend, file per file
-- [docs/GUIDA-PYTHON.md](./docs/GUIDA-PYTHON.md) — la sintassi Python del backend con esempi dal codice
-- [docs/GUIDA-REACT-TS.md](./docs/GUIDA-REACT-TS.md) — concetti React/TypeScript con esempi dal codice
+- [docs/guide/ARCHITETTURA.md](./docs/guide/ARCHITETTURA.md) — come si muovono i dati (foglio Google ↔ backend ↔ cache locale ↔ schermo)
+- [docs/guide/FRONTEND.md](./docs/guide/FRONTEND.md) — guida al frontend, file per file
+- [docs/guide/BACKEND.md](./docs/guide/BACKEND.md) — guida al backend, file per file
+- [docs/guide/GUIDA-PYTHON.md](./docs/guide/GUIDA-PYTHON.md) — la sintassi Python del backend con esempi dal codice
+- [docs/guide/GUIDA-REACT-TS.md](./docs/guide/GUIDA-REACT-TS.md) — concetti React/TypeScript con esempi dal codice
+- [docs/guide/CALCOLI-PATRIMONIO.md](./docs/guide/CALCOLI-PATRIMONIO.md) — come si calcolano liquidità e rendimenti
+- [PRODUCT.md](./PRODUCT.md) e [DESIGN.md](./DESIGN.md) — a chi serve Wally e il sistema grafico (li legge anche la skill Impeccable)
 
 ## Deploy
 
