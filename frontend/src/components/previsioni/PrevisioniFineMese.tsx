@@ -138,7 +138,7 @@ export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | 
                   return <Suggerimento titolo={`Giorno ${p.giorno}`} righe={righe} />;
                 }} />
                 {nomePrecedente && (
-                  <Line type="monotone" dataKey="precedente" stroke={COLORI.precedente} strokeWidth={2} dot={false} activeDot={false} isAnimationActive={false} />
+                  <Line type="monotone" dataKey="precedente" stroke={COLORI.precedente} strokeWidth={1.5} strokeOpacity={0.45} dot={false} activeDot={false} isAnimationActive={false} />
                 )}
                 <Area type="monotone" dataKey="fascia" stroke="none" fill={COLORI.fascia} fillOpacity={0.15} connectNulls={false} activeDot={false} />
                 <Area type="monotone" dataKey="speso" stroke={COLORI.spese} strokeWidth={2.5} fill="url(#prevSpeso)" fillOpacity={1} dot={false} activeDot={{ r: 5 }} />
