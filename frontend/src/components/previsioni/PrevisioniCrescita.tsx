@@ -7,7 +7,9 @@ import { ASSE, COLORI, GRIGLIA, Nota, Riquadro, Suggerimento, ValoreEsatto, euro
 const decimale = (v: number | null) => (v === null ? '—' : v.toLocaleString('it-IT', { maximumFractionDigits: 1 }));
 
 const VOCI = [
-  { chiave: 'risparmio', nome: 'Risparmio sui conti', colore: COLORI.risparmio },
+  // Nell'elenco dei 12 mesi è quanto è salita o scesa la liquidità; nel grafico
+  // cumulato è la liquidità stessa (parte dai soldi che c'erano già sui conti).
+  { chiave: 'risparmio', nome: 'Variazione della liquidità', nomeGrafico: 'Liquidità sui conti', colore: COLORI.risparmio },
   { chiave: 'versamenti', nome: 'Versamenti negli investimenti', colore: COLORI.versamenti },
   { chiave: 'fondoPensione', nome: 'Versamenti nel fondo pensione', colore: COLORI.fondoPensione },
   { chiave: 'mercato', nome: 'Rendimento di mercato', colore: COLORI.mercato },
@@ -16,7 +18,9 @@ const VOCI = [
 /**
  * C (prima parte). Da dove viene la crescita del patrimonio, mese per mese, e
  * come va il tasso di risparmio. Sono cifre vere del foglio, solo sommate:
- * qui non c'è nessuna stima.
+ * qui non c'è nessuna stima. La liquidità parte dai soldi già sui conti il
+ * primo mese, così la linea arriva alla liquidità del foglio ("Andamento
+ * Risparmio"), da confrontare con quella vera della scheda Patrimonio.
  */
 export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimonio }) {
   const { storico, oggi } = patrimonio;
@@ -24,6 +28,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
   const u = storico.ultimi12;
   const daTe = u.risparmio + u.versamenti + u.fondoPensione;
   const quotaTe = u.totale ? daTe / u.totale : null;
+  const liquiditaFoglio = storico.mesi.at(-1)?.cumulato.risparmio ?? null;
   const tassoOra = storico.mesi.filter(m => !m.inCorso && m.tassoRisparmio12 !== null).at(-1)?.tassoRisparmio12 ?? null;
   const tassoAnnoPrima = storico.mesi.filter(m => !m.inCorso && m.tassoRisparmio12 !== null).at(-13)?.tassoRisparmio12 ?? null;
 
@@ -34,6 +39,10 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
         <div className="space-y-5">
           <ValoreEsatto etichetta="Patrimonio di oggi" valore={oggi.totale}
             nota={`liquidità ${euroEsatto(oggi.liquidita)} · investimenti ${euroEsatto(oggi.investimenti)} · fondo pensione ${euroEsatto(oggi.fondoPensione)}`} />
+
+          <ValoreEsatto etichetta="Liquidità libera di oggi" valore={oggi.liquiditaLibera}
+            nota={`sui conti ${euroEsatto(oggi.liquidita)} − impegnato ${euroEsatto(oggi.impegnato)}`
+              + (liquiditaFoglio !== null ? ` · il foglio ne segna ${euroEsatto(liquiditaFoglio)}` : '')} />
 
           <div>
             <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft">Ultimi 12 mesi: +{euroEsatto(u.totale)}</div>
@@ -48,16 +57,21 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
             </div>
             <ul className="mt-2 space-y-1">
               {VOCI.map(v => (
-                <li key={v.chiave} className="flex justify-between text-xs">
-                  <span className="flex items-center gap-1.5 text-ink-soft"><span className="w-2 h-2 rounded-full" style={{ background: v.colore }} />{v.nome}</span>
-                  <span className={`font-semibold ${u[v.chiave] < 0 ? 'text-down' : 'text-ink'}`}>{euroEsatto(u[v.chiave])}</span>
+                <li key={v.chiave} className="text-xs">
+                  <div className="flex justify-between">
+                    <span className="flex items-center gap-1.5 text-ink-soft"><span className="w-2 h-2 rounded-full" style={{ background: v.colore }} />{v.nome}</span>
+                    <span className={`font-semibold ${u[v.chiave] < 0 ? 'text-down' : 'text-ink'}`}>{euroEsatto(u[v.chiave])}</span>
+                  </div>
+                  {v.chiave === 'risparmio' && (
+                    <div className="pl-3.5 text-2xs text-ink-soft">da {euroEsatto(u.liquiditaInizio)} a {euroEsatto(u.liquiditaFine)} sui conti</div>
+                  )}
                 </li>
               ))}
             </ul>
             {quotaTe !== null && (
               <p className="text-xs text-ink mt-2">
                 <strong>{percentuale(quotaTe)}</strong> della crescita è venuta da te, <strong>{percentuale(1 - quotaTe)}</strong> dal mercato.
-                {u.risparmio < 0 && ' Sui conti sei sceso: hai investito più di quanto ti avanzava.'}
+                {u.risparmio < 0 && ' La liquidità è scesa: spese e investimenti hanno superato le entrate.'}
               </p>
             )}
           </div>
@@ -72,7 +86,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
         <div className="xl:col-span-2 space-y-8">
           <div>
             {/* La legenda è l'elenco "Ultimi 12 mesi" qui a sinistra, con gli stessi colori */}
-            <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft mb-3">Crescita cumulata, per origine</div>
+            <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft mb-3">Patrimonio costruito, per origine</div>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={mesi} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
@@ -91,7 +105,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
                   <Tooltip content={({ active, payload }: any) => {
                     if (!active || !payload?.length) return null;
                     const p = payload[0].payload;
-                    return <Suggerimento titolo={meseLungo(p.mese)} righe={VOCI.map(v => ({ nome: v.nome, valore: euroEsatto(p[v.chiave]), colore: v.colore }))} />;
+                    return <Suggerimento titolo={meseLungo(p.mese)} righe={VOCI.map(v => ({ nome: 'nomeGrafico' in v ? v.nomeGrafico : v.nome, valore: euroEsatto(p[v.chiave]), colore: v.colore }))} />;
                   }} />
                   {VOCI.map(v => (
                     <Area key={v.chiave} type="monotone" dataKey={v.chiave} stackId="1" stroke={v.colore} strokeWidth={2}
@@ -137,6 +151,8 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
       </div>
 
       <Nota>
+        La liquidità nel grafico parte dai {euroEsatto(storico.liquiditaPartenza)} che c'erano sui conti prima del primo mese, poi si muove di entrate − spese − investiti di ogni mese.
+        La piccola differenza con la liquidità vera sono movimenti che non passano da Entrate e Uscite (interessi, arrotondamenti).
         Tasso di risparmio = (entrate - spese) / entrate, sommando gli ultimi 12 mesi chiusi: comprende sia quello che investi sia quello che resta sui conti.
         Il rendimento del fondo pensione non è nello storico (il foglio ha solo i versamenti).
       </Nota>

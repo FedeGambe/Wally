@@ -122,7 +122,13 @@ export interface Patrimonio {
   disponibile: true;
   storico: {
     mesi: MeseStorico[];
-    ultimi12: { risparmio: number; versamenti: number; mercato: number; fondoPensione: number; totale: number };
+    /** Soldi sui conti prima del primo mese del foglio: il cumulato "risparmio" parte da qui. */
+    liquiditaPartenza: number;
+    ultimi12: {
+      risparmio: number; versamenti: number; mercato: number; fondoPensione: number; totale: number;
+      /** Liquidità secondo il foglio all'inizio e alla fine dei 12 mesi ("Andamento Risparmio"). */
+      liquiditaInizio: number; liquiditaFine: number;
+    };
   };
   oggi: {
     totale: number; liquidita: number; investimenti: number; fondoPensione: number; impegnato: number;

@@ -172,6 +172,19 @@ def test_storico_divide_la_crescita():
     assert ultimo["cumulato"] == {"risparmio": 1500, "versamenti": 900, "mercato": 50, "fondoPensione": 100}
     assert ultimo["tassoRisparmio"] == 0.4
     assert s["ultimi12"]["totale"] == 2550
+    assert s["liquiditaPartenza"] == 0 and s["ultimi12"]["liquiditaFine"] == 1500
+
+
+def test_storico_parte_dalla_liquidita_del_foglio():
+    # Foglio con "Andamento Risparmio": 5.000 € già sui conti, poi 500 € al mese.
+    risparmio = righe_risparmio(3)
+    for i, r in enumerate(risparmio[:3]):
+        r["andamentoRisparmio"] = 5000 + 500 * (i + 1)
+    s = storico(risparmio, [], [], OGGI)
+    assert s["liquiditaPartenza"] == 5000
+    assert s["mesi"][-1]["cumulato"]["risparmio"] == 6500
+    assert s["ultimi12"]["risparmio"] == 1500
+    assert s["ultimi12"]["liquiditaInizio"] == 5000 and s["ultimi12"]["liquiditaFine"] == 6500
 
 
 def test_situazione_riconosce_il_fondo_pensione():

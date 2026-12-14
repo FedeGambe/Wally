@@ -1126,7 +1126,7 @@
      "mercato": 150.0,
      "fondoPensione": 0.0,
      "cumulato": {
-      "risparmio": 870.0,
+      "risparmio": 1450.0,
       "versamenti": 250.0,
       "mercato": 150.0,
       "fondoPensione": 0.0
@@ -1142,7 +1142,7 @@
      "mercato": -90.0,
      "fondoPensione": 0.0,
      "cumulato": {
-      "risparmio": 1710.0,
+      "risparmio": 2290.0,
       "versamenti": 500.0,
       "mercato": 60.0,
       "fondoPensione": 0.0
@@ -1158,7 +1158,7 @@
      "mercato": 200.0,
      "fondoPensione": 0.0,
      "cumulato": {
-      "risparmio": 2550.0,
+      "risparmio": 3130.0,
       "versamenti": 760.0,
       "mercato": 260.0,
       "fondoPensione": 0.0
@@ -1174,7 +1174,7 @@
      "mercato": 120.0,
      "fondoPensione": 0.0,
      "cumulato": {
-      "risparmio": 3430.0,
+      "risparmio": 4010.0,
       "versamenti": 1030.0,
       "mercato": 380.0,
       "fondoPensione": 0.0
@@ -1190,7 +1190,7 @@
      "mercato": 180.0,
      "fondoPensione": 0.0,
      "cumulato": {
-      "risparmio": 4230.0,
+      "risparmio": 4810.0,
       "versamenti": 1310.0,
       "mercato": 560.0,
       "fondoPensione": 0.0
@@ -1206,7 +1206,7 @@
      "mercato": 260.0,
      "fondoPensione": 0.0,
      "cumulato": {
-      "risparmio": 5150.0,
+      "risparmio": 5730.0,
       "versamenti": 1610.0,
       "mercato": 820.0,
       "fondoPensione": 0.0
@@ -1222,7 +1222,7 @@
      "mercato": -60.0,
      "fondoPensione": 195.0,
      "cumulato": {
-      "risparmio": 6000.0,
+      "risparmio": 6580.0,
       "versamenti": 1910.0,
       "mercato": 760.0,
       "fondoPensione": 195.0
@@ -1238,7 +1238,7 @@
      "mercato": 140.0,
      "fondoPensione": 195.0,
      "cumulato": {
-      "risparmio": 6800.0,
+      "risparmio": 7380.0,
       "versamenti": 2190.0,
       "mercato": 900.0,
       "fondoPensione": 390.0
@@ -1254,7 +1254,7 @@
      "mercato": 230.0,
      "fondoPensione": 195.0,
      "cumulato": {
-      "risparmio": 7720.0,
+      "risparmio": 8300.0,
       "versamenti": 2540.0,
       "mercato": 1130.0,
       "fondoPensione": 585.0
@@ -1270,7 +1270,7 @@
      "mercato": 270.0,
      "fondoPensione": 201.0,
      "cumulato": {
-      "risparmio": 8610.0,
+      "risparmio": 9190.0,
       "versamenti": 2870.0,
       "mercato": 1400.0,
       "fondoPensione": 786.0
@@ -1286,7 +1286,7 @@
      "mercato": -80.0,
      "fondoPensione": 201.0,
      "cumulato": {
-      "risparmio": 9460.0,
+      "risparmio": 10040.0,
       "versamenti": 3220.0,
       "mercato": 1320.0,
       "fondoPensione": 987.0
@@ -1302,7 +1302,7 @@
      "mercato": 300.0,
      "fondoPensione": 202.0,
      "cumulato": {
-      "risparmio": 10380.0,
+      "risparmio": 10960.0,
       "versamenti": 3540.0,
       "mercato": 1620.0,
       "fondoPensione": 1189.0
@@ -1311,12 +1311,15 @@
      "tassoRisparmio12": 0.5751
     }
    ],
+   "liquiditaPartenza": 580.0,
    "ultimi12": {
     "risparmio": 9460.0,
     "versamenti": 3220.0,
     "mercato": 1320.0,
     "fondoPensione": 987.0,
-    "totale": 14987.0
+    "totale": 14987.0,
+    "liquiditaInizio": 580.0,
+    "liquiditaFine": 10040.0
    }
   },
   "oggi": {

@@ -129,15 +129,25 @@ def storico(risparmio: list[dict], rendimenti: list[dict], fondo_pensione: list[
     Restituisce:
       mesi       per ogni mese: risparmio rimasto sui conti, versamenti negli
                  investimenti, rendimento di mercato, fondo pensione, i loro
-                 totali accumulati e il tasso di risparmio (del mese e sui 12 mesi)
-      ultimi12   le stesse quattro voci sommate sugli ultimi 12 mesi chiusi
+                 totali accumulati e il tasso di risparmio (del mese e sui 12 mesi).
+                 Il "risparmio" accumulato parte dai soldi che c'erano già sui
+                 conti il primo mese, così è la liquidità di quel mese secondo
+                 il foglio (come la colonna "Andamento Risparmio").
+      liquiditaPartenza  i soldi sui conti prima del primo mese del foglio
+      ultimi12   le stesse quattro voci sommate sugli ultimi 12 mesi chiusi, più
+                 la liquidità all'inizio e alla fine di quei 12 mesi
+    Esempio: partenza 5.000 €, poi tre mesi con 500 € rimasti sui conti →
+      il "risparmio" accumulato dell'ultimo mese è 6.500 €.
     """
     righe = serie_risparmio(risparmio, oggi)
     rend = serie_rendimenti(rendimenti, oggi)
     fondo = serie_fondo_pensione(fondo_pensione, oggi)
     corrente = indice_mese(oggi.year, oggi.month)
 
-    mesi, cumulato = [], {"risparmio": 0.0, "versamenti": 0.0, "mercato": 0.0, "fondoPensione": 0.0}
+    # Soldi già sui conti prima del primo mese: liquidità del primo mese meno
+    # quello che è rimasto in quel mese (se il foglio ha la colonna).
+    partenza = righe[0]["liquidita"] - righe[0]["risparmio"] if righe and righe[0]["liquidita"] else 0.0
+    mesi, cumulato = [], {"risparmio": partenza, "versamenti": 0.0, "mercato": 0.0, "fondoPensione": 0.0}
     for r in righe:
         m = r["mese"]
         voce = {"risparmio": r["risparmio"], "versamenti": r["investito"],
@@ -161,7 +171,10 @@ def storico(risparmio: list[dict], rendimenti: list[dict], fondo_pensione: list[
     ultimi = [v for v in mesi if not v["inCorso"]][-12:]
     somma = {k: sum(v[k] for v in ultimi) for k in ("risparmio", "versamenti", "mercato", "fondoPensione")}
     crescita = sum(somma.values())
-    return {"mesi": mesi, "ultimi12": {**{k: round(v, 2) for k, v in somma.items()}, "totale": round(crescita, 2)}}
+    fine = ultimi[-1]["cumulato"]["risparmio"] if ultimi else partenza
+    return {"mesi": mesi, "liquiditaPartenza": round(partenza, 2),
+            "ultimi12": {**{k: round(v, 2) for k, v in somma.items()}, "totale": round(crescita, 2),
+                         "liquiditaInizio": round(fine - somma["risparmio"], 2), "liquiditaFine": round(fine, 2)}}
 
 
 # --- 2. Oggi ---------------------------------------------------------------------
