@@ -48,7 +48,7 @@ export default function ConsumiPercorrenzaPrezzo({
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-slate-100, #f1f5f9)" className="dark:opacity-10" />
-                  <XAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} {...monthAxisProps(chartData, isMobile)} />
+                  <XAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} {...monthAxisProps(chartData, isMobile)} />
                   <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} width={isMobile ? 40 : 60} tickFormatter={formatAxisKm} domain={[(dataMin: number) => Math.max(0, dataMin * 0.9), 'auto']} />
                   <Tooltip
                     contentStyle={TOOLTIP_BOX}
@@ -97,7 +97,7 @@ export default function ConsumiPercorrenzaPrezzo({
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-slate-100, #f1f5f9)" className="dark:opacity-10" />
-                  <XAxis stroke="#94a3b8" fontSize={10} tickLine={false} axisLine={false} {...monthAxisProps(chartData, isMobile)} />
+                  <XAxis stroke="#94a3b8" fontSize={10} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} {...monthAxisProps(chartData, isMobile)} />
                   <YAxis stroke="#94a3b8" fontSize={10} tickLine={false} axisLine={false} width={isMobile ? 44 : 60} tickFormatter={formatAxisPrezzo} domain={[(dataMin: number) => Math.max(0, dataMin * 0.9), 'auto']} />
                   <Tooltip
                     contentStyle={TOOLTIP_BOX}

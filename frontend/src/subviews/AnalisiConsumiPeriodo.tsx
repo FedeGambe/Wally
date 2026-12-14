@@ -126,7 +126,7 @@ export default function AnalisiConsumiPeriodo() {
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={d.andamento} margin={{ top: 10, right: 0, left: isMobile ? 0 : 10, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-slate-100, #f1f5f9)" className="dark:opacity-10" />
-                <XAxis dataKey="etichetta" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} minTickGap={isMobile ? 8 : 4} />
+                <XAxis dataKey="etichetta" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} minTickGap={isMobile ? 8 : 4} />
                 <YAxis
                   yAxisId="spesa" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} width={isMobile ? 44 : 64}
                   tickFormatter={v => isMobile ? formatAxisCompact(v, maxAsse) : `${Number(v).toLocaleString('it-IT')}\u00A0€`}

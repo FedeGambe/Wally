@@ -67,7 +67,7 @@ export default function ConsumiEfficienzaMarcia({
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-slate-100, #f1f5f9)" className="dark:opacity-10" />
-                  <XAxis stroke={GRIGIO} fontSize={10} tickLine={false} axisLine={false} {...monthAxisProps(chartData, isMobile)} />
+                  <XAxis stroke={GRIGIO} fontSize={10} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} {...monthAxisProps(chartData, isMobile)} />
                   <YAxis stroke={GRIGIO} fontSize={10} tickLine={false} axisLine={false} width={isMobile ? 40 : 60} tickFormatter={formatAxisNumber} domain={[(dataMin: number) => Math.max(0, dataMin - 0.75), (dataMax: number) => dataMax + 0.75]} />
                   <Tooltip content={<KmLtTooltip />} />
                   <ReferenceLine y={medianaKmAlLitro} stroke={GRIGIO} strokeDasharray="2 4" label={etichettaMediana(`mediana ${fmtNum(medianaKmAlLitro, 1)}`)} />
@@ -99,7 +99,7 @@ export default function ConsumiEfficienzaMarcia({
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-slate-100, #f1f5f9)" className="dark:opacity-10" />
-                  <XAxis stroke={GRIGIO} fontSize={10} tickLine={false} axisLine={false} {...monthAxisProps(chartData, isMobile)} />
+                  <XAxis stroke={GRIGIO} fontSize={10} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} {...monthAxisProps(chartData, isMobile)} />
                   <YAxis stroke={GRIGIO} fontSize={10} tickLine={false} axisLine={false} width={isMobile ? 44 : 60} tickFormatter={formatAxisEuro} domain={[(dataMin: number) => Math.max(0, dataMin * 0.9), 'auto']} />
                   <Tooltip
                     contentStyle={TOOLTIP_BOX}

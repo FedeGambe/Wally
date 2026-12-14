@@ -207,7 +207,7 @@ export default function ContiResoconto({ tradeMensile }: { tradeMensile: any[] }
                 {vista === 'mensile' ? (
                   <BarChart data={serie} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                     <CartesianGrid {...GRIGLIA} />
-                    <XAxis dataKey="k" tickFormatter={etichettaMese} {...ASSE} minTickGap={16} />
+                    <XAxis dataKey="k" tickFormatter={etichettaMese} {...ASSE} axisLine={{ stroke: '#cbd5e1' }} minTickGap={16} />
                     <YAxis tickFormatter={euroAsse} {...ASSE} width={56} />
                     <Tooltip cursor={{ fill: 'rgba(148,163,184,0.12)' }} content={({ active, payload }: any) => {
                       if (!active || !payload?.length) return null;
@@ -224,7 +224,7 @@ export default function ContiResoconto({ tradeMensile }: { tradeMensile: any[] }
                 ) : (
                   <AreaChart data={serie} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                     <CartesianGrid {...GRIGLIA} />
-                    <XAxis dataKey="k" tickFormatter={etichettaMese} {...ASSE} minTickGap={16} />
+                    <XAxis dataKey="k" tickFormatter={etichettaMese} {...ASSE} axisLine={{ stroke: '#cbd5e1' }} minTickGap={16} />
                     <YAxis tickFormatter={euroAsse} {...ASSE} width={56} />
                     <Tooltip content={({ active, payload }: any) => {
                       if (!active || !payload?.length) return null;

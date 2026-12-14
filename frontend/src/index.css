@@ -341,6 +341,11 @@ body {
   outline: none;
 }
 
+/* Linea continua dell'asse x di tutti i grafici (axisLine #cbd5e1): nel tema scuro più tenue. */
+.dark .recharts-xAxis .recharts-cartesian-axis-line {
+  stroke: rgba(255, 255, 255, 0.18);
+}
+
 /* Beautiful color accents text popups */
 .glass-theme .text-orange-600 { color: #fb923c !important; }
 .glass-theme .text-amber-500 { color: #fbbf24 !important; }

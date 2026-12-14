@@ -86,7 +86,7 @@ export default function PrevisioniProssimiMesi({ flussi }: { flussi: Flussi | ND
                   </linearGradient>
                 </defs>
                 <CartesianGrid {...GRIGLIA} />
-                <XAxis dataKey="mese" tickFormatter={meseAsse} {...ASSE} interval="preserveStartEnd" minTickGap={18} />
+                <XAxis dataKey="mese" tickFormatter={meseAsse} {...ASSE} axisLine={{ stroke: '#cbd5e1' }} interval="preserveStartEnd" minTickGap={18} />
                 <YAxis {...ASSE} width={60} tickFormatter={euroAsse} />
                 {serie === 'avanzo' && <ReferenceLine y={0} stroke={COLORI.neutro} strokeOpacity={0.6} />}
                 <Tooltip content={({ active, payload }: any) => {

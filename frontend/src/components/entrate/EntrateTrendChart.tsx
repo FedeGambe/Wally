@@ -85,7 +85,7 @@ export default function EntrateTrendChart({ chartData, isMobile, localSelectedMo
                 stroke="#94a3b8"
                 fontSize={11}
                 tickLine={false}
-                axisLine={false}
+                axisLine={{ stroke: '#cbd5e1' }}
                 interval={isMobile ? 2 : 0}
                 tickFormatter={(val) => {
                   const parts = String(val).split(' ');

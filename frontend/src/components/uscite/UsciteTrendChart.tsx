@@ -139,7 +139,7 @@ export default function UsciteTrendChart({
               stroke="#94a3b8"
               fontSize={11}
               tickLine={false}
-              axisLine={false}
+              axisLine={{ stroke: '#cbd5e1' }}
               interval={isMobile ? 2 : 0}
               tickFormatter={(val) => {
                 const match = rolling12MonthsData.find(d => d.mese === val);

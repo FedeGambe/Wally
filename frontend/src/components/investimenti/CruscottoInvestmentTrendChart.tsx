@@ -135,7 +135,7 @@ export default function CruscottoInvestmentTrendChart({
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-              <XAxis dataKey="mese" stroke="#94a3b8" fontSize={9} tickLine={false} axisLine={false} />
+              <XAxis dataKey="mese" stroke="#94a3b8" fontSize={9} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} />
               <YAxis
                 stroke="#94a3b8"
                 fontSize={9}

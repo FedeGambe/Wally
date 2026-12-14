@@ -111,7 +111,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
                     ))}
                   </defs>
                   <CartesianGrid {...GRIGLIA} />
-                  <XAxis dataKey="mese" tickFormatter={meseAsse} {...ASSE} minTickGap={24} />
+                  <XAxis dataKey="mese" tickFormatter={meseAsse} {...ASSE} axisLine={{ stroke: '#cbd5e1' }} minTickGap={24} />
                   <YAxis {...ASSE} width={60} tickFormatter={euroAsse} />
                   <Tooltip content={({ active, payload }: any) => {
                     if (!active || !payload?.length) return null;
@@ -145,7 +145,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
                     </linearGradient>
                   </defs>
                   <CartesianGrid {...GRIGLIA} />
-                  <XAxis dataKey="mese" tickFormatter={meseAsse} {...ASSE} minTickGap={24} />
+                  <XAxis dataKey="mese" tickFormatter={meseAsse} {...ASSE} axisLine={{ stroke: '#cbd5e1' }} minTickGap={24} />
                   <YAxis {...ASSE} width={60} tickFormatter={v => percentuale(v)} />
                   <Tooltip content={({ active, payload }: any) => {
                     if (!active || !payload?.length) return null;

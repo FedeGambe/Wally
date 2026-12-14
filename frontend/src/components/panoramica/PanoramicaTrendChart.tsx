@@ -139,7 +139,7 @@ export default function PanoramicaTrendChart({
               stroke="#94a3b8"
               fontSize={11}
               tickLine={false}
-              axisLine={false}
+              axisLine={{ stroke: '#cbd5e1' }}
               tickFormatter={(val) => {
                 const parts = String(val).split(' ');
                 if (parts.length === 2) {

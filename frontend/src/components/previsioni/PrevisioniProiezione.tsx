@@ -70,7 +70,7 @@ export default function PrevisioniProiezione({ patrimonio, ipotesi, setIpotesi, 
               <ComposedChart data={punti} margin={{ top: 10, right: 10, left: 0, bottom: 0 }} className="cursor-pointer"
                 onClick={(e: any) => { if (e?.activeLabel && e.activeLabel !== 'oggi') setMeseScelto(String(e.activeLabel)); }}>
                 <CartesianGrid {...GRIGLIA} />
-                <XAxis dataKey="mese" tickFormatter={m => (m === 'oggi' ? 'Oggi' : m.slice(0, 4))} {...ASSE} minTickGap={28} />
+                <XAxis dataKey="mese" tickFormatter={m => (m === 'oggi' ? 'Oggi' : m.slice(0, 4))} {...ASSE} axisLine={{ stroke: '#cbd5e1' }} minTickGap={28} />
                 <YAxis {...ASSE} width={60} tickFormatter={euroAsse} />
                 {ipotesi.obiettivo && <ReferenceLine y={ipotesi.obiettivo} stroke={COLORI.fondoPensione} strokeDasharray="4 4"
                   label={{ value: `obiettivo ${euroStima(ipotesi.obiettivo)}`, position: 'insideTopLeft', fontSize: 11, fill: COLORI.fondoPensione }} />}

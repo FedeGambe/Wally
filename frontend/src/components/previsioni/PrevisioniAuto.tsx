@@ -116,7 +116,7 @@ export default function PrevisioniAuto({ auto }: { auto: Auto | ND | undefined }
                   </linearGradient>
                 </defs>
                 <CartesianGrid {...GRIGLIA} />
-                <XAxis dataKey="mese" tickFormatter={meseAsse} {...ASSE} interval="preserveStartEnd" minTickGap={18} />
+                <XAxis dataKey="mese" tickFormatter={meseAsse} {...ASSE} axisLine={{ stroke: '#cbd5e1' }} interval="preserveStartEnd" minTickGap={18} />
                 <YAxis {...ASSE} width={60} tickFormatter={serie === 'km'
                   ? (v: number) => `${Math.round(v).toLocaleString('it-IT')} km` : euroAsse} />
                 <Tooltip content={({ active, payload }: any) => {

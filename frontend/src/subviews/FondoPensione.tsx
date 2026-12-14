@@ -455,7 +455,7 @@ export default function FondoPensione({
                   stroke="#94a3b8"
                   fontSize={11}
                   tickLine={false}
-                  axisLine={false}
+                  axisLine={{ stroke: '#cbd5e1' }}
                 />
                 <YAxis
                   stroke="#94a3b8"

@@ -222,7 +222,7 @@ export default function PatrimonioTrendChart({
                   stroke="#94a3b8"
                   fontSize={10}
                   tickLine={false}
-                  axisLine={false}
+                  axisLine={{ stroke: '#cbd5e1' }}
                   interval={0}
                   tick={{ fontSize: 10, fill: "#94a3b8" }}
                   tickFormatter={(value) => {
