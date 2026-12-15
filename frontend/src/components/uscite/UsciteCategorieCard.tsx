@@ -4,9 +4,10 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import BarreCategorie from '../BarreCategorie';
 import { formatEuro, formatPercent } from '../../utils/format';
 import { shadeHex } from '../../utils/colori';
+import { iconPerMacroCategoria } from '../../data/mockData';
 
 interface Props {
-  transazioni: { macroCategoria?: string; categoria?: string; importo: number }[];
+  transazioni: { macroCategoria?: string; categoria?: string; importo: number; icon?: string }[];
   colors: string[];
   selectedMacro: string;
   onSelectMacro: (nome: string) => void;
@@ -41,8 +42,10 @@ export default function UsciteCategorieCard({ transazioni, colors, selectedMacro
   const [livello, setLivello] = useState<Livello>('macro');
   const { macro, micro, totale } = useMemo(() => {
     const perMacro = new Map<string, Map<string, number>>();
+    const emoji = new Map<string, string>();
     transazioni.forEach(t => {
       const m = t.macroCategoria || 'Altro';
+      if (!emoji.has(m)) emoji.set(m, t.icon || iconPerMacroCategoria(m));
       const c = t.categoria || 'Altro';
       const mappa = perMacro.get(m) ?? new Map<string, number>();
       mappa.set(c, (mappa.get(c) ?? 0) + (Number(t.importo) || 0));
@@ -52,10 +55,10 @@ export default function UsciteCategorieCard({ transazioni, colors, selectedMacro
       .map(([nome, mappa]) => ({ nome, micro: [...mappa.entries()].sort((a, b) => b[1] - a[1]), value: [...mappa.values()].reduce((s, v) => s + v, 0) }))
       .filter(r => r.value > 0)
       .sort((a, b) => b.value - a.value)
-      .map((r, i) => ({ ...r, color: colors[i % colors.length] }));
+      .map((r, i) => ({ ...r, color: colors[i % colors.length], emoji: emoji.get(r.nome) ?? '💸' }));
     return {
-      macro: righe.map(r => ({ name: r.nome, value: r.value, color: r.color })),
-      micro: righe.flatMap(r => r.micro.map(([nome, value], i) => ({ name: nome, macro: r.nome, value, color: shadeHex(r.color, i / Math.max(r.micro.length, 1) * 0.7) }))),
+      macro: righe.map(r => ({ name: r.nome, value: r.value, color: r.color, emoji: r.emoji })),
+      micro: righe.flatMap(r => r.micro.map(([nome, value], i) => ({ name: nome, macro: r.nome, emoji: r.emoji, value, color: shadeHex(r.color, i / Math.max(r.micro.length, 1) * 0.7) }))),
       totale: righe.reduce((s, r) => s + r.value, 0),
     };
   }, [transazioni, colors]);
@@ -69,8 +72,8 @@ export default function UsciteCategorieCard({ transazioni, colors, selectedMacro
     selectedMicro !== 'Tutte' ? (selectedMicro === nome ? 1 : 0.35) : attenuaMacro(macro);
   // Anello interno e lista = il livello scelto; anello esterno = l'altro.
   const interno = dentroMacro
-    ? macro.map(m => ({ key: m.name, name: m.name, value: m.value, color: m.color, opacity: attenuaMacro(m.name), toggle: () => toggleMacro(m.name), scelta: selectedMacro === m.name }))
-    : micro.map(m => ({ key: `${m.macro}/${m.name}`, name: m.name, value: m.value, color: m.color, opacity: attenuaMicro(m.name, m.macro), toggle: () => toggleMicro(m.name), scelta: selectedMicro === m.name }));
+    ? macro.map(m => ({ key: m.name, name: m.name, emoji: m.emoji, value: m.value, color: m.color, opacity: attenuaMacro(m.name), toggle: () => toggleMacro(m.name), scelta: selectedMacro === m.name }))
+    : micro.map(m => ({ key: `${m.macro}/${m.name}`, name: m.name, emoji: m.emoji, value: m.value, color: m.color, opacity: attenuaMicro(m.name, m.macro), toggle: () => toggleMicro(m.name), scelta: selectedMicro === m.name }));
   const esterno = dentroMacro
     ? micro.map(m => ({ name: `${m.name} · ${m.macro}`, value: m.value, color: m.color, opacity: attenuaMicro(m.name, m.macro) }))
     : macro.map(m => ({ name: m.name, value: m.value, color: m.color, opacity: attenuaMacro(m.name) }));
@@ -124,8 +127,8 @@ export default function UsciteCategorieCard({ transazioni, colors, selectedMacro
             {interno.map(m => (
               <li key={m.key}>
                 <button type="button" onClick={m.toggle} aria-pressed={m.scelta}
-                  className={`w-full flex items-center gap-2 text-xs p-1 rounded-lg cursor-pointer ${m.scelta ? 'bg-orange-500/10' : 'hover:bg-canvas dark:hover:bg-white/5'}`}>
-                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: m.color }} />
+                  className={`w-full flex items-center gap-2 text-xs p-1 rounded-lg cursor-pointer ${m.scelta ? 'bg-orange-500/10' : 'hover:bg-canvas dark:hover:bg-[rgb(255_255_255/0.05)]'}`}>
+                  <span className="w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-xs leading-none" style={{ backgroundColor: m.color }} aria-hidden>{m.emoji}</span>
                   <span className="font-semibold text-ink-soft truncate flex-1 text-left">{m.name}</span>
                   <span className="text-ink-soft">{formatPercent((m.value / totale) * 100)}</span>
                   <span className="font-bold text-ink">{formatEuro(m.value)}</span>
