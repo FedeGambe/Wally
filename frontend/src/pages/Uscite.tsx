@@ -13,9 +13,9 @@
 // Sotto-sezioni della pagina:
 //  1. UsciteKpiCards: tre card KPI (Spese Totali, Primarie, Secondarie), scelgono
 //     anche cosa mostra il grafico del mese
-//  1b. Grafico del mese (UsciteChiusuraMese se in corso, UsciteAndamentoMese se
+//  1b. SpeseFuoriNormaCard: categorie del mese molto sopra il solito
+//  1c. Grafico del mese (UsciteChiusuraMese se in corso, UsciteAndamentoMese se
 //     passato) e UsciteCategorieCard (torta doppia, macro o micro all'interno): come sta andando il mese
-//  1c. SpeseFuoriNormaCard: categorie del mese molto sopra il solito
 //  2. UsciteTrendChart: grafico ad area con lo storico spese ultimi 12 mesi
 //  3. UsciteTransazioniTable: archivio del mese, dal più recente, con
 //     ordinamento per colonna e un filtro per ogni colonna
@@ -130,6 +130,19 @@ export default function Uscite({
         dynamicThresholds={dynamicThresholds}
       />
 
+      <SpeseFuoriNormaCard
+        spese={fuoriNorma}
+        periodo={`${localSelectedMonth.toLowerCase()} ${selectedRecord.anno}`}
+        categoriaScelta={selectedMicroCat}
+        onScegli={(s) => {
+          // Ritoccare la categoria già scelta toglie il filtro, come nelle torte.
+          const gia = selectedMicroCat === s.categoria && selectedMacroCat === s.macroCategoria;
+          setActiveChartFilter('all');
+          setSelectedMacroCat(gia ? 'Tutte' : s.macroCategoria);
+          setSelectedMicroCat(gia ? 'Tutte' : s.categoria);
+        }}
+      />
+
       {/* Come sta andando il mese: grafico guidato dalle card sopra + torta per categoria */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2 min-w-0">
@@ -155,19 +168,6 @@ export default function Uscite({
           onSelectMicro={setSelectedMicroCat}
         />
       </div>
-
-      <SpeseFuoriNormaCard
-        spese={fuoriNorma}
-        periodo={`${localSelectedMonth.toLowerCase()} ${selectedRecord.anno}`}
-        categoriaScelta={selectedMicroCat}
-        onScegli={(s) => {
-          // Ritoccare la categoria già scelta toglie il filtro, come nelle torte.
-          const gia = selectedMicroCat === s.categoria && selectedMacroCat === s.macroCategoria;
-          setActiveChartFilter('all');
-          setSelectedMacroCat(gia ? 'Tutte' : s.macroCategoria);
-          setSelectedMicroCat(gia ? 'Tutte' : s.categoria);
-        }}
-      />
 
       {/* Monthly expense distribution stacked lines */}
       <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
