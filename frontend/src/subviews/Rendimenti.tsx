@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { TrendingUp, BarChart3, Euro, Percent, Wallet, Award, ChevronUp, Database, ChevronDown, Calendar } from 'lucide-react';
-import { Area, Line, Bar, CartesianGrid, XAxis, YAxis, Tooltip, Cell,  } from 'recharts';
+import { Area, Line, Bar, CartesianGrid, XAxis, YAxis, Tooltip, Cell, ReferenceLine } from 'recharts';
 import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../components/grafici/struttura';
 import EuroAmount from '../components/EuroAmount';
 import DropdownMenu from '../components/DropdownMenu';
@@ -92,6 +92,11 @@ export default function Rendimenti({
     () => crescitaData.reduce((m: number, r: any) => Math.max(m, Math.abs(Number(r[crescitaKey]) || 0)), 0),
     [crescitaData, crescitaKey]
   );
+  // Media dei 12 mesi mostrati dalla finestra "Ultimi 12 Mesi" (stessa del filtro globale), indipendente dal toggle Storico.
+  const media12Mesi = useMemo(() => {
+    const v = last12MonthsRendimenti.map((r: any) => Number(r[mensileKey]) || 0);
+    return v.length ? v.reduce((a: number, b: number) => a + b, 0) / v.length : 0;
+  }, [last12MonthsRendimenti, mensileKey]);
   const mensileMaxAbs = useMemo(
     () => mensileData.reduce((m: number, r: any) => Math.max(m, Math.abs(Number(r[mensileKey]) || 0)), 0),
     [mensileData, mensileKey]
@@ -552,6 +557,7 @@ export default function Rendimenti({
                 itemStyle={{ color: '#fff' }}
                 labelStyle={{ color: '#94a3b8', fontWeight: 'bold' }}
               />
+              <ReferenceLine y={media12Mesi} stroke="#6366f1" strokeDasharray="5 4" strokeWidth={2} />
               <Bar dataKey={mensileKey} radius={[4, 4, 0, 0]}>
                 {mensileData.map((entry: any, index: number) => (
                   <Cell key={`cell-${index}`} fill={Number(entry[mensileKey]) >= 0 ? '#10b981' : '#f43f5e'} />
@@ -567,6 +573,10 @@ export default function Rendimenti({
               <div className="text-right">
                 <span className="block text-3xs uppercase text-ink-soft font-bold">Fine Range</span>
                 <span className="font-bold font-mono text-sky-600 dark:text-sky-400">{mensileData[mensileData.length - 1]?.mese || 'N/D'}</span>
+              </div>
+              <div className="text-center">
+                <span className="block text-3xs uppercase text-ink-soft font-bold">Media ultimi 12 mesi</span>
+                <span className="font-bold font-mono text-indigo-500">{tooltipFormatter(media12Mesi)}</span>
               </div>
             </div>
           </div>
