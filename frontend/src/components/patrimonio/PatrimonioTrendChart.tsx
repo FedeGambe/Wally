@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { TrendingUp } from 'lucide-react';
 import { Area, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceArea } from 'recharts';
-import { toMeseCompatto } from '../../utils/date';
+import { toMeseCompatto, getMonthIndex } from '../../utils/date';
 import { ASSE_X, ASSE_Y, GRIGLIA , Grafico } from '../grafici/struttura';
 import { formatEuro } from '../../utils/format';
 import type { RisparmioMese } from '../../data/mockData';
@@ -65,6 +65,15 @@ export default function PatrimonioTrendChart({
     const [start, end] = i1 <= i2 ? [i1, i2] : [i2, i1];
     return cumulativeRisparmioData.slice(start, end + 1);
   }, [cumulativeRisparmioData, zoomDomain]);
+
+  // Etichette dell'asse X ogni 6 mesi (Gen e Lug). Con uno zoom stretto (12 mesi o meno) una per mese,
+  // altrimenti ne resterebbero una o due.
+  const ticksAsse = useMemo(() => {
+    const passo = chartData.length <= 12 ? 1 : 6;
+    return chartData
+      .filter(d => getMonthIndex(`${d.mese} ${d.anno}`) % passo === 0)
+      .map(d => d.uniqueKey);
+  }, [chartData]);
 
   // Sequenza drag-to-zoom: mouseDown segna il punto di partenza, mouseMove
   // aggiorna il punto di arrivo mentre si trascina (mostrando l'area
@@ -208,8 +217,8 @@ export default function PatrimonioTrendChart({
             <CartesianGrid {...GRIGLIA} />
             <XAxis {...ASSE_X}
               dataKey="uniqueKey"
-              interval="preserveStartEnd"
-              minTickGap={16}
+              ticks={ticksAsse}
+              interval={0}
               tick={{ fontSize: 10, fill: "#94a3b8" }}
               tickFormatter={(value) => {
                 const item = chartData.find(d => d.uniqueKey === value);
