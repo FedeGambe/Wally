@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { TrendingUp, BarChart3, Euro, Percent, Wallet, Award, ChevronUp, Database, ChevronDown, Calendar } from 'lucide-react';
-import { Area, Line, Bar, CartesianGrid, XAxis, YAxis, Tooltip, Cell, ReferenceLine } from 'recharts';
+import { Area, Line, Bar, CartesianGrid, XAxis, YAxis, Tooltip, Cell } from 'recharts';
 import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../components/grafici/struttura';
 import EuroAmount from '../components/EuroAmount';
 import DropdownMenu from '../components/DropdownMenu';
@@ -71,13 +71,31 @@ export default function Rendimenti({
     return activeRendimenti.slice(Math.max(0, idx - 11), idx + 1);
   }, [activeRendimenti, globalInspectorRecord]);
 
+  // Media mobile a 12 mesi (mese corrente + 11 precedenti) calcolata sullo storico intero, cosi' anche
+  // il primo mese della finestra "Ultimi 12 Mesi" ha una media piena. Prima di 12 mesi di dati: null (nessun punto).
+  const mediaMobileKey = valueMode === 'euro' ? 'mediaMobileEuro' : 'mediaMobilePerc';
+  const mensileSource = useMemo(() => {
+    const k = valueMode === 'euro' ? 'rendimentoMensileEuro' : 'rendimentoMensilePerc';
+    const mm = activeRendimenti.map((r: any, i: number) => {
+      if (i < 11) return { ...r, [mediaMobileKey]: null };
+      let sum = 0;
+      for (let j = i - 11; j <= i; j++) sum += Number(activeRendimenti[j][k]) || 0;
+      return { ...r, [mediaMobileKey]: sum / 12 };
+    });
+    return mm;
+  }, [activeRendimenti, valueMode, mediaMobileKey]);
+
   const crescitaData = useMemo(
     () => (crescitaRange === 'storico' ? activeRendimenti : last12MonthsRendimenti),
     [crescitaRange, activeRendimenti, last12MonthsRendimenti]
   );
   const mensileData = useMemo(
-    () => (mensileRange === 'storico' ? activeRendimenti : last12MonthsRendimenti),
-    [mensileRange, activeRendimenti, last12MonthsRendimenti]
+    () => {
+      if (mensileRange === 'storico') return mensileSource;
+      const meseSet = new Set(last12MonthsRendimenti.map((r: any) => r.mese));
+      return mensileSource.filter((r: any) => meseSet.has(r.mese));
+    },
+    [mensileRange, mensileSource, last12MonthsRendimenti]
   );
 
   // Il toggle Euro/Percentuale sceglie quale campo del record diventa la serie principale
@@ -92,11 +110,6 @@ export default function Rendimenti({
     () => crescitaData.reduce((m: number, r: any) => Math.max(m, Math.abs(Number(r[crescitaKey]) || 0)), 0),
     [crescitaData, crescitaKey]
   );
-  // Media dei 12 mesi mostrati dalla finestra "Ultimi 12 Mesi" (stessa del filtro globale), indipendente dal toggle Storico.
-  const media12Mesi = useMemo(() => {
-    const v = last12MonthsRendimenti.map((r: any) => Number(r[mensileKey]) || 0);
-    return v.length ? v.reduce((a: number, b: number) => a + b, 0) / v.length : 0;
-  }, [last12MonthsRendimenti, mensileKey]);
   const mensileMaxAbs = useMemo(
     () => mensileData.reduce((m: number, r: any) => Math.max(m, Math.abs(Number(r[mensileKey]) || 0)), 0),
     [mensileData, mensileKey]
@@ -552,12 +565,12 @@ export default function Rendimenti({
               <XAxis {...ASSE_X} dataKey="mese" />
               <YAxis {...ASSE_Y} width={isMobile ? 42 : 60} tickFormatter={mensileAxisFormatter} />
               <Tooltip
-                formatter={(value: any) => [tooltipFormatter(value), 'Rendimento Mese']}
+                formatter={(value: any, name: any) => [tooltipFormatter(value), name === 'Media 12 mesi' ? name : 'Rendimento Mese']}
                 contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '12px', color: '#fff', fontSize: '11px' }}
                 itemStyle={{ color: '#fff' }}
                 labelStyle={{ color: '#94a3b8', fontWeight: 'bold' }}
               />
-              <ReferenceLine y={media12Mesi} stroke="#6366f1" strokeDasharray="5 4" strokeWidth={2} />
+              <Line type="monotone" dataKey={mediaMobileKey} name="Media 12 mesi" stroke="#38bdf8" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} connectNulls={false} />
               <Bar dataKey={mensileKey} radius={[4, 4, 0, 0]}>
                 {mensileData.map((entry: any, index: number) => (
                   <Cell key={`cell-${index}`} fill={Number(entry[mensileKey]) >= 0 ? '#10b981' : '#f43f5e'} />
@@ -575,8 +588,8 @@ export default function Rendimenti({
                 <span className="font-bold font-mono text-sky-600 dark:text-sky-400">{mensileData[mensileData.length - 1]?.mese || 'N/D'}</span>
               </div>
               <div className="text-center">
-                <span className="block text-3xs uppercase text-ink-soft font-bold">Media ultimi 12 mesi</span>
-                <span className="font-bold font-mono text-indigo-500">{tooltipFormatter(media12Mesi)}</span>
+                <span className="block text-3xs uppercase text-ink-soft font-bold">Media mobile 12 mesi</span>
+                <span className="font-bold font-mono text-sky-400">{mensileData[mensileData.length - 1]?.[mediaMobileKey] == null ? 'N/D' : tooltipFormatter(mensileData[mensileData.length - 1][mediaMobileKey])}</span>
               </div>
             </div>
           </div>
