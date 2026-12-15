@@ -14,26 +14,23 @@
 //  1. UsciteKpiCards: tre card KPI (Spese Totali, Primarie, Secondarie), scelgono
 //     anche cosa mostra il grafico del mese
 //  1b. Grafico del mese (UsciteChiusuraMese se in corso, UsciteAndamentoMese se
-//     passato) e SpeseFisseCard: come sta andando il mese
+//     passato) e UsciteCategorieCard (torta doppia, macro o micro all'interno): come sta andando il mese
 //  1c. SpeseFuoriNormaCard: categorie del mese molto sopra il solito
-//  2. CategoryPieCard x2: distribuzione per Macro Categoria e Micro Categoria
-//     (cliccare una fetta della Macro filtra la Micro, vedi useEffect sotto)
-//  3. UsciteTrendChart: grafico ad area con lo storico spese ultimi 12 mesi
-//  4. UsciteTransazioniTable: archivio del mese, dal più recente, con
+//  2. UsciteTrendChart: grafico ad area con lo storico spese ultimi 12 mesi
+//  3. UsciteTransazioniTable: archivio del mese, dal più recente, con
 //     ordinamento per colonna e un filtro per ogni colonna
-//  5. Drawer laterale con il dettaglio movimenti quando si apre un mese
+//  4. Drawer laterale con il dettaglio movimenti quando si apre un mese
 // La scheda "Analisi periodo" (subviews/AnalisiUscite.tsx) mostra invece le
 // uscite su un periodo intero (anno, ultimi 12 mesi, tutto, da/a).
 // ============================================================================
-import React, { useEffect, useRef, useState } from 'react';
-import { Search, Grid, CreditCard, ZoomIn, ZoomOut, CalendarDays, ChartColumn } from 'lucide-react';
+import React, { useState } from 'react';
+import { Search, ZoomIn, ZoomOut, CalendarDays, ChartColumn } from 'lucide-react';
 import Drawer from '../components/Drawer';
 import BarraSchede from '../components/BarraSchede';
 import Modal from '../components/Modal';
 import FloatingAddButton from '../components/FloatingAddButton';
-import CategoryPieCard from '../components/uscite/CategoryPieCard';
 import UsciteKpiCards from '../components/uscite/UsciteKpiCards';
-import SpeseFisseCard from '../components/uscite/SpeseFisseCard';
+import UsciteCategorieCard from '../components/uscite/UsciteCategorieCard';
 import UsciteChiusuraMese from '../components/uscite/UsciteChiusuraMese';
 import UsciteAndamentoMese from '../components/uscite/UsciteAndamentoMese';
 import { getMonthIndex } from '../utils/date';
@@ -76,14 +73,9 @@ export default function Uscite({
     rolling12MonthsData,
     activeMonthAllTransactions, prevMonthTransactions,
     fuoriNorma,
-    macroCategoryDistribution, microCategoryDistribution,
     handleChartClick, handleOpenMonthDetail
   } = useUsciteData(selectedYear, setSelectedYear, selectedMonth, setSelectedMonth);
 
-  // Selezionare una fetta nella torta Macro porta il focus (scroll + ring) sulla torta Micro,
-  // che si aggiorna già filtrata sulla macro categoria scelta.
-  const microPanelRef = useRef<HTMLDivElement>(null);
-  const [microFocused, setMicroFocused] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [zoomedOut, setZoomedOut] = useState(false);
   const { hasOutliers } = scalaAsseUscite(rolling12MonthsData, activeChartFilter);
@@ -91,7 +83,6 @@ export default function Uscite({
   const oggi = new Date();
   const meseInCorso = selectedRecord.anno === oggi.getFullYear() && getMonthIndex(selectedRecord.mese) === oggi.getMonth();
   const tipoGrafico = activeChartFilter === 'all' ? 'totale' : activeChartFilter === 'primarie' ? 'primarie' : 'secondarie';
-  const soloTipo = activeChartFilter === 'all' ? '' : ` · solo ${activeChartFilter}`;
 
   // Filtri di colonna dell'archivio: macro, categoria e testo vivono nell'hook
   // (li usano anche grafico e torte), gli altri solo qui.
@@ -104,14 +95,6 @@ export default function Uscite({
     // La card scelta in alto (Primarie/Secondarie) filtra anche l'archivio.
     tipo: activeChartFilter === 'all' ? '' : activeChartFilter
   };
-
-  useEffect(() => {
-    if (selectedMacroCat === 'Tutte') return;
-    microPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    setMicroFocused(true);
-    const timer = setTimeout(() => setMicroFocused(false), 1400);
-    return () => clearTimeout(timer);
-  }, [selectedMacroCat]);
 
   return (
     <div className="space-y-6">
@@ -147,7 +130,7 @@ export default function Uscite({
         dynamicThresholds={dynamicThresholds}
       />
 
-      {/* Come sta andando il mese: grafico guidato dalle card sopra + spese fisse */}
+      {/* Come sta andando il mese: grafico guidato dalle card sopra + torta per categoria */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2 min-w-0">
           {meseInCorso
@@ -163,7 +146,14 @@ export default function Uscite({
                 soglie={{ totale: dynamicThresholds.totali, primarie: dynamicThresholds.primarie, secondarie: dynamicThresholds.secondarie }}
               />}
         </div>
-        <SpeseFisseCard usciteDelMese={activeMonthAllTransactions} meseInCorso={meseInCorso} />
+        <UsciteCategorieCard
+          transazioni={activeChartFilter === 'all' ? activeMonthAllTransactions : activeMonthAllTransactions.filter(t => !!t.primaria === (activeChartFilter === 'primarie'))}
+          colors={SECTOR_COLORS}
+          selectedMacro={selectedMacroCat}
+          onSelectMacro={setSelectedMacroCat}
+          selectedMicro={selectedMicroCat}
+          onSelectMicro={setSelectedMicroCat}
+        />
       </div>
 
       <SpeseFuoriNormaCard
@@ -178,32 +168,6 @@ export default function Uscite({
           setSelectedMicroCat(gia ? 'Tutte' : s.categoria);
         }}
       />
-
-      {/* Split grid of distributions (Macro Categories & Icons Used) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <CategoryPieCard
-          icon={Grid}
-          title="Spese per Macro Categoria"
-          subtitle={`Sottodivisione in base alle voci principali in euro${soloTipo}`}
-          data={macroCategoryDistribution}
-          colors={SECTOR_COLORS}
-          selected={selectedMacroCat}
-          onSelect={setSelectedMacroCat}
-        />
-
-        <CategoryPieCard
-          icon={CreditCard}
-          title="Spese per Micro Categoria"
-          subtitle={`Sottodivisione in base alle categorie delle transazioni del mese${soloTipo}`}
-          data={microCategoryDistribution}
-          colors={SECTOR_COLORS}
-          colorOffset={3}
-          selected={selectedMicroCat}
-          onSelect={setSelectedMicroCat}
-          containerRef={microPanelRef}
-          highlighted={microFocused}
-        />
-      </div>
 
       {/* Monthly expense distribution stacked lines */}
       <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">

@@ -3,6 +3,7 @@ import { Wallet } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import { formatEuro } from '../../utils/format';
 import BarreCategorie from '../BarreCategorie';
+import { shadeHex } from '../../utils/colori';
 import type { ContoPatrimonio } from '../../data/mockData';
 
 // Estratto da Patrimonio.tsx: torta "Suddivisione Capitale" (Disponibile/
@@ -31,16 +32,6 @@ const renderPieTooltip = ({ active, payload }: any) => {
     </div>
   );
 };
-
-// Schiarisce un colore hex verso il bianco in base a `amount` (0 = colore originale, 1 = bianco).
-function shadeHex(hex: string, amount: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  const mix = (channel: number) => Math.round(channel + (255 - channel) * amount);
-  const r = mix((n >> 16) & 255);
-  const g = mix((n >> 8) & 255);
-  const b = mix(n & 255);
-  return `rgb(${r}, ${g}, ${b})`;
-}
 
 interface PatrimonioCapitalSplitCardProps {
   totalDisponibile: number;
