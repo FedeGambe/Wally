@@ -8,7 +8,9 @@ import { isMeseAnnoFuturo } from '../../utils/date';
 import { useFinanceData } from '../../context/FinanceDataContext';
 import { parseMeseStringToMonthYear } from '../../hooks/useInvestimentiData';
 import { chiaveEntrata } from '../../hooks/useAnalisiEntrateData';
-import { chiaveMese, etichettaMese, meseCorrenteChiave, usePeriodoAnalisi } from '../../hooks/usePeriodoAnalisi';
+import { chiaveMese, etichettaMese as etichettaMeseConApostrofo, meseCorrenteChiave, usePeriodoAnalisi } from '../../hooks/usePeriodoAnalisi';
+// Qui l'etichetta e' "Gen 26", senza apostrofo (negli altri grafici resta "Gen '26").
+const etichettaMese = (k: number) => etichettaMeseConApostrofo(k).replace("'", '');
 import { eInteresse, nomeConto } from '../../utils/interessi';
 import { ASSE_X, ASSE_Y, GRIGLIA, Grafico, Legenda, Suggerimento } from '../grafici/struttura';
 import { euroAsse } from '../previsioni/comune';

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { TrendingUp } from 'lucide-react';
 import { Area, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceArea } from 'recharts';
+import { toMeseCompatto } from '../../utils/date';
 import { ASSE_X, ASSE_Y, GRIGLIA , Grafico } from '../grafici/struttura';
 import { formatEuro } from '../../utils/format';
 import type { RisparmioMese } from '../../data/mockData';
@@ -207,11 +208,12 @@ export default function PatrimonioTrendChart({
             <CartesianGrid {...GRIGLIA} />
             <XAxis {...ASSE_X}
               dataKey="uniqueKey"
-              interval={0}
+              interval="preserveStartEnd"
+              minTickGap={16}
               tick={{ fontSize: 10, fill: "#94a3b8" }}
               tickFormatter={(value) => {
                 const item = chartData.find(d => d.uniqueKey === value);
-                return item?.mese?.toLowerCase().includes("dic") ? String(item.anno) : "";
+                return item ? toMeseCompatto(`${item.mese} ${item.anno}`) : "";
               }}
             />
             <YAxis {...ASSE_Y}
