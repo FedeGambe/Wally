@@ -9,7 +9,7 @@
 // sezioni, ciascuna un componente in src/components/entrate/:
 //  1. EntrateBentoCards — Entrate del mese ed Entrate annuali + media mensile
 //  2. EntrateTrendChart — storico mensile delle entrate (cliccabile)
-//  3. EntratePieCard (x2) — ripartizione per categoria e per conto di accredito
+//  3. EntratePieCard — ripartizione per categoria, affiancata all'andamento
 //  4. EntrateMovimentiTable — dettaglio dei singoli movimenti del mese selezionato
 //  5. Drawer laterale con l'elenco delle transazioni quando si clicca un punto
 // In alto la barra delle schede: il mese scelto oppure "Analisi periodo"
@@ -17,7 +17,7 @@
 // ============================================================================
 import React, { useState } from 'react';
 import { useIsMobile } from '../hooks/useIsMobile';
-import { Grid, CreditCard, CalendarDays, ChartColumn } from 'lucide-react';
+import { Grid, CalendarDays, ChartColumn } from 'lucide-react';
 import BarraSchede from '../components/BarraSchede';
 import AnalisiEntrate from '../subviews/AnalisiEntrate';
 import Drawer from '../components/Drawer';
@@ -55,7 +55,7 @@ export default function Entrate({
     chartData,
     selectedRecord, prevRecord,
     totalIncomeForSelectedYear, avgMonthlyIncome,
-    categoryData, accountData,
+    categoryData,
     activeMonthEntries,
     handlePointClick
   } = useEntrateData(selectedYear, setSelectedYear, selectedMonth, setSelectedMonth);
@@ -93,34 +93,27 @@ export default function Entrate({
         avgMonthlyIncome={avgMonthlyIncome}
       />
 
-      <EntrateTrendChart
-        chartData={chartData}
-        isMobile={isMobile}
-        localSelectedMonth={localSelectedMonth}
-        selectedRecord={selectedRecord}
-        handlePointClick={handlePointClick}
-      />
-
-      {/* Grafici a Torta della Ripartizione */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <EntratePieCard
-          icon={Grid}
-          title="Ripartizione Categoria Ricavi"
-          subtitle="Suddivisione delle entrate per causale o tipologia"
-          data={categoryData}
-          colors={COLORS}
-          emptyMessage="Nessuna entrata registrata per questo mese"
-        />
-
-        <EntratePieCard
-          icon={CreditCard}
-          title="Canali di Accredito"
-          subtitle="Conti correnti e depositi su cui sono confluiti i capitali"
-          data={accountData}
-          colors={COLORS}
-          colorOffset={2}
-          emptyMessage="Nessun accredito registrato per questo mese"
-        />
+      {/* Andamento e ripartizione per categoria, affiancati */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="xl:col-span-2 min-w-0 [&>*]:h-full">
+          <EntrateTrendChart
+            chartData={chartData}
+            isMobile={isMobile}
+            localSelectedMonth={localSelectedMonth}
+            selectedRecord={selectedRecord}
+            handlePointClick={handlePointClick}
+          />
+        </div>
+        <div className="[&>*]:h-full">
+          <EntratePieCard
+            icon={Grid}
+            title="Ripartizione Categoria Ricavi"
+            subtitle="Suddivisione delle entrate per causale o tipologia"
+            data={categoryData}
+            colors={COLORS}
+            emptyMessage="Nessuna entrata registrata per questo mese"
+          />
+        </div>
       </div>
 
       <EntrateMovimentiTable selectedRecord={selectedRecord} activeMonthEntries={activeMonthEntries} />

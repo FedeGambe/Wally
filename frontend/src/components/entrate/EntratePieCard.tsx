@@ -44,8 +44,8 @@ function renderPieTooltip({ active, payload }: any) {
 }
 
 /**
- * Torta + legenda per la distribuzione delle entrate del mese (per categoria
- * o per conto di accredito) — a differenza di CategoryPieCard (Uscite), qui
+ * Torta + legenda per la distribuzione delle entrate del mese per categoria,
+ * con la legenda sotto la ciambella (sta in una colonna stretta) — a differenza di CategoryPieCard (Uscite), qui
  * niente selezione/evidenziazione: le entrate non hanno quel filtro.
  */
 export default function EntratePieCard({ icon: Icon, title, subtitle, data, colors, colorOffset = 0, emptyMessage }: EntratePieCardProps) {
@@ -57,7 +57,7 @@ export default function EntratePieCard({ icon: Icon, title, subtitle, data, colo
       </h2>
       <p className="text-xs text-ink-soft mt-1">{subtitle}</p>
 
-      <div className="flex flex-col sm:flex-row items-center justify-around gap-6 mt-6">
+      <div className="flex flex-col items-center gap-6 mt-6">
         {data.length === 0 ? (
           <div className="h-44 w-full flex flex-col items-center justify-center text-center text-ink-soft">
             <Icon className="w-8 h-8 text-slate-300 mb-2" />
