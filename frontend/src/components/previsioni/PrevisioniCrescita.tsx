@@ -10,7 +10,7 @@ const VOCI = [
   // Nell'elenco dei 12 mesi è quanto è salita o scesa la liquidità; nel grafico
   // cumulato è la liquidità stessa (parte dai soldi che c'erano già sui conti).
   { chiave: 'risparmio', nome: 'Variazione della liquidità', nomeGrafico: 'Liquidità sui conti', colore: COLORI.risparmio },
-  // Parte della liquidità (soldi su Santander Impegnato): solo nel grafico, e solo se incluso; quando c'è,
+  // Parte della liquidità (soldi sui conti impegnati, Santander e BBVA): solo nel grafico, e solo se incluso; quando c'è,
   // la liquidità del grafico si riduce di questa cifra, così il totale impilato non cambia.
   { chiave: 'accantonato', nome: 'Accantonato', colore: COLORI.accantonato },
   { chiave: 'versamenti', nome: 'Versamenti negli investimenti', colore: COLORI.versamenti },
@@ -234,7 +234,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
       <Nota>
         La liquidità nel grafico parte dai {euroEsatto(storico.liquiditaPartenza)} che c'erano sui conti prima del primo mese, poi si muove di entrate − spese − investiti di ogni mese.
         La piccola differenza con la liquidità vera sono movimenti che non passano da Entrate e Uscite (interessi, arrotondamenti).
-        Con "Accantonato" incluso la liquidità si divide in due: l'accantonato è la parte che sta su Santander Impegnato (rate di assicurazione, bollo, gomme…), la liquidità libera è il resto. Il totale non cambia.
+        Con "Accantonato" incluso la liquidità si divide in due: l'accantonato è la parte che sta sui conti impegnati, Santander e BBVA (rate di assicurazione, bollo, gomme…), la liquidità libera è il resto. Il totale non cambia.
         Tasso di risparmio = (entrate - spese) / entrate, sommando gli ultimi 12 mesi chiusi: comprende sia quello che investi sia quello che resta sui conti.
         Il rendimento del fondo pensione non è nello storico (il foglio ha solo i versamenti).
       </Nota>

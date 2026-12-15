@@ -126,7 +126,7 @@ def storico(risparmio: list[dict], rendimenti: list[dict], fondo_pensione: list[
       mesi       per ogni mese: risparmio rimasto sui conti, versamenti negli
                  investimenti, rendimento di mercato, fondo pensione, i loro
                  totali accumulati e il tasso di risparmio (del mese e sui 12 mesi).
-                 In più "accantonato": i soldi su Santander Impegnato a fine mese,
+                 In più "accantonato": i soldi sui conti impegnati (Santander e BBVA) a fine mese,
                  una parte della liquidità (non va sommato al resto).
                  Il "risparmio" accumulato parte dai soldi che c'erano già sui
                  conti il primo mese, così è la liquidità di quel mese secondo

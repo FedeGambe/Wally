@@ -119,7 +119,7 @@ export function usePatrimonioData() {
         risparmioCumulativo,
         investito: investitoValue,
         andamentoNetto: andamentoNettoValue,
-        // Progressione dei soldi su Santander Impegnato, dalla colonna "Andamento Accantonato" del foglio Risparmio.
+        // Progressione dei soldi sui conti impegnati (Santander e BBVA), dalla colonna "Andamento Accantonato" del foglio Risparmio.
         accantonato: r.andamentoAccantonato ?? 0
       };
     });

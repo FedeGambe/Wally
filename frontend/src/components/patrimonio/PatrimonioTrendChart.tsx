@@ -295,7 +295,7 @@ export default function PatrimonioTrendChart({
               hide={!visibleLines.investito}
             />
 
-            {/* Line 4: Accantonato (soldi su Santander Impegnato, stessa scala in euro) */}
+            {/* Line 4: Accantonato (soldi sui conti impegnati, stessa scala in euro) */}
             <Area
               type="monotone"
               yAxisId="left"

@@ -101,7 +101,7 @@ export interface MeseStorico {
   versamenti: number;
   mercato: number;
   fondoPensione: number;
-  /** Soldi su Santander Impegnato a fine mese: una parte della liquidità, non va sommato al cumulato. */
+  /** Soldi sui conti impegnati (Santander e BBVA) a fine mese: una parte della liquidità, non va sommato al cumulato. */
   accantonato?: number;
   cumulato: { risparmio: number; versamenti: number; mercato: number; fondoPensione: number; fondoUnicredit: number };
   tassoRisparmio: number | null;

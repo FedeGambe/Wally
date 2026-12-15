@@ -29,15 +29,19 @@ Nel grafico "Patrimonio costruito, per origine" la liquidità parte dai soldi ch
 
 ### L'accantonato mese per mese
 
-La colonna **Andamento Accantonato** (scheda Risparmio, colonna U, dopo le soglie) è la progressione dei soldi su **Santander Impegnato**: i trasferimenti verso quel conto meno quelli che ne escono, fino a fine mese.
+La colonna **Andamento Accantonato** (scheda Risparmio, colonna Q, dopo Andamento Netto) è la progressione dei soldi sui conti impegnati, **Santander Impegnato e BBVA Impegnato**: i trasferimenti verso quei conti meno quelli che ne escono, fino a fine mese. I trasferimenti su BBVA Impegnato partono da ottobre 2025.
 
 ```
 =SE(A62>OGGI();"";
   SOMMA.PIÙ.SE(Trasferimenti!F:F; Trasferimenti!E:E;"Santander Impegnato"; Trasferimenti!A:A;"<="&FINE.MESE(A62;0))
- -SOMMA.PIÙ.SE(Trasferimenti!F:F; Trasferimenti!D:D;"Santander Impegnato"; Trasferimenti!A:A;"<="&FINE.MESE(A62;0)))
+ +SOMMA.PIÙ.SE(Trasferimenti!F:F; Trasferimenti!E:E;"BBVA Impegnato"; Trasferimenti!A:A;"<="&FINE.MESE(A62;0))
+ -SOMMA.PIÙ.SE(Trasferimenti!F:F; Trasferimenti!D:D;"Santander Impegnato"; Trasferimenti!A:A;"<="&FINE.MESE(A62;0))
+ -SOMMA.PIÙ.SE(Trasferimenti!F:F; Trasferimenti!D:D;"BBVA Impegnato"; Trasferimenti!A:A;"<="&FINE.MESE(A62;0)))
 ```
 
-L'ultimo mese coincide con il totale della scheda **Capitale Impegnato** (1.375,25 € a dicembre 2026). L'app la legge dal campo `andamentoAccantonato` e la mostra in due posti:
+Va scritta per intero, con le quattro somme: una sola somma con la lista `{"Santander Impegnato";"BBVA Impegnato"}` dentro `SOMMA` in Fogli non conta il secondo conto. La formula è presente in tutte le righe, da dicembre 2021 a dicembre 2026.
+
+L'ultimo mese è 1.378,50 €: i 1.375,25 € della scheda **Capitale Impegnato** (che conta solo Santander) più 3,25 € che risultano ancora su BBVA Impegnato. L'app la legge dal campo `andamentoAccantonato` e la mostra in due posti:
 - come linea "Accantonato" nel grafico "Andamento Finanziario" di Patrimonio;
 - come area impilata "Accantonato" nel grafico "Patrimonio costruito, per origine" di Previsioni → Patrimonio. L'accantonato è già dentro la liquidità, quindi quando è incluso la liquidità del grafico diventa **liquidità libera** (liquidità − accantonato): il totale impilato non cambia e nulla è contato due volte.
 

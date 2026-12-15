@@ -136,7 +136,7 @@ def serie_risparmio(righe: list[dict], oggi: date) -> list[dict]:
             # Soldi rimasti sui conti: il foglio lo calcola già ("Risparmio").
             "risparmio": numero(r.get("risparmioNetto", r.get("risparmio"))),
             "liquidita": numero(r.get("andamentoRisparmio")),
-            # Soldi su Santander Impegnato a fine mese ("Andamento Accantonato"): una parte della liquidità.
+            # Soldi sui conti impegnati (Santander e BBVA) a fine mese ("Andamento Accantonato"): una parte della liquidità.
             "accantonato": numero(r.get("andamentoAccantonato")),
         }
     return [per_mese[k] for k in sorted(per_mese)]
