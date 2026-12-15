@@ -33,6 +33,7 @@ interface PanoramicaMeseCorrenteStripProps {
  * Investito ("sopra") pieno = soglia raggiunta; per le Spese ("sotto") è il
  * budget consumato: pieno = soglia esaurita. Colore da statoDaMargine:
  * verde, arancio vicino alla soglia (da +1 a -5 punti), rosso oltre.
+ * Per Risparmio e Investito ('sopra') raggiungere o superare la soglia è sempre verde.
  * Oltre il 100% l'anello continua a girare: il secondo (e terzo) giro si
  * sovrappone al primo con una sfumatura più chiara, fino a MAX_GIRI.
  * Al centro la quota sulle entrate (34,6%), non il rapporto con la soglia:
@@ -49,8 +50,10 @@ const MAX_GIRI = 3;
  * rosso oltre i -5 punti.
  */
 type StatoSoglia = 'ok' | 'attenzione' | 'fuori';
-function statoDaMargine(margine: number | undefined): StatoSoglia {
+function statoDaMargine(margine: number | undefined, verso: 'sopra' | 'sotto'): StatoSoglia {
   if (margine === undefined) return 'fuori';
+  // "sopra": di più è meglio, soglia raggiunta o superata = sempre verde.
+  if (verso === 'sopra' && margine >= 0) return 'ok';
   if (margine >= 1) return 'ok';
   if (margine >= -5) return 'attenzione';
   return 'fuori';
@@ -173,7 +176,7 @@ interface MeseCardProps {
 /** Card di uno dei 4 mini-widget: cifra con lo scostamento dalla soglia in € sotto, anello a destra. */
 function MeseCard({ label, value, valueAst = '', deltaEuro, perc, percAst = '', percDelta, soglia, verso, onClick }: MeseCardProps) {
   const ok = percDelta !== undefined && percDelta >= 0;
-  const stato = statoDaMargine(percDelta);
+  const stato = statoDaMargine(percDelta, verso);
   // deltaEuro e percDelta sono il margine (positivo = soglia rispettata). A
   // schermo invece il segno dice "quanto sopra o sotto la soglia": per le
   // spese sotto soglia è negativo (-7,5%, -136,80 €) ma resta verde.
