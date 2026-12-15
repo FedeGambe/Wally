@@ -1,7 +1,7 @@
 import React from 'react';
 import { Car } from 'lucide-react';
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
-import { ASSE_X, ASSE_Y, GRIGLIA } from '../grafici/struttura';
+import { Area, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA , Grafico } from '../grafici/struttura';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { monthAxisProps, formatAxisKm, formatAxisPrezzo, fmtNum, TOOLTIP_BOX, TOOLTIP_LABEL, tooltipItem } from './ConsumiChartHelpers';
 import type { RecordConsumo } from '../../hooks/useAnalisiConsumiData';
@@ -36,41 +36,38 @@ export default function ConsumiPercorrenzaPrezzo({
             {chartData.length === 0 ? (
               <div className="h-full flex items-center justify-center text-slate-400 dark:text-slate-500 text-xs">Nessun dato registrato</div>
             ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
-                  data={chartData}
+              <Grafico className="h-full" data={chartData}
                   margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}
-                  onClick={handleChartClick}
-                >
-                  <defs>
-                    <linearGradient id="colorKmEffettuati" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#e11d48" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#e11d48" stopOpacity={0.01} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid {...GRIGLIA} />
-                  <XAxis {...ASSE_X} {...monthAxisProps(chartData, isMobile)} />
-                  <YAxis {...ASSE_Y} width={isMobile ? 40 : 60} tickFormatter={formatAxisKm} domain={[(dataMin: number) => Math.max(0, dataMin * 0.9), 'auto']} />
-                  <Tooltip
-                    contentStyle={TOOLTIP_BOX}
-                    labelStyle={TOOLTIP_LABEL}
-                    separator=": "
-                    itemStyle={tooltipItem('#fda4af')}
-                    formatter={(value: any) => [`${fmtNum(value, 0)} Km`, 'Km Effettuati']}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="kmEffettuati"
-                    name="Km percorsi"
-                    stroke="#e11d48"
-                    strokeWidth={2.5}
-                    fillOpacity={1}
-                    fill="url(#colorKmEffettuati)"
-                    dot={false}
-                    activeDot={{ r: 6, fill: '#e11d48', cursor: 'pointer' }}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
+                  onClick={handleChartClick}>
+                <defs>
+                  <linearGradient id="colorKmEffettuati" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#e11d48" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="#e11d48" stopOpacity={0.01} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid {...GRIGLIA} />
+                <XAxis {...ASSE_X} {...monthAxisProps(chartData, isMobile)} />
+                <YAxis {...ASSE_Y} width={isMobile ? 40 : 60} tickFormatter={formatAxisKm} domain={[(dataMin: number) => Math.max(0, dataMin * 0.9), 'auto']} />
+                <Tooltip
+                  contentStyle={TOOLTIP_BOX}
+                  labelStyle={TOOLTIP_LABEL}
+                  separator=": "
+                  itemStyle={tooltipItem('#fda4af')}
+                  formatter={(value: any) => [`${fmtNum(value, 0)} Km`, 'Km Effettuati']}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="kmEffettuati"
+                  name="Km percorsi"
+                  stroke="#e11d48"
+                  strokeWidth={2.5}
+                  fillOpacity={1}
+                  fill="url(#colorKmEffettuati)"
+                  dot={false}
+                  activeDot={{ r: 6, fill: '#e11d48', cursor: 'pointer' }}
+                />
+              
+              </Grafico>
             )}
           </div>
         </div>
@@ -85,31 +82,28 @@ export default function ConsumiPercorrenzaPrezzo({
             {chartData.length === 0 ? (
               <div className="h-full flex items-center justify-center text-slate-400 dark:text-slate-500 text-xs">Nessun dato registrato</div>
             ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
-                  data={chartData}
+              <Grafico className="h-full" data={chartData}
                   margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}
-                  onClick={handleChartClick}
-                >
-                  <defs>
-                    <linearGradient id="colorPrezzoAlLitro" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.01} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid {...GRIGLIA} />
-                  <XAxis {...ASSE_X} {...monthAxisProps(chartData, isMobile)} />
-                  <YAxis {...ASSE_Y} width={isMobile ? 44 : 60} tickFormatter={formatAxisPrezzo} domain={[(dataMin: number) => Math.max(0, dataMin * 0.9), 'auto']} />
-                  <Tooltip
-                    contentStyle={TOOLTIP_BOX}
-                    labelStyle={TOOLTIP_LABEL}
-                    separator=": "
-                    itemStyle={tooltipItem('#f59e0b')}
-                    formatter={(value: any) => [`${fmtNum(value, 3)} €`, 'Prezzo al Lt']}
-                  />
-                  <Area type="monotone" dataKey="prezzoAlLitro" stroke="#f59e0b" strokeWidth={2.5} fillOpacity={1} fill="url(#colorPrezzoAlLitro)" dot={false} activeDot={{ r: 5, cursor: 'pointer' }} />
-                </AreaChart>
-              </ResponsiveContainer>
+                  onClick={handleChartClick}>
+                <defs>
+                  <linearGradient id="colorPrezzoAlLitro" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.01} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid {...GRIGLIA} />
+                <XAxis {...ASSE_X} {...monthAxisProps(chartData, isMobile)} />
+                <YAxis {...ASSE_Y} width={isMobile ? 44 : 60} tickFormatter={formatAxisPrezzo} domain={[(dataMin: number) => Math.max(0, dataMin * 0.9), 'auto']} />
+                <Tooltip
+                  contentStyle={TOOLTIP_BOX}
+                  labelStyle={TOOLTIP_LABEL}
+                  separator=": "
+                  itemStyle={tooltipItem('#f59e0b')}
+                  formatter={(value: any) => [`${fmtNum(value, 3)} €`, 'Prezzo al Lt']}
+                />
+                <Area type="monotone" dataKey="prezzoAlLitro" stroke="#f59e0b" strokeWidth={2.5} fillOpacity={1} fill="url(#colorPrezzoAlLitro)" dot={false} activeDot={{ r: 5, cursor: 'pointer' }} />
+              
+              </Grafico>
             )}
           </div>
         </div>

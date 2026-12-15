@@ -1,8 +1,6 @@
 import React, { useMemo } from 'react';
-import {
-  Bar, BarChart, CartesianGrid, Legend, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis
-} from 'recharts';
-import { ASSE_X, ASSE_Y, GRIGLIA } from '../components/grafici/struttura';
+import { Bar, CartesianGrid, Legend, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../components/grafici/struttura';
 import { CreditCard, Grid, Search, Tag } from 'lucide-react';
 import CategoryPieCard from '../components/uscite/CategoryPieCard';
 import UsciteTransazioniTable from '../components/uscite/UsciteTransazioniTable';
@@ -188,25 +186,22 @@ export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
             </div>
           )}
         </div>
-        <div className="h-72 mt-6">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={d.andamento} margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}>
-              <CartesianGrid {...GRIGLIA} />
-              <XAxis {...ASSE_X} dataKey="etichetta" minTickGap={isMobile ? 8 : 4} />
-              <YAxis {...ASSE_Y}
-                width={isMobile ? 44 : 64}
-                tickFormatter={v => isMobile ? formatAxisCompact(v, maxAsse) : `${Number(v).toLocaleString('it-IT')}\u00A0€`}
-              />
-              <Tooltip content={renderTooltip} cursor={{ fill: 'rgba(148,163,184,0.12)' }} />
-              <Legend verticalAlign="top" height={32} iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, fontWeight: 600 }} />
-              <Bar dataKey="primarie" name="Primarie" stackId="s" fill={PRIMARIE} maxBarSize={48} />
-              <Bar dataKey="secondarie" name="Secondarie" stackId="s" fill={SECONDARIE} radius={[6, 6, 0, 0]} maxBarSize={48} />
-              {!perAnno && d.mediaMensile > 0 && (
-                <ReferenceLine y={d.mediaMensile} stroke="#64748b" strokeDasharray="4 4" ifOverflow="extendDomain" />
-              )}
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+        <Grafico className="h-72 mt-6" data={d.andamento} margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}>
+          <CartesianGrid {...GRIGLIA} />
+          <XAxis {...ASSE_X} dataKey="etichetta" minTickGap={isMobile ? 8 : 4} />
+          <YAxis {...ASSE_Y}
+            width={isMobile ? 44 : 64}
+            tickFormatter={v => isMobile ? formatAxisCompact(v, maxAsse) : `${Number(v).toLocaleString('it-IT')}\u00A0€`}
+          />
+          <Tooltip content={renderTooltip} cursor={{ fill: 'rgba(148,163,184,0.12)' }} />
+          <Legend verticalAlign="top" height={32} iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, fontWeight: 600 }} />
+          <Bar dataKey="primarie" name="Primarie" stackId="s" fill={PRIMARIE} maxBarSize={48} />
+          <Bar dataKey="secondarie" name="Secondarie" stackId="s" fill={SECONDARIE} radius={[6, 6, 0, 0]} maxBarSize={48} />
+          {!perAnno && d.mediaMensile > 0 && (
+            <ReferenceLine y={d.mediaMensile} stroke="#64748b" strokeDasharray="4 4" ifOverflow="extendDomain" />
+          )}
+        
+        </Grafico>
       </div>
 
       {/* Ripartizione */}

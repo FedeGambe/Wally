@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Bar, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis
-} from 'recharts';
-import { ASSE_X, ASSE_Y, GRIGLIA } from '../components/grafici/struttura';
+import { Bar, CartesianGrid, Line, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../components/grafici/struttura';
 import SelettorePeriodo from '../components/SelettorePeriodo';
 import { useAnalisiConsumiPeriodo, Scomposizione } from '../hooks/useAnalisiConsumiPeriodo';
 import { useIsMobile } from '../hooks/useIsMobile';
@@ -124,26 +122,25 @@ export default function AnalisiConsumiPeriodo() {
           {t.rifornimenti === 0 ? (
             <div className="h-full flex items-center justify-center text-ink-soft text-xs">Nessun rifornimento nel periodo</div>
           ) : (
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={d.andamento} margin={{ top: 10, right: 0, left: isMobile ? 0 : 10, bottom: 0 }}>
-                <CartesianGrid {...GRIGLIA} />
-                <XAxis {...ASSE_X} dataKey="etichetta" minTickGap={isMobile ? 8 : 4} />
-                <YAxis {...ASSE_Y}
-                  yAxisId="spesa" width={isMobile ? 44 : 64}
-                  tickFormatter={v => isMobile ? formatAxisCompact(v, maxAsse) : `${Number(v).toLocaleString('it-IT')}\u00A0€`}
-                />
-                <YAxis {...ASSE_Y}
-                  yAxisId="cento" orientation="right" stroke={AMBRA} width={isMobile ? 36 : 48}
-                  tickFormatter={v => `${fmtNum(v, 1)}`} domain={[(min: number) => Math.max(0, Math.floor(min - 1)), (max: number) => Math.ceil(max + 1)]}
-                />
-                <Tooltip content={renderTooltip} cursor={{ fill: 'rgba(148,163,184,0.12)' }} />
-                <Bar yAxisId="spesa" dataKey="spesa" fill={ROSA} radius={[6, 6, 0, 0]} maxBarSize={48} />
-                <Line yAxisId="cento" type="monotone" dataKey="euroPer100Km" stroke={AMBRA} strokeWidth={2.5} dot={{ r: 3 }} connectNulls />
-                {!perAnno && m.spesa > 0 && (
-                  <ReferenceLine yAxisId="spesa" y={m.spesa} stroke="#64748b" strokeDasharray="4 4" ifOverflow="extendDomain" />
-                )}
-              </ComposedChart>
-            </ResponsiveContainer>
+            <Grafico className="h-full" data={d.andamento} margin={{ top: 10, right: 0, left: isMobile ? 0 : 10, bottom: 0 }}>
+              <CartesianGrid {...GRIGLIA} />
+              <XAxis {...ASSE_X} dataKey="etichetta" minTickGap={isMobile ? 8 : 4} />
+              <YAxis {...ASSE_Y}
+                yAxisId="spesa" width={isMobile ? 44 : 64}
+                tickFormatter={v => isMobile ? formatAxisCompact(v, maxAsse) : `${Number(v).toLocaleString('it-IT')}\u00A0€`}
+              />
+              <YAxis {...ASSE_Y}
+                yAxisId="cento" orientation="right" stroke={AMBRA} width={isMobile ? 36 : 48}
+                tickFormatter={v => `${fmtNum(v, 1)}`} domain={[(min: number) => Math.max(0, Math.floor(min - 1)), (max: number) => Math.ceil(max + 1)]}
+              />
+              <Tooltip content={renderTooltip} cursor={{ fill: 'rgba(148,163,184,0.12)' }} />
+              <Bar yAxisId="spesa" dataKey="spesa" fill={ROSA} radius={[6, 6, 0, 0]} maxBarSize={48} />
+              <Line yAxisId="cento" type="monotone" dataKey="euroPer100Km" stroke={AMBRA} strokeWidth={2.5} dot={{ r: 3 }} connectNulls />
+              {!perAnno && m.spesa > 0 && (
+                <ReferenceLine yAxisId="spesa" y={m.spesa} stroke="#64748b" strokeDasharray="4 4" ifOverflow="extendDomain" />
+              )}
+            
+            </Grafico>
           )}
         </div>
       </div>

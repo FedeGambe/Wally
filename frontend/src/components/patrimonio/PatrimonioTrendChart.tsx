@@ -1,16 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { TrendingUp } from 'lucide-react';
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  ReferenceArea
-} from 'recharts';
-import { ASSE_X, ASSE_Y, GRIGLIA } from '../grafici/struttura';
+import { Area, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceArea } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA , Grafico } from '../grafici/struttura';
 import { formatEuro } from '../../utils/format';
 import type { RisparmioMese } from '../../data/mockData';
 
@@ -190,170 +181,165 @@ export default function PatrimonioTrendChart({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2/3 - Integrated Chart */}
         <div className="lg:col-span-2">
-          <div className="h-72 pointer-events-none md:pointer-events-auto">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={chartData}
+          <Grafico className="h-72 pointer-events-none md:pointer-events-auto" data={chartData}
                 margin={{ top: 10, right: 0, left: 0, bottom: 0 }}
                 onMouseDown={handleChartMouseDown}
                 onMouseMove={handleChartMouseMove}
                 onMouseUp={handleChartMouseUp}
-                style={isPointerFine ? { cursor: 'crosshair' } : undefined}
-              >
-                <defs>
-                  <linearGradient id="colorNettoPatrimonio" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#94a3b8" stopOpacity={0.15} />
-                    <stop offset="95%" stopColor="#94a3b8" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="colorRisparmioPatrimonio" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.15} />
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="colorInvestitoPatrimonio" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0284c7" stopOpacity={0.15} />
-                    <stop offset="95%" stopColor="#0284c7" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
+                style={isPointerFine ? { cursor: 'crosshair' } : undefined}>
+            <defs>
+              <linearGradient id="colorNettoPatrimonio" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#94a3b8" stopOpacity={0.15} />
+                <stop offset="95%" stopColor="#94a3b8" stopOpacity={0} />
+              </linearGradient>
+              <linearGradient id="colorRisparmioPatrimonio" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#10b981" stopOpacity={0.15} />
+                <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+              </linearGradient>
+              <linearGradient id="colorInvestitoPatrimonio" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#0284c7" stopOpacity={0.15} />
+                <stop offset="95%" stopColor="#0284c7" stopOpacity={0} />
+              </linearGradient>
+            </defs>
 
-                <Tooltip wrapperStyle={{ zIndex: 50 }} content={renderAndamentoTooltip} />
+            <Tooltip wrapperStyle={{ zIndex: 50 }} content={renderAndamentoTooltip} />
 
-                <CartesianGrid {...GRIGLIA} />
-                <XAxis {...ASSE_X}
-                  dataKey="uniqueKey"
-                  interval={0}
-                  tick={{ fontSize: 10, fill: "#94a3b8" }}
-                  tickFormatter={(value) => {
-                    const item = chartData.find(d => d.uniqueKey === value);
-                    return item?.mese?.toLowerCase().includes("dic") ? String(item.anno) : "";
-                  }}
-                />
-                <YAxis {...ASSE_Y}
-                  yAxisId="left"
-                  width={52}
-                  tickFormatter={(value) =>
-                    value >= 1000 ? `${(value / 1000).toLocaleString('it-IT', { maximumFractionDigits: 1 })}k\u00A0€` : `${value}\u00A0€`
-                  }
-                />
+            <CartesianGrid {...GRIGLIA} />
+            <XAxis {...ASSE_X}
+              dataKey="uniqueKey"
+              interval={0}
+              tick={{ fontSize: 10, fill: "#94a3b8" }}
+              tickFormatter={(value) => {
+                const item = chartData.find(d => d.uniqueKey === value);
+                return item?.mese?.toLowerCase().includes("dic") ? String(item.anno) : "";
+              }}
+            />
+            <YAxis {...ASSE_Y}
+              yAxisId="left"
+              width={52}
+              tickFormatter={(value) =>
+                value >= 1000 ? `${(value / 1000).toLocaleString('it-IT', { maximumFractionDigits: 1 })}k\u00A0€` : `${value}\u00A0€`
+              }
+            />
 
-                {/* Line 1: Andamento Netto (scala sinistra, grigia) */}
-                <Area
-                  type="monotone"
-                  yAxisId="left"
-                  name="Andamento Netto"
-                  dataKey="andamentoNetto"
-                  stroke="#94a3b8"
-                  strokeWidth={2.5}
-                  fillOpacity={1}
-                  fill="url(#colorNettoPatrimonio)"
-                  dot={false}
-                  activeDot={false}
-                  hide={!visibleLines.netto}
-                />
+            {/* Line 1: Andamento Netto (scala sinistra, grigia) */}
+            <Area
+              type="monotone"
+              yAxisId="left"
+              name="Andamento Netto"
+              dataKey="andamentoNetto"
+              stroke="#94a3b8"
+              strokeWidth={2.5}
+              fillOpacity={1}
+              fill="url(#colorNettoPatrimonio)"
+              dot={false}
+              activeDot={false}
+              hide={!visibleLines.netto}
+            />
 
-                {/* Line 2: Andamento Risparmio (scala sinistra, verde) */}
-                <Area
-                  type="monotone"
-                  yAxisId="left"
-                  name="Andamento Risparmio"
-                  dataKey="risparmioCumulativo"
-                  stroke="#10b981"
-                  strokeWidth={2.5}
-                  fillOpacity={1}
-                  fill="url(#colorRisparmioPatrimonio)"
-                  dot={false}
-                  activeDot={false}
-                  hide={!visibleLines.risparmio}
-                />
+            {/* Line 2: Andamento Risparmio (scala sinistra, verde) */}
+            <Area
+              type="monotone"
+              yAxisId="left"
+              name="Andamento Risparmio"
+              dataKey="risparmioCumulativo"
+              stroke="#10b981"
+              strokeWidth={2.5}
+              fillOpacity={1}
+              fill="url(#colorRisparmioPatrimonio)"
+              dot={false}
+              activeDot={false}
+              hide={!visibleLines.risparmio}
+            />
 
-                {/* Line 3: Quota Investimenti (stessa scala in euro delle altre: con due assi la linea
-                    dell'investito passava sopra il netto pur valendo meno) */}
-                <Area
-                  type="monotone"
-                  yAxisId="left"
-                  name="Quota Investimenti"
-                  dataKey="investito"
-                  stroke="#0284c7"
-                  strokeWidth={2.5}
-                  fillOpacity={1}
-                  fill="url(#colorInvestitoPatrimonio)"
-                  dot={false}
-                  activeDot={false}
-                  hide={!visibleLines.investito}
-                />
+            {/* Line 3: Quota Investimenti (stessa scala in euro delle altre: con due assi la linea
+                dell'investito passava sopra il netto pur valendo meno) */}
+            <Area
+              type="monotone"
+              yAxisId="left"
+              name="Quota Investimenti"
+              dataKey="investito"
+              stroke="#0284c7"
+              strokeWidth={2.5}
+              fillOpacity={1}
+              fill="url(#colorInvestitoPatrimonio)"
+              dot={false}
+              activeDot={false}
+              hide={!visibleLines.investito}
+            />
 
-                {/* Stima mese mancante Investito: scenario ottimistico e pessimistico (tratteggiate, stesso colore della linea Quota Investimenti) */}
-                <Area
-                  type="monotone"
-                  yAxisId="left"
-                  name="Stima Investito (ottimistica)"
-                  dataKey="investitoStimaOttimistica"
-                  stroke="#0284c7"
-                  strokeWidth={2}
-                  strokeDasharray="2 2"
-                  fill="url(#colorInvestitoPatrimonio)"
-                  fillOpacity={1}
-                  dot={false}
-                  activeDot={false}
-                  hide={!visibleLines.investito}
-                />
-                <Area
-                  type="monotone"
-                  yAxisId="left"
-                  name="Stima Investito (pessimistica)"
-                  dataKey="investitoStimaPessimistica"
-                  stroke="#0284c7"
-                  strokeWidth={2}
-                  strokeDasharray="2 2"
-                  fill="url(#colorInvestitoPatrimonio)"
-                  fillOpacity={1}
-                  dot={false}
-                  activeDot={false}
-                  hide={!visibleLines.investito}
-                />
+            {/* Stima mese mancante Investito: scenario ottimistico e pessimistico (tratteggiate, stesso colore della linea Quota Investimenti) */}
+            <Area
+              type="monotone"
+              yAxisId="left"
+              name="Stima Investito (ottimistica)"
+              dataKey="investitoStimaOttimistica"
+              stroke="#0284c7"
+              strokeWidth={2}
+              strokeDasharray="2 2"
+              fill="url(#colorInvestitoPatrimonio)"
+              fillOpacity={1}
+              dot={false}
+              activeDot={false}
+              hide={!visibleLines.investito}
+            />
+            <Area
+              type="monotone"
+              yAxisId="left"
+              name="Stima Investito (pessimistica)"
+              dataKey="investitoStimaPessimistica"
+              stroke="#0284c7"
+              strokeWidth={2}
+              strokeDasharray="2 2"
+              fill="url(#colorInvestitoPatrimonio)"
+              fillOpacity={1}
+              dot={false}
+              activeDot={false}
+              hide={!visibleLines.investito}
+            />
 
-                {/* Stima mese mancante Andamento Netto: somma risparmio + stima investito, scenario ottimistico e pessimistico (tratteggiate, stesso grigio della linea Netto) */}
-                <Area
-                  type="monotone"
-                  yAxisId="left"
-                  name="Stima Netto (ottimistica)"
-                  dataKey="andamentoNettoStimaOttimistica"
-                  stroke="#94a3b8"
-                  strokeWidth={2}
-                  strokeDasharray="2 2"
-                  fill="url(#colorNettoPatrimonio)"
-                  fillOpacity={1}
-                  dot={false}
-                  activeDot={false}
-                  hide={!visibleLines.netto}
-                />
-                <Area
-                  type="monotone"
-                  yAxisId="left"
-                  name="Stima Netto (pessimistica)"
-                  dataKey="andamentoNettoStimaPessimistica"
-                  stroke="#94a3b8"
-                  strokeWidth={2}
-                  strokeDasharray="2 2"
-                  fill="url(#colorNettoPatrimonio)"
-                  fillOpacity={1}
-                  dot={false}
-                  activeDot={false}
-                  hide={!visibleLines.netto}
-                />
+            {/* Stima mese mancante Andamento Netto: somma risparmio + stima investito, scenario ottimistico e pessimistico (tratteggiate, stesso grigio della linea Netto) */}
+            <Area
+              type="monotone"
+              yAxisId="left"
+              name="Stima Netto (ottimistica)"
+              dataKey="andamentoNettoStimaOttimistica"
+              stroke="#94a3b8"
+              strokeWidth={2}
+              strokeDasharray="2 2"
+              fill="url(#colorNettoPatrimonio)"
+              fillOpacity={1}
+              dot={false}
+              activeDot={false}
+              hide={!visibleLines.netto}
+            />
+            <Area
+              type="monotone"
+              yAxisId="left"
+              name="Stima Netto (pessimistica)"
+              dataKey="andamentoNettoStimaPessimistica"
+              stroke="#94a3b8"
+              strokeWidth={2}
+              strokeDasharray="2 2"
+              fill="url(#colorNettoPatrimonio)"
+              fillOpacity={1}
+              dot={false}
+              activeDot={false}
+              hide={!visibleLines.netto}
+            />
 
-                {zoomSelection.left && zoomSelection.right && (
-                  <ReferenceArea
-                    yAxisId="left"
-                    x1={zoomSelection.left}
-                    x2={zoomSelection.right}
-                    strokeOpacity={0.3}
-                    fill="#f59e0b"
-                    fillOpacity={0.15}
-                  />
-                )}
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+            {zoomSelection.left && zoomSelection.right && (
+              <ReferenceArea
+                yAxisId="left"
+                x1={zoomSelection.left}
+                x2={zoomSelection.right}
+                strokeOpacity={0.3}
+                fill="#f59e0b"
+                fillOpacity={0.15}
+              />
+            )}
+          
+          </Grafico>
         </div>
 
         {/* Right 1/3 - Monthly Detail List */}

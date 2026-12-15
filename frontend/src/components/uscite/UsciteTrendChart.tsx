@@ -1,15 +1,6 @@
 import React from 'react';
-import {
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  AreaChart,
-  Area
-} from 'recharts';
-import { ASSE_X, ASSE_Y, GRIGLIA } from '../grafici/struttura';
+import { XAxis, YAxis, CartesianGrid, Tooltip, Legend, Area } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA , Grafico } from '../grafici/struttura';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { formatAxisCompact, formatEuro } from '../../utils/format';
 import { minimoAsseConScarto } from '../../utils/chartScale';
@@ -117,99 +108,94 @@ export default function UsciteTrendChart({
 
   return (
     <div className="mt-6">
-      <div className="h-72 pointer-events-none md:pointer-events-auto">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart
-            data={rolling12MonthsData}
+      <Grafico className="h-72 pointer-events-none md:pointer-events-auto" data={rolling12MonthsData}
             margin={{ top: 15, right: 15, left: isMobile ? 0 : 10, bottom: 0 }}
-            onClick={handleChartClick}
-          >
-            <defs>
-              <linearGradient id="colorUscitePrimarie" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#c2410c" stopOpacity={0.25}/>
-                <stop offset="95%" stopColor="#c2410c" stopOpacity={0.01}/>
-              </linearGradient>
-              <linearGradient id="colorUsciteSecondarie" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#fb923c" stopOpacity={0.2}/>
-                <stop offset="95%" stopColor="#fb923c" stopOpacity={0.01}/>
-              </linearGradient>
-            </defs>
-            <CartesianGrid {...GRIGLIA} />
-            <XAxis {...ASSE_X}
-              dataKey="mese"
-              interval={isMobile ? 2 : 0}
-              tickFormatter={(val) => {
-                const match = rolling12MonthsData.find(d => d.mese === val);
-                return match ? `${val} '${String(match.anno).slice(2)}` : val;
-              }}
-            />
-            <YAxis {...ASSE_Y}
-              width={isMobile ? 44 : 60}
-              domain={clipY ? [yMin, zoomedMax] : [yMin, 'auto']}
-              allowDataOverflow={clipY}
-              tickFormatter={(val) => isMobile
-                ? formatAxisCompact(val, yAxisMaxAbs)
-                : `${Number(val).toLocaleString('it-IT', { useGrouping: true })}\u00A0€`}
-            />
-            <Tooltip content={renderAreaTooltip} />
-            <Legend verticalAlign="top" height={36} content={renderAreaLegend} />
-            {(activeChartFilter === 'all' || activeChartFilter === 'primarie') && (
-              <Area
-                type="monotone"
-                dataKey="spesePrimarie"
-                name="Spese Primarie"
-                stroke="#c2410c"
-                strokeWidth={3}
-                fillOpacity={1}
-                fill="url(#colorUscitePrimarie)"
-                dot={(props: any) => {
-                  const { cx, cy, payload } = props;
-                  const isSelected = payload.mese.toLowerCase() === localSelectedMonth.toLowerCase();
-                  return (
-                    <circle
-                      key={payload.mese + '-primary'}
-                      cx={cx}
-                      cy={cy}
-                      r={isSelected ? 6 : 4}
-                      fill={isSelected ? '#c2410c' : '#fff'}
-                      stroke="#c2410c"
-                      strokeWidth={isSelected ? 3 : 2}
-                      className="cursor-pointer transition-all"
-                    />
-                  );
-                }}
-              />
-            )}
-            {(activeChartFilter === 'all' || activeChartFilter === 'secondarie') && (
-              <Area
-                type="monotone"
-                dataKey="speseSecondarie"
-                name="Spese Secondarie"
-                stroke="#fb923c"
-                strokeWidth={3}
-                fillOpacity={1}
-                fill="url(#colorUsciteSecondarie)"
-                dot={(props: any) => {
-                  const { cx, cy, payload } = props;
-                  const isSelected = payload.mese.toLowerCase() === localSelectedMonth.toLowerCase();
-                  return (
-                    <circle
-                      key={payload.mese + '-secondary'}
-                      cx={cx}
-                      cy={cy}
-                      r={isSelected ? 6 : 4}
-                      fill={isSelected ? '#fb923c' : '#fff'}
-                      stroke="#fb923c"
-                      strokeWidth={isSelected ? 3 : 2}
-                      className="cursor-pointer transition-all"
-                    />
-                  );
-                }}
-              />
-            )}
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
+            onClick={handleChartClick}>
+        <defs>
+          <linearGradient id="colorUscitePrimarie" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor="#c2410c" stopOpacity={0.25}/>
+            <stop offset="95%" stopColor="#c2410c" stopOpacity={0.01}/>
+          </linearGradient>
+          <linearGradient id="colorUsciteSecondarie" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor="#fb923c" stopOpacity={0.2}/>
+            <stop offset="95%" stopColor="#fb923c" stopOpacity={0.01}/>
+          </linearGradient>
+        </defs>
+        <CartesianGrid {...GRIGLIA} />
+        <XAxis {...ASSE_X}
+          dataKey="mese"
+          interval={isMobile ? 2 : 0}
+          tickFormatter={(val) => {
+            const match = rolling12MonthsData.find(d => d.mese === val);
+            return match ? `${val} '${String(match.anno).slice(2)}` : val;
+          }}
+        />
+        <YAxis {...ASSE_Y}
+          width={isMobile ? 44 : 60}
+          domain={clipY ? [yMin, zoomedMax] : [yMin, 'auto']}
+          allowDataOverflow={clipY}
+          tickFormatter={(val) => isMobile
+            ? formatAxisCompact(val, yAxisMaxAbs)
+            : `${Number(val).toLocaleString('it-IT', { useGrouping: true })}\u00A0€`}
+        />
+        <Tooltip content={renderAreaTooltip} />
+        <Legend verticalAlign="top" height={36} content={renderAreaLegend} />
+        {(activeChartFilter === 'all' || activeChartFilter === 'primarie') && (
+          <Area
+            type="monotone"
+            dataKey="spesePrimarie"
+            name="Spese Primarie"
+            stroke="#c2410c"
+            strokeWidth={3}
+            fillOpacity={1}
+            fill="url(#colorUscitePrimarie)"
+            dot={(props: any) => {
+              const { cx, cy, payload } = props;
+              const isSelected = payload.mese.toLowerCase() === localSelectedMonth.toLowerCase();
+              return (
+                <circle
+                  key={payload.mese + '-primary'}
+                  cx={cx}
+                  cy={cy}
+                  r={isSelected ? 6 : 4}
+                  fill={isSelected ? '#c2410c' : '#fff'}
+                  stroke="#c2410c"
+                  strokeWidth={isSelected ? 3 : 2}
+                  className="cursor-pointer transition-all"
+                />
+              );
+            }}
+          />
+        )}
+        {(activeChartFilter === 'all' || activeChartFilter === 'secondarie') && (
+          <Area
+            type="monotone"
+            dataKey="speseSecondarie"
+            name="Spese Secondarie"
+            stroke="#fb923c"
+            strokeWidth={3}
+            fillOpacity={1}
+            fill="url(#colorUsciteSecondarie)"
+            dot={(props: any) => {
+              const { cx, cy, payload } = props;
+              const isSelected = payload.mese.toLowerCase() === localSelectedMonth.toLowerCase();
+              return (
+                <circle
+                  key={payload.mese + '-secondary'}
+                  cx={cx}
+                  cy={cy}
+                  r={isSelected ? 6 : 4}
+                  fill={isSelected ? '#fb923c' : '#fff'}
+                  stroke="#fb923c"
+                  strokeWidth={isSelected ? 3 : 2}
+                  className="cursor-pointer transition-all"
+                />
+              );
+            }}
+          />
+        )}
+      
+      </Grafico>
     </div>
   );
 }

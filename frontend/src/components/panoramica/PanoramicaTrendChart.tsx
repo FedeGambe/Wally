@@ -1,15 +1,7 @@
 import React, { useState } from 'react';
 import { TrendingUp, ChevronRight } from 'lucide-react';
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip
-} from 'recharts';
-import { ASSE_X, ASSE_Y, GRIGLIA } from '../grafici/struttura';
+import { Area, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA , Grafico } from '../grafici/struttura';
 import { formatEuro } from '../../utils/format';
 
 interface PanoramicaTrendChartProps {
@@ -107,105 +99,100 @@ export default function PanoramicaTrendChart({
 
       {/* Altezza fissa: il grafico (height 100%) ha bisogno di un'altezza definita,
           con il solo min-h restava a 0px ora che la card è da sola nella sua riga. */}
-      <div className="h-[240px] md:h-[320px] pointer-events-none md:pointer-events-auto">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart
-            data={trendChartMode === 'cumulato' ? cumulativeChartData : chartData}
+      <Grafico className="h-[240px] md:h-[320px] pointer-events-none md:pointer-events-auto" data={trendChartMode === 'cumulato' ? cumulativeChartData : chartData}
             margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}
-            onClick={handleChartClick}
-          >
-            <defs>
-              <linearGradient id="colorRisparmio" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#d946ef" stopOpacity={0.15} />
-                <stop offset="95%" stopColor="#d946ef" stopOpacity={0} />
-              </linearGradient>
-              <linearGradient id="colorInvestito" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.15} />
-                <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0} />
-              </linearGradient>
-              {/* Gradienti più pieni per la vista Cumulato: le due aree impilate
-                  con lo stesso riempimento tenue di prima si distinguevano poco. */}
-              <linearGradient id="colorRisparmioCumulato" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#d946ef" stopOpacity={0.65} />
-                <stop offset="95%" stopColor="#d946ef" stopOpacity={0.25} />
-              </linearGradient>
-              <linearGradient id="colorInvestitoCumulato" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.65} />
-                <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0.25} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid {...GRIGLIA} />
-            <XAxis {...ASSE_X}
-              dataKey="uniqueKey"
-              tickFormatter={(val) => {
-                const parts = String(val).split(' ');
-                if (parts.length === 2) {
-                  const m = parts[0].slice(0, 3);
-                  const y = parts[1].slice(2);
-                  return selectedYear === 'Tutti' ? `${m} '${y}` : m;
-                }
-                return val;
-              }}
-            />
-            <YAxis {...ASSE_Y}
-              width={isMobile ? 52 : 60}
-              tickFormatter={(val) => `${Number(val).toLocaleString('it-IT', { useGrouping: true })}\u00A0€`}
-            />
-            <Tooltip content={renderTrendTooltip} />
-            <Area
-              type="monotone"
-              name={trendChartMode === 'cumulato' ? 'Risparmio Cumulato' : 'Risparmio Netto'}
-              dataKey={trendChartMode === 'cumulato' ? 'risparmioCumulato' : 'risparmioNetto'}
-              stroke="#d946ef"
-              strokeWidth={2.5}
-              fillOpacity={1}
-              fill={trendChartMode === 'cumulato' ? 'url(#colorRisparmioCumulato)' : 'url(#colorRisparmio)'}
-              dot={(props: any) => {
-                const { cx, cy, payload } = props;
-                const isSelected = payload.mese.toLowerCase() === localSelectedMonth.toLowerCase();
-                return (
-                  <circle
-                    key={payload.mese + '-risparmio'}
-                    cx={cx}
-                    cy={cy}
-                    r={isSelected ? 6 : 3}
-                    fill={isSelected ? '#d946ef' : '#fff'}
-                    stroke="#d946ef"
-                    strokeWidth={isSelected ? 3 : 1.5}
-                    className="cursor-pointer transition-all"
-                  />
-                );
-              }}
-              activeDot={{ r: 6, onClick: (e, payload: any) => handleOpenMonthDetail(payload.payload.mese, payload.payload.anno) }}
-            />
-            <Area
-              type="monotone"
-              name={trendChartMode === 'cumulato' ? 'Investito Cumulato' : 'Quota Investita'}
-              dataKey={trendChartMode === 'cumulato' ? 'investitoCumulato' : 'investito'}
-              stroke="#0ea5e9"
-              strokeWidth={2.5}
-              fillOpacity={1}
-              fill={trendChartMode === 'cumulato' ? 'url(#colorInvestitoCumulato)' : 'url(#colorInvestito)'}
-              dot={(props: any) => {
-                const { cx, cy, payload } = props;
-                const isSelected = payload.mese.toLowerCase() === localSelectedMonth.toLowerCase();
-                return (
-                  <circle
-                    key={payload.mese + '-investito'}
-                    cx={cx}
-                    cy={cy}
-                    r={isSelected ? 6 : 3}
-                    fill={isSelected ? '#0ea5e9' : '#fff'}
-                    stroke="#0ea5e9"
-                    strokeWidth={isSelected ? 3 : 1.5}
-                    className="cursor-pointer transition-all"
-                  />
-                );
-              }}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
+            onClick={handleChartClick}>
+        <defs>
+          <linearGradient id="colorRisparmio" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor="#d946ef" stopOpacity={0.15} />
+            <stop offset="95%" stopColor="#d946ef" stopOpacity={0} />
+          </linearGradient>
+          <linearGradient id="colorInvestito" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.15} />
+            <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0} />
+          </linearGradient>
+          {/* Gradienti più pieni per la vista Cumulato: le due aree impilate
+              con lo stesso riempimento tenue di prima si distinguevano poco. */}
+          <linearGradient id="colorRisparmioCumulato" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor="#d946ef" stopOpacity={0.65} />
+            <stop offset="95%" stopColor="#d946ef" stopOpacity={0.25} />
+          </linearGradient>
+          <linearGradient id="colorInvestitoCumulato" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.65} />
+            <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0.25} />
+          </linearGradient>
+        </defs>
+        <CartesianGrid {...GRIGLIA} />
+        <XAxis {...ASSE_X}
+          dataKey="uniqueKey"
+          tickFormatter={(val) => {
+            const parts = String(val).split(' ');
+            if (parts.length === 2) {
+              const m = parts[0].slice(0, 3);
+              const y = parts[1].slice(2);
+              return selectedYear === 'Tutti' ? `${m} '${y}` : m;
+            }
+            return val;
+          }}
+        />
+        <YAxis {...ASSE_Y}
+          width={isMobile ? 52 : 60}
+          tickFormatter={(val) => `${Number(val).toLocaleString('it-IT', { useGrouping: true })}\u00A0€`}
+        />
+        <Tooltip content={renderTrendTooltip} />
+        <Area
+          type="monotone"
+          name={trendChartMode === 'cumulato' ? 'Risparmio Cumulato' : 'Risparmio Netto'}
+          dataKey={trendChartMode === 'cumulato' ? 'risparmioCumulato' : 'risparmioNetto'}
+          stroke="#d946ef"
+          strokeWidth={2.5}
+          fillOpacity={1}
+          fill={trendChartMode === 'cumulato' ? 'url(#colorRisparmioCumulato)' : 'url(#colorRisparmio)'}
+          dot={(props: any) => {
+            const { cx, cy, payload } = props;
+            const isSelected = payload.mese.toLowerCase() === localSelectedMonth.toLowerCase();
+            return (
+              <circle
+                key={payload.mese + '-risparmio'}
+                cx={cx}
+                cy={cy}
+                r={isSelected ? 6 : 3}
+                fill={isSelected ? '#d946ef' : '#fff'}
+                stroke="#d946ef"
+                strokeWidth={isSelected ? 3 : 1.5}
+                className="cursor-pointer transition-all"
+              />
+            );
+          }}
+          activeDot={{ r: 6, onClick: (e, payload: any) => handleOpenMonthDetail(payload.payload.mese, payload.payload.anno) }}
+        />
+        <Area
+          type="monotone"
+          name={trendChartMode === 'cumulato' ? 'Investito Cumulato' : 'Quota Investita'}
+          dataKey={trendChartMode === 'cumulato' ? 'investitoCumulato' : 'investito'}
+          stroke="#0ea5e9"
+          strokeWidth={2.5}
+          fillOpacity={1}
+          fill={trendChartMode === 'cumulato' ? 'url(#colorInvestitoCumulato)' : 'url(#colorInvestito)'}
+          dot={(props: any) => {
+            const { cx, cy, payload } = props;
+            const isSelected = payload.mese.toLowerCase() === localSelectedMonth.toLowerCase();
+            return (
+              <circle
+                key={payload.mese + '-investito'}
+                cx={cx}
+                cy={cy}
+                r={isSelected ? 6 : 3}
+                fill={isSelected ? '#0ea5e9' : '#fff'}
+                stroke="#0ea5e9"
+                strokeWidth={isSelected ? 3 : 1.5}
+                className="cursor-pointer transition-all"
+              />
+            );
+          }}
+        />
+      
+      </Grafico>
 
       {onApriStorico && (
         <button

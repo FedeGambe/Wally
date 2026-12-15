@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, Bar, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { BarChart3, Landmark, Info, CalendarRange } from 'lucide-react';
 import EuroAmount from '../EuroAmount';
 import SelettorePeriodo from '../SelettorePeriodo';
@@ -10,7 +10,7 @@ import { parseMeseStringToMonthYear } from '../../hooks/useInvestimentiData';
 import { chiaveEntrata } from '../../hooks/useAnalisiEntrateData';
 import { chiaveMese, etichettaMese, meseCorrenteChiave, usePeriodoAnalisi } from '../../hooks/usePeriodoAnalisi';
 import { eInteresse, nomeConto } from '../../utils/interessi';
-import { ASSE_X, ASSE_Y, GRIGLIA, Legenda, Suggerimento } from '../grafici/struttura';
+import { ASSE_X, ASSE_Y, GRIGLIA, Grafico, Legenda, Suggerimento } from '../grafici/struttura';
 import { euroAsse } from '../previsioni/comune';
 
 /**
@@ -203,45 +203,41 @@ export default function ContiResoconto({ tradeMensile }: { tradeMensile: any[] }
               </div>
             </div>
             <Legenda voci={voci.map(v => ({ nome: v.nome, colore: v.colore }))} className="mb-3" />
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                {vista === 'mensile' ? (
-                  <BarChart data={serie} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                    <CartesianGrid {...GRIGLIA}  />
-                    <XAxis dataKey="k" tickFormatter={etichettaMese} {...ASSE_X} minTickGap={16} />
-                    <YAxis tickFormatter={euroAsse} {...ASSE_Y} width={56} />
-                    <Tooltip cursor={{ fill: 'rgba(148,163,184,0.12)' }} content={({ active, payload }: any) => {
-                      if (!active || !payload?.length) return null;
-                      const d = payload[0].payload;
-                      return <Suggerimento titolo={etichettaMese(d.k)} righe={[
-                        ...voci.filter(v => d[v.nome]).map(v => ({ nome: v.nome, valore: formatEuro(d[v.nome]), colore: v.colore })),
-                        { nome: 'Totale', valore: formatEuro(d.totale) },
-                      ]} />;
-                    }} />
-                    {voci.map((v, i) => (
-                      <Bar key={v.nome} dataKey={v.nome} stackId="a" fill={v.colore} radius={i === voci.length - 1 ? [4, 4, 0, 0] : undefined} />
-                    ))}
-                  </BarChart>
-                ) : (
-                  <AreaChart data={serie} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                    <CartesianGrid {...GRIGLIA}  />
-                    <XAxis dataKey="k" tickFormatter={etichettaMese} {...ASSE_X} minTickGap={16} />
-                    <YAxis tickFormatter={euroAsse} {...ASSE_Y} width={56} />
-                    <Tooltip content={({ active, payload }: any) => {
-                      if (!active || !payload?.length) return null;
-                      const d = payload[0].payload;
-                      return <Suggerimento titolo={`fino a ${etichettaMese(d.k)}`} righe={[
-                        ...voci.map(v => ({ nome: v.nome, valore: formatEuro(d[`cum:${v.nome}`]), colore: v.colore })),
-                        { nome: 'Totale', valore: formatEuro(d.cumTotale) },
-                      ]} />;
-                    }} />
-                    {voci.map(v => (
-                      <Area key={v.nome} type="monotone" dataKey={`cum:${v.nome}`} stackId="a" stroke={v.colore} fill={v.colore} fillOpacity={0.35} />
-                    ))}
-                  </AreaChart>
-                )}
-              </ResponsiveContainer>
-            </div>
+            {vista === 'mensile' ? (
+              <Grafico className="h-64" data={serie} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                <CartesianGrid {...GRIGLIA} />
+                <XAxis dataKey="k" tickFormatter={etichettaMese} {...ASSE_X} minTickGap={16} />
+                <YAxis tickFormatter={euroAsse} {...ASSE_Y} width={56} />
+                <Tooltip cursor={{ fill: 'rgba(148,163,184,0.12)' }} content={({ active, payload }: any) => {
+                  if (!active || !payload?.length) return null;
+                  const d = payload[0].payload;
+                  return <Suggerimento titolo={etichettaMese(d.k)} righe={[
+                    ...voci.filter(v => d[v.nome]).map(v => ({ nome: v.nome, valore: formatEuro(d[v.nome]), colore: v.colore })),
+                    { nome: 'Totale', valore: formatEuro(d.totale) },
+                  ]} />;
+                }} />
+                {voci.map((v, i) => (
+                  <Bar key={v.nome} dataKey={v.nome} stackId="a" fill={v.colore} radius={i === voci.length - 1 ? [4, 4, 0, 0] : undefined} />
+                ))}
+              </Grafico>
+            ) : (
+              <Grafico className="h-64" data={serie} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                <CartesianGrid {...GRIGLIA} />
+                <XAxis dataKey="k" tickFormatter={etichettaMese} {...ASSE_X} minTickGap={16} />
+                <YAxis tickFormatter={euroAsse} {...ASSE_Y} width={56} />
+                <Tooltip content={({ active, payload }: any) => {
+                  if (!active || !payload?.length) return null;
+                  const d = payload[0].payload;
+                  return <Suggerimento titolo={`fino a ${etichettaMese(d.k)}`} righe={[
+                    ...voci.map(v => ({ nome: v.nome, valore: formatEuro(d[`cum:${v.nome}`]), colore: v.colore })),
+                    { nome: 'Totale', valore: formatEuro(d.cumTotale) },
+                  ]} />;
+                }} />
+                {voci.map(v => (
+                  <Area key={v.nome} type="monotone" dataKey={`cum:${v.nome}`} stackId="a" stroke={v.colore} fill={v.colore} fillOpacity={0.35} />
+                ))}
+              </Grafico>
+            )}
           </section>
 
           {/* Per conto */}

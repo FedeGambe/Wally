@@ -1,19 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { TrendingUp, BarChart3, Euro, Percent, Wallet, Award, ChevronUp, Database, ChevronDown, Calendar } from 'lucide-react';
-import {
-  ResponsiveContainer,
-  ComposedChart,
-  Area,
-  Line,
-  BarChart,
-  Bar,
-  CartesianGrid,
-  XAxis,
-  YAxis,
-  Tooltip,
-  Cell,
-} from 'recharts';
-import { ASSE_X, ASSE_Y, GRIGLIA } from '../components/grafici/struttura';
+import { Area, Line, Bar, CartesianGrid, XAxis, YAxis, Tooltip, Cell,  } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../components/grafici/struttura';
 import EuroAmount from '../components/EuroAmount';
 import DropdownMenu from '../components/DropdownMenu';
 import { rendColor, rendColorAlpha, rendColorTesto, formatAxisCompact } from '../utils/format';
@@ -454,62 +442,59 @@ export default function Rendimenti({
                 {crescitaData.length > 0 ? `${crescitaData[0]?.mese} - ${crescitaData[crescitaData.length - 1]?.mese}` : ''}
               </span>
             </div>
-            <div className="flex-1 min-h-0">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={crescitaData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="colorCrescitaLine" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="rgb(7 207 150)" />
-                      <stop offset="50%" stopColor="rgb(163 230 53)" />
-                      <stop offset="60%" stopColor="rgb(251 191 36)" />
-                      <stop offset="75%" stopColor="rgb(249 115 22)" />
-                      <stop offset="100%" stopColor="rgb(187 27 27)" />
-                    </linearGradient>
-                    <linearGradient id="colorCrescitaFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="rgb(7 207 150)" stopOpacity={0.22} />
-                      <stop offset="50%" stopColor="rgb(163 230 53)" stopOpacity={0.16} />
-                      <stop offset="60%" stopColor="rgb(251 191 36)" stopOpacity={0.12} />
-                      <stop offset="75%" stopColor="rgb(249 115 22)" stopOpacity={0.08} />
-                      <stop offset="100%" stopColor="rgb(187 27 27)" stopOpacity={0.02} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid {...GRIGLIA} />
-                  <XAxis {...ASSE_X} dataKey="mese" />
-                  <YAxis {...ASSE_Y} yAxisId="left" width={isMobile ? 42 : 60} tickFormatter={crescitaAxisFormatter} />
-                  <YAxis {...ASSE_Y} yAxisId="right" orientation="right" hide domain={['auto', 'auto']} />
-                  <Tooltip
-                    formatter={crescitaTooltipFormatter}
-                    contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '12px', color: '#fff', fontSize: '11px' }}
-                    itemStyle={{ color: '#fff' }}
-                    labelStyle={{ color: '#94a3b8', fontWeight: 'bold' }}
-                  />
-                  <Area
-                    yAxisId="left"
-                    type="monotone"
-                    dataKey={crescitaKey}
-                    name={valueMode === 'euro' ? 'Cumulato €' : 'Cumulato %'}
-                    stroke="url(#colorCrescitaLine)"
-                    strokeWidth={3}
-                    fill="url(#colorCrescitaFill)"
-                    fillOpacity={1}
-                    dot={false}
-                    activeDot={{ r: 6, cursor: 'pointer' }}
-                  />
-                  <Line
-                    yAxisId="right"
-                    type="monotone"
-                    dataKey={crescitaSecondaryKey}
-                    name={valueMode === 'euro' ? 'Cumulato %' : 'Cumulato €'}
-                    stroke="#94a3b8"
-                    strokeOpacity={0.55}
-                    strokeWidth={2}
-                    strokeDasharray="4 4"
-                    dot={false}
-                    activeDot={{ r: 4 }}
-                  />
-                </ComposedChart>
-              </ResponsiveContainer>
-            </div>
+            <Grafico className="flex-1 min-h-0" data={crescitaData}>
+              <defs>
+                <linearGradient id="colorCrescitaLine" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="rgb(7 207 150)" />
+                  <stop offset="50%" stopColor="rgb(163 230 53)" />
+                  <stop offset="60%" stopColor="rgb(251 191 36)" />
+                  <stop offset="75%" stopColor="rgb(249 115 22)" />
+                  <stop offset="100%" stopColor="rgb(187 27 27)" />
+                </linearGradient>
+                <linearGradient id="colorCrescitaFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="rgb(7 207 150)" stopOpacity={0.22} />
+                  <stop offset="50%" stopColor="rgb(163 230 53)" stopOpacity={0.16} />
+                  <stop offset="60%" stopColor="rgb(251 191 36)" stopOpacity={0.12} />
+                  <stop offset="75%" stopColor="rgb(249 115 22)" stopOpacity={0.08} />
+                  <stop offset="100%" stopColor="rgb(187 27 27)" stopOpacity={0.02} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid {...GRIGLIA} />
+              <XAxis {...ASSE_X} dataKey="mese" />
+              <YAxis {...ASSE_Y} yAxisId="left" width={isMobile ? 42 : 60} tickFormatter={crescitaAxisFormatter} />
+              <YAxis {...ASSE_Y} yAxisId="right" orientation="right" hide domain={['auto', 'auto']} />
+              <Tooltip
+                formatter={crescitaTooltipFormatter}
+                contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '12px', color: '#fff', fontSize: '11px' }}
+                itemStyle={{ color: '#fff' }}
+                labelStyle={{ color: '#94a3b8', fontWeight: 'bold' }}
+              />
+              <Area
+                yAxisId="left"
+                type="monotone"
+                dataKey={crescitaKey}
+                name={valueMode === 'euro' ? 'Cumulato €' : 'Cumulato %'}
+                stroke="url(#colorCrescitaLine)"
+                strokeWidth={3}
+                fill="url(#colorCrescitaFill)"
+                fillOpacity={1}
+                dot={false}
+                activeDot={{ r: 6, cursor: 'pointer' }}
+              />
+              <Line
+                yAxisId="right"
+                type="monotone"
+                dataKey={crescitaSecondaryKey}
+                name={valueMode === 'euro' ? 'Cumulato %' : 'Cumulato €'}
+                stroke="#94a3b8"
+                strokeOpacity={0.55}
+                strokeWidth={2}
+                strokeDasharray="4 4"
+                dot={false}
+                activeDot={{ r: 4 }}
+              />
+            
+            </Grafico>
             <div className="mt-3 pt-3 border-t border-hairline dark:border-slate-800 text-xs font-semibold text-ink-soft flex justify-between items-center shrink-0">
               <div>
                 <span className="block text-3xs uppercase text-ink-soft font-bold">Inizio Range</span>
@@ -557,26 +542,23 @@ export default function Rendimenti({
                 {mensileData.length > 0 ? `${mensileData[0]?.mese} - ${mensileData[mensileData.length - 1]?.mese}` : ''}
               </span>
             </div>
-            <div className="flex-1 min-h-0">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={mensileData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                  <CartesianGrid {...GRIGLIA} />
-                  <XAxis {...ASSE_X} dataKey="mese" />
-                  <YAxis {...ASSE_Y} width={isMobile ? 42 : 60} tickFormatter={mensileAxisFormatter} />
-                  <Tooltip
-                    formatter={(value: any) => [tooltipFormatter(value), 'Rendimento Mese']}
-                    contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '12px', color: '#fff', fontSize: '11px' }}
-                    itemStyle={{ color: '#fff' }}
-                    labelStyle={{ color: '#94a3b8', fontWeight: 'bold' }}
-                  />
-                  <Bar dataKey={mensileKey} radius={[4, 4, 0, 0]}>
-                    {mensileData.map((entry: any, index: number) => (
-                      <Cell key={`cell-${index}`} fill={Number(entry[mensileKey]) >= 0 ? '#10b981' : '#f43f5e'} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            <Grafico className="flex-1 min-h-0" data={mensileData}>
+              <CartesianGrid {...GRIGLIA} />
+              <XAxis {...ASSE_X} dataKey="mese" />
+              <YAxis {...ASSE_Y} width={isMobile ? 42 : 60} tickFormatter={mensileAxisFormatter} />
+              <Tooltip
+                formatter={(value: any) => [tooltipFormatter(value), 'Rendimento Mese']}
+                contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '12px', color: '#fff', fontSize: '11px' }}
+                itemStyle={{ color: '#fff' }}
+                labelStyle={{ color: '#94a3b8', fontWeight: 'bold' }}
+              />
+              <Bar dataKey={mensileKey} radius={[4, 4, 0, 0]}>
+                {mensileData.map((entry: any, index: number) => (
+                  <Cell key={`cell-${index}`} fill={Number(entry[mensileKey]) >= 0 ? '#10b981' : '#f43f5e'} />
+                ))}
+              </Bar>
+            
+            </Grafico>
             <div className="mt-3 pt-3 border-t border-hairline dark:border-slate-800 text-xs font-semibold text-ink-soft flex justify-between items-center shrink-0">
               <div>
                 <span className="block text-3xs uppercase text-ink-soft font-bold">Inizio Range</span>

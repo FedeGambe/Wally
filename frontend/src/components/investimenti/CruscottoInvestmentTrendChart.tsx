@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Activity, BarChart3, TrendingUp } from 'lucide-react';
-import { ResponsiveContainer, AreaChart, Area, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts';
-import { ASSE_X, ASSE_Y, GRIGLIA } from '../grafici/struttura';
+import { Area, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA , Grafico } from '../grafici/struttura';
 import { toMeseCompatto } from '../../utils/date';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { formatAxisCompact } from '../../utils/format';
@@ -114,89 +114,86 @@ export default function CruscottoInvestmentTrendChart({
             {activeChartData.length > 0 ? `${activeChartData[0]?.mese} - ${activeChartData[activeChartData.length - 1]?.mese}` : ''}
           </span>
         </div>
-        <div className="flex-1 min-h-0">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={activeChartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-              <defs>
-                <linearGradient id="colorInvestitoValore" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#94a3b8" stopOpacity={0.15} />
-                  <stop offset="95%" stopColor="#94a3b8" stopOpacity={0.01} />
-                </linearGradient>
-                <linearGradient id="colorValorePortafoglio" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#38bdf8" stopOpacity={0.01} />
-                </linearGradient>
-                <linearGradient id="colorInvestitoMensile" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0.02} />
-                </linearGradient>
-                <linearGradient id="strokeInvestitoMensile" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#38bdf8" />
-                  <stop offset="100%" stopColor="#075985" />
-                </linearGradient>
-              </defs>
-              <CartesianGrid {...GRIGLIA} />
-              <XAxis {...ASSE_X} dataKey="mese" />
-              <YAxis {...ASSE_Y}
-                width={isMobile ? 42 : 60}
-                tickFormatter={(val) => isMobile
-                  ? formatAxisCompact(val, yAxisMaxAbs)
-                  : `${Number(val).toLocaleString('it-IT')}\u00A0€`}
+        <Grafico className="flex-1 min-h-0" data={activeChartData}>
+          <defs>
+            <linearGradient id="colorInvestitoValore" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="#94a3b8" stopOpacity={0.15} />
+              <stop offset="95%" stopColor="#94a3b8" stopOpacity={0.01} />
+            </linearGradient>
+            <linearGradient id="colorValorePortafoglio" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.25} />
+              <stop offset="95%" stopColor="#38bdf8" stopOpacity={0.01} />
+            </linearGradient>
+            <linearGradient id="colorInvestitoMensile" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.35} />
+              <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0.02} />
+            </linearGradient>
+            <linearGradient id="strokeInvestitoMensile" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#38bdf8" />
+              <stop offset="100%" stopColor="#075985" />
+            </linearGradient>
+          </defs>
+          <CartesianGrid {...GRIGLIA} />
+          <XAxis {...ASSE_X} dataKey="mese" />
+          <YAxis {...ASSE_Y}
+            width={isMobile ? 42 : 60}
+            tickFormatter={(val) => isMobile
+              ? formatAxisCompact(val, yAxisMaxAbs)
+              : `${Number(val).toLocaleString('it-IT')}\u00A0€`}
+          />
+          <Tooltip
+            formatter={(value: any) => formatEuro(value)}
+            contentStyle={{
+              background: '#1e293b',
+              border: 'none',
+              borderRadius: '12px',
+              color: '#fff',
+              fontSize: '11px',
+              boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
+            }}
+            itemStyle={{ color: '#fff' }}
+            labelStyle={{ color: '#94a3b8', fontWeight: 'bold' }}
+          />
+          {chartView === 'mensile' ? (
+            <Area
+              type="monotone"
+              name="Investimento Mensile"
+              dataKey="importoMensileInvestito"
+              stroke="url(#strokeInvestitoMensile)"
+              strokeWidth={3}
+              fillOpacity={1}
+              fill="url(#colorInvestitoMensile)"
+              dot={false}
+              activeDot={{ r: 6 }}
+            />
+          ) : (
+            <>
+              <Area
+                type="monotone"
+                name="Capitale Investito"
+                dataKey="importoInvestitoCumulato"
+                stroke="#64748b"
+                strokeWidth={3}
+                fillOpacity={1}
+                fill="url(#colorInvestitoValore)"
+                dot={false}
+                activeDot={{ r: 5 }}
               />
-              <Tooltip
-                formatter={(value: any) => formatEuro(value)}
-                contentStyle={{
-                  background: '#1e293b',
-                  border: 'none',
-                  borderRadius: '12px',
-                  color: '#fff',
-                  fontSize: '11px',
-                  boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
-                }}
-                itemStyle={{ color: '#fff' }}
-                labelStyle={{ color: '#94a3b8', fontWeight: 'bold' }}
+              <Area
+                type="monotone"
+                name="Valore Portafoglio"
+                dataKey="valoreAttualePortafoglio"
+                stroke="#38bdf8"
+                strokeWidth={3}
+                fillOpacity={1}
+                fill="url(#colorValorePortafoglio)"
+                dot={false}
+                activeDot={{ r: 6 }}
               />
-              {chartView === 'mensile' ? (
-                <Area
-                  type="monotone"
-                  name="Investimento Mensile"
-                  dataKey="importoMensileInvestito"
-                  stroke="url(#strokeInvestitoMensile)"
-                  strokeWidth={3}
-                  fillOpacity={1}
-                  fill="url(#colorInvestitoMensile)"
-                  dot={false}
-                  activeDot={{ r: 6 }}
-                />
-              ) : (
-                <>
-                  <Area
-                    type="monotone"
-                    name="Capitale Investito"
-                    dataKey="importoInvestitoCumulato"
-                    stroke="#64748b"
-                    strokeWidth={3}
-                    fillOpacity={1}
-                    fill="url(#colorInvestitoValore)"
-                    dot={false}
-                    activeDot={{ r: 5 }}
-                  />
-                  <Area
-                    type="monotone"
-                    name="Valore Portafoglio"
-                    dataKey="valoreAttualePortafoglio"
-                    stroke="#38bdf8"
-                    strokeWidth={3}
-                    fillOpacity={1}
-                    fill="url(#colorValorePortafoglio)"
-                    dot={false}
-                    activeDot={{ r: 6 }}
-                  />
-                </>
-              )}
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
+            </>
+          )}
+        
+        </Grafico>
         <div className="mt-3 pt-3 border-t border-hairline dark:border-slate-800 text-xs font-semibold text-ink-soft flex justify-between items-center shrink-0">
           <div>
             <span className="block text-3xs uppercase text-ink-soft font-bold">Inizio Range</span>

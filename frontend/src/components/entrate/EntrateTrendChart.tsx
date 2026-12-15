@@ -1,15 +1,7 @@
 import React from 'react';
 import { Calendar } from 'lucide-react';
-import {
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis
-} from 'recharts';
-import { ASSE_X, ASSE_Y, GRIGLIA } from '../grafici/struttura';
+import { CartesianGrid, Tooltip, Area, XAxis, YAxis } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA , Grafico } from '../grafici/struttura';
 import { formatEuro, formatAxisCompact } from '../../utils/format';
 import { minimoAsseConScarto } from '../../utils/chartScale';
 
@@ -62,9 +54,7 @@ export default function EntrateTrendChart({ chartData, isMobile, localSelectedMo
             <p className="text-xs">Nessun dato cronologico disponibile per l'anno selezionato</p>
           </div>
         ) : (
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart
-              data={chartData}
+          <Grafico className="h-full" data={chartData}
               margin={{ top: 15, right: 15, left: isMobile ? 0 : 10, bottom: 0 }}
               onClick={(chartEvent: any) => {
                 // Recharts v3 non passa più `activePayload` all'onClick: usiamo `activeLabel`
@@ -72,64 +62,63 @@ export default function EntrateTrendChart({ chartData, isMobile, localSelectedMo
                 if (!chartEvent || !chartEvent.activeLabel) return;
                 const matched = chartData.find(r => r.uniqueKey === chartEvent.activeLabel);
                 if (matched) handlePointClick(matched.meseDisplay, matched.anno, matched.entrate);
+              }}>
+            <defs>
+              <linearGradient id="colorEntrate" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#10b981" stopOpacity={0.15}/>
+                <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+              </linearGradient>
+            </defs>
+            <CartesianGrid {...GRIGLIA} />
+            <XAxis {...ASSE_X}
+              dataKey="uniqueKey"
+              interval={isMobile ? 2 : 0}
+              tickFormatter={(val) => {
+                const parts = String(val).split(' ');
+                if (parts.length === 2) {
+                  return `${parts[0].slice(0, 3)} '${parts[1].slice(2)}`;
+                }
+                return val;
               }}
-            >
-              <defs>
-                <linearGradient id="colorEntrate" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#10b981" stopOpacity={0.15}/>
-                  <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
-                </linearGradient>
-              </defs>
-              <CartesianGrid {...GRIGLIA} />
-              <XAxis {...ASSE_X}
-                dataKey="uniqueKey"
-                interval={isMobile ? 2 : 0}
-                tickFormatter={(val) => {
-                  const parts = String(val).split(' ');
-                  if (parts.length === 2) {
-                    return `${parts[0].slice(0, 3)} '${parts[1].slice(2)}`;
-                  }
-                  return val;
-                }}
-              />
-              <YAxis {...ASSE_Y}
-                width={isMobile ? 52 : 60}
-                domain={[yMin, 'auto']}
-                tickFormatter={(val) => isMobile
-                  ? formatAxisCompact(val, yAxisMaxAbs)
-                  : `${Number(val).toLocaleString('it-IT', { useGrouping: true })}\u00A0€`}
-              />
-              <Tooltip
-                formatter={(value: any) => [formatEuro(value), 'Entrate']}
-                contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '12px', color: '#fff', fontSize: '12px' }}
-              />
-              <Area
-                type="monotone"
-                dataKey="entrate"
-                stroke="#10b981"
-                strokeWidth={3}
-                fillOpacity={1}
-                fill="url(#colorEntrate)"
-                dot={(props: any) => {
-                  const { cx, cy, payload } = props;
-                  const isSelected = payload.meseDisplay.toLowerCase() === localSelectedMonth.toLowerCase();
-                  return (
-                    <circle
-                      key={payload.uniqueKey}
-                      cx={cx}
-                      cy={cy}
-                      r={isSelected ? 6 : 4}
-                      fill={isSelected ? '#10b981' : '#fff'}
-                      stroke="#10b981"
-                      strokeWidth={isSelected ? 3 : 2}
-                      className="cursor-pointer transition-all"
-                    />
-                  );
-                }}
-                activeDot={{ r: 8 }}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
+            />
+            <YAxis {...ASSE_Y}
+              width={isMobile ? 52 : 60}
+              domain={[yMin, 'auto']}
+              tickFormatter={(val) => isMobile
+                ? formatAxisCompact(val, yAxisMaxAbs)
+                : `${Number(val).toLocaleString('it-IT', { useGrouping: true })}\u00A0€`}
+            />
+            <Tooltip
+              formatter={(value: any) => [formatEuro(value), 'Entrate']}
+              contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '12px', color: '#fff', fontSize: '12px' }}
+            />
+            <Area
+              type="monotone"
+              dataKey="entrate"
+              stroke="#10b981"
+              strokeWidth={3}
+              fillOpacity={1}
+              fill="url(#colorEntrate)"
+              dot={(props: any) => {
+                const { cx, cy, payload } = props;
+                const isSelected = payload.meseDisplay.toLowerCase() === localSelectedMonth.toLowerCase();
+                return (
+                  <circle
+                    key={payload.uniqueKey}
+                    cx={cx}
+                    cy={cy}
+                    r={isSelected ? 6 : 4}
+                    fill={isSelected ? '#10b981' : '#fff'}
+                    stroke="#10b981"
+                    strokeWidth={isSelected ? 3 : 2}
+                    className="cursor-pointer transition-all"
+                  />
+                );
+              }}
+              activeDot={{ r: 8 }}
+            />
+          
+          </Grafico>
         )}
       </div>
     </div>

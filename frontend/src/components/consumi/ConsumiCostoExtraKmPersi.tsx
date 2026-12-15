@@ -1,7 +1,7 @@
 import React from 'react';
 import { AlertOctagon } from 'lucide-react';
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine } from 'recharts';
-import { ASSE_X, ASSE_Y, GRIGLIA } from '../grafici/struttura';
+import { Area, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA , Grafico } from '../grafici/struttura';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { formatEuro } from '../../utils/format';
 import { monthAxisProps, fmtNum, formatAxisNumber, formatAxisEuro, SegmentedToggle, TOOLTIP_BOX, TOOLTIP_LABEL, tooltipItem } from './ConsumiChartHelpers';
@@ -90,32 +90,29 @@ export default function ConsumiCostoExtraKmPersi({
         {extraChartData.length === 0 ? (
           <div className="h-full flex items-center justify-center text-slate-400 dark:text-slate-500 text-xs">Nessun dato registrato</div>
         ) : (
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart
-              data={extraChartData}
+          <Grafico className="h-full" data={extraChartData}
               margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}
-              onClick={handleChartClick}
-            >
-              <defs>
-                <GradienteSegno id="strokeExtra" offset={offset} />
-                <GradienteSegno id="fillExtra" offset={offset} fill />
-              </defs>
-              <CartesianGrid {...GRIGLIA} />
-              <XAxis {...ASSE_X} {...monthAxisProps(extraChartData, isMobile)} />
-              <YAxis {...ASSE_Y} width={isMobile ? 44 : 60} tickFormatter={inEuro ? formatAxisEuro : formatAxisNumber} domain={['auto', 'auto']} />
-              <ReferenceLine y={0} stroke="#94a3b8" strokeOpacity={0.6} />
-              <Tooltip
-                contentStyle={TOOLTIP_BOX}
-                labelStyle={TOOLTIP_LABEL}
-                    separator=": "
-                itemStyle={tooltipItem('#fff')}
-                formatter={(value: any) => inEuro
-                  ? [formatEuro(Math.abs(value)) + suffisso, value < 0 ? 'Risparmio' : 'Costo Extra']
-                  : [`${fmtNum(Math.abs(value))} Km${suffisso}`, value < 0 ? 'Km Guadagnati' : 'Km Persi']}
-              />
-              <Area type="monotone" dataKey={key} stroke="url(#strokeExtra)" strokeWidth={2.5} fillOpacity={1} fill="url(#fillExtra)" dot={false} activeDot={{ r: 5, cursor: 'pointer' }} />
-            </AreaChart>
-          </ResponsiveContainer>
+              onClick={handleChartClick}>
+            <defs>
+              <GradienteSegno id="strokeExtra" offset={offset} />
+              <GradienteSegno id="fillExtra" offset={offset} fill />
+            </defs>
+            <CartesianGrid {...GRIGLIA} />
+            <XAxis {...ASSE_X} {...monthAxisProps(extraChartData, isMobile)} />
+            <YAxis {...ASSE_Y} width={isMobile ? 44 : 60} tickFormatter={inEuro ? formatAxisEuro : formatAxisNumber} domain={['auto', 'auto']} />
+            <ReferenceLine y={0} stroke="#94a3b8" strokeOpacity={0.6} />
+            <Tooltip
+              contentStyle={TOOLTIP_BOX}
+              labelStyle={TOOLTIP_LABEL}
+                  separator=": "
+              itemStyle={tooltipItem('#fff')}
+              formatter={(value: any) => inEuro
+                ? [formatEuro(Math.abs(value)) + suffisso, value < 0 ? 'Risparmio' : 'Costo Extra']
+                : [`${fmtNum(Math.abs(value))} Km${suffisso}`, value < 0 ? 'Km Guadagnati' : 'Km Persi']}
+            />
+            <Area type="monotone" dataKey={key} stroke="url(#strokeExtra)" strokeWidth={2.5} fillOpacity={1} fill="url(#fillExtra)" dot={false} activeDot={{ r: 5, cursor: 'pointer' }} />
+          
+          </Grafico>
         )}
       </div>
     </div>

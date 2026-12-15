@@ -1,17 +1,6 @@
 import React, { useMemo } from 'react';
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  PieChart,
-  Pie,
-  Cell,
-} from 'recharts';
-import { ASSE_X, ASSE_Y, GRIGLIA } from '../components/grafici/struttura';
+import { ResponsiveContainer, Area, XAxis, YAxis, CartesianGrid, Tooltip, PieChart, Pie, Cell,  } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../components/grafici/struttura';
 import { TrendingUp, Shield, Coins, Wallet, Landmark } from 'lucide-react';
 import EuroAmount from '../components/EuroAmount';
 import BarreCategorie from '../components/BarreCategorie';
@@ -438,53 +427,48 @@ export default function FondoPensione({
             </p>
           </div>
 
-          <div className="flex-1 min-h-[220px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={normalizedData}
-                margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}
-              >
-                <defs>
-                  <linearGradient id="colorFondoAccumulato" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#4f46e5" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid {...GRIGLIA} />
-                <XAxis {...ASSE_X}
-                  dataKey="mese"
-                />
-                <YAxis {...ASSE_Y}
-                  width={isMobile ? 42 : 60}
-                  tickFormatter={(val) => isMobile
-                    ? formatAxisCompact(val, yAxisMaxAbs)
-                    : `${Number(val).toLocaleString('it-IT')}\u00A0€`}
-                />
-                <Tooltip
-                  formatter={(value: any) => formatEuro(value)}
-                  contentStyle={{
-                    background: '#1e293b',
-                    border: 'none',
-                    borderRadius: '12px',
-                    color: '#fff',
-                    fontSize: '11px',
-                    boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
-                  }}
-                  itemStyle={{ color: '#fff' }}
-                  labelStyle={{ color: '#94a3b8', fontWeight: 'bold' }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="totCumulativo"
-                  name="Valore Accumulato"
-                  stroke="#4f46e5"
-                  strokeWidth={3}
-                  fillOpacity={1}
-                  fill="url(#colorFondoAccumulato)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+          <Grafico className="flex-1 min-h-[220px]" data={normalizedData}
+                margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}>
+            <defs>
+              <linearGradient id="colorFondoAccumulato" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.25} />
+                <stop offset="95%" stopColor="#4f46e5" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid {...GRIGLIA} />
+            <XAxis {...ASSE_X}
+              dataKey="mese"
+            />
+            <YAxis {...ASSE_Y}
+              width={isMobile ? 42 : 60}
+              tickFormatter={(val) => isMobile
+                ? formatAxisCompact(val, yAxisMaxAbs)
+                : `${Number(val).toLocaleString('it-IT')}\u00A0€`}
+            />
+            <Tooltip
+              formatter={(value: any) => formatEuro(value)}
+              contentStyle={{
+                background: '#1e293b',
+                border: 'none',
+                borderRadius: '12px',
+                color: '#fff',
+                fontSize: '11px',
+                boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+              }}
+              itemStyle={{ color: '#fff' }}
+              labelStyle={{ color: '#94a3b8', fontWeight: 'bold' }}
+            />
+            <Area
+              type="monotone"
+              dataKey="totCumulativo"
+              name="Valore Accumulato"
+              stroke="#4f46e5"
+              strokeWidth={3}
+              fillOpacity={1}
+              fill="url(#colorFondoAccumulato)"
+            />
+          
+          </Grafico>
         </div>
       </div>
 

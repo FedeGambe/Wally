@@ -1,8 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis
-} from 'recharts';
-import { ASSE_X, ASSE_Y, GRIGLIA } from '../components/grafici/struttura';
+import { Bar, CartesianGrid, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../components/grafici/struttura';
 import { ArrowRight, CreditCard, Grid, Percent, Search, Tag } from 'lucide-react';
 import { eInteresse, nomeConto } from '../utils/interessi';
 import CategoryPieCard from '../components/uscite/CategoryPieCard';
@@ -188,23 +186,20 @@ export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: 
             </div>
           )}
         </div>
-        <div className="h-72 mt-6">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={d.andamento} margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}>
-              <CartesianGrid {...GRIGLIA} />
-              <XAxis {...ASSE_X} dataKey="etichetta" minTickGap={isMobile ? 8 : 4} />
-              <YAxis {...ASSE_Y}
-                width={isMobile ? 44 : 64}
-                tickFormatter={v => isMobile ? formatAxisCompact(v, maxAsse) : `${Number(v).toLocaleString('it-IT')}\u00A0€`}
-              />
-              <Tooltip content={renderTooltip} cursor={{ fill: 'rgba(148,163,184,0.12)' }} />
-              <Bar dataKey="totale" name="Entrate" fill={VERDE} radius={[6, 6, 0, 0]} maxBarSize={48} />
-              {!perAnno && d.mediaMensile > 0 && (
-                <ReferenceLine y={d.mediaMensile} stroke="#64748b" strokeDasharray="4 4" ifOverflow="extendDomain" />
-              )}
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+        <Grafico className="h-72 mt-6" data={d.andamento} margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}>
+          <CartesianGrid {...GRIGLIA} />
+          <XAxis {...ASSE_X} dataKey="etichetta" minTickGap={isMobile ? 8 : 4} />
+          <YAxis {...ASSE_Y}
+            width={isMobile ? 44 : 64}
+            tickFormatter={v => isMobile ? formatAxisCompact(v, maxAsse) : `${Number(v).toLocaleString('it-IT')}\u00A0€`}
+          />
+          <Tooltip content={renderTooltip} cursor={{ fill: 'rgba(148,163,184,0.12)' }} />
+          <Bar dataKey="totale" name="Entrate" fill={VERDE} radius={[6, 6, 0, 0]} maxBarSize={48} />
+          {!perAnno && d.mediaMensile > 0 && (
+            <ReferenceLine y={d.mediaMensile} stroke="#64748b" strokeDasharray="4 4" ifOverflow="extendDomain" />
+          )}
+        
+        </Grafico>
       </div>
 
       {/* Ripartizione */}

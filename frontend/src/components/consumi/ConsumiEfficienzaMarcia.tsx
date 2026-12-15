@@ -1,17 +1,7 @@
 import React from 'react';
 import { Gauge } from 'lucide-react';
-import {
-  ResponsiveContainer,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Line,
-  ComposedChart,
-  ReferenceLine
-} from 'recharts';
-import { ASSE_X, ASSE_Y, GRIGLIA } from '../grafici/struttura';
+import { Area, XAxis, YAxis, CartesianGrid, Tooltip, Line, ReferenceLine } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA , Grafico } from '../grafici/struttura';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { formatEuro } from '../../utils/format';
 import { monthAxisProps, formatAxisNumber, formatAxisEuro, fmtNum, KmLtTooltip, TOOLTIP_BOX, TOOLTIP_LABEL, tooltipItem } from './ConsumiChartHelpers';
@@ -55,28 +45,25 @@ export default function ConsumiEfficienzaMarcia({
           <p className="text-2xs text-ink-soft dark:text-slate-500 mb-4">Linea piena: media delle ultime 4 settimane. Area: singola settimana. Tratteggio grigio: dato del computer di bordo</p>
           <div className="h-44">
             {chartData.length === 0 ? vuoto : (
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart
-                  data={chartData}
+              <Grafico className="h-full" data={chartData}
                   margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}
-                  onClick={handleChartClick}
-                >
-                  <defs>
-                    <linearGradient id="colorKmAlLitro" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#10b981" stopOpacity={0.2} />
-                      <stop offset="100%" stopColor="#10b981" stopOpacity={0.01} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid {...GRIGLIA} />
-                  <XAxis {...ASSE_X} {...monthAxisProps(chartData, isMobile)} />
-                  <YAxis {...ASSE_Y} width={isMobile ? 40 : 60} tickFormatter={formatAxisNumber} domain={[(dataMin: number) => Math.max(0, dataMin - 0.75), (dataMax: number) => dataMax + 0.75]} />
-                  <Tooltip content={<KmLtTooltip />} />
-                  <ReferenceLine y={medianaKmAlLitro} stroke={GRIGIO} strokeDasharray="2 4" label={etichettaMediana(`mediana ${fmtNum(medianaKmAlLitro, 1)}`)} />
-                  <Line type="monotone" dataKey="kmAlLitroAuto" stroke={GRIGIO} strokeOpacity={0.6} strokeWidth={1.5} strokeDasharray="4 4" dot={false} activeDot={false} connectNulls={false} />
-                  <Area type="monotone" dataKey="kmAlLitro" stroke="#10b981" strokeOpacity={0.35} strokeWidth={1.5} fill="url(#colorKmAlLitro)" dot={false} activeDot={{ r: 5, cursor: 'pointer' }} />
-                  <Line type="monotone" dataKey="kmAlLitroMedia4" stroke="#10b981" strokeWidth={2.5} dot={false} activeDot={false} connectNulls />
-                </ComposedChart>
-              </ResponsiveContainer>
+                  onClick={handleChartClick}>
+                <defs>
+                  <linearGradient id="colorKmAlLitro" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#10b981" stopOpacity={0.2} />
+                    <stop offset="100%" stopColor="#10b981" stopOpacity={0.01} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid {...GRIGLIA} />
+                <XAxis {...ASSE_X} {...monthAxisProps(chartData, isMobile)} />
+                <YAxis {...ASSE_Y} width={isMobile ? 40 : 60} tickFormatter={formatAxisNumber} domain={[(dataMin: number) => Math.max(0, dataMin - 0.75), (dataMax: number) => dataMax + 0.75]} />
+                <Tooltip content={<KmLtTooltip />} />
+                <ReferenceLine y={medianaKmAlLitro} stroke={GRIGIO} strokeDasharray="2 4" label={etichettaMediana(`mediana ${fmtNum(medianaKmAlLitro, 1)}`)} />
+                <Line type="monotone" dataKey="kmAlLitroAuto" stroke={GRIGIO} strokeOpacity={0.6} strokeWidth={1.5} strokeDasharray="4 4" dot={false} activeDot={false} connectNulls={false} />
+                <Area type="monotone" dataKey="kmAlLitro" stroke="#10b981" strokeOpacity={0.35} strokeWidth={1.5} fill="url(#colorKmAlLitro)" dot={false} activeDot={{ r: 5, cursor: 'pointer' }} />
+                <Line type="monotone" dataKey="kmAlLitroMedia4" stroke="#10b981" strokeWidth={2.5} dot={false} activeDot={false} connectNulls />
+              
+              </Grafico>
             )}
           </div>
         </div>
@@ -87,33 +74,30 @@ export default function ConsumiEfficienzaMarcia({
           <p className="text-2xs text-ink-soft dark:text-slate-500 mb-4">Linea piena: media delle ultime 4 settimane. Area: singola settimana</p>
           <div className="h-44">
             {chartData.length === 0 ? vuoto : (
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart
-                  data={chartData}
+              <Grafico className="h-full" data={chartData}
                   margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}
-                  onClick={handleChartClick}
-                >
-                  <defs>
-                    <linearGradient id="colorEuro100" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.2} />
-                      <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.01} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid {...GRIGLIA} />
-                  <XAxis {...ASSE_X} {...monthAxisProps(chartData, isMobile)} />
-                  <YAxis {...ASSE_Y} width={isMobile ? 44 : 60} tickFormatter={formatAxisEuro} domain={[(dataMin: number) => Math.max(0, dataMin * 0.9), 'auto']} />
-                  <Tooltip
-                    contentStyle={TOOLTIP_BOX}
-                    labelStyle={TOOLTIP_LABEL}
-                    separator=": "
-                    itemStyle={tooltipItem('#f59e0b')}
-                    formatter={(value: any, name: any) => [formatEuro(value), name === 'euroPer100KmMedia4' ? 'Media 4 sett.' : 'Settimana']}
-                  />
-                  <ReferenceLine y={medianaCosto100} stroke={GRIGIO} strokeDasharray="2 4" label={etichettaMediana(`mediana ${formatEuro(medianaCosto100)}`)} />
-                  <Area type="monotone" dataKey="euroPer100Km" stroke="#f59e0b" strokeOpacity={0.35} strokeWidth={1.5} fill="url(#colorEuro100)" dot={false} activeDot={{ r: 5, cursor: 'pointer' }} />
-                  <Line type="monotone" dataKey="euroPer100KmMedia4" stroke="#f59e0b" strokeWidth={2.5} dot={false} activeDot={false} connectNulls />
-                </ComposedChart>
-              </ResponsiveContainer>
+                  onClick={handleChartClick}>
+                <defs>
+                  <linearGradient id="colorEuro100" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.2} />
+                    <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.01} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid {...GRIGLIA} />
+                <XAxis {...ASSE_X} {...monthAxisProps(chartData, isMobile)} />
+                <YAxis {...ASSE_Y} width={isMobile ? 44 : 60} tickFormatter={formatAxisEuro} domain={[(dataMin: number) => Math.max(0, dataMin * 0.9), 'auto']} />
+                <Tooltip
+                  contentStyle={TOOLTIP_BOX}
+                  labelStyle={TOOLTIP_LABEL}
+                  separator=": "
+                  itemStyle={tooltipItem('#f59e0b')}
+                  formatter={(value: any, name: any) => [formatEuro(value), name === 'euroPer100KmMedia4' ? 'Media 4 sett.' : 'Settimana']}
+                />
+                <ReferenceLine y={medianaCosto100} stroke={GRIGIO} strokeDasharray="2 4" label={etichettaMediana(`mediana ${formatEuro(medianaCosto100)}`)} />
+                <Area type="monotone" dataKey="euroPer100Km" stroke="#f59e0b" strokeOpacity={0.35} strokeWidth={1.5} fill="url(#colorEuro100)" dot={false} activeDot={{ r: 5, cursor: 'pointer' }} />
+                <Line type="monotone" dataKey="euroPer100KmMedia4" stroke="#f59e0b" strokeWidth={2.5} dot={false} activeDot={false} connectNulls />
+              
+              </Grafico>
             )}
           </div>
         </div>
