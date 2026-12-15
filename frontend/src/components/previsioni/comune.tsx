@@ -91,15 +91,17 @@ export type { VoceLegenda } from '../grafici/struttura';
  * Card della pagina, come i widget delle altre pagine: icona nel colore della
  * pagina accanto al titolo, sottotitolo piccolo, a destra i controlli.
  */
-export function Riquadro({ icona: Icona, titolo, sottotitolo, children, destra }: {
+export function Riquadro({ icona: Icona, titolo, sottotitolo, children, destra, arancio = false }: {
   icona: LucideIcon; titolo: string; sottotitolo?: React.ReactNode; children: React.ReactNode; destra?: React.ReactNode;
+  /** Nelle Uscite l'accento è arancio, non viola. */
+  arancio?: boolean;
 }) {
   return (
     <section className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
         <div>
           <h2 className="font-bold text-ink font-display text-base flex items-center gap-2">
-            <Icona className="w-5 h-5 text-violet-600 dark:text-violet-400 shrink-0" />
+            <Icona className={`w-5 h-5 shrink-0 ${arancio ? 'text-orange-600 dark:text-orange-400' : 'text-violet-600 dark:text-violet-400'}`} />
             {titolo}
           </h2>
           {sottotitolo && <p className="text-xs text-ink-soft mt-1">{sottotitolo}</p>}
@@ -112,16 +114,16 @@ export function Riquadro({ icona: Icona, titolo, sottotitolo, children, destra }
 }
 
 /** Scelta a segmenti (es. Totali/Primarie/Secondarie), come Mensile/Cumulato della Home. */
-export function Segmenti<T extends string>({ voci, attiva, onChange, etichetta }: {
-  voci: Record<T, string>; attiva: T; onChange: (v: T) => void; etichetta: string;
+export function Segmenti<T extends string>({ voci, attiva, onChange, etichetta, arancio = false }: {
+  voci: Record<T, string>; attiva: T; onChange: (v: T) => void; etichetta: string; arancio?: boolean;
 }) {
   return (
     <div role="group" aria-label={etichetta} className="flex bg-canvas p-1 rounded-xl gap-0.5 border border-hairline select-none">
       {(Object.keys(voci) as T[]).map(v => (
         <button key={v} type="button" onClick={() => onChange(v)} aria-pressed={attiva === v}
           className={`text-3xs px-3 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer ${attiva === v
-            ? 'bg-violet-600 text-white shadow-sm'
-            : 'text-ink-soft hover:text-violet-600 dark:hover:text-violet-300'}`}>
+            ? `${arancio ? 'bg-orange-600' : 'bg-violet-600'} text-white shadow-sm`
+            : `text-ink-soft ${arancio ? 'hover:text-orange-600 dark:hover:text-orange-300' : 'hover:text-violet-600 dark:hover:text-violet-300'}`}`}>
           {voci[v]}
         </button>
       ))}

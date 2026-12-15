@@ -18,13 +18,16 @@ function elenco(voci: string[]) {
   return voci.length <= 1 ? (voci[0] ?? '') : `${voci.slice(0, -1).join(', ')} e ${voci[voci.length - 1]}`;
 }
 
-export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | ND }) {
+/** `arancio`: versione per la pagina Uscite: tutto arancio, solo il grafico (niente colonna di cifre né nota). */
+export default function PrevisioniFineMese({ fineMese, arancio = false }: { fineMese: FineMese | ND; arancio?: boolean }) {
   const [tipo, setTipo] = useState<Tipo>('totale');
   const [sopra, setSopra] = useState<number | null>(null); // giorno sotto il mouse
   if (!fineMese.disponibile) {
-    return <Riquadro icona={CalendarClock} titolo="Chiusura del mese"><NonDisponibile motivo={fineMese.motivo} /></Riquadro>;
+    return <Riquadro arancio={arancio} icona={CalendarClock} titolo="Chiusura del mese"><NonDisponibile motivo={fineMese.motivo} /></Riquadro>;
   }
   const f = fineMese;
+  // Nelle Uscite stima e fascia sono arancio chiaro (la spesa vera è arancio scuro), non viola.
+  const C = arancio ? { ...COLORI, stima: '#fb923c', fascia: '#fb923c' } : COLORI;
   const curvaTipo = f.curve?.[tipo] ?? f.curva;
   const fissi = f.fissiInArrivo.filter(x => tipo === 'totale' || x.primaria === undefined || x.primaria === (tipo === 'primarie'));
   const soglia = f.soglie.find(s => s.nome === SOGLIA[tipo]);
@@ -32,7 +35,7 @@ export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | 
   const ast = f.entrateStimate ? '*' : '';
   const limite = soglia?.limite ?? undefined;
 
-  const scelta = <Segmenti voci={NOMI} attiva={tipo} onChange={setTipo} etichetta="Spese da mostrare" />;
+  const scelta = <Segmenti arancio={arancio} voci={NOMI} attiva={tipo} onChange={setTipo} etichetta="Spese da mostrare" />;
   const curva = curvaTipo.map(p => ({
     ...p,
     fascia: p.basso !== undefined && p.alto !== undefined ? [p.basso, p.alto] : undefined,
@@ -48,13 +51,14 @@ export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | 
 
   return (
     <Riquadro
+      arancio={arancio}
       icona={CalendarClock}
       titolo={`Chiusura di ${meseLungo(f.mese)}`}
       sottotitolo={ultimoGiorno ? 'Ultimo giorno del mese: la cifra è quasi definitiva.' : `Oggi è il ${f.giorno}: restano ${f.giorniMese - f.giorno} giorni.`}
       destra={scelta}
     >
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="space-y-5">
+        {!arancio && <div className="space-y-5">
           <ValoreStimato etichetta={tipo === 'totale' ? 'Spese a fine mese' : `Spese ${NOMI[tipo].toLowerCase()} a fine mese`} stima={f.stima[tipo]} grande />
           <div className="grid grid-cols-2 gap-4">
             <ValoreEsatto etichetta="Già speso" valore={f.spesoFinora[tipo]} />
@@ -100,13 +104,13 @@ export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | 
               </p>
             )}
           </div>
-        </div>
+        </div>}
 
-        <div className="xl:col-span-2">
+        <div className={arancio ? 'xl:col-span-3' : 'xl:col-span-2'}>
           <Legenda className="mb-3" voci={[
             { nome: 'Speso', colore: COLORI.spese },
-            { nome: 'Stima', colore: COLORI.stima, forma: 'tratteggio' },
-            { nome: '8 volte su 10 qui dentro', colore: COLORI.fascia, forma: 'fascia' },
+            { nome: 'Stima', colore: C.stima, forma: 'tratteggio' },
+            { nome: '8 volte su 10 qui dentro', colore: C.fascia, forma: 'fascia' },
             ...(nomePrecedente ? [{ nome: nomePrecedente, colore: COLORI.precedente }] : []),
             ...(limite !== undefined ? [{ nome: `Soglia ${euroIntero(limite)}${ast}`, colore: COLORI.soglia, forma: 'puntini' as const }] : []),
           ]} />
@@ -135,7 +139,7 @@ export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | 
               if (p.precedente !== undefined && nomePrecedente) righe.push({ nome: nomePrecedente, valore: euroEsatto(p.precedente), colore: COLORI.precedente });
               if (p.speso !== undefined) righe.push({ nome: 'Speso', valore: euroEsatto(p.speso), colore: COLORI.spese });
               if (p.centrale !== undefined && p.giorno > f.giorno) {
-                righe.push({ nome: 'Stima', valore: `~ ${euroStima(p.centrale)}`, colore: COLORI.stima });
+                righe.push({ nome: 'Stima', valore: `~ ${euroStima(p.centrale)}`, colore: C.stima });
                 righe.push({ nome: '8 volte su 10 tra', valore: `${euroStima(p.basso)} e ${euroStima(p.alto)}` });
               }
               if (limite !== undefined) righe.push({ nome: 'Soglia', valore: `${euroIntero(limite)}${ast}`, colore: COLORI.soglia });
@@ -144,9 +148,9 @@ export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | 
             {nomePrecedente && (
               <Line type="monotone" dataKey="precedente" stroke={COLORI.precedente} strokeWidth={1.5} strokeOpacity={0.45} dot={false} activeDot={false} isAnimationActive={false} />
             )}
-            <Area type="monotone" dataKey="fascia" stroke="none" fill={COLORI.fascia} fillOpacity={0.15} connectNulls={false} activeDot={false} />
+            <Area type="monotone" dataKey="fascia" stroke="none" fill={C.fascia} fillOpacity={0.15} connectNulls={false} activeDot={false} />
             <Area type="monotone" dataKey="speso" stroke={COLORI.spese} strokeWidth={2.5} fill="url(#prevSpeso)" fillOpacity={1} dot={false} activeDot={{ r: 5 }} />
-            <Line type="monotone" dataKey="centrale" stroke={COLORI.stima} strokeWidth={2.5} strokeDasharray="6 4" dot={false} activeDot={{ r: 5 }} />
+            <Line type="monotone" dataKey="centrale" stroke={C.stima} strokeWidth={2.5} strokeDasharray="6 4" dot={false} activeDot={{ r: 5 }} />
             {/* pallino di oggi; col mouse sopra lo prende il pallino che segue il cursore */}
             {sopra === null && valoreOggi !== undefined && (
               <ReferenceDot x={f.giorno} y={valoreOggi} r={5} fill={COLORI.spese} stroke="#fff" strokeWidth={2} ifOverflow="extendDomain" />
@@ -155,11 +159,11 @@ export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | 
         </div>
       </div>
 
-      <Nota>
+      {!arancio && <Nota>
         Come è calcolata: già speso + uscite fisse dei preset non ancora registrate + quanto hai speso dopo il giorno {f.giorno} in ognuno degli ultimi {f.mesiUsati} mesi (ogni mese è uno scenario).
         Le primarie frequenti (almeno 2 al mese, come il rifornimento) seguono invece il giorno della settimana: la spesa media di ogni lunedì, martedì… di quel mese per i lunedì, martedì… che restano in questo, così contano i weekend rimasti.
         Provata sugli stessi {f.affidabilita.mesiProvati} mesi, al giorno {f.giorno} sbagliava in media di {euroEsatto(f.affidabilita.erroreMedio)}.
-      </Nota>
+      </Nota>}
     </Riquadro>
   );
 }

@@ -206,6 +206,13 @@ export function useUsciteData(
     [localTransactions, selectedRecord.anno, selectedRecord.mese]
   );
 
+  // Uscite del mese prima (per il confronto nel grafico del mese passato).
+  const prevMonthTransactions = useMemo(() => {
+    if (!prevRecord) return [];
+    return localTransactions.filter((t) =>
+      (t.mese || '').toLowerCase().trim() === prevRecord.mese.toLowerCase().trim() && getTransactionYear(t) === prevRecord.anno);
+  }, [localTransactions, prevRecord]);
+
   // L'elenco dell'archivio (con ordinamento e filtri di colonna) lo fa
   // UsciteTransazioniTable a partire da activeMonthAllTransactions.
 
@@ -302,7 +309,7 @@ export function useUsciteData(
     totalPctOfIncome, primaryPctOfIncome, secondaryPctOfIncome,
     dynamicThresholds,
     rolling12MonthsData,
-    activeMonthAllTransactions,
+    activeMonthAllTransactions, prevMonthTransactions,
     fuoriNorma,
     macroCategoryDistribution, microCategoryDistribution,
     handleChartClick, handleOpenMonthDetail

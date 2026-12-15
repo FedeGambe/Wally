@@ -70,7 +70,7 @@ export default function Uscite({
     totalPctOfIncome, primaryPctOfIncome, secondaryPctOfIncome,
     dynamicThresholds,
     rolling12MonthsData,
-    activeMonthAllTransactions,
+    activeMonthAllTransactions, prevMonthTransactions,
     fuoriNorma,
     macroCategoryDistribution, microCategoryDistribution,
     handleChartClick, handleOpenMonthDetail
@@ -219,7 +219,15 @@ export default function Uscite({
       {/* Mese in corso: come chiude (come in Previsioni). Mese passato: andamento delle spese. */}
       {meseInCorso
         ? <UsciteChiusuraMese />
-        : <UsciteAndamentoMese transazioni={activeMonthAllTransactions} mese={selectedRecord.mese} anno={selectedRecord.anno} />}
+        : <UsciteAndamentoMese
+            transazioni={activeMonthAllTransactions}
+            precedenti={prevMonthTransactions}
+            mese={selectedRecord.mese}
+            anno={selectedRecord.anno}
+            meseprec={prevRecord ? `${prevRecord.mese} ${prevRecord.anno}` : null}
+            entrate={selectedRecord.entrate}
+            soglie={{ totale: dynamicThresholds.totali, primarie: dynamicThresholds.primarie, secondarie: dynamicThresholds.secondarie }}
+          />}
 
       {/* Split grid of distributions (Macro Categories & Icons Used) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
