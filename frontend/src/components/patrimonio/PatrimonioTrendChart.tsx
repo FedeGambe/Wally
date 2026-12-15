@@ -10,6 +10,7 @@ import {
   ResponsiveContainer,
   ReferenceArea
 } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA } from '../grafici/struttura';
 import { formatEuro } from '../../utils/format';
 import type { RisparmioMese } from '../../data/mockData';
 
@@ -216,13 +217,9 @@ export default function PatrimonioTrendChart({
 
                 <Tooltip wrapperStyle={{ zIndex: 50 }} content={renderAndamentoTooltip} />
 
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis
+                <CartesianGrid {...GRIGLIA} />
+                <XAxis {...ASSE_X}
                   dataKey="uniqueKey"
-                  stroke="#94a3b8"
-                  fontSize={10}
-                  tickLine={false}
-                  axisLine={{ stroke: '#cbd5e1' }}
                   interval={0}
                   tick={{ fontSize: 10, fill: "#94a3b8" }}
                   tickFormatter={(value) => {
@@ -230,12 +227,8 @@ export default function PatrimonioTrendChart({
                     return item?.mese?.toLowerCase().includes("dic") ? String(item.anno) : "";
                   }}
                 />
-                <YAxis
+                <YAxis {...ASSE_Y}
                   yAxisId="left"
-                  stroke="#64748b"
-                  fontSize={10}
-                  tickLine={false}
-                  axisLine={false}
                   width={52}
                   tickFormatter={(value) =>
                     value >= 1000 ? `${(value / 1000).toLocaleString('it-IT', { maximumFractionDigits: 1 })}k\u00A0€` : `${value}\u00A0€`

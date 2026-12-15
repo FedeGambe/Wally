@@ -9,6 +9,7 @@ import {
   AreaChart,
   Area
 } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA } from '../grafici/struttura';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { formatAxisCompact, formatEuro } from '../../utils/format';
 import { minimoAsseConScarto } from '../../utils/chartScale';
@@ -133,24 +134,16 @@ export default function UsciteTrendChart({
                 <stop offset="95%" stopColor="#fb923c" stopOpacity={0.01}/>
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-            <XAxis
+            <CartesianGrid {...GRIGLIA} />
+            <XAxis {...ASSE_X}
               dataKey="mese"
-              stroke="#94a3b8"
-              fontSize={11}
-              tickLine={false}
-              axisLine={{ stroke: '#cbd5e1' }}
               interval={isMobile ? 2 : 0}
               tickFormatter={(val) => {
                 const match = rolling12MonthsData.find(d => d.mese === val);
                 return match ? `${val} '${String(match.anno).slice(2)}` : val;
               }}
             />
-            <YAxis
-              stroke="#94a3b8"
-              fontSize={11}
-              tickLine={false}
-              axisLine={false}
+            <YAxis {...ASSE_Y}
               width={isMobile ? 44 : 60}
               domain={clipY ? [yMin, zoomedMax] : [yMin, 'auto']}
               allowDataOverflow={clipY}

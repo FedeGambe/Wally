@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertOctagon } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA } from '../grafici/struttura';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { formatEuro } from '../../utils/format';
 import { monthAxisProps, fmtNum, formatAxisNumber, formatAxisEuro, SegmentedToggle, TOOLTIP_BOX, TOOLTIP_LABEL, tooltipItem } from './ConsumiChartHelpers';
@@ -99,9 +100,9 @@ export default function ConsumiCostoExtraKmPersi({
                 <GradienteSegno id="strokeExtra" offset={offset} />
                 <GradienteSegno id="fillExtra" offset={offset} fill />
               </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-slate-100, #f1f5f9)" className="dark:opacity-10" />
-              <XAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} {...monthAxisProps(extraChartData, isMobile)} />
-              <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} width={isMobile ? 44 : 60} tickFormatter={inEuro ? formatAxisEuro : formatAxisNumber} domain={['auto', 'auto']} />
+              <CartesianGrid {...GRIGLIA} />
+              <XAxis {...ASSE_X} {...monthAxisProps(extraChartData, isMobile)} />
+              <YAxis {...ASSE_Y} width={isMobile ? 44 : 60} tickFormatter={inEuro ? formatAxisEuro : formatAxisNumber} domain={['auto', 'auto']} />
               <ReferenceLine y={0} stroke="#94a3b8" strokeOpacity={0.6} />
               <Tooltip
                 contentStyle={TOOLTIP_BOX}

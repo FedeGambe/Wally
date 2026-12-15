@@ -9,6 +9,7 @@ import {
   XAxis,
   YAxis
 } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA } from '../grafici/struttura';
 import { formatEuro, formatAxisCompact } from '../../utils/format';
 import { minimoAsseConScarto } from '../../utils/chartScale';
 
@@ -79,13 +80,9 @@ export default function EntrateTrendChart({ chartData, isMobile, localSelectedMo
                   <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-              <XAxis
+              <CartesianGrid {...GRIGLIA} />
+              <XAxis {...ASSE_X}
                 dataKey="uniqueKey"
-                stroke="#94a3b8"
-                fontSize={11}
-                tickLine={false}
-                axisLine={{ stroke: '#cbd5e1' }}
                 interval={isMobile ? 2 : 0}
                 tickFormatter={(val) => {
                   const parts = String(val).split(' ');
@@ -95,11 +92,7 @@ export default function EntrateTrendChart({ chartData, isMobile, localSelectedMo
                   return val;
                 }}
               />
-              <YAxis
-                stroke="#94a3b8"
-                fontSize={11}
-                tickLine={false}
-                axisLine={false}
+              <YAxis {...ASSE_Y}
                 width={isMobile ? 52 : 60}
                 domain={[yMin, 'auto']}
                 tickFormatter={(val) => isMobile

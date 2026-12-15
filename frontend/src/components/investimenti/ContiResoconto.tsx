@@ -10,7 +10,8 @@ import { parseMeseStringToMonthYear } from '../../hooks/useInvestimentiData';
 import { chiaveEntrata } from '../../hooks/useAnalisiEntrateData';
 import { chiaveMese, etichettaMese, meseCorrenteChiave, usePeriodoAnalisi } from '../../hooks/usePeriodoAnalisi';
 import { eInteresse, nomeConto } from '../../utils/interessi';
-import { GRIGLIA, ASSE, euroAsse, Legenda, Suggerimento } from '../previsioni/comune';
+import { ASSE_X, ASSE_Y, GRIGLIA, Legenda, Suggerimento } from '../grafici/struttura';
+import { euroAsse } from '../previsioni/comune';
 
 /**
  * Resoconto della scheda Conti (Investimenti): quanto hanno reso i conti da soli.
@@ -206,9 +207,9 @@ export default function ContiResoconto({ tradeMensile }: { tradeMensile: any[] }
               <ResponsiveContainer width="100%" height="100%">
                 {vista === 'mensile' ? (
                   <BarChart data={serie} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                    <CartesianGrid {...GRIGLIA} strokeOpacity={1} />
-                    <XAxis dataKey="k" tickFormatter={etichettaMese} {...ASSE} axisLine={{ stroke: '#cbd5e1' }} minTickGap={16} />
-                    <YAxis tickFormatter={euroAsse} {...ASSE} width={56} />
+                    <CartesianGrid {...GRIGLIA}  />
+                    <XAxis dataKey="k" tickFormatter={etichettaMese} {...ASSE_X} minTickGap={16} />
+                    <YAxis tickFormatter={euroAsse} {...ASSE_Y} width={56} />
                     <Tooltip cursor={{ fill: 'rgba(148,163,184,0.12)' }} content={({ active, payload }: any) => {
                       if (!active || !payload?.length) return null;
                       const d = payload[0].payload;
@@ -223,9 +224,9 @@ export default function ContiResoconto({ tradeMensile }: { tradeMensile: any[] }
                   </BarChart>
                 ) : (
                   <AreaChart data={serie} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                    <CartesianGrid {...GRIGLIA} strokeOpacity={1} />
-                    <XAxis dataKey="k" tickFormatter={etichettaMese} {...ASSE} axisLine={{ stroke: '#cbd5e1' }} minTickGap={16} />
-                    <YAxis tickFormatter={euroAsse} {...ASSE} width={56} />
+                    <CartesianGrid {...GRIGLIA}  />
+                    <XAxis dataKey="k" tickFormatter={etichettaMese} {...ASSE_X} minTickGap={16} />
+                    <YAxis tickFormatter={euroAsse} {...ASSE_Y} width={56} />
                     <Tooltip content={({ active, payload }: any) => {
                       if (!active || !payload?.length) return null;
                       const d = payload[0].payload;

@@ -1,0 +1,88 @@
+import React from 'react';
+import { ComposedChart, ResponsiveContainer } from 'recharts';
+
+/**
+ * Struttura comune di TUTTI i grafici cartesiani (linee, aree, barre) dell'app,
+ * presa da quelli di Previsioni: contenitore, griglia, assi, pallini, legenda
+ * e tooltip. Un grafico nuovo parte da qui e non ridefinisce niente di questo.
+ *
+ * - Griglia: solo linee orizzontali, tratteggiate e tenui (metà opacità).
+ * - Linea di base (asse X): SOLIDA e unita, mai tratteggiata. È l'unica linea
+ *   degli assi; l'asse Y non ha linea.
+ * - Assi: testo 11 px grigio, senza tacche.
+ * - Tooltip: riquadro scuro, nome nel colore della serie, cifra in bianco.
+ */
+
+/** Griglia: linee orizzontali tratteggiate e tenui. */
+export const GRIGLIA = { strokeDasharray: '3 3', vertical: false, stroke: '#f1f5f9', strokeOpacity: 0.5 } as const;
+
+export const ASSE = { stroke: '#94a3b8', fontSize: 11, tickLine: false, axisLine: false } as const;
+
+/** Asse X: la linea di base è piena (nessun dasharray). */
+export const ASSE_X = { ...ASSE, axisLine: { stroke: '#cbd5e1', strokeWidth: 1, strokeDasharray: '0' } } as const;
+
+/** Asse Y: solo i valori, senza linea. */
+export const ASSE_Y = ASSE;
+
+/** Pallino dei punti mensili veri: bianco con il bordo del colore della serie. */
+export const pallino = (colore: string) => ({ r: 3, fill: '#fff', stroke: colore, strokeWidth: 1.5 });
+
+/** Margini di default dei grafici. */
+export const MARGINI = { top: 10, right: 10, left: 0, bottom: 0 } as const;
+
+/** Stile scuro per i tooltip fatti con `contentStyle` di Recharts. */
+export const TOOLTIP_STILE = { background: '#1e293b', border: 'none', borderRadius: 16, color: '#fff', fontSize: 12 } as const;
+
+/**
+ * Contenitore del grafico: altezza fissa, ResponsiveContainer e margini.
+ * Gli assi, la griglia e le serie restano figli diretti (Recharts li cerca lì):
+ * usare `{...GRIGLIA}`, `{...ASSE_X}` e `{...ASSE_Y}`.
+ */
+export function Grafico({ children, className = 'h-72', classeGrafico, margin = MARGINI, ...resto }: {
+  children: React.ReactNode; className?: string; classeGrafico?: string; margin?: { top?: number; right?: number; left?: number; bottom?: number };
+} & Record<string, any>) {
+  return (
+    <div className={className}>
+      <ResponsiveContainer width="100%" height="100%">
+        <ComposedChart margin={margin} className={classeGrafico} {...resto}>{children}</ComposedChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+/** Tooltip dei grafici: riquadro scuro come nella Home, nome nel colore della serie e cifra in bianco. */
+export function Suggerimento({ titolo, righe }: { titolo: string; righe: { nome: string; valore: string; colore?: string }[] }) {
+  return (
+    <div style={{ background: '#1e293b', borderRadius: 16, color: '#fff', fontSize: 12, padding: '10px 14px' }} className="shadow-lg">
+      <div className="font-bold capitalize" style={{ marginBottom: 6 }}>{titolo}</div>
+      {righe.map((r, i) => (
+        <div key={r.nome} className="flex items-center justify-between gap-4" style={{ marginTop: i > 0 ? 4 : 0 }}>
+          <span className="font-bold" style={{ color: r.colore ?? '#cbd5e1' }}>{r.nome}</span>
+          <span className="text-white font-mono">{r.valore}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export type VoceLegenda = { nome: string; colore: string; forma?: 'punto' | 'tratteggio' | 'puntini' | 'fascia'; opacita?: number };
+
+/** Legenda sopra i grafici, come in Uscite: pallino (o trattino) colorato e nome. */
+export function Legenda({ voci, className = '' }: { voci: VoceLegenda[]; className?: string }) {
+  return (
+    <div className={`flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 ${className}`}>
+      {voci.map(v => (
+        <span key={v.nome} className="flex items-center gap-1.5 text-ink-soft" style={{ fontSize: 11, fontWeight: 600 }}>
+          {v.forma === 'tratteggio' || v.forma === 'puntini' ? (
+            <span className={`w-4 border-t-2 ${v.forma === 'tratteggio' ? 'border-dashed' : 'border-dotted'}`} style={{ borderColor: v.colore }} />
+          ) : v.forma === 'fascia' ? (
+            <span className="w-3.5 h-2.5 rounded-sm" style={{ background: v.colore, opacity: v.opacita ?? 0.3 }} />
+          ) : (
+            <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: v.colore }} />
+          )}
+          {v.nome}
+        </span>
+      ))}
+    </div>
+  );
+}

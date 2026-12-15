@@ -13,6 +13,7 @@ import {
   Tooltip,
   Cell,
 } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA } from '../components/grafici/struttura';
 import EuroAmount from '../components/EuroAmount';
 import DropdownMenu from '../components/DropdownMenu';
 import { rendColor, rendColorAlpha, rendColorTesto, formatAxisCompact } from '../utils/format';
@@ -472,10 +473,10 @@ export default function Rendimenti({
                       <stop offset="100%" stopColor="rgb(187 27 27)" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                  <XAxis dataKey="mese" stroke="#94a3b8" fontSize={9} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} />
-                  <YAxis yAxisId="left" stroke="#94a3b8" fontSize={9} tickLine={false} axisLine={false} width={isMobile ? 42 : 60} tickFormatter={crescitaAxisFormatter} />
-                  <YAxis yAxisId="right" orientation="right" hide domain={['auto', 'auto']} />
+                  <CartesianGrid {...GRIGLIA} />
+                  <XAxis {...ASSE_X} dataKey="mese" />
+                  <YAxis {...ASSE_Y} yAxisId="left" width={isMobile ? 42 : 60} tickFormatter={crescitaAxisFormatter} />
+                  <YAxis {...ASSE_Y} yAxisId="right" orientation="right" hide domain={['auto', 'auto']} />
                   <Tooltip
                     formatter={crescitaTooltipFormatter}
                     contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '12px', color: '#fff', fontSize: '11px' }}
@@ -559,9 +560,9 @@ export default function Rendimenti({
             <div className="flex-1 min-h-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={mensileData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                  <XAxis dataKey="mese" stroke="#94a3b8" fontSize={9} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} />
-                  <YAxis stroke="#94a3b8" fontSize={9} tickLine={false} axisLine={false} width={isMobile ? 42 : 60} tickFormatter={mensileAxisFormatter} />
+                  <CartesianGrid {...GRIGLIA} />
+                  <XAxis {...ASSE_X} dataKey="mese" />
+                  <YAxis {...ASSE_Y} width={isMobile ? 42 : 60} tickFormatter={mensileAxisFormatter} />
                   <Tooltip
                     formatter={(value: any) => [tooltipFormatter(value), 'Rendimento Mese']}
                     contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '12px', color: '#fff', fontSize: '11px' }}

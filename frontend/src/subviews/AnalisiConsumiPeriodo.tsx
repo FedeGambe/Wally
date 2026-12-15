@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Bar, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA } from '../components/grafici/struttura';
 import SelettorePeriodo from '../components/SelettorePeriodo';
 import { useAnalisiConsumiPeriodo, Scomposizione } from '../hooks/useAnalisiConsumiPeriodo';
 import { useIsMobile } from '../hooks/useIsMobile';
@@ -125,14 +126,14 @@ export default function AnalisiConsumiPeriodo() {
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={d.andamento} margin={{ top: 10, right: 0, left: isMobile ? 0 : 10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-slate-100, #f1f5f9)" className="dark:opacity-10" />
-                <XAxis dataKey="etichetta" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} minTickGap={isMobile ? 8 : 4} />
-                <YAxis
-                  yAxisId="spesa" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} width={isMobile ? 44 : 64}
+                <CartesianGrid {...GRIGLIA} />
+                <XAxis {...ASSE_X} dataKey="etichetta" minTickGap={isMobile ? 8 : 4} />
+                <YAxis {...ASSE_Y}
+                  yAxisId="spesa" width={isMobile ? 44 : 64}
                   tickFormatter={v => isMobile ? formatAxisCompact(v, maxAsse) : `${Number(v).toLocaleString('it-IT')}\u00A0€`}
                 />
-                <YAxis
-                  yAxisId="cento" orientation="right" stroke={AMBRA} fontSize={11} tickLine={false} axisLine={false} width={isMobile ? 36 : 48}
+                <YAxis {...ASSE_Y}
+                  yAxisId="cento" orientation="right" stroke={AMBRA} width={isMobile ? 36 : 48}
                   tickFormatter={v => `${fmtNum(v, 1)}`} domain={[(min: number) => Math.max(0, Math.floor(min - 1)), (max: number) => Math.ceil(max + 1)]}
                 />
                 <Tooltip content={renderTooltip} cursor={{ fill: 'rgba(148,163,184,0.12)' }} />

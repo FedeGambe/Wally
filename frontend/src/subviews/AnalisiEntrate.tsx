@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis
 } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA } from '../components/grafici/struttura';
 import { ArrowRight, CreditCard, Grid, Percent, Search, Tag } from 'lucide-react';
 import { eInteresse, nomeConto } from '../utils/interessi';
 import CategoryPieCard from '../components/uscite/CategoryPieCard';
@@ -190,10 +191,10 @@ export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: 
         <div className="h-72 mt-6">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={d.andamento} margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-              <XAxis dataKey="etichetta" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} minTickGap={isMobile ? 8 : 4} />
-              <YAxis
-                stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} width={isMobile ? 44 : 64}
+              <CartesianGrid {...GRIGLIA} />
+              <XAxis {...ASSE_X} dataKey="etichetta" minTickGap={isMobile ? 8 : 4} />
+              <YAxis {...ASSE_Y}
+                width={isMobile ? 44 : 64}
                 tickFormatter={v => isMobile ? formatAxisCompact(v, maxAsse) : `${Number(v).toLocaleString('it-IT')}\u00A0€`}
               />
               <Tooltip content={renderTooltip} cursor={{ fill: 'rgba(148,163,184,0.12)' }} />

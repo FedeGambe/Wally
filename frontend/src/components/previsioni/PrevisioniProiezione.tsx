@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { AlertTriangle, RotateCcw, Target, TrendingUp } from 'lucide-react';
-import { Area, CartesianGrid, Cell, ComposedChart, Line, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, CartesianGrid, Cell, Line, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { IpotesiPrevisioni, Patrimonio, Ripartizione } from '../../lib/previsioniService';
 import {
-  ASSE, COLORI, EtichettaStima, GRIGLIA, Legenda, Nota, Riquadro, Suggerimento, ValoreEsatto,
+  ASSE_X, ASSE_Y, Grafico, COLORI, EtichettaStima, GRIGLIA, Legenda, Nota, Riquadro, Suggerimento, ValoreEsatto,
   euroAsse, euroEsatto, euroStima, meseLungo, percentuale,
 } from './comune';
 
@@ -65,35 +65,31 @@ export default function PrevisioniProiezione({ patrimonio, ipotesi, setIpotesi, 
             { nome: 'Senza rendimenti', colore: COLORI.neutro, forma: 'puntini' },
             ...(ipotesi.obiettivo ? [{ nome: 'Obiettivo', colore: COLORI.fondoPensione, forma: 'tratteggio' as const }] : []),
           ]} />
-          <div className="h-80">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={punti} margin={{ top: 10, right: 10, left: 0, bottom: 0 }} className="cursor-pointer"
-                onClick={(e: any) => { if (e?.activeLabel && e.activeLabel !== 'oggi') setMeseScelto(String(e.activeLabel)); }}>
-                <CartesianGrid {...GRIGLIA} />
-                <XAxis dataKey="mese" tickFormatter={m => (m === 'oggi' ? 'Oggi' : m.slice(0, 4))} {...ASSE} axisLine={{ stroke: '#cbd5e1' }} minTickGap={28} />
-                <YAxis {...ASSE} width={60} tickFormatter={euroAsse} />
-                {ipotesi.obiettivo && <ReferenceLine y={ipotesi.obiettivo} stroke={COLORI.fondoPensione} strokeDasharray="4 4"
-                  label={{ value: `obiettivo ${euroStima(ipotesi.obiettivo)}`, position: 'insideTopLeft', fontSize: 11, fill: COLORI.fondoPensione }} />}
-                {puntoScelto && <ReferenceLine x={puntoScelto.mese} stroke={COLORI.stima} strokeOpacity={0.6} />}
-                <Tooltip content={({ active, payload }: any) => {
-                  if (!active || !payload?.length) return null;
-                  const p = payload[0].payload;
-                  if (p.mese === 'oggi') return <Suggerimento titolo="Oggi" righe={[{ nome: proiezione.fondoIncluso ? 'Patrimonio' : 'Patrimonio senza fondo pensione', valore: euroEsatto(p.p50) }]} />;
-                  return <Suggerimento titolo={meseLungo(p.mese)} righe={[
-                    { nome: 'Più probabile', valore: `~ ${euroStima(p.p50)}`, colore: COLORI.stima },
-                    { nome: '1 volta su 2 tra', valore: `${euroStima(p.p25)} e ${euroStima(p.p75)}` },
-                    { nome: '8 volte su 10 tra', valore: `${euroStima(p.p10)} e ${euroStima(p.p90)}` },
-                    { nome: 'Senza rendimenti', valore: `~ ${euroStima(p.soloVersamenti)}`, colore: COLORI.neutro },
-                  ]} />;
-                }} />
-                {/* Animazioni spente: i cursori rifanno la simulazione e le fasce ripartirebbero da zero a ogni passo */}
-                <Area type="monotone" dataKey="esterna" stroke="none" fill={COLORI.fascia} fillOpacity={0.12} activeDot={false} isAnimationActive={false} />
-                <Area type="monotone" dataKey="interna" stroke="none" fill={COLORI.fascia} fillOpacity={0.22} activeDot={false} isAnimationActive={false} />
-                <Line type="monotone" dataKey="soloVersamenti" stroke={COLORI.neutro} strokeWidth={1.5} strokeDasharray="2 4" dot={false} activeDot={false} isAnimationActive={false} />
-                <Line type="monotone" dataKey="p50" stroke={COLORI.stima} strokeWidth={2.5} strokeDasharray="6 4" dot={false} activeDot={{ r: 5 }} isAnimationActive={false} />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
+          <Grafico className="h-80" data={punti} classeGrafico="cursor-pointer"
+            onClick={(e: any) => { if (e?.activeLabel && e.activeLabel !== 'oggi') setMeseScelto(String(e.activeLabel)); }}>
+            <CartesianGrid {...GRIGLIA} />
+            <XAxis dataKey="mese" tickFormatter={m => (m === 'oggi' ? 'Oggi' : m.slice(0, 4))} {...ASSE_X} minTickGap={28} />
+            <YAxis {...ASSE_Y} width={60} tickFormatter={euroAsse} />
+            {ipotesi.obiettivo && <ReferenceLine y={ipotesi.obiettivo} stroke={COLORI.fondoPensione} strokeDasharray="4 4"
+              label={{ value: `obiettivo ${euroStima(ipotesi.obiettivo)}`, position: 'insideTopLeft', fontSize: 11, fill: COLORI.fondoPensione }} />}
+            {puntoScelto && <ReferenceLine x={puntoScelto.mese} stroke={COLORI.stima} strokeOpacity={0.6} />}
+            <Tooltip content={({ active, payload }: any) => {
+              if (!active || !payload?.length) return null;
+              const p = payload[0].payload;
+              if (p.mese === 'oggi') return <Suggerimento titolo="Oggi" righe={[{ nome: proiezione.fondoIncluso ? 'Patrimonio' : 'Patrimonio senza fondo pensione', valore: euroEsatto(p.p50) }]} />;
+              return <Suggerimento titolo={meseLungo(p.mese)} righe={[
+                { nome: 'Più probabile', valore: `~ ${euroStima(p.p50)}`, colore: COLORI.stima },
+                { nome: '1 volta su 2 tra', valore: `${euroStima(p.p25)} e ${euroStima(p.p75)}` },
+                { nome: '8 volte su 10 tra', valore: `${euroStima(p.p10)} e ${euroStima(p.p90)}` },
+                { nome: 'Senza rendimenti', valore: `~ ${euroStima(p.soloVersamenti)}`, colore: COLORI.neutro },
+              ]} />;
+            }} />
+            {/* Animazioni spente: i cursori rifanno la simulazione e le fasce ripartirebbero da zero a ogni passo */}
+            <Area type="monotone" dataKey="esterna" stroke="none" fill={COLORI.fascia} fillOpacity={0.12} activeDot={false} isAnimationActive={false} />
+            <Area type="monotone" dataKey="interna" stroke="none" fill={COLORI.fascia} fillOpacity={0.22} activeDot={false} isAnimationActive={false} />
+            <Line type="monotone" dataKey="soloVersamenti" stroke={COLORI.neutro} strokeWidth={1.5} strokeDasharray="2 4" dot={false} activeDot={false} isAnimationActive={false} />
+            <Line type="monotone" dataKey="p50" stroke={COLORI.stima} strokeWidth={2.5} strokeDasharray="6 4" dot={false} activeDot={{ r: 5 }} isAnimationActive={false} />
+          </Grafico>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
             <div>

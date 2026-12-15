@@ -1,6 +1,7 @@
 import React from 'react';
 import { Car } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA } from '../grafici/struttura';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { monthAxisProps, formatAxisKm, formatAxisPrezzo, fmtNum, TOOLTIP_BOX, TOOLTIP_LABEL, tooltipItem } from './ConsumiChartHelpers';
 import type { RecordConsumo } from '../../hooks/useAnalisiConsumiData';
@@ -47,9 +48,9 @@ export default function ConsumiPercorrenzaPrezzo({
                       <stop offset="95%" stopColor="#e11d48" stopOpacity={0.01} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-slate-100, #f1f5f9)" className="dark:opacity-10" />
-                  <XAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} {...monthAxisProps(chartData, isMobile)} />
-                  <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} width={isMobile ? 40 : 60} tickFormatter={formatAxisKm} domain={[(dataMin: number) => Math.max(0, dataMin * 0.9), 'auto']} />
+                  <CartesianGrid {...GRIGLIA} />
+                  <XAxis {...ASSE_X} {...monthAxisProps(chartData, isMobile)} />
+                  <YAxis {...ASSE_Y} width={isMobile ? 40 : 60} tickFormatter={formatAxisKm} domain={[(dataMin: number) => Math.max(0, dataMin * 0.9), 'auto']} />
                   <Tooltip
                     contentStyle={TOOLTIP_BOX}
                     labelStyle={TOOLTIP_LABEL}
@@ -96,9 +97,9 @@ export default function ConsumiPercorrenzaPrezzo({
                       <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.01} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-slate-100, #f1f5f9)" className="dark:opacity-10" />
-                  <XAxis stroke="#94a3b8" fontSize={10} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} {...monthAxisProps(chartData, isMobile)} />
-                  <YAxis stroke="#94a3b8" fontSize={10} tickLine={false} axisLine={false} width={isMobile ? 44 : 60} tickFormatter={formatAxisPrezzo} domain={[(dataMin: number) => Math.max(0, dataMin * 0.9), 'auto']} />
+                  <CartesianGrid {...GRIGLIA} />
+                  <XAxis {...ASSE_X} {...monthAxisProps(chartData, isMobile)} />
+                  <YAxis {...ASSE_Y} width={isMobile ? 44 : 60} tickFormatter={formatAxisPrezzo} domain={[(dataMin: number) => Math.max(0, dataMin * 0.9), 'auto']} />
                   <Tooltip
                     contentStyle={TOOLTIP_BOX}
                     labelStyle={TOOLTIP_LABEL}

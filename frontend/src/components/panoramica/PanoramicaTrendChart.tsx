@@ -9,6 +9,7 @@ import {
   CartesianGrid,
   Tooltip
 } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA } from '../grafici/struttura';
 import { formatEuro } from '../../utils/format';
 
 interface PanoramicaTrendChartProps {
@@ -133,13 +134,9 @@ export default function PanoramicaTrendChart({
                 <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0.25} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-            <XAxis
+            <CartesianGrid {...GRIGLIA} />
+            <XAxis {...ASSE_X}
               dataKey="uniqueKey"
-              stroke="#94a3b8"
-              fontSize={11}
-              tickLine={false}
-              axisLine={{ stroke: '#cbd5e1' }}
               tickFormatter={(val) => {
                 const parts = String(val).split(' ');
                 if (parts.length === 2) {
@@ -150,11 +147,7 @@ export default function PanoramicaTrendChart({
                 return val;
               }}
             />
-            <YAxis
-              stroke="#94a3b8"
-              fontSize={11}
-              tickLine={false}
-              axisLine={false}
+            <YAxis {...ASSE_Y}
               width={isMobile ? 52 : 60}
               tickFormatter={(val) => `${Number(val).toLocaleString('it-IT', { useGrouping: true })}\u00A0€`}
             />

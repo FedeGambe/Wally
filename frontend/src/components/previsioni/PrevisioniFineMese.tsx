@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { CalendarClock } from 'lucide-react';
-import { Area, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, CartesianGrid, Line, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import type { FineMese, NonDisponibile as ND } from '../../lib/previsioniService';
 import {
-  ASSE, COLORI, GRIGLIA, Legenda, NonDisponibile, Nota, Riquadro, Segmenti, Suggerimento, ValoreEsatto, ValoreStimato,
+  ASSE_X, ASSE_Y, Grafico, COLORI, GRIGLIA, Legenda, NonDisponibile, Nota, Riquadro, Segmenti, Suggerimento, ValoreEsatto, ValoreStimato,
   euroAsse, euroEsatto, euroIntero, euroStima, meseLungo, percentuale,
 } from './comune';
 
@@ -106,46 +106,42 @@ export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | 
             ...(nomePrecedente ? [{ nome: nomePrecedente, colore: COLORI.precedente }] : []),
             ...(limite !== undefined ? [{ nome: `Soglia ${euroIntero(limite)}${ast}`, colore: COLORI.soglia, forma: 'puntini' as const }] : []),
           ]} />
-          <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={curva} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="prevSpeso" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={COLORI.spese} stopOpacity={0.15} />
-                    <stop offset="95%" stopColor={COLORI.spese} stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid {...GRIGLIA} />
-                <XAxis dataKey="giorno" {...ASSE} axisLine={{ stroke: '#cbd5e1' }} interval="preserveStartEnd" minTickGap={12} />
-                {/* l'asse arriva almeno alla soglia, così la linea si vede anche quando la spesa è lontana */}
-                <YAxis {...ASSE} width={60} tickFormatter={euroAsse}
-                  domain={[0, (max: number) => Math.max(max, (limite ?? 0) * 1.05)]} />
-                {limite !== undefined && (
-                  <ReferenceLine y={limite} stroke={COLORI.soglia} strokeWidth={2} strokeDasharray="3 3" ifOverflow="extendDomain"
-                    label={{ value: `soglia ${euroIntero(limite)}${ast}`, position: 'insideTopLeft', fill: COLORI.soglia, fontSize: 11 }} />
-                )}
-                <Tooltip content={({ active, payload }: any) => {
-                  if (!active || !payload?.length) return null;
-                  const p = payload[0].payload;
-                  const righe = [];
-                  if (p.precedente !== undefined && nomePrecedente) righe.push({ nome: nomePrecedente, valore: euroEsatto(p.precedente), colore: COLORI.precedente });
-                  if (p.speso !== undefined) righe.push({ nome: 'Speso', valore: euroEsatto(p.speso), colore: COLORI.spese });
-                  if (p.centrale !== undefined && p.giorno > f.giorno) {
-                    righe.push({ nome: 'Stima', valore: `~ ${euroStima(p.centrale)}`, colore: COLORI.stima });
-                    righe.push({ nome: '8 volte su 10 tra', valore: `${euroStima(p.basso)} e ${euroStima(p.alto)}` });
-                  }
-                  if (limite !== undefined) righe.push({ nome: 'Soglia', valore: `${euroIntero(limite)}${ast}`, colore: COLORI.soglia });
-                  return <Suggerimento titolo={`Giorno ${p.giorno}`} righe={righe} />;
-                }} />
-                {nomePrecedente && (
-                  <Line type="monotone" dataKey="precedente" stroke={COLORI.precedente} strokeWidth={1.5} strokeOpacity={0.45} dot={false} activeDot={false} isAnimationActive={false} />
-                )}
-                <Area type="monotone" dataKey="fascia" stroke="none" fill={COLORI.fascia} fillOpacity={0.15} connectNulls={false} activeDot={false} />
-                <Area type="monotone" dataKey="speso" stroke={COLORI.spese} strokeWidth={2.5} fill="url(#prevSpeso)" fillOpacity={1} dot={false} activeDot={{ r: 5 }} />
-                <Line type="monotone" dataKey="centrale" stroke={COLORI.stima} strokeWidth={2.5} strokeDasharray="6 4" dot={false} activeDot={{ r: 5 }} />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
+          <Grafico className="h-72" data={curva}>
+            <defs>
+              <linearGradient id="prevSpeso" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor={COLORI.spese} stopOpacity={0.15} />
+                <stop offset="95%" stopColor={COLORI.spese} stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid {...GRIGLIA} />
+            <XAxis dataKey="giorno" {...ASSE_X} interval="preserveStartEnd" minTickGap={12} />
+            {/* l'asse arriva almeno alla soglia, così la linea si vede anche quando la spesa è lontana */}
+            <YAxis {...ASSE_Y} width={60} tickFormatter={euroAsse}
+              domain={[0, (max: number) => Math.max(max, (limite ?? 0) * 1.05)]} />
+            {limite !== undefined && (
+              <ReferenceLine y={limite} stroke={COLORI.soglia} strokeWidth={2} strokeDasharray="3 3" ifOverflow="extendDomain"
+                label={{ value: `soglia ${euroIntero(limite)}${ast}`, position: 'insideTopLeft', fill: COLORI.soglia, fontSize: 11 }} />
+            )}
+            <Tooltip content={({ active, payload }: any) => {
+              if (!active || !payload?.length) return null;
+              const p = payload[0].payload;
+              const righe = [];
+              if (p.precedente !== undefined && nomePrecedente) righe.push({ nome: nomePrecedente, valore: euroEsatto(p.precedente), colore: COLORI.precedente });
+              if (p.speso !== undefined) righe.push({ nome: 'Speso', valore: euroEsatto(p.speso), colore: COLORI.spese });
+              if (p.centrale !== undefined && p.giorno > f.giorno) {
+                righe.push({ nome: 'Stima', valore: `~ ${euroStima(p.centrale)}`, colore: COLORI.stima });
+                righe.push({ nome: '8 volte su 10 tra', valore: `${euroStima(p.basso)} e ${euroStima(p.alto)}` });
+              }
+              if (limite !== undefined) righe.push({ nome: 'Soglia', valore: `${euroIntero(limite)}${ast}`, colore: COLORI.soglia });
+              return <Suggerimento titolo={`Giorno ${p.giorno}`} righe={righe} />;
+            }} />
+            {nomePrecedente && (
+              <Line type="monotone" dataKey="precedente" stroke={COLORI.precedente} strokeWidth={1.5} strokeOpacity={0.45} dot={false} activeDot={false} isAnimationActive={false} />
+            )}
+            <Area type="monotone" dataKey="fascia" stroke="none" fill={COLORI.fascia} fillOpacity={0.15} connectNulls={false} activeDot={false} />
+            <Area type="monotone" dataKey="speso" stroke={COLORI.spese} strokeWidth={2.5} fill="url(#prevSpeso)" fillOpacity={1} dot={false} activeDot={{ r: 5 }} />
+            <Line type="monotone" dataKey="centrale" stroke={COLORI.stima} strokeWidth={2.5} strokeDasharray="6 4" dot={false} activeDot={{ r: 5 }} />
+          </Grafico>
         </div>
       </div>
 

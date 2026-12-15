@@ -81,12 +81,9 @@ export const COLORI = {
   precedente: '#cbd5e1',
 };
 
-/** Props comuni di griglia e assi, gli stessi di Entrate/Uscite/Panoramica. */
-/** Griglia dei grafici di Previsioni: solo linee orizzontali, tratteggiate e tenui (metà opacità). */
-export const GRIGLIA = { strokeDasharray: '3 3', vertical: false, stroke: '#f1f5f9', strokeOpacity: 0.5 } as const;
-export const ASSE = { stroke: '#94a3b8', fontSize: 11, tickLine: false, axisLine: false } as const;
-/** Pallino dei punti mensili veri: bianco con il bordo del colore della serie. */
-export const pallino = (colore: string) => ({ r: 3, fill: '#fff', stroke: colore, strokeWidth: 1.5 });
+/** Griglia, assi, pallini, legenda e tooltip: struttura comune a tutti i grafici dell'app. */
+export { ASSE, ASSE_X, ASSE_Y, GRIGLIA, Grafico, Legenda, Suggerimento, pallino } from '../grafici/struttura';
+export type { VoceLegenda } from '../grafici/struttura';
 
 /**
  * Card della pagina, come i widget delle altre pagine: icona nel colore della
@@ -176,42 +173,5 @@ export function Nota({ children }: { children: React.ReactNode }) {
       </summary>
       <p className="text-xs text-ink-soft mt-2 leading-relaxed">{children}</p>
     </details>
-  );
-}
-
-/** Tooltip dei grafici: riquadro scuro come nella Home, nome nel colore della serie e cifra in bianco. */
-export function Suggerimento({ titolo, righe }: { titolo: string; righe: { nome: string; valore: string; colore?: string }[] }) {
-  return (
-    <div style={{ background: '#1e293b', borderRadius: 16, color: '#fff', fontSize: 12, padding: '10px 14px' }} className="shadow-lg">
-      <div className="font-bold capitalize" style={{ marginBottom: 6 }}>{titolo}</div>
-      {righe.map((r, i) => (
-        <div key={r.nome} className="flex items-center justify-between gap-4" style={{ marginTop: i > 0 ? 4 : 0 }}>
-          <span className="font-bold" style={{ color: r.colore ?? '#cbd5e1' }}>{r.nome}</span>
-          <span className="text-white font-mono">{r.valore}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export type VoceLegenda = { nome: string; colore: string; forma?: 'punto' | 'tratteggio' | 'puntini' | 'fascia'; opacita?: number };
-
-/** Legenda sopra i grafici, come in Uscite: pallino (o trattino) colorato e nome. */
-export function Legenda({ voci, className = '' }: { voci: VoceLegenda[]; className?: string }) {
-  return (
-    <div className={`flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 ${className}`}>
-      {voci.map(v => (
-        <span key={v.nome} className="flex items-center gap-1.5 text-ink-soft" style={{ fontSize: 11, fontWeight: 600 }}>
-          {v.forma === 'tratteggio' || v.forma === 'puntini' ? (
-            <span className={`w-4 border-t-2 ${v.forma === 'tratteggio' ? 'border-dashed' : 'border-dotted'}`} style={{ borderColor: v.colore }} />
-          ) : v.forma === 'fascia' ? (
-            <span className="w-3.5 h-2.5 rounded-sm" style={{ background: v.colore, opacity: v.opacita ?? 0.3 }} />
-          ) : (
-            <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: v.colore }} />
-          )}
-          {v.nome}
-        </span>
-      ))}
-    </div>
   );
 }

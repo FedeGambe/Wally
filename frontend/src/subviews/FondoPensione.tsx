@@ -11,6 +11,7 @@ import {
   Pie,
   Cell,
 } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA } from '../components/grafici/struttura';
 import { TrendingUp, Shield, Coins, Wallet, Landmark } from 'lucide-react';
 import EuroAmount from '../components/EuroAmount';
 import BarreCategorie from '../components/BarreCategorie';
@@ -449,19 +450,11 @@ export default function FondoPensione({
                     <stop offset="95%" stopColor="#4f46e5" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" className="dark:stroke-slate-850/40" />
-                <XAxis
+                <CartesianGrid {...GRIGLIA} />
+                <XAxis {...ASSE_X}
                   dataKey="mese"
-                  stroke="#94a3b8"
-                  fontSize={11}
-                  tickLine={false}
-                  axisLine={{ stroke: '#cbd5e1' }}
                 />
-                <YAxis
-                  stroke="#94a3b8"
-                  fontSize={11}
-                  tickLine={false}
-                  axisLine={false}
+                <YAxis {...ASSE_Y}
                   width={isMobile ? 42 : 60}
                   tickFormatter={(val) => isMobile
                     ? formatAxisCompact(val, yAxisMaxAbs)

@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { CalendarRange } from 'lucide-react';
-import { Area, CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, CartesianGrid, Line, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Flussi, NonDisponibile as ND } from '../../lib/previsioniService';
 import {
-  ASSE, COLORI, EtichettaStima, GRIGLIA, Legenda, NonDisponibile, Nota, Riquadro, Segmenti, Suggerimento, ValoreStimato,
+  ASSE_X, ASSE_Y, Grafico, COLORI, EtichettaStima, GRIGLIA, Legenda, NonDisponibile, Nota, Riquadro, Segmenti, Suggerimento, ValoreStimato,
   euroAsse, euroEsatto, euroIntero, euroStima, meseAsse, meseBreve, meseLungo, pallino,
 } from './comune';
 
@@ -76,52 +76,48 @@ export default function PrevisioniProssimiMesi({ flussi }: { flussi: Flussi | ND
             { nome: '8 volte su 10 qui dentro', colore: COLORI.fascia, forma: 'fascia' },
             ...(conSoglia ? [{ nome: 'Soglia', colore: COLORI.soglia, forma: 'puntini' as const }] : []),
           ]} />
-          <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={punti} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="prevFlussoVero" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={COLORE[serie]} stopOpacity={0.15} />
-                    <stop offset="95%" stopColor={COLORE[serie]} stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid {...GRIGLIA} />
-                <XAxis dataKey="mese" tickFormatter={meseAsse} {...ASSE} axisLine={{ stroke: '#cbd5e1' }} interval="preserveStartEnd" minTickGap={18} />
-                <YAxis {...ASSE} width={60} tickFormatter={euroAsse} />
-                {serie === 'avanzo' && <ReferenceLine y={0} stroke={COLORI.neutro} strokeOpacity={0.6} />}
-                <Tooltip content={({ active, payload }: any) => {
-                  if (!active || !payload?.length) return null;
-                  const p = payload[0].payload;
-                  const fuori = [
-                    ...(p.fuoriEntrate ? [{ nome: 'Entrate straordinarie escluse', valore: euroEsatto(p.fuoriEntrate) }] : []),
-                    ...(p.fuoriUscite ? [{ nome: 'Uscite straordinarie escluse', valore: euroEsatto(p.fuoriUscite) }] : []),
-                  ];
-                  const soglia = conSoglia && p.soglia !== undefined
-                    ? [{ nome: p.vero !== undefined ? 'Soglia' : 'Soglia (su entrate stimate)', valore: euroIntero(p.soglia), colore: COLORI.soglia }] : [];
-                  const righe = p.vero !== undefined
-                    ? [{ nome: `${NOMI[serie]} (senza straordinarie)`, valore: euroEsatto(p.vero), colore: COLORE[serie] }, ...fuori]
-                    : [{ nome: `${NOMI[serie]} (stima)`, valore: `~ ${euroStima(p.centrale)}`, colore: COLORI.stima },
-                       { nome: '8 volte su 10 tra', valore: `${euroStima(p.basso)} e ${euroStima(p.alto)}` },
-                       ...(serie === 'spese' && p.frequenti ? [{
-                         nome: `di cui ${elencoCategorie}${p.weekend ? ` (${p.weekend} weekend)` : ''}`,
-                         valore: `~ ${euroStima(p.frequenti)}`,
-                       }] : [])];
-                  righe.push(...soglia);
-                  return <Suggerimento titolo={meseLungo(p.mese)} righe={righe} />;
-                }} />
-                <Area type="monotone" dataKey="fascia" stroke="none" fill={COLORI.fascia} fillOpacity={0.15} activeDot={false} />
-                <Area type="monotone" dataKey="vero" stroke={COLORE[serie]} strokeWidth={2.5} fill="url(#prevFlussoVero)" fillOpacity={1}
-                  dot={pallino(COLORE[serie])} activeDot={{ r: 6 }} />
-                <Line type="monotone" dataKey="centrale" stroke={COLORI.stima} strokeWidth={2.5} strokeDasharray="6 4"
-                  dot={pallino(COLORI.stima)} activeDot={{ r: 6 }} />
-                {conSoglia && (
-                  // a gradini: la soglia è una cifra per mese, non una curva
-                  <Line type="stepAfter" dataKey="soglia" stroke={COLORI.soglia} strokeWidth={2} strokeDasharray="3 3"
-                    dot={false} activeDot={false} isAnimationActive={false} />
-                )}
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
+          <Grafico className="h-72" data={punti}>
+            <defs>
+              <linearGradient id="prevFlussoVero" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor={COLORE[serie]} stopOpacity={0.15} />
+                <stop offset="95%" stopColor={COLORE[serie]} stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid {...GRIGLIA} />
+            <XAxis dataKey="mese" tickFormatter={meseAsse} {...ASSE_X} interval="preserveStartEnd" minTickGap={18} />
+            <YAxis {...ASSE_Y} width={60} tickFormatter={euroAsse} />
+            {serie === 'avanzo' && <ReferenceLine y={0} stroke={COLORI.neutro} strokeOpacity={0.6} />}
+            <Tooltip content={({ active, payload }: any) => {
+              if (!active || !payload?.length) return null;
+              const p = payload[0].payload;
+              const fuori = [
+                ...(p.fuoriEntrate ? [{ nome: 'Entrate straordinarie escluse', valore: euroEsatto(p.fuoriEntrate) }] : []),
+                ...(p.fuoriUscite ? [{ nome: 'Uscite straordinarie escluse', valore: euroEsatto(p.fuoriUscite) }] : []),
+              ];
+              const soglia = conSoglia && p.soglia !== undefined
+                ? [{ nome: p.vero !== undefined ? 'Soglia' : 'Soglia (su entrate stimate)', valore: euroIntero(p.soglia), colore: COLORI.soglia }] : [];
+              const righe = p.vero !== undefined
+                ? [{ nome: `${NOMI[serie]} (senza straordinarie)`, valore: euroEsatto(p.vero), colore: COLORE[serie] }, ...fuori]
+                : [{ nome: `${NOMI[serie]} (stima)`, valore: `~ ${euroStima(p.centrale)}`, colore: COLORI.stima },
+                   { nome: '8 volte su 10 tra', valore: `${euroStima(p.basso)} e ${euroStima(p.alto)}` },
+                   ...(serie === 'spese' && p.frequenti ? [{
+                     nome: `di cui ${elencoCategorie}${p.weekend ? ` (${p.weekend} weekend)` : ''}`,
+                     valore: `~ ${euroStima(p.frequenti)}`,
+                   }] : [])];
+              righe.push(...soglia);
+              return <Suggerimento titolo={meseLungo(p.mese)} righe={righe} />;
+            }} />
+            <Area type="monotone" dataKey="fascia" stroke="none" fill={COLORI.fascia} fillOpacity={0.15} activeDot={false} />
+            <Area type="monotone" dataKey="vero" stroke={COLORE[serie]} strokeWidth={2.5} fill="url(#prevFlussoVero)" fillOpacity={1}
+              dot={pallino(COLORE[serie])} activeDot={{ r: 6 }} />
+            <Line type="monotone" dataKey="centrale" stroke={COLORI.stima} strokeWidth={2.5} strokeDasharray="6 4"
+              dot={pallino(COLORI.stima)} activeDot={{ r: 6 }} />
+            {conSoglia && (
+              // a gradini: la soglia è una cifra per mese, non una curva
+              <Line type="stepAfter" dataKey="soglia" stroke={COLORI.soglia} strokeWidth={2} strokeDasharray="3 3"
+                dot={false} activeDot={false} isAnimationActive={false} />
+            )}
+          </Grafico>
         </div>
       </div>
 

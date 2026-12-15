@@ -11,6 +11,7 @@ import {
   ComposedChart,
   ReferenceLine
 } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA } from '../grafici/struttura';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { formatEuro } from '../../utils/format';
 import { monthAxisProps, formatAxisNumber, formatAxisEuro, fmtNum, KmLtTooltip, TOOLTIP_BOX, TOOLTIP_LABEL, tooltipItem } from './ConsumiChartHelpers';
@@ -66,9 +67,9 @@ export default function ConsumiEfficienzaMarcia({
                       <stop offset="100%" stopColor="#10b981" stopOpacity={0.01} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-slate-100, #f1f5f9)" className="dark:opacity-10" />
-                  <XAxis stroke={GRIGIO} fontSize={10} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} {...monthAxisProps(chartData, isMobile)} />
-                  <YAxis stroke={GRIGIO} fontSize={10} tickLine={false} axisLine={false} width={isMobile ? 40 : 60} tickFormatter={formatAxisNumber} domain={[(dataMin: number) => Math.max(0, dataMin - 0.75), (dataMax: number) => dataMax + 0.75]} />
+                  <CartesianGrid {...GRIGLIA} />
+                  <XAxis {...ASSE_X} {...monthAxisProps(chartData, isMobile)} />
+                  <YAxis {...ASSE_Y} width={isMobile ? 40 : 60} tickFormatter={formatAxisNumber} domain={[(dataMin: number) => Math.max(0, dataMin - 0.75), (dataMax: number) => dataMax + 0.75]} />
                   <Tooltip content={<KmLtTooltip />} />
                   <ReferenceLine y={medianaKmAlLitro} stroke={GRIGIO} strokeDasharray="2 4" label={etichettaMediana(`mediana ${fmtNum(medianaKmAlLitro, 1)}`)} />
                   <Line type="monotone" dataKey="kmAlLitroAuto" stroke={GRIGIO} strokeOpacity={0.6} strokeWidth={1.5} strokeDasharray="4 4" dot={false} activeDot={false} connectNulls={false} />
@@ -98,9 +99,9 @@ export default function ConsumiEfficienzaMarcia({
                       <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.01} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-slate-100, #f1f5f9)" className="dark:opacity-10" />
-                  <XAxis stroke={GRIGIO} fontSize={10} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} {...monthAxisProps(chartData, isMobile)} />
-                  <YAxis stroke={GRIGIO} fontSize={10} tickLine={false} axisLine={false} width={isMobile ? 44 : 60} tickFormatter={formatAxisEuro} domain={[(dataMin: number) => Math.max(0, dataMin * 0.9), 'auto']} />
+                  <CartesianGrid {...GRIGLIA} />
+                  <XAxis {...ASSE_X} {...monthAxisProps(chartData, isMobile)} />
+                  <YAxis {...ASSE_Y} width={isMobile ? 44 : 60} tickFormatter={formatAxisEuro} domain={[(dataMin: number) => Math.max(0, dataMin * 0.9), 'auto']} />
                   <Tooltip
                     contentStyle={TOOLTIP_BOX}
                     labelStyle={TOOLTIP_LABEL}

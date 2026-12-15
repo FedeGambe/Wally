@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { PiggyBank } from 'lucide-react';
-import { Area, AreaChart, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, CartesianGrid, Line, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Patrimonio } from '../../lib/previsioniService';
-import { ASSE, COLORI, GRIGLIA, Nota, Riquadro, Suggerimento, ValoreEsatto, euroAsse, euroEsatto, meseAsse, meseLungo, percentuale } from './comune';
+import { ASSE_X, ASSE_Y, Grafico, COLORI, GRIGLIA, Nota, Riquadro, Suggerimento, ValoreEsatto, euroAsse, euroEsatto, meseAsse, meseLungo, percentuale } from './comune';
 
 const decimale = (v: number | null) => (v === null ? '—' : v.toLocaleString('it-IT', { maximumFractionDigits: 1 }));
 
@@ -115,33 +115,29 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
         <div className="xl:col-span-2 space-y-8">
           <div>
             <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft mb-3">Patrimonio costruito, per origine</div>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={mesi} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                  <defs>
-                    {/* Sfumature piene come la vista Cumulato della Home: le aree impilate si distinguono */}
-                    {voci.map(v => (
-                      <linearGradient key={v.chiave} id={`prevCrescita-${v.chiave}`} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor={v.colore} stopOpacity={0.65} />
-                        <stop offset="95%" stopColor={v.colore} stopOpacity={0.25} />
-                      </linearGradient>
-                    ))}
-                  </defs>
-                  <CartesianGrid {...GRIGLIA} />
-                  <XAxis dataKey="mese" tickFormatter={meseAsse} {...ASSE} axisLine={{ stroke: '#cbd5e1' }} minTickGap={24} />
-                  <YAxis {...ASSE} width={60} tickFormatter={euroAsse} />
-                  <Tooltip content={({ active, payload }: any) => {
-                    if (!active || !payload?.length) return null;
-                    const p = payload[0].payload;
-                    return <Suggerimento titolo={meseLungo(p.mese)} righe={vociGrafico.map(v => ({ nome: 'nomeGrafico' in v ? v.nomeGrafico : v.nome, valore: euroEsatto(p[v.chiave]), colore: v.colore }))} />;
-                  }} />
-                  {vociGrafico.map(v => (
-                    <Area key={v.chiave} type="monotone" dataKey={v.chiave} stackId="1" stroke={v.colore} strokeWidth={2}
-                      fill={`url(#prevCrescita-${v.chiave})`} fillOpacity={1} />
-                  ))}
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
+            <Grafico className="h-64" data={mesi}>
+              <defs>
+                {/* Sfumature piene come la vista Cumulato della Home: le aree impilate si distinguono */}
+                {voci.map(v => (
+                  <linearGradient key={v.chiave} id={`prevCrescita-${v.chiave}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={v.colore} stopOpacity={0.65} />
+                    <stop offset="95%" stopColor={v.colore} stopOpacity={0.25} />
+                  </linearGradient>
+                ))}
+              </defs>
+              <CartesianGrid {...GRIGLIA} />
+              <XAxis dataKey="mese" tickFormatter={meseAsse} {...ASSE_X} minTickGap={24} />
+              <YAxis {...ASSE_Y} width={60} tickFormatter={euroAsse} />
+              <Tooltip content={({ active, payload }: any) => {
+                if (!active || !payload?.length) return null;
+                const p = payload[0].payload;
+                return <Suggerimento titolo={meseLungo(p.mese)} righe={vociGrafico.map(v => ({ nome: 'nomeGrafico' in v ? v.nomeGrafico : v.nome, valore: euroEsatto(p[v.chiave]), colore: v.colore }))} />;
+              }} />
+              {vociGrafico.map(v => (
+                <Area key={v.chiave} type="monotone" dataKey={v.chiave} stackId="1" stroke={v.colore} strokeWidth={2}
+                  fill={`url(#prevCrescita-${v.chiave})`} fillOpacity={1} />
+              ))}
+            </Grafico>
             {/* Legenda selezionabile: un clic nasconde o mostra la serie */}
             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2" role="group" aria-label="Serie da mostrare">
               {VOCI.map(v => {
@@ -170,32 +166,28 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
                 {tassoAnnoPrima !== null && <span className="text-ink-soft"> · un anno fa {percentuale(tassoAnnoPrima, 1)}</span>}
               </div>
             </div>
-            <div className="h-44">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={mesi} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="prevTasso" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={COLORI.risparmio} stopOpacity={0.2} />
-                      <stop offset="95%" stopColor={COLORI.risparmio} stopOpacity={0.01} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid {...GRIGLIA} />
-                  <XAxis dataKey="mese" tickFormatter={meseAsse} {...ASSE} axisLine={{ stroke: '#cbd5e1' }} minTickGap={24} />
-                  <YAxis {...ASSE} width={60} tickFormatter={v => percentuale(v)} domain={dominioTasso} allowDataOverflow />
-                  <Tooltip content={({ active, payload }: any) => {
-                    if (!active || !payload?.length) return null;
-                    const p = payload[0].payload;
-                    const righe = [{ nome: 'Ultimi 12 mesi', valore: percentuale(p.tasso, 1), colore: COLORI.risparmio }];
-                    if (p.tassoMese !== null) righe.push({ nome: 'Solo quel mese', valore: percentuale(p.tassoMese, 1), colore: COLORI.risparmio });
-                    return <Suggerimento titolo={meseLungo(p.mese)} righe={righe} />;
-                  }} />
-                  {/* Come Km/Litro: area tenue = singolo mese, linea piena = media sugli ultimi 12 mesi */}
-                  <Area type="monotone" dataKey="tassoMese" stroke={COLORI.risparmio} strokeOpacity={0.35} strokeWidth={1.5} fill="url(#prevTasso)" fillOpacity={1}
-                    dot={false} activeDot={{ r: 5 }} connectNulls isAnimationActive={false} />
-                  <Line type="monotone" dataKey="tasso" stroke={COLORI.risparmio} strokeWidth={2.5} dot={false} activeDot={false} connectNulls />
-                </ComposedChart>
-              </ResponsiveContainer>
-            </div>
+            <Grafico className="h-44" data={mesi}>
+              <defs>
+                <linearGradient id="prevTasso" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor={COLORI.risparmio} stopOpacity={0.2} />
+                  <stop offset="95%" stopColor={COLORI.risparmio} stopOpacity={0.01} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid {...GRIGLIA} />
+              <XAxis dataKey="mese" tickFormatter={meseAsse} {...ASSE_X} minTickGap={24} />
+              <YAxis {...ASSE_Y} width={60} tickFormatter={v => percentuale(v)} domain={dominioTasso} allowDataOverflow />
+              <Tooltip content={({ active, payload }: any) => {
+                if (!active || !payload?.length) return null;
+                const p = payload[0].payload;
+                const righe = [{ nome: 'Ultimi 12 mesi', valore: percentuale(p.tasso, 1), colore: COLORI.risparmio }];
+                if (p.tassoMese !== null) righe.push({ nome: 'Solo quel mese', valore: percentuale(p.tassoMese, 1), colore: COLORI.risparmio });
+                return <Suggerimento titolo={meseLungo(p.mese)} righe={righe} />;
+              }} />
+              {/* Come Km/Litro: area tenue = singolo mese, linea piena = media sugli ultimi 12 mesi */}
+              <Area type="monotone" dataKey="tassoMese" stroke={COLORI.risparmio} strokeOpacity={0.35} strokeWidth={1.5} fill="url(#prevTasso)" fillOpacity={1}
+                dot={false} activeDot={{ r: 5 }} connectNulls isAnimationActive={false} />
+              <Line type="monotone" dataKey="tasso" stroke={COLORI.risparmio} strokeWidth={2.5} dot={false} activeDot={false} connectNulls />
+            </Grafico>
           </div>
         </div>
       </div>

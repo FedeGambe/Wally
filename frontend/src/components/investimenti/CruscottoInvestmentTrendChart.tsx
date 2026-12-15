@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Activity, BarChart3, TrendingUp } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts';
+import { ASSE_X, ASSE_Y, GRIGLIA } from '../grafici/struttura';
 import { toMeseCompatto } from '../../utils/date';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { formatAxisCompact } from '../../utils/format';
@@ -134,13 +135,9 @@ export default function CruscottoInvestmentTrendChart({
                   <stop offset="100%" stopColor="#075985" />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-              <XAxis dataKey="mese" stroke="#94a3b8" fontSize={9} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} />
-              <YAxis
-                stroke="#94a3b8"
-                fontSize={9}
-                tickLine={false}
-                axisLine={false}
+              <CartesianGrid {...GRIGLIA} />
+              <XAxis {...ASSE_X} dataKey="mese" />
+              <YAxis {...ASSE_Y}
                 width={isMobile ? 42 : 60}
                 tickFormatter={(val) => isMobile
                   ? formatAxisCompact(val, yAxisMaxAbs)
