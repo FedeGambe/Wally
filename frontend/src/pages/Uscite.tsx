@@ -30,6 +30,9 @@ import Modal from '../components/Modal';
 import FloatingAddButton from '../components/FloatingAddButton';
 import CategoryPieCard from '../components/uscite/CategoryPieCard';
 import UsciteKpiCards from '../components/uscite/UsciteKpiCards';
+import UsciteChiusuraMese from '../components/uscite/UsciteChiusuraMese';
+import UsciteAndamentoMese from '../components/uscite/UsciteAndamentoMese';
+import { getMonthIndex } from '../utils/date';
 import UsciteTrendChart, { scalaAsseUscite } from '../components/uscite/UsciteTrendChart';
 import AggiungiUscitaForm from '../components/uscite/AggiungiUscitaForm';
 import SpeseFuoriNormaCard from '../components/uscite/SpeseFuoriNormaCard';
@@ -81,6 +84,8 @@ export default function Uscite({
   const [zoomedOut, setZoomedOut] = useState(false);
   const { hasOutliers } = scalaAsseUscite(rolling12MonthsData, activeChartFilter);
   const [scheda, setScheda] = useState<UsciteScheda>('mese');
+  const oggi = new Date();
+  const meseInCorso = selectedRecord.anno === oggi.getFullYear() && getMonthIndex(selectedRecord.mese) === oggi.getMonth();
   const soloTipo = activeChartFilter === 'all' ? '' : ` · solo ${activeChartFilter}`;
 
   // Filtri di colonna dell'archivio: macro, categoria e testo vivono nell'hook
@@ -210,6 +215,11 @@ export default function Uscite({
           zoomedOut={zoomedOut}
         />
       </div>
+
+      {/* Mese in corso: come chiude (come in Previsioni). Mese passato: andamento delle spese. */}
+      {meseInCorso
+        ? <UsciteChiusuraMese />
+        : <UsciteAndamentoMese transazioni={activeMonthAllTransactions} mese={selectedRecord.mese} anno={selectedRecord.anno} />}
 
       {/* Split grid of distributions (Macro Categories & Icons Used) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
