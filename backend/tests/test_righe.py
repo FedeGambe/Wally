@@ -38,6 +38,16 @@ def test_risparmio_non_confuso_con_andamento_risparmio():
     assert oggetto["andamentoRisparmio"] == 10
 
 
+def test_andamento_accantonato_letto_per_intestazione():
+    righe = [["Mese", "Andamento Risparmio", "Andamento Accantonato"], ["Gen", "10", "1.375,25"], ["Feb", "11", ""]]
+    oggetti = righe_in_oggetti(righe, ["mese", "andamentoRisparmio", "andamentoAccantonato"],
+                               ["Mese", "Andamento Risparmio", "Andamento Accantonato"],
+                               numerici=["andamentoRisparmio", "andamentoAccantonato"])
+    assert oggetti[0]["andamentoAccantonato"] == 1375.25
+    assert oggetti[0]["andamentoRisparmio"] == 10
+    assert oggetti[1]["andamentoAccantonato"] == 0
+
+
 def test_refuso_comulativo_riconosciuto():
     righe = [["Mese", "Rendimento cumulativo"], ["Gen", "7"]]
     [oggetto] = righe_in_oggetti(righe, ["mese", "rendimentoCumulativoEuro"], ["Mese", "Rendimento comulativo"],

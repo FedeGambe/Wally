@@ -21,6 +21,7 @@ export function usePatrimonioData() {
     netto: true,
     risparmio: true,
     investito: true,
+    accantonato: true,
   });
 
   const localConti = data.patrimonio;
@@ -117,7 +118,9 @@ export function usePatrimonioData() {
         uniqueKey: `${r.mese} ${r.anno}`,
         risparmioCumulativo,
         investito: investitoValue,
-        andamentoNetto: andamentoNettoValue
+        andamentoNetto: andamentoNettoValue,
+        // Progressione dei soldi su Santander Impegnato, dalla colonna "Andamento Accantonato" del foglio Risparmio.
+        accantonato: r.andamentoAccantonato ?? 0
       };
     });
 

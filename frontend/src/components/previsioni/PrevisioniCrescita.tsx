@@ -31,6 +31,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
   // tassoMese: il tasso del solo mese (sfondo del grafico), non per il mese in corso che è a metà.
   const mesi = useMemo(() => storico.mesi.map(m => ({
     mese: m.mese, ...m.cumulato, fondoUnicredit: m.cumulato.fondoUnicredit ?? 0, // ?? 0: i dati demo non l'hanno
+    accantonato: m.accantonato ?? 0,
     tasso: m.tassoRisparmio12, tassoMese: m.inCorso ? null : m.tassoRisparmio,
   })).map(m => ({ ...m, mesePos: m.tassoMese === null ? null : Math.max(0, m.tassoMese), meseNeg: m.tassoMese === null ? null : Math.min(0, m.tassoMese) })), [storico]);
   // L'asse segue la media sui 12 mesi; i mesi singoli molto fuori scala (es. -200%) escono dal grafico
@@ -47,6 +48,10 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
   const [nascoste, setNascoste] = useState<string[]>([]);
   const voci = conFondo ? VOCI : VOCI.filter(v => v.chiave !== 'fondoPensione');
   const vociGrafico = voci.filter(v => !nascoste.includes(v.chiave));
+  // L'accantonato (soldi su Santander Impegnato) è una parte della liquidità: linea a parte, non area impilata,
+  // altrimenti verrebbe contato due volte nel totale.
+  const haAccantonato = mesi.some(m => m.accantonato > 0);
+  const mostraAccantonato = haAccantonato && !nascoste.includes('accantonato');
   const vociVariazione = voci.filter(v => v.chiave !== 'fondoUnicredit');
   const u: Record<string, number> = storico.ultimi12;
   const totale12 = u.totale - (conFondo ? 0 : u.fondoPensione);
@@ -136,12 +141,19 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
               <Tooltip content={({ active, payload }: any) => {
                 if (!active || !payload?.length) return null;
                 const p = payload[0].payload;
-                return <Suggerimento titolo={meseLungo(p.mese)} righe={vociGrafico.map(v => ({ nome: 'nomeGrafico' in v ? v.nomeGrafico : v.nome, valore: euroEsatto(p[v.chiave]), colore: v.colore }))} />;
+                const righe: { nome: string; valore: string; colore: string }[] =
+                  vociGrafico.map(v => ({ nome: 'nomeGrafico' in v ? v.nomeGrafico : v.nome, valore: euroEsatto(p[v.chiave]), colore: v.colore }));
+                if (mostraAccantonato) righe.push({ nome: 'Di cui accantonato', valore: euroEsatto(p.accantonato), colore: COLORI.accantonato });
+                return <Suggerimento titolo={meseLungo(p.mese)} righe={righe} />;
               }} />
               {vociGrafico.map(v => (
                 <Area key={v.chiave} type="monotone" dataKey={v.chiave} stackId="1" stroke={v.colore} strokeWidth={2}
                   fill={`url(#prevCrescita-${v.chiave})`} fillOpacity={1} />
               ))}
+              {mostraAccantonato && (
+                <Line type="monotone" dataKey="accantonato" stroke={COLORI.accantonato} strokeWidth={2.5} strokeDasharray="4 3"
+                  dot={false} activeDot={false} isAnimationActive={false} />
+              )}
             </Grafico>
             {/* Legenda selezionabile: un clic nasconde o mostra la serie */}
             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2" role="group" aria-label="Serie da mostrare">
@@ -157,6 +169,13 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
                   </button>
                 );
               })}
+              {haAccantonato && (
+                <button type="button" aria-pressed={mostraAccantonato}
+                  onClick={() => setNascoste(n => n.includes('accantonato') ? n.filter(x => x !== 'accantonato') : [...n, 'accantonato'])}
+                  className={`flex items-center gap-1.5 text-2xs cursor-pointer transition-opacity ${mostraAccantonato ? 'text-ink' : 'text-ink-soft opacity-50 line-through'}`}>
+                  <span className="w-3 h-0.5 rounded" style={{ background: COLORI.accantonato }} />Di cui accantonato (soldi su Santander Impegnato)
+                </button>
+              )}
             </div>
           </div>
 
@@ -204,6 +223,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
       <Nota>
         La liquidità nel grafico parte dai {euroEsatto(storico.liquiditaPartenza)} che c'erano sui conti prima del primo mese, poi si muove di entrate − spese − investiti di ogni mese.
         La piccola differenza con la liquidità vera sono movimenti che non passano da Entrate e Uscite (interessi, arrotondamenti).
+        La linea tratteggiata "accantonato" è la parte della liquidità che sta su Santander Impegnato (rate di assicurazione, bollo, gomme…): non si somma al resto.
         Tasso di risparmio = (entrate - spese) / entrate, sommando gli ultimi 12 mesi chiusi: comprende sia quello che investi sia quello che resta sui conti.
         Il rendimento del fondo pensione non è nello storico (il foglio ha solo i versamenti).
       </Nota>

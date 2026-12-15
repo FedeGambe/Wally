@@ -76,6 +76,7 @@ export interface RisparmioMese {
   spendibile?: number;
   andamentoRisparmio?: number;
   andamentoNetto?: number;
+  andamentoAccantonato?: number;
 }
 
 export interface ContoPatrimonio {

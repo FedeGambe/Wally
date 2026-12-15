@@ -231,6 +231,17 @@ def test_storico_parte_dalla_liquidita_del_foglio():
     assert s["ultimi12"]["liquiditaInizio"] == 5000 and s["ultimi12"]["liquiditaFine"] == 6500
 
 
+def test_storico_accantonato_a_fine_mese_senza_sommarlo():
+    # "Andamento Accantonato" è un valore di fine mese, già dentro la liquidità: non entra nei cumulati.
+    risparmio = righe_risparmio(3)
+    for r, valore in zip(risparmio[:3], (100, 250, 250)):
+        r["andamentoAccantonato"] = valore
+    s = storico(risparmio, [], [], OGGI)
+    assert [m["accantonato"] for m in s["mesi"]] == [100, 250, 250]
+    assert "accantonato" not in s["mesi"][-1]["cumulato"]
+    assert s["mesi"][-1]["cumulato"]["risparmio"] == 1500
+
+
 def test_situazione_fondo_pensione_dalla_sua_scheda():
     # "Fondo Unicredit" in Patrimonio è un investimento; il fondo pensione si aggiunge dalla sua scheda.
     conti = [{"categoria": "Conto", "capitaleTotale": 5000, "capitaleInvestito": 0},

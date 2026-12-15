@@ -27,11 +27,30 @@ mesi dopo:   mese prima + Risparmio del mese
 
 Nel grafico "Patrimonio costruito, per origine" la liquidità parte dai soldi che c'erano già sui conti, quindi arriva allo stesso valore dell'Andamento Risparmio. Nel backend questo valore iniziale si chiama `liquiditaPartenza` (`backend/domain/previsioni/patrimonio.py`, funzione `storico`).
 
+### L'accantonato mese per mese
+
+La colonna **Andamento Accantonato** (scheda Risparmio, colonna U, dopo le soglie) è la progressione dei soldi su **Santander Impegnato**: i trasferimenti verso quel conto meno quelli che ne escono, fino a fine mese.
+
+```
+=SE(A62>OGGI();"";
+  SOMMA.PIÙ.SE(Trasferimenti!F:F; Trasferimenti!E:E;"Santander Impegnato"; Trasferimenti!A:A;"<="&FINE.MESE(A62;0))
+ -SOMMA.PIÙ.SE(Trasferimenti!F:F; Trasferimenti!D:D;"Santander Impegnato"; Trasferimenti!A:A;"<="&FINE.MESE(A62;0)))
+```
+
+L'ultimo mese coincide con il totale della scheda **Capitale Impegnato** (1.375,25 € a dicembre 2026). L'app la legge dal campo `andamentoAccantonato` e la mostra in due posti:
+- come linea "Accantonato" nel grafico "Andamento Finanziario" di Patrimonio;
+- come linea tratteggiata "Di cui accantonato" nel grafico "Patrimonio costruito, per origine" di Previsioni → Patrimonio. Lì è **una linea a parte e non un'area impilata**, perché l'accantonato è già dentro la liquidità: impilarlo lo conterebbe due volte nel totale.
+
+Nei mesi futuri la cella resta vuota. Nella demo la linea non compare perché il foglio demo non ha la colonna.
+
+**Righe nuove**: se aggiungi un mese, copia la formula nella cella della colonna U (il numero di riga nella formula deve essere quello della riga).
+
 ### Perché il foglio non coincide al centesimo con i conti
 
 Restano fuori dal foglio i movimenti che cambiano il saldo dei conti ma non passano da Entrate o Uscite:
-- gli **interessi sul conto** Trade Republic (colonna "Interessi conto" della scheda Trade Republic);
 - arrotondamenti, piccoli rimborsi, movimenti non registrati.
+
+Gli interessi sul conto Trade Republic e Santander **sono già in Entrate** (categoria "Interessi", uno al mese), quindi non spiegano la differenza.
 
 Di solito la differenza è di qualche centinaio di euro. Se diventa grande, manca qualche movimento nel foglio.
 
@@ -63,16 +82,17 @@ Rendimenti!B = Scalable "Rendimento Mensile €" + Trade Republic "Rendimento Me
 | Colonna | Formula |
 |---|---|
 | R, Rendimento cumulativo | **Scritto a mano**, copiato dall'app Scalable |
-| O, Rendimento Mensile € | `= R del mese − R del mese prima` |
+| S, Rend. cum. dividendi | `= R + dividendi incassati da sempre` |
+| O, Rendimento Mensile € | `= S del mese − S del mese prima` (dal 15 dicembre 2026; prima usava R e i dividendi restavano fuori) |
 
-Il rendimento del mese di Scalable **non comprende i dividendi**: sono nella colonna S ("Rend. cum. dividendi"), che non entra nella colonna O. Finché i dividendi su Scalable sono pochi centesimi non conta.
+Il rendimento del mese di Scalable **comprende i dividendi**, quindi la somma dei mensili coincide con il cumulativo della colonna S, che è quello che legge Rendimenti.
 
 ### Trade Republic
 
 | Colonna | Formula |
 |---|---|
 | S, Saldo Conto | **Scritto a mano**: il valore dei titoli, **senza i contanti** |
-| O, Importo investito Mensile | Acquisti del mese (colonne B:L) + commissioni (V) |
+| O, Importo investito Mensile | Acquisti del mese (colonne B:L) − saveback (U) + commissioni (V) |
 | R, Totale investito | Somma di tutti gli Importi investiti mensili |
 | P, Rendimento cumulativo | `= S − R + dividendi incassati da sempre (X + Y)` |
 | M, Rendimento Mensile € | `= P del mese − P del mese prima` |
@@ -94,6 +114,6 @@ La colonna M ora è `=P4-P3` (dalla riga 22: `=IF(P22<>"";P22-P21;"")`) fino all
 
 ## 4. Punti aperti
 
-1. **Saveback.** Trade Republic lo versa nell'S&P 500 (colonna C `=U`), quindi conta come "investito da te" e non come rendimento. In pratica il saveback non è né soldi tuoi né guadagno di mercato. È la scelta più prudente. Se lo si vuole contare come guadagno (è un regalo di Trade Republic), va tolto dal Totale investito.
-2. **Vendite.** Le formule di Trade Republic funzionano finché si compra e basta. Se si vende qualcosa, il Saldo Conto scende ma il Totale investito no, e il rendimento sembrerebbe crollare. In quel mese bisogna togliere dal Totale investito il costo di quello che si è venduto (o aggiungere una colonna "Venduto" e sottrarla in R).
-3. **Interessi sul conto.** Oggi non sono né entrate né rendimento, e spiegano buona parte della differenza tra la liquidità del foglio e quella vera. Si potrebbero registrare come entrata ogni mese.
+1. **Saveback.** Risolto il 15 dicembre 2026: Trade Republic lo versa nell'S&P 500 (colonna C include `+U`), ma ora la colonna O lo toglie dall'Importo investito. Quindi non conta come soldi tuoi e finisce nel rendimento, perché è un regalo di Trade Republic. Il rendimento cumulativo è salito di circa 89 € (la somma dei saveback fino a novembre 2026).
+2. **Vendite e scadenze (ETF obbligazionari a scadenza).** Se si vende o un ETF scade, il Saldo Conto scende ma il Totale investito no, e il rendimento sembrerebbe crollare. Regola: nel mese della vendita scrivere, nella colonna dello strumento (B:L), un importo **negativo pari all'incasso** (non al costo di carico). Così Saldo Conto e Totale investito scendono della stessa cifra, il rendimento cumulativo resta uguale (il guadagno realizzato resta dentro, le tasse pagate lo riducono) e la liquidità sale dell'incasso. Gli interessi degli ETF ad accumulazione sono già nel prezzo, quindi non servono registrazioni a parte.
+3. **Interessi sul conto.** Nessun problema: sono già registrati come entrata ogni mese (categoria "Interessi" in Entrate) e restano fuori dal rendimento di mercato.

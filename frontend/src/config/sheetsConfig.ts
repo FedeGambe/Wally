@@ -13,5 +13,6 @@ import { TARGET_PRIMARIE, TARGET_SECONDARIE, TARGET_INVESTIMENTI, TARGET_RISPARM
 export const INTESTAZIONI_RISPARMIO = [
   'Mese', 'Entrate', 'Spese Totali', 'Spese Primarie', `${TARGET_PRIMARIE}%`, 'Spese Secondarie',
   `${TARGET_SECONDARIE}%`, 'Spendibile', 'Investiti', `${TARGET_INVESTIMENTI}% Inv`, 'Risparmio',
-  `${TARGET_RISPARMIO}% Risp`, 'Netto Totale', `Netto ${TARGET_NETTO}%`, 'Andamento Risparmio', 'Andamento Netto'
+  `${TARGET_RISPARMIO}% Risp`, 'Netto Totale', `Netto ${TARGET_NETTO}%`, 'Andamento Risparmio', 'Andamento Netto',
+  'Andamento Accantonato'
 ];

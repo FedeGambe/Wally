@@ -292,6 +292,7 @@ def _sistema_risparmio(r: dict, anno_corrente: int) -> dict:
     r["investito"] = float(r.get("investiti") or 0)
     r["risparmioNetto"] = float(r.get("risparmio") or 0)
     r["andamentoRisparmio"] = float(r.get("andamentoRisparmio") or 0)
+    r["andamentoAccantonato"] = float(r.get("andamentoAccantonato") or 0)
     return r
 
 

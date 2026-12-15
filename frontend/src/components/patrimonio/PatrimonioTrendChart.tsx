@@ -17,6 +17,7 @@ interface CumulativeDatum {
   anno: number;
   uniqueKey: string;
   risparmioCumulativo: number;
+  accantonato?: number;
   investito?: number | null;
   andamentoNetto?: number;
   investitoStimaOttimistica?: number | null;
@@ -29,6 +30,7 @@ interface VisibleLines {
   netto: boolean;
   risparmio: boolean;
   investito: boolean;
+  accantonato: boolean;
 }
 
 interface PatrimonioTrendChartProps {
@@ -185,6 +187,16 @@ export default function PatrimonioTrendChart({
             <span className={`w-2 h-2 rounded-full transition-all ${visibleLines.investito ? 'bg-sky-500' : 'bg-slate-300'}`}></span>
             <span>Investito</span>
           </button>
+          <button
+            onClick={() => setVisibleLines(prev => ({ ...prev, accantonato: !prev.accantonato }))}
+            className={`flex items-center gap-2 transition-all duration-200 cursor-pointer select-none px-3 py-1.5 rounded-xl border text-xs font-semibold ${visibleLines.accantonato
+              ? 'bg-amber-50 text-amber-700 border-amber-200 shadow-2xs dark:bg-amber-400/10 dark:text-amber-300 dark:border-amber-400/30'
+              : 'bg-transparent text-ink-soft border-hairline hover:bg-amber-50/20 dark:hover:bg-amber-400/10 dark:border-white/10 opacity-60'
+              }`}
+          >
+            <span className={`w-2 h-2 rounded-full transition-all ${visibleLines.accantonato ? 'bg-amber-500' : 'bg-slate-300'}`}></span>
+            <span>Accantonato</span>
+          </button>
         </div>
       </div>
 
@@ -209,6 +221,10 @@ export default function PatrimonioTrendChart({
               <linearGradient id="colorInvestitoPatrimonio" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#0284c7" stopOpacity={0.15} />
                 <stop offset="95%" stopColor="#0284c7" stopOpacity={0} />
+              </linearGradient>
+              <linearGradient id="colorAccantonatoPatrimonio" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.15} />
+                <stop offset="95%" stopColor="#f59e0b" stopOpacity={0} />
               </linearGradient>
             </defs>
 
@@ -277,6 +293,21 @@ export default function PatrimonioTrendChart({
               dot={false}
               activeDot={false}
               hide={!visibleLines.investito}
+            />
+
+            {/* Line 4: Accantonato (soldi su Santander Impegnato, stessa scala in euro) */}
+            <Area
+              type="monotone"
+              yAxisId="left"
+              name="Accantonato"
+              dataKey="accantonato"
+              stroke="#f59e0b"
+              strokeWidth={2.5}
+              fillOpacity={1}
+              fill="url(#colorAccantonatoPatrimonio)"
+              dot={false}
+              activeDot={false}
+              hide={!visibleLines.accantonato}
             />
 
             {/* Stima mese mancante Investito: scenario ottimistico e pessimistico (tratteggiate, stesso colore della linea Quota Investimenti) */}
