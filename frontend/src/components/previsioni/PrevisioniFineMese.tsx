@@ -7,7 +7,7 @@ import {
   euroAsse, euroEsatto, euroIntero, euroStima, meseLungo, percentuale,
 } from './comune';
 
-type Tipo = 'totale' | 'primarie' | 'secondarie';
+export type Tipo = 'totale' | 'primarie' | 'secondarie';
 const NOMI: Record<Tipo, string> = { totale: 'Totali', primarie: 'Primarie', secondarie: 'Secondarie' };
 const SOGLIA: Record<Tipo, string> = { totale: 'Spese Totali', primarie: 'Spese Primarie', secondarie: 'Spese Secondarie' };
 
@@ -19,8 +19,10 @@ function elenco(voci: string[]) {
 }
 
 /** `arancio`: versione per la pagina Uscite: tutto arancio, solo il grafico (niente colonna di cifre né nota). */
-export default function PrevisioniFineMese({ fineMese, arancio = false }: { fineMese: FineMese | ND; arancio?: boolean }) {
-  const [tipo, setTipo] = useState<Tipo>('totale');
+export default function PrevisioniFineMese({ fineMese, arancio = false, tipo: tipoScelto }: { fineMese: FineMese | ND; arancio?: boolean; tipo?: Tipo }) {
+  const [tipoInterno, setTipo] = useState<Tipo>('totale');
+  // Con `tipo` dato dal genitore (Uscite: le card in alto) il selettore interno sparisce.
+  const tipo = tipoScelto ?? tipoInterno;
   const [sopra, setSopra] = useState<number | null>(null); // giorno sotto il mouse
   if (!fineMese.disponibile) {
     return <Riquadro arancio={arancio} icona={CalendarClock} titolo="Chiusura del mese"><NonDisponibile motivo={fineMese.motivo} /></Riquadro>;
@@ -35,7 +37,7 @@ export default function PrevisioniFineMese({ fineMese, arancio = false }: { fine
   const ast = f.entrateStimate ? '*' : '';
   const limite = soglia?.limite ?? undefined;
 
-  const scelta = <Segmenti arancio={arancio} voci={NOMI} attiva={tipo} onChange={setTipo} etichetta="Spese da mostrare" />;
+  const scelta = tipoScelto ? undefined : <Segmenti arancio={arancio} voci={NOMI} attiva={tipo} onChange={setTipo} etichetta="Spese da mostrare" />;
   const curva = curvaTipo.map(p => ({
     ...p,
     fascia: p.basso !== undefined && p.alto !== undefined ? [p.basso, p.alto] : undefined,

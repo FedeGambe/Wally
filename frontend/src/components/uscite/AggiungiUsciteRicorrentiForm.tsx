@@ -7,6 +7,7 @@ import { saveToLocalStorage, Transaction, Trasferimento } from '../../data/mockD
 import { iconPerMacroCategoria } from '../../data/datiBase';
 import { MESI_ITALIANI } from '../../utils/date';
 import { formatEuro } from '../../utils/format';
+import { speseFisseDelMese } from '../../utils/speseFisse';
 
 interface AggiungiUsciteRicorrentiFormProps {
   onSaved: () => void;
@@ -30,7 +31,7 @@ export default function AggiungiUsciteRicorrentiForm({ onSaved }: AggiungiUscite
   const targetAnnoStr = String(targetAnno);
 
   const usciteDelMese = data.uscite.filter(t => t.mese === targetMese && t.data.split('/')[2] === targetAnnoStr);
-  const presetMancanti = presetUscite.filter(p => !usciteDelMese.some(t => t.descrizione === p.nome));
+  const presetMancanti = speseFisseDelMese(presetUscite, usciteDelMese).mancanti.map(r => r.preset);
   const hasTrasferimentoCollegato = (nomePreset: string) => presetTrasferimenti.some(pt => pt.categoria === nomePreset);
 
   const [selezionati, setSelezionati] = useState<Set<string>>(() => new Set(presetMancanti.map(p => p.id)));

@@ -1,8 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { Area, CartesianGrid, Line, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import { CalendarClock } from 'lucide-react';
 import {
-  ASSE_X, ASSE_Y, Grafico, COLORI, GRIGLIA, Legenda, Riquadro, Segmenti, Suggerimento, euroAsse, euroEsatto, euroIntero,
+  ASSE_X, ASSE_Y, Grafico, COLORI, GRIGLIA, Legenda, Riquadro, Suggerimento, euroAsse, euroEsatto, euroIntero,
 } from '../previsioni/comune';
 import { dataTransazioneMs, getMonthIndex } from '../../utils/date';
 
@@ -11,7 +11,6 @@ import { dataTransazioneMs, getMonthIndex } from '../../utils/date';
 // "Chiusura del mese", ma senza stima.
 
 type Tipo = 'totale' | 'primarie' | 'secondarie';
-const NOMI: Record<Tipo, string> = { totale: 'Totali', primarie: 'Primarie', secondarie: 'Secondarie' };
 const ARANCIO = '#ea580c';
 
 interface Tr { data: string; importo: number; primaria: boolean }
@@ -37,10 +36,10 @@ interface Props {
   meseprec: string | null;
   entrate: number;
   soglie: Record<Tipo, number>; // percentuali sulle entrate
+  tipo: Tipo;
 }
 
-export default function UsciteAndamentoMese({ transazioni, precedenti, mese, anno, meseprec, entrate, soglie }: Props) {
-  const [tipo, setTipo] = useState<Tipo>('totale');
+export default function UsciteAndamentoMese({ transazioni, precedenti, mese, anno, meseprec, entrate, soglie, tipo }: Props) {
   const giorni = new Date(anno, getMonthIndex(mese) + 1, 0).getDate();
   const dati = useMemo(() => {
     const corr = cumulato(transazioni, tipo, giorni);
@@ -59,7 +58,6 @@ export default function UsciteAndamentoMese({ transazioni, precedenti, mese, ann
       icona={CalendarClock}
       titolo={`Andamento di ${mese} ${anno}`}
       sottotitolo="Spese cumulate giorno per giorno."
-      destra={<Segmenti arancio voci={NOMI} attiva={tipo} onChange={setTipo} etichetta="Spese da mostrare" />}
     >
       <Legenda className="mb-3" voci={[
         { nome: 'Speso', colore: COLORI.spese },
