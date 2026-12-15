@@ -8,6 +8,7 @@ import { rendColor, rendColorAlpha, rendColorTesto, formatAxisCompact } from '..
 import RigheTelefono from '../components/RigheTelefono';
 import { kpiColor, kpiColorAlpha, kpiColorTesto, median, type KpiRange } from '../utils/kpiColorScale';
 import { parseMeseStringToMonthYear } from '../hooks/useInvestimentiData';
+import { toMeseCompatto } from '../utils/date';
 import { useIsMobile } from '../hooks/useIsMobile';
 
 // Sotto-vista "Rendimenti" della pagina Investimenti: si concentra sull'andamento
@@ -478,7 +479,7 @@ export default function Rendimenti({
                 </linearGradient>
               </defs>
               <CartesianGrid {...GRIGLIA} />
-              <XAxis {...ASSE_X} dataKey="mese" />
+              <XAxis {...ASSE_X} dataKey="mese" tickFormatter={toMeseCompatto} />
               <YAxis {...ASSE_Y} yAxisId="left" width={isMobile ? 42 : 60} tickFormatter={crescitaAxisFormatter} />
               <YAxis {...ASSE_Y} yAxisId="right" orientation="right" hide domain={['auto', 'auto']} />
               <Tooltip
@@ -562,7 +563,7 @@ export default function Rendimenti({
             </div>
             <Grafico className="flex-1 min-h-0" data={mensileData}>
               <CartesianGrid {...GRIGLIA} />
-              <XAxis {...ASSE_X} dataKey="mese" />
+              <XAxis {...ASSE_X} dataKey="mese" tickFormatter={toMeseCompatto} />
               <YAxis {...ASSE_Y} width={isMobile ? 42 : 60} tickFormatter={mensileAxisFormatter} />
               <Tooltip
                 formatter={(value: any, name: any) => [tooltipFormatter(value), name === 'Media 12 mesi' ? name : 'Rendimento Mese']}

@@ -134,7 +134,7 @@ export default function CruscottoInvestmentTrendChart({
             </linearGradient>
           </defs>
           <CartesianGrid {...GRIGLIA} />
-          <XAxis {...ASSE_X} dataKey="mese" />
+          <XAxis {...ASSE_X} dataKey="mese" tickFormatter={toMeseCompatto} />
           <YAxis {...ASSE_Y}
             width={isMobile ? 42 : 60}
             tickFormatter={(val) => isMobile
