@@ -42,8 +42,10 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
     const giu = Math.max(-0.5, Math.min(0, ...valori)), su = Math.min(1, Math.max(...valori));
     return [Math.floor(giu * 10) / 10, Math.ceil(su * 10) / 10];
   }, [mesi]);
-  const [fondo, setFondo] = useState<'con' | 'senza'>('con');
+  // Di default il fondo pensione e l'accantonato sono esclusi: non sono soldi subito a disposizione.
+  const [fondo, setFondo] = useState<'con' | 'senza'>('senza');
   const conFondo = fondo === 'con';
+  const [conAccantonato, setConAccantonato] = useState(false);
   // Serie nascoste dalla legenda sotto il grafico (il fondo pensione usa lo stesso interruttore in alto)
   const [nascoste, setNascoste] = useState<string[]>([]);
   const voci = conFondo ? VOCI : VOCI.filter(v => v.chiave !== 'fondoPensione');
@@ -51,7 +53,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
   // L'accantonato (soldi su Santander Impegnato) è una parte della liquidità: linea a parte, non area impilata,
   // altrimenti verrebbe contato due volte nel totale.
   const haAccantonato = mesi.some(m => m.accantonato > 0);
-  const mostraAccantonato = haAccantonato && !nascoste.includes('accantonato');
+  const mostraAccantonato = haAccantonato && conAccantonato;
   const vociVariazione = voci.filter(v => v.chiave !== 'fondoUnicredit');
   const u: Record<string, number> = storico.ultimi12;
   const totale12 = u.totale - (conFondo ? 0 : u.fondoPensione);
@@ -67,10 +69,19 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
     <Riquadro icona={PiggyBank} titolo="Da dove viene la crescita"
       sottotitolo={`Somma mese per mese dal ${storico.mesi[0] ? meseLungo(storico.mesi[0].mese) : '—'}: cifre del foglio, nessuna stima.`}
       destra={
-        <label className="flex items-center gap-1.5 text-2xs text-ink-soft cursor-pointer select-none">
-          <input type="checkbox" checked={conFondo} onChange={e => setFondo(e.target.checked ? 'con' : 'senza')} className="accent-violet-600" />
-          Includi fondo pensione
-        </label>}>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-2xs text-ink-soft" role="group" aria-label="Voci da includere">
+          <span className="font-semibold">Includi:</span>
+          <label className="flex items-center gap-1.5 cursor-pointer select-none">
+            <input type="checkbox" checked={conFondo} onChange={e => setFondo(e.target.checked ? 'con' : 'senza')} className="accent-violet-600" />
+            Fondo pensione
+          </label>
+          {haAccantonato && (
+            <label className="flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" checked={conAccantonato} onChange={e => setConAccantonato(e.target.checked)} className="accent-amber-500" />
+              Accantonato
+            </label>
+          )}
+        </div>}>
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="space-y-5">
           <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft">Oggi</div>
@@ -171,7 +182,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
               })}
               {haAccantonato && (
                 <button type="button" aria-pressed={mostraAccantonato}
-                  onClick={() => setNascoste(n => n.includes('accantonato') ? n.filter(x => x !== 'accantonato') : [...n, 'accantonato'])}
+                  onClick={() => setConAccantonato(v => !v)}
                   className={`flex items-center gap-1.5 text-2xs cursor-pointer transition-opacity ${mostraAccantonato ? 'text-ink' : 'text-ink-soft opacity-50 line-through'}`}>
                   <span className="w-3 h-0.5 rounded" style={{ background: COLORI.accantonato }} />Di cui accantonato (soldi su Santander Impegnato)
                 </button>
