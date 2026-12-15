@@ -39,7 +39,7 @@ La colonna **Andamento Accantonato** (scheda Risparmio, colonna U, dopo le sogli
 
 L'ultimo mese coincide con il totale della scheda **Capitale Impegnato** (1.375,25 € a dicembre 2026). L'app la legge dal campo `andamentoAccantonato` e la mostra in due posti:
 - come linea "Accantonato" nel grafico "Andamento Finanziario" di Patrimonio;
-- come linea tratteggiata "Di cui accantonato" nel grafico "Patrimonio costruito, per origine" di Previsioni → Patrimonio. Lì è **una linea a parte e non un'area impilata**, perché l'accantonato è già dentro la liquidità: impilarlo lo conterebbe due volte nel totale.
+- come area impilata "Accantonato" nel grafico "Patrimonio costruito, per origine" di Previsioni → Patrimonio. L'accantonato è già dentro la liquidità, quindi quando è incluso la liquidità del grafico diventa **liquidità libera** (liquidità − accantonato): il totale impilato non cambia e nulla è contato due volte.
 
 Nei mesi futuri la cella resta vuota. Nella demo la linea non compare perché il foglio demo non ha la colonna.
 
@@ -58,7 +58,7 @@ Di solito la differenza è di qualche centinaio di euro. Se diventa grande, manc
 
 ## 2. Fondo pensione
 
-In cima alla card c'è **Includi:** con due caselle, **Fondo pensione** e **Accantonato**. Di default sono entrambe spente, cioè fondo pensione e accantonato esclusi (l'accantonato c'è solo se il foglio ha la colonna "Andamento Accantonato"). La casella Accantonato mostra o nasconde la linea tratteggiata nel grafico; la casella Fondo pensione fa quanto segue. Con il fondo escluso:
+In cima alla card c'è **Includi:** con due caselle, **Fondo pensione** e **Accantonato**. Di default sono entrambe spente, cioè fondo pensione e accantonato esclusi (l'accantonato c'è solo se il foglio ha la colonna "Andamento Accantonato"). La casella Accantonato aggiunge o toglie l'area "Accantonato" dal grafico (con il resto della liquidità che diventa "Liquidità libera"); la casella Fondo pensione fa quanto segue. Con il fondo escluso:
 - il patrimonio di oggi non conta il fondo (la nota dice quanto vale);
 - sparisce la voce "Versamenti nel fondo pensione" dagli ultimi 12 mesi e dal grafico;
 - il totale dei 12 mesi, la quota "da te / dal mercato" e gli anni di spese si ricalcolano senza il fondo.

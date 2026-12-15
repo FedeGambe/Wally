@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { PiggyBank } from 'lucide-react';
-import { Area, CartesianGrid, Line, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, CartesianGrid, Line, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Patrimonio } from '../../lib/previsioniService';
 import { ASSE_X, ASSE_Y, Grafico, COLORI, GRIGLIA, Nota, Riquadro, Suggerimento, ValoreEsatto, euroAsse, euroEsatto, meseAsse, meseLungo, percentuale } from './comune';
 
@@ -10,6 +10,9 @@ const VOCI = [
   // Nell'elenco dei 12 mesi è quanto è salita o scesa la liquidità; nel grafico
   // cumulato è la liquidità stessa (parte dai soldi che c'erano già sui conti).
   { chiave: 'risparmio', nome: 'Variazione della liquidità', nomeGrafico: 'Liquidità sui conti', colore: COLORI.risparmio },
+  // Parte della liquidità (soldi su Santander Impegnato): solo nel grafico, e solo se incluso; quando c'è,
+  // la liquidità del grafico si riduce di questa cifra, così il totale impilato non cambia.
+  { chiave: 'accantonato', nome: 'Accantonato', colore: COLORI.accantonato },
   { chiave: 'versamenti', nome: 'Versamenti negli investimenti', colore: COLORI.versamenti },
   { chiave: 'fondoPensione', nome: 'Versamenti nel fondo pensione', colore: COLORI.fondoPensione },
   { chiave: 'mercato', nome: 'Rendimento di mercato', colore: COLORI.mercato },
@@ -48,13 +51,18 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
   const [conAccantonato, setConAccantonato] = useState(false);
   // Serie nascoste dalla legenda sotto il grafico (il fondo pensione usa lo stesso interruttore in alto)
   const [nascoste, setNascoste] = useState<string[]>([]);
-  const voci = conFondo ? VOCI : VOCI.filter(v => v.chiave !== 'fondoPensione');
-  const vociGrafico = voci.filter(v => !nascoste.includes(v.chiave));
-  // L'accantonato (soldi su Santander Impegnato) è una parte della liquidità: linea a parte, non area impilata,
-  // altrimenti verrebbe contato due volte nel totale.
   const haAccantonato = mesi.some(m => m.accantonato > 0);
   const mostraAccantonato = haAccantonato && conAccantonato;
-  const vociVariazione = voci.filter(v => v.chiave !== 'fondoUnicredit');
+  const voci = VOCI.filter(v => (v.chiave !== 'fondoPensione' || conFondo) && (v.chiave !== 'accantonato' || mostraAccantonato));
+  const vociGrafico = voci.filter(v => !nascoste.includes(v.chiave));
+  // L'accantonato è dentro la liquidità: impilato come le altre voci, la liquidità del grafico scende di tanto
+  // (diventa la liquidità libera) e il totale resta quello di prima.
+  const dati = useMemo(() => mostraAccantonato ? mesi.map(m => ({ ...m, risparmio: m.risparmio - m.accantonato })) : mesi,
+    [mesi, mostraAccantonato]);
+  const nomeSerie = (v: (typeof VOCI)[number]) =>
+    v.chiave === 'risparmio' && mostraAccantonato ? 'Liquidità libera' : 'nomeGrafico' in v ? v.nomeGrafico : v.nome;
+  // Le voci dell'elenco "ultimi 12 mesi" sono variazioni: il fondo Unicredit e l'accantonato (solo nel grafico) non ci sono.
+  const vociVariazione = voci.filter(v => v.chiave !== 'fondoUnicredit' && v.chiave !== 'accantonato');
   const u: Record<string, number> = storico.ultimi12;
   const totale12 = u.totale - (conFondo ? 0 : u.fondoPensione);
   const daTe = u.risparmio + u.versamenti + (conFondo ? u.fondoPensione : 0);
@@ -136,7 +144,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
         <div className="xl:col-span-2 space-y-8">
           <div>
             <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft mb-3">Patrimonio costruito, per origine</div>
-            <Grafico className="h-64" data={mesi}>
+            <Grafico className="h-64" data={dati}>
               <defs>
                 {/* Sfumature piene come la vista Cumulato della Home: le aree impilate si distinguono */}
                 {voci.map(v => (
@@ -152,41 +160,31 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
               <Tooltip content={({ active, payload }: any) => {
                 if (!active || !payload?.length) return null;
                 const p = payload[0].payload;
-                const righe: { nome: string; valore: string; colore: string }[] =
-                  vociGrafico.map(v => ({ nome: 'nomeGrafico' in v ? v.nomeGrafico : v.nome, valore: euroEsatto(p[v.chiave]), colore: v.colore }));
-                if (mostraAccantonato) righe.push({ nome: 'Di cui accantonato', valore: euroEsatto(p.accantonato), colore: COLORI.accantonato });
-                return <Suggerimento titolo={meseLungo(p.mese)} righe={righe} />;
+                return <Suggerimento titolo={meseLungo(p.mese)}
+                  righe={vociGrafico.map(v => ({ nome: nomeSerie(v), valore: euroEsatto(p[v.chiave]), colore: v.colore }))} />;
               }} />
               {vociGrafico.map(v => (
                 <Area key={v.chiave} type="monotone" dataKey={v.chiave} stackId="1" stroke={v.colore} strokeWidth={2}
                   fill={`url(#prevCrescita-${v.chiave})`} fillOpacity={1} />
               ))}
-              {mostraAccantonato && (
-                <Line type="monotone" dataKey="accantonato" stroke={COLORI.accantonato} strokeWidth={2.5} strokeDasharray="4 3"
-                  dot={false} activeDot={false} isAnimationActive={false} />
-              )}
             </Grafico>
             {/* Legenda selezionabile: un clic nasconde o mostra la serie */}
             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2" role="group" aria-label="Serie da mostrare">
-              {VOCI.map(v => {
-                const attiva = v.chiave === 'fondoPensione' ? conFondo : !nascoste.includes(v.chiave);
+              {VOCI.filter(v => v.chiave !== 'accantonato' || haAccantonato).map(v => {
+                // Fondo pensione e accantonato usano gli stessi interruttori delle caselle "Includi" in alto
+                const attiva = v.chiave === 'fondoPensione' ? conFondo : v.chiave === 'accantonato' ? conAccantonato : !nascoste.includes(v.chiave);
                 const cambia = () => v.chiave === 'fondoPensione'
                   ? setFondo(conFondo ? 'senza' : 'con')
-                  : setNascoste(n => n.includes(v.chiave) ? n.filter(x => x !== v.chiave) : [...n, v.chiave]);
+                  : v.chiave === 'accantonato'
+                    ? setConAccantonato(c => !c)
+                    : setNascoste(n => n.includes(v.chiave) ? n.filter(x => x !== v.chiave) : [...n, v.chiave]);
                 return (
                   <button key={v.chiave} type="button" onClick={cambia} aria-pressed={attiva}
                     className={`flex items-center gap-1.5 text-2xs cursor-pointer transition-opacity ${attiva ? 'text-ink' : 'text-ink-soft opacity-50 line-through'}`}>
-                    <span className="w-2 h-2 rounded-full" style={{ background: v.colore }} />{'nomeGrafico' in v ? v.nomeGrafico : v.nome}
+                    <span className="w-2 h-2 rounded-full" style={{ background: v.colore }} />{nomeSerie(v)}
                   </button>
                 );
               })}
-              {haAccantonato && (
-                <button type="button" aria-pressed={mostraAccantonato}
-                  onClick={() => setConAccantonato(v => !v)}
-                  className={`flex items-center gap-1.5 text-2xs cursor-pointer transition-opacity ${mostraAccantonato ? 'text-ink' : 'text-ink-soft opacity-50 line-through'}`}>
-                  <span className="w-3 h-0.5 rounded" style={{ background: COLORI.accantonato }} />Di cui accantonato (soldi su Santander Impegnato)
-                </button>
-              )}
             </div>
           </div>
 
@@ -226,6 +224,8 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
               <Area type="monotone" dataKey="mesePos" stroke="none" fill="url(#prevTassoSu)" fillOpacity={1} connectNulls isAnimationActive={false} activeDot={false} />
               <Area type="monotone" dataKey="meseNeg" stroke="none" fill="url(#prevTassoGiu)" fillOpacity={1} connectNulls isAnimationActive={false} activeDot={false} />
               <Line type="monotone" dataKey="tasso" stroke={COLORI.stima} strokeWidth={2.5} dot={false} activeDot={false} connectNulls />
+              {/* Linea dello zero: bianca e smorzata, separa i mesi sopra e sotto lo zero */}
+              <ReferenceLine y={0} stroke="#ffffff" strokeOpacity={0.5} strokeWidth={1.5} />
             </Grafico>
           </div>
         </div>
@@ -234,7 +234,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
       <Nota>
         La liquidità nel grafico parte dai {euroEsatto(storico.liquiditaPartenza)} che c'erano sui conti prima del primo mese, poi si muove di entrate − spese − investiti di ogni mese.
         La piccola differenza con la liquidità vera sono movimenti che non passano da Entrate e Uscite (interessi, arrotondamenti).
-        La linea tratteggiata "accantonato" è la parte della liquidità che sta su Santander Impegnato (rate di assicurazione, bollo, gomme…): non si somma al resto.
+        Con "Accantonato" incluso la liquidità si divide in due: l'accantonato è la parte che sta su Santander Impegnato (rate di assicurazione, bollo, gomme…), la liquidità libera è il resto. Il totale non cambia.
         Tasso di risparmio = (entrate - spese) / entrate, sommando gli ultimi 12 mesi chiusi: comprende sia quello che investi sia quello che resta sui conti.
         Il rendimento del fondo pensione non è nello storico (il foglio ha solo i versamenti).
       </Nota>
