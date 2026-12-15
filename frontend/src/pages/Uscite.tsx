@@ -200,8 +200,8 @@ export default function Uscite({
           </div>
           {/* Action button to open details */}
           <div className="flex items-center gap-2">
-            <span className="hidden sm:inline bg-orange-50 px-3 py-1.5 rounded-full text-xs font-bold text-orange-700 capitalize">
-              Attivo: {localSelectedMonth} {selectedRecord.anno}
+            <span className="hidden sm:inline bg-orange-50 px-3 py-1.5 rounded-full text-xs font-bold text-orange-700 capitalize whitespace-nowrap">
+              {localSelectedMonth} {selectedRecord.anno}
             </span>
             <button
               onClick={() => handleOpenMonthDetail(localSelectedMonth, selectedRecord.anno)}

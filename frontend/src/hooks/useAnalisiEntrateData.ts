@@ -62,6 +62,8 @@ export interface PuntoEntrate {
   etichetta: string;
   totale: number;
   movimenti: number;
+  /** Totale per categoria, per le barre impilate. */
+  cat: Record<string, number>;
 }
 
 export function useAnalisiEntrateData() {
@@ -88,11 +90,12 @@ export function useAnalisiEntrateData() {
 
   const andamentoMensile = useMemo(() => {
     const punti = new Map<number, PuntoEntrate & { chiave: number }>();
-    for (let k = inizio; k <= fine; k++) punti.set(k, { chiave: k, etichetta: etichettaMese(k), totale: 0, movimenti: 0 });
+    for (let k = inizio; k <= fine; k++) punti.set(k, { chiave: k, etichetta: etichettaMese(k), totale: 0, movimenti: 0, cat: {} });
     righeFiltrate.forEach(({ e, k }) => {
       const q = punti.get(k)!;
       q.totale += Number(e.importo) || 0;
       q.movimenti += 1;
+      q.cat[categoriaDi(e)] = (q.cat[categoriaDi(e)] || 0) + (Number(e.importo) || 0);
     });
     return Array.from(punti.values());
   }, [righeFiltrate, inizio, fine]);
@@ -101,8 +104,9 @@ export function useAnalisiEntrateData() {
     const perAnno = new Map<number, PuntoEntrate>();
     andamentoMensile.forEach(q => {
       const anno = Math.floor(q.chiave / 12);
-      const r = perAnno.get(anno) ?? { etichetta: String(anno), totale: 0, movimenti: 0 };
+      const r = perAnno.get(anno) ?? { etichetta: String(anno), totale: 0, movimenti: 0, cat: {} };
       r.totale += q.totale; r.movimenti += q.movimenti;
+      Object.entries(q.cat).forEach(([c, v]) => { r.cat[c] = (r.cat[c] || 0) + v; });
       perAnno.set(anno, r);
     });
     return Array.from(perAnno.values());
@@ -121,7 +125,8 @@ export function useAnalisiEntrateData() {
     return { totale: somma(filtraEntrate(xs, filtri)) };
   }, [conChiave, inizio, numeroMesi, p.precedenteCompleto, filtri]);
 
-  const perCategoria = useMemo(() => raggruppaPer(filtraEntrate(entratePeriodo, filtri, ['categoria']), categoriaDi), [entratePeriodo, filtri]);
+  // Ordine delle categorie (e quindi i colori) uguale a quello della torta, che ignora i filtri categoria e conto.
+  const perCategoria = useMemo(() => raggruppaPer(filtraEntrate(entratePeriodo, filtri, ['categoria', 'conto']), categoriaDi), [entratePeriodo, filtri]);
   const perConto = useMemo(() => raggruppaPer(filtraEntrate(entratePeriodo, filtri, ['conto']), contoDi), [entratePeriodo, filtri]);
 
   // Tabella: dal mese più recente; a parità di mese, dalla data più recente.

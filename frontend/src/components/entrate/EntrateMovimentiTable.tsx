@@ -5,19 +5,21 @@ import { formatEuro } from '../../utils/format';
 interface EntrateMovimentiTableProps {
   selectedRecord: any;
   activeMonthEntries: any[];
+  /** Movimenti di tutto l'anno invece che del solo mese. */
+  perAnno?: boolean;
 }
 
 /** Tabella "Movimenti Entrate" del mese selezionato: elenco dei singoli flussi registrati. */
-export default function EntrateMovimentiTable({ selectedRecord, activeMonthEntries }: EntrateMovimentiTableProps) {
+export default function EntrateMovimentiTable({ selectedRecord, activeMonthEntries, perAnno = false }: EntrateMovimentiTableProps) {
   return (
     <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
           <h2 className="font-bold text-ink font-display text-base">
-            Movimenti Entrate - {selectedRecord?.meseDisplay} {selectedRecord?.anno}
+            Movimenti Entrate - {perAnno ? selectedRecord?.anno : `${selectedRecord?.meseDisplay} ${selectedRecord?.anno}`}
           </h2>
           <p className="text-xs text-ink-soft mt-1">
-            Lista dei singoli flussi reali registrati per questo mese nel foglio Entrate.
+            {perAnno ? "Lista dei singoli flussi reali registrati in tutto l'anno nel foglio Entrate." : 'Lista dei singoli flussi reali registrati per questo mese nel foglio Entrate.'}
           </p>
         </div>
         <div className="bg-canvas px-3 py-1 text-xs font-mono font-bold text-ink-soft rounded-lg">
@@ -27,13 +29,17 @@ export default function EntrateMovimentiTable({ selectedRecord, activeMonthEntri
 
       {activeMonthEntries.length === 0 ? (
         <div className="py-12 text-center text-ink-soft text-xs border border-dashed border-hairline rounded-2xl bg-canvas/50">
-          Nessun movimento di entrata inserito direttamente per questo mese.
+          {perAnno ? "Nessun movimento di entrata inserito direttamente per quest'anno." : 'Nessun movimento di entrata inserito direttamente per questo mese.'}
         </div>
       ) : (
         <DataTable
           data={activeMonthEntries}
           keyExtractor={(e, idx) => e.id || idx}
           columns={[
+            ...(perAnno ? [{
+              header: 'Mese',
+              render: (e: any) => <span className="text-ink-soft font-medium">{e.meseNorm}</span>
+            }] : []),
             {
               header: 'Categoria / Causale',
               render: (e) => (

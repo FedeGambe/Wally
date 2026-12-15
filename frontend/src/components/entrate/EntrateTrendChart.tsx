@@ -35,8 +35,8 @@ export default function EntrateTrendChart({ chartData, isMobile, localSelectedMo
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="hidden sm:inline bg-emerald-50 px-3 py-1.5 rounded-full text-xs font-bold text-emerald-700 capitalize">
-            Attivo: {localSelectedMonth} {selectedRecord?.anno}
+          <span className="hidden sm:inline bg-emerald-50 px-3 py-1.5 rounded-full text-xs font-bold text-emerald-700 capitalize whitespace-nowrap">
+            {localSelectedMonth} {selectedRecord?.anno}
           </span>
           <button
             onClick={() => handlePointClick(selectedRecord?.meseDisplay || localSelectedMonth, selectedRecord?.anno || new Date().getFullYear(), selectedRecord?.entrate || 0)}

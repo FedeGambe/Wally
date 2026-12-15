@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Bar, CartesianGrid, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../components/grafici/struttura';
-import { ArrowRight, CreditCard, Grid, Percent, Search, Tag } from 'lucide-react';
+import { ArrowRight, CreditCard, Percent, Search, Tag } from 'lucide-react';
 import { eInteresse, nomeConto } from '../utils/interessi';
-import CategoryPieCard from '../components/uscite/CategoryPieCard';
+import EntrateCategorieCard from '../components/entrate/EntrateCategorieCard';
 import DropdownMenu from '../components/DropdownMenu';
 import SelettorePeriodo from '../components/SelettorePeriodo';
 import { FILTRI_ENTRATE_VUOTI, FiltriEntrate, filtraEntrate, useAnalisiEntrateData } from '../hooks/useAnalisiEntrateData';
@@ -13,11 +13,10 @@ import { formatAxisCompact, formatEuro, formatPercent } from '../utils/format';
 /**
  * Scheda "Analisi periodo" di Entrate: le entrate su un periodo intero invece
  * che sul singolo mese (es. tutti i rimborsi del 2025). Periodo e filtri in
- * alto guidano indicatori, andamento, torte e tabella; cliccare una fetta
+ * alto guidano indicatori, andamento, torta e tabella; cliccare una fetta
  * filtra per quella categoria o quel conto. Gemella di AnalisiUscite.
  */
 const COLORI = ['#10b981', '#2563eb', '#6366f1', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#06b6d4'];
-const VERDE = '#059669';
 const CARD = 'bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md';
 const PAGINA = 100;
 
@@ -52,6 +51,17 @@ export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: 
   const maxAsse = d.andamento.reduce((m, q) => Math.max(m, q.totale), 0);
   const perAnno = d.raggruppa === 'anno' && d.piuAnni;
 
+  // Barre impilate per categoria: stesse tonalità della torta "Per Categoria" (stesso ordine),
+  // solo le categorie che nel periodo, con i filtri scelti, hanno qualcosa. Chiavi c0, c1…
+  // perché i nomi delle categorie possono contenere punti o coincidere con altri campi.
+  const serie = useMemo(() => d.perCategoria
+    .map((c, i) => ({ key: `c${i}`, name: c.name, color: COLORI[i % COLORI.length] }))
+    .filter(sr => d.andamento.some(q => (q.cat[sr.name] || 0) > 0)), [d.perCategoria, d.andamento]);
+  const datiBarre = useMemo(() => d.andamento.map(q => ({
+    ...q,
+    ...Object.fromEntries(serie.map(sr => [sr.key, q.cat[sr.name] || 0]))
+  })), [d.andamento, serie]);
+
   // La tabella mostra 100 righe per volta; si riparte da 100 quando cambiano i filtri.
   const [mostrate, setMostrate] = useState(PAGINA);
   useEffect(() => setMostrate(PAGINA), [d.righe]);
@@ -76,7 +86,13 @@ export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: 
     return (
       <div style={{ background: '#1e293b', borderRadius: 12, color: '#fff', fontSize: 12, padding: '8px 12px' }}>
         <div className="font-bold" style={{ marginBottom: 4 }}>{label}</div>
-        <div>Entrate: {formatEuro(q.totale)}</div>
+        {serie.filter(sr => q[sr.key] > 0).map(sr => (
+          <div key={sr.key} className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: sr.color }} />
+            <span>{sr.name}: {formatEuro(q[sr.key])}</span>
+          </div>
+        ))}
+        <div className="font-bold" style={{ marginTop: 4 }}>Totale: {formatEuro(q.totale)}</div>
         <div style={{ marginTop: 2, opacity: 0.8 }}>{q.movimenti} mov.</div>
       </div>
     );
@@ -186,7 +202,16 @@ export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: 
             </div>
           )}
         </div>
-        <Grafico className="h-72 mt-6" data={d.andamento} margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}>
+        {serie.length > 0 && (
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 mt-5">
+            {serie.map(sr => (
+              <span key={sr.key} className="flex items-center gap-1.5 text-ink-soft" style={{ fontSize: 11, fontWeight: 600 }}>
+                <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: sr.color }} />{sr.name}
+              </span>
+            ))}
+          </div>
+        )}
+        <Grafico className="h-72 mt-3" data={datiBarre} margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}>
           <CartesianGrid {...GRIGLIA} />
           <XAxis {...ASSE_X} dataKey="etichetta" minTickGap={isMobile ? 8 : 4} />
           <YAxis {...ASSE_Y}
@@ -194,7 +219,9 @@ export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: 
             tickFormatter={v => isMobile ? formatAxisCompact(v, maxAsse) : `${Number(v).toLocaleString('it-IT')}\u00A0€`}
           />
           <Tooltip content={renderTooltip} cursor={{ fill: 'rgba(148,163,184,0.12)' }} />
-          <Bar dataKey="totale" name="Entrate" fill={VERDE} radius={[6, 6, 0, 0]} maxBarSize={48} />
+          {serie.map(sr => (
+            <Bar key={sr.key} dataKey={sr.key} name={sr.name} stackId="entrate" fill={sr.color} maxBarSize={48} />
+          ))}
           {!perAnno && d.mediaMensile > 0 && (
             <ReferenceLine y={d.mediaMensile} stroke="#64748b" strokeDasharray="4 4" ifOverflow="extendDomain" />
           )}
@@ -202,30 +229,16 @@ export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: 
         </Grafico>
       </div>
 
-      {/* Ripartizione */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <CategoryPieCard
-          icon={Grid}
-          title="Per Categoria"
-          subtitle={`Ripartizione su ${d.etichettaPeriodo}; clicca per filtrare`}
-          data={d.perCategoria}
-          colors={COLORI}
-          tono="emerald"
-          selected={filtri.categoria || 'Tutte'}
-          onSelect={v => set({ categoria: v === 'Tutte' ? '' : v })}
-        />
-        <CategoryPieCard
-          icon={CreditCard}
-          title="Per Conto di accredito"
-          subtitle="Su quali conti sono arrivate; clicca per filtrare"
-          data={d.perConto}
-          colors={COLORI}
-          tono="emerald"
-          colorOffset={2}
-          selected={filtri.conto || 'Tutte'}
-          onSelect={v => set({ conto: v === 'Tutte' ? '' : v })}
-        />
-      </div>
+      {/* Ripartizione: tipologie dentro, canali di accredito fuori */}
+      <EntrateCategorieCard
+        entrate={filtraEntrate(d.entratePeriodo, filtri, ['categoria', 'conto'])}
+        colors={COLORI}
+        subtitle={`Su ${d.etichettaPeriodo}: dentro le tipologie, fuori i conti di accredito; clicca per filtrare`}
+        selectedCategoria={filtri.categoria || 'Tutte'}
+        onSelectCategoria={v => set({ categoria: v === 'Tutte' ? '' : v })}
+        selectedConto={filtri.conto || 'Tutte'}
+        onSelectConto={v => set({ conto: v === 'Tutte' ? '' : v })}
+      />
 
       {/* Movimenti del periodo */}
       <div className={CARD}>

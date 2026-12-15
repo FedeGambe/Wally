@@ -47,6 +47,8 @@ export default function Entrate({
   onApriInteressi
 }: EntrateProps) {
   const isMobile = useIsMobile();
+  // Card scelta in alto: la torta e i movimenti riguardano il mese (default) o tutto l'anno.
+  const [periodo, setPeriodo] = useState<'mese' | 'anno'>('mese');
   const {
     localSelectedMonth,
     drawerOpen, setDrawerOpen,
@@ -58,7 +60,7 @@ export default function Entrate({
     categoryData,
     activeMonthEntries,
     handlePointClick
-  } = useEntrateData(selectedYear, setSelectedYear, selectedMonth, setSelectedMonth);
+  } = useEntrateData(selectedYear, setSelectedYear, selectedMonth, setSelectedMonth, periodo);
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [scheda, setScheda] = useState<'mese' | 'analisi'>('mese');
@@ -91,6 +93,8 @@ export default function Entrate({
         prevRecord={prevRecord}
         totalIncomeForSelectedYear={totalIncomeForSelectedYear}
         avgMonthlyIncome={avgMonthlyIncome}
+        periodo={periodo}
+        onPeriodo={setPeriodo}
       />
 
       {/* Andamento e ripartizione per categoria, affiancati */}
@@ -108,15 +112,15 @@ export default function Entrate({
           <EntratePieCard
             icon={Grid}
             title="Ripartizione Categoria Ricavi"
-            subtitle="Suddivisione delle entrate per causale o tipologia"
+            subtitle={`Suddivisione delle entrate ${periodo === 'anno' ? `del ${selectedRecord?.anno}` : 'del mese'} per causale o tipologia`}
             data={categoryData}
             colors={COLORS}
-            emptyMessage="Nessuna entrata registrata per questo mese"
+            emptyMessage={periodo === 'anno' ? "Nessuna entrata registrata per quest'anno" : 'Nessuna entrata registrata per questo mese'}
           />
         </div>
       </div>
 
-      <EntrateMovimentiTable selectedRecord={selectedRecord} activeMonthEntries={activeMonthEntries} />
+      <EntrateMovimentiTable selectedRecord={selectedRecord} activeMonthEntries={activeMonthEntries} perAnno={periodo === 'anno'} />
       </>
       )}
 

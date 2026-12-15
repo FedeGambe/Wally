@@ -39,7 +39,9 @@ export function useEntrateData(
   selectedYear: string,
   setSelectedYear: (year: string) => void,
   selectedMonth: string,
-  setSelectedMonth: (month: string) => void
+  setSelectedMonth: (month: string) => void,
+  /** 'anno': torta e movimenti riguardano tutto l'anno del mese scelto invece del solo mese. */
+  periodo: 'mese' | 'anno' = 'mese'
 ) {
   const { data } = useFinanceData();
 
@@ -258,17 +260,24 @@ export function useEntrateData(
     return totalIncomeForSelectedYear / 12;
   }, [totalIncomeForSelectedYear, selectedRecord, chronologicalData]);
 
+  // Entrate del periodo scelto (mese oppure intero anno del mese selezionato),
+  // usate da torta e tabella dei movimenti.
+  const entratePeriodo = useMemo(() => {
+    if (!selectedRecord) return [];
+    return normalizedEntrate.filter(
+      (e) => e.anno === selectedRecord.anno &&
+             (periodo === 'anno' || e.meseNorm.toLowerCase() === selectedRecord.meseDisplay.toLowerCase())
+    );
+  }, [selectedRecord, normalizedEntrate, periodo]);
+
   // 7. Ripartizione per Categoria (dal foglio Entrate reale)
   const categoryData = useMemo(() => {
     if (!selectedRecord) return [];
-    const monthIncomes = normalizedEntrate.filter(
-      (e) => e.meseNorm.toLowerCase() === selectedRecord.meseDisplay.toLowerCase() && e.anno === selectedRecord.anno
-    );
+    const monthIncomes = entratePeriodo;
 
     if (monthIncomes.length === 0) {
-      return selectedRecord.entrate > 0
-        ? [{ name: 'Entrate Generiche', value: selectedRecord.entrate }]
-        : [];
+      const totale = periodo === 'anno' ? totalIncomeForSelectedYear : selectedRecord.entrate;
+      return totale > 0 ? [{ name: 'Entrate Generiche', value: totale }] : [];
     }
 
     const grouped: { [key: string]: number } = {};
@@ -281,7 +290,7 @@ export function useEntrateData(
       .map(([name, value]) => ({ name, value }))
       .filter(item => item.value > 0)
       .sort((a, b) => b.value - a.value);
-  }, [selectedRecord, normalizedEntrate]);
+  }, [selectedRecord, entratePeriodo, periodo, totalIncomeForSelectedYear]);
 
   // 8. Ripartizione per Canale di Accredito / Conto (dal foglio Entrate reale)
   const accountData = useMemo(() => {
@@ -309,13 +318,11 @@ export function useEntrateData(
   }, [selectedRecord, normalizedEntrate]);
 
   // 9. Singoli flussi/movimenti del mese selezionato per la tabella in fondo
+  // Con periodo 'anno' sono tutti i movimenti dell'anno, dal mese più recente.
   const activeMonthEntries = useMemo(() => {
-    if (!selectedRecord) return [];
-    return normalizedEntrate.filter(
-      (e) => e.meseNorm.toLowerCase() === selectedRecord.meseDisplay.toLowerCase() &&
-             e.anno === selectedRecord.anno
-    );
-  }, [selectedRecord, normalizedEntrate]);
+    if (periodo !== 'anno') return entratePeriodo;
+    return [...entratePeriodo].sort((a, b) => monthsOrder.indexOf(b.meseNorm) - monthsOrder.indexOf(a.meseNorm));
+  }, [entratePeriodo, periodo]);
 
   // Apertura Drawer al click sui punti del grafico. Sincronizza anche il selettore globale in header.
   const handlePointClick = (monthName: string, yearValue: number, totalEntrate: number) => {

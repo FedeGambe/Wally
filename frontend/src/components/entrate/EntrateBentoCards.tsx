@@ -8,6 +8,9 @@ interface EntrateBentoCardsProps {
   prevRecord: any;
   totalIncomeForSelectedYear: number;
   avgMonthlyIncome: number;
+  /** Quale card è scelta: guida torta e movimenti sotto. */
+  periodo: 'mese' | 'anno';
+  onPeriodo: (p: 'mese' | 'anno') => void;
 }
 
 // Badge con la variazione percentuale rispetto al mese precedente. Per le
@@ -31,11 +34,12 @@ function renderDelta(current: number, previous?: number) {
 }
 
 /** I due box "bento" in cima a Entrate: Entrate Mensili (con delta vs mese precedente) ed Entrate Annuali + media mensile. */
-export default function EntrateBentoCards({ selectedRecord, prevRecord, totalIncomeForSelectedYear, avgMonthlyIncome }: EntrateBentoCardsProps) {
+export default function EntrateBentoCards({ selectedRecord, prevRecord, totalIncomeForSelectedYear, avgMonthlyIncome, periodo, onPeriodo }: EntrateBentoCardsProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       {/* Box Entrate Mensili */}
-      <div className="bg-emerald-700 text-white rounded-3xl p-6 flex flex-col justify-between shadow-lg relative overflow-hidden h-40 border border-emerald-800 transition-all duration-300 hover:shadow-xl hover:scale-[1.01]">
+      <button type="button" onClick={() => onPeriodo('mese')} aria-pressed={periodo === 'mese'}
+        className={`w-full text-left cursor-pointer bg-emerald-700 text-white rounded-3xl p-6 flex flex-col justify-between shadow-lg relative overflow-hidden h-40 border border-emerald-800 transition-all duration-300 hover:shadow-xl hover:scale-[1.01] ${periodo === 'mese' ? 'ring-4 ring-emerald-500/20' : 'opacity-80 hover:opacity-100'}`}>
         <div className="absolute right-4 top-4 w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center text-emerald-100 backdrop-blur-xs">
           <ArrowUpRight className="w-6 h-6" />
         </div>
@@ -56,10 +60,11 @@ export default function EntrateBentoCards({ selectedRecord, prevRecord, totalInc
         <div className="absolute -right-4 -bottom-4 opacity-10">
           <ArrowUpRight className="w-32 h-32" />
         </div>
-      </div>
+      </button>
 
       {/* Box Entrate Annuali */}
-      <div className="bg-transparent text-ink rounded-3xl p-6 flex flex-col justify-between shadow-sm relative overflow-hidden h-40 border-2 border-emerald-500 transition-all duration-300 hover:shadow-md hover:scale-[1.01]">
+      <button type="button" onClick={() => onPeriodo('anno')} aria-pressed={periodo === 'anno'}
+        className={`w-full text-left cursor-pointer bg-transparent text-ink rounded-3xl p-6 flex flex-col justify-between shadow-sm relative overflow-hidden h-40 border-2 border-emerald-500 transition-all duration-300 hover:shadow-md hover:scale-[1.01] ${periodo === 'anno' ? 'ring-4 ring-emerald-500/20' : 'opacity-80 hover:opacity-100'}`}>
         <div className="absolute right-4 top-4 w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-up">
           <Calendar className="w-6 h-6" />
         </div>
@@ -79,7 +84,7 @@ export default function EntrateBentoCards({ selectedRecord, prevRecord, totalInc
         <div className="absolute -right-4 -bottom-4 text-emerald-500/10">
           <TrendingUp className="w-32 h-32" />
         </div>
-      </div>
+      </button>
     </div>
   );
 }
