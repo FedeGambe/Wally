@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, RotateCcw, Target, TrendingUp } from 'lucide-react';
+import { RotateCcw, Target, TrendingUp } from 'lucide-react';
 import { Area, CartesianGrid, Cell, Line, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { IpotesiPrevisioni, Patrimonio, Ripartizione } from '../../lib/previsioniService';
 import {
@@ -40,6 +40,12 @@ export default function PrevisioniProiezione({ patrimonio, ipotesi, setIpotesi, 
     ? proiezione.punti.find(p => p.mese === aggiungiMesi(proiezione.punti[0].mese, anniIntermedi * 12 - 3))
     : undefined;
   const reale = ipotesi.inflazione > 0;
+  // Cifre di oggi, ricavate dalla risposta (non dai cursori): così non si spostano mentre si ricalcola.
+  const pacBase = proiezione.pacMensile - patrimonio.ipotesi.pacExtra;
+  const avanzoBase = proiezione.avanzoMedioMensile - patrimonio.ipotesi.risparmioExtra;
+  const avanzo = avanzoBase + ipotesi.risparmioExtra;
+  const pac = pacBase + ipotesi.pacExtra;
+  const restano = avanzo - pac;
   // Mese della torta: quello cliccato sul grafico, altrimenti la fine del periodo.
   const [meseScelto, setMeseScelto] = useState<string | null>(null);
   const puntoScelto = proiezione.punti.find(p => p.mese === meseScelto) ?? fine;
@@ -54,7 +60,7 @@ export default function PrevisioniProiezione({ patrimonio, ipotesi, setIpotesi, 
             {intermedio && <Scenario etichetta={`Tra ${anniIntermedi} anni`} p={intermedio} />}
             {fine && <Scenario etichetta={`Tra ${ipotesi.anni} anni`} p={fine} />}
             {fine && (
-              <ValoreEsatto etichetta={`Di cui dal mercato`} valore={<>~ {euroStima(fine.p50 - fine.soloVersamenti)}<EtichettaStima /></>}
+              <ValoreEsatto etichetta="Guadagno dal mercato" valore={<>~ {euroStima(fine.p50 - fine.soloVersamenti)}<EtichettaStima /></>}
                 nota={`senza rendimenti: ~ ${euroStima(fine.soloVersamenti)}`} />
             )}
           </div>
@@ -125,16 +131,6 @@ export default function PrevisioniProiezione({ patrimonio, ipotesi, setIpotesi, 
               {proiezione.obiettivo && <Obiettivo obiettivo={proiezione.obiettivo} />}
             </div>
           </div>
-
-          {proiezione.pacNonCoperto.meseProbabile && (
-            <div className="flex gap-2 items-start mt-4 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 dark:bg-amber-400/10 dark:border-amber-400/30 dark:text-amber-200 text-xs">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>
-                Con l'avanzo previsto (~ {euroStima(proiezione.avanzoMedioMensile)} al mese) e un PAC di {euroEsatto(proiezione.pacMensile)} al mese, i conti si svuotano verso <strong>{meseLungo(proiezione.pacNonCoperto.meseProbabile)}</strong>:
-                da lì la simulazione versa solo quello che avanza. Per tenere il PAC servono entrate più alte, spese più basse o un PAC più leggero.
-              </span>
-            </div>
-          )}
         </div>
 
         <div className="space-y-5">
@@ -147,20 +143,39 @@ export default function PrevisioniProiezione({ patrimonio, ipotesi, setIpotesi, 
             )}
           </div>
           {bloccati && <p className="text-xs text-ink-soft">Nella demo le ipotesi non si possono cambiare.</p>}
-          <Cursore etichetta="Anni" valore={ipotesi.anni} min={1} max={40} passo={1} formato={v => `${v}`} onChange={v => imposta('anni', v)} bloccato={bloccati} />
-          <Cursore etichetta="Risparmio in più al mese" valore={ipotesi.risparmioExtra} min={-500} max={1000} passo={25} formato={v => euroEsatto(v)} onChange={v => imposta('risparmioExtra', v)} bloccato={bloccati} />
-          <Cursore etichetta="PAC in più al mese" valore={ipotesi.pacExtra} min={-proiezione.pacMensile + ipotesi.pacExtra} max={1000} passo={25} formato={v => euroEsatto(v)} onChange={v => imposta('pacExtra', v)} bloccato={bloccati}
-            nota={`PAC di oggi: ${euroEsatto(proiezione.pacMensile - ipotesi.pacExtra)} al mese`} />
-          <Cursore etichetta="Aumento delle entrate all'anno" valore={ipotesi.crescitaEntrate} min={0} max={8} passo={0.5} formato={v => `${v.toLocaleString('it-IT')}%`} onChange={v => imposta('crescitaEntrate', v)} bloccato={bloccati} />
-          <Interruttore
-            acceso={ipotesi.includiFondoPensione}
-            onChange={v => imposta('includiFondoPensione', v)}
-            bloccato={bloccati}
-            etichetta="Fondo pensione (TFR)"
-            stato={ipotesi.includiFondoPensione ? 'Incluso' : 'Escluso'}
-            nota={`${euroEsatto(oggi.fondoPensione)} oggi, ~ ${euroStima(proiezione.fondoMensile)} al mese. Di solito escluso: non si può usare fino alla pensione.`}
-          />
-          <Cursore etichetta="Togli l'inflazione (euro di oggi)" valore={ipotesi.inflazione} min={0} max={5} passo={0.5} formato={v => (v ? `${v.toLocaleString('it-IT')}%` : 'no')} onChange={v => imposta('inflazione', v)} bloccato={bloccati} />
+          <Gruppo titolo="Quanto metti da parte ogni mese">
+            <Cursore etichetta="Avanzo (entrate − spese)" valore={ipotesi.risparmioExtra} min={-500} max={1000} passo={25}
+              mostra={v => `~ ${euroStima(avanzoBase + v)}`} onChange={v => imposta('risparmioExtra', v)} bloccato={bloccati}
+              nota={`previsto ~ ${euroStima(avanzoBase)}${ipotesi.risparmioExtra ? ` · ${ipotesi.risparmioExtra > 0 ? '+' : '−'}${euroEsatto(Math.abs(ipotesi.risparmioExtra))} per tua scelta` : ''}`} />
+            <Cursore etichetta="PAC (dai conti agli investimenti)" valore={ipotesi.pacExtra} min={-pacBase} max={1000} passo={25}
+              mostra={v => euroEsatto(pacBase + v)} onChange={v => imposta('pacExtra', v)} bloccato={bloccati}
+              nota={`oggi ${euroEsatto(pacBase)} al mese`} />
+            <div className={`rounded-2xl border p-3 text-xs ${restano >= 0
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-200'
+              : 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-400/30 dark:bg-rose-400/10 dark:text-rose-200'}`}>
+              <div className="font-semibold">Un mese tipo: {euroStima(avanzo)} di avanzo − {euroEsatto(pac)} di PAC = {restano >= 0 ? '+' : '−'}{euroStima(Math.abs(restano))}</div>
+              <p className="mt-1 leading-relaxed">
+                {restano >= 0
+                  ? `Dopo il PAC restano ~ ${euroStima(restano)} al mese sui conti.`
+                  : `Il PAC supera l'avanzo di ~ ${euroStima(-restano)} al mese: la differenza esce dai conti.`}
+                {proiezione.pacNonCoperto.meseProbabile && <> I conti si svuotano verso <strong>{meseLungo(proiezione.pacNonCoperto.meseProbabile)}</strong>; da lì si investe solo quello che avanza.</>}
+              </p>
+              <p className="mt-1 opacity-80">Alzare il PAC non aggiunge soldi: li sposta dai conti agli investimenti.</p>
+            </div>
+            <Cursore etichetta="Aumento delle entrate all'anno" valore={ipotesi.crescitaEntrate} min={0} max={8} passo={0.5} mostra={v => `${v.toLocaleString('it-IT')}%`} onChange={v => imposta('crescitaEntrate', v)} bloccato={bloccati} />
+          </Gruppo>
+          <Gruppo titolo="Orizzonte">
+            <Cursore etichetta="Anni" valore={ipotesi.anni} min={1} max={40} passo={1} mostra={v => `${v}`} onChange={v => imposta('anni', v)} bloccato={bloccati} />
+            <Cursore etichetta="Togli l'inflazione (euro di oggi)" valore={ipotesi.inflazione} min={0} max={5} passo={0.5} mostra={v => (v ? `${v.toLocaleString('it-IT')}%` : 'no')} onChange={v => imposta('inflazione', v)} bloccato={bloccati} />
+            <Interruttore
+              acceso={ipotesi.includiFondoPensione}
+              onChange={v => imposta('includiFondoPensione', v)}
+              bloccato={bloccati}
+              etichetta="Fondo pensione (TFR)"
+              stato={ipotesi.includiFondoPensione ? 'Incluso' : 'Escluso'}
+              nota={`${euroEsatto(oggi.fondoPensione)} oggi, ~ ${euroStima(proiezione.fondoMensile)} al mese. Di solito escluso: non si può usare fino alla pensione.`}
+            />
+          </Gruppo>
 
           <button onClick={() => setAvanzate(a => !a)} className="text-2xs font-semibold text-violet-600 dark:text-violet-300 cursor-pointer">
             {avanzate ? 'Nascondi' : 'Mostra'} i rendimenti ipotizzati
@@ -309,15 +324,24 @@ function Interruttore({ acceso, onChange, bloccato, etichetta, stato, nota }: {
   );
 }
 
-function Cursore({ etichetta, valore, min, max, passo, formato, onChange, bloccato, nota }: {
-  etichetta: string; valore: number; min: number; max: number; passo: number; formato: (v: number) => string;
+function Gruppo({ titolo, children }: { titolo: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-4 border-t border-hairline pt-4 first:border-0 first:pt-0">
+      <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft">{titolo}</div>
+      {children}
+    </div>
+  );
+}
+
+function Cursore({ etichetta, valore, min, max, passo, mostra, onChange, bloccato, nota }: {
+  etichetta: string; valore: number; min: number; max: number; passo: number; mostra: (v: number) => string;
   onChange: (v: number) => void; bloccato: boolean; nota?: string;
 }) {
   return (
     <label className="block">
       <div className="flex justify-between text-xs">
         <span className="text-ink">{etichetta}</span>
-        <span className="font-semibold text-ink">{formato(valore)}</span>
+        <span className="font-semibold text-ink">{mostra(valore)}</span>
       </div>
       <input type="range" min={min} max={max} step={passo} value={valore} disabled={bloccato}
         onChange={e => onChange(Number(e.target.value))} className="w-full mt-1 accent-violet-600 disabled:opacity-50" />
