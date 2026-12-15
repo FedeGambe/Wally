@@ -32,7 +32,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
   const mesi = useMemo(() => storico.mesi.map(m => ({
     mese: m.mese, ...m.cumulato, fondoUnicredit: m.cumulato.fondoUnicredit ?? 0, // ?? 0: i dati demo non l'hanno
     tasso: m.tassoRisparmio12, tassoMese: m.inCorso ? null : m.tassoRisparmio,
-  })), [storico]);
+  })).map(m => ({ ...m, mesePos: m.tassoMese === null ? null : Math.max(0, m.tassoMese), meseNeg: m.tassoMese === null ? null : Math.min(0, m.tassoMese) })), [storico]);
   // L'asse segue la media sui 12 mesi; i mesi singoli molto fuori scala (es. -200%) escono dal grafico
   // invece di schiacciarlo, il valore esatto resta nel tooltip.
   const dominioTasso = useMemo((): [number, number] => {
@@ -68,6 +68,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
         </label>}>
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="space-y-5">
+          <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft">Oggi</div>
           <ValoreEsatto etichetta={conFondo ? 'Patrimonio di oggi' : 'Patrimonio di oggi, senza fondo pensione'} valore={patrimonioOggi}
             nota={`liquidità ${euroEsatto(oggi.liquidita)} · investimenti ${euroEsatto(oggi.investimenti)}`
               + (conFondo ? ` · fondo pensione ${euroEsatto(oggi.fondoPensione)}` : ` (tolto il fondo pensione: ${euroEsatto(oggi.fondoPensione)})`)} />
@@ -76,7 +77,14 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
             nota={`sui conti ${euroEsatto(oggi.liquidita)} − impegnato ${euroEsatto(oggi.impegnato)}`
               + (liquiditaFoglio !== null ? ` · il foglio ne segna ${euroEsatto(liquiditaFoglio)}` : '')} />
 
-          <div>
+          <div className="grid grid-cols-2 gap-4">
+            <ValoreEsatto etichetta="Mesi di autonomia" valore={decimale(oggi.mesiAutonomia)}
+              nota={`liquidità libera ${euroEsatto(oggi.liquiditaLibera)} (tolto l'impegnato) / spese medie ${euroEsatto(oggi.speseMedieMensili)}`} />
+            <ValoreEsatto etichetta="Anni di spese" valore={decimale(anniDiSpese)}
+              nota={conFondo ? 'patrimonio totale / spese di un anno' : 'patrimonio senza fondo pensione / spese di un anno'} />
+          </div>
+
+          <div className="border-t border-hairline pt-5">
             <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft">Ultimi 12 mesi: +{euroEsatto(totale12)}</div>
             <div className="flex h-3 rounded-full overflow-hidden mt-2 bg-canvas dark:bg-white/10">
               {vociVariazione.map(v => {
@@ -106,13 +114,6 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
                 {u.risparmio < 0 && ' La liquidità è scesa: spese e investimenti hanno superato le entrate.'}
               </p>
             )}
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <ValoreEsatto etichetta="Mesi di autonomia" valore={decimale(oggi.mesiAutonomia)}
-              nota={`liquidità libera ${euroEsatto(oggi.liquiditaLibera)} (tolto l'impegnato) / spese medie ${euroEsatto(oggi.speseMedieMensili)}`} />
-            <ValoreEsatto etichetta="Anni di spese" valore={decimale(anniDiSpese)}
-              nota={conFondo ? 'patrimonio totale / spese di un anno' : 'patrimonio senza fondo pensione / spese di un anno'} />
           </div>
         </div>
 
@@ -160,22 +161,26 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
           </div>
 
           <div>
-            <div className="flex items-baseline justify-between mb-3">
-              <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft">
-                Tasso di risparmio (ultimi 12 mesi)
-                <span className="ml-2 normal-case tracking-normal font-normal">· linea piena: ultimi 12 mesi, area: singolo mese</span>
-              </div>
+            <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+              <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft">Tasso di risparmio</div>
               <div className="text-xs text-ink">
                 oggi <strong>{percentuale(tassoOra, 1)}</strong>
                 {tassoAnnoPrima !== null && <span className="text-ink-soft"> · un anno fa {percentuale(tassoAnnoPrima, 1)}</span>}
               </div>
             </div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 mb-3 text-2xs text-ink-soft">
+              <span className="flex items-center gap-1.5"><span className="w-3 h-0.5 rounded" style={{ background: COLORI.stima }} />media ultimi 12 mesi</span>
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-sm" style={{ background: COLORI.entrate }} />mese sopra lo zero</span>
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-sm" style={{ background: COLORI.soglia }} />mese sotto lo zero</span>
+            </div>
             <Grafico className="h-44" data={mesi}>
               <defs>
-                <linearGradient id="prevTasso" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor={COLORI.risparmio} stopOpacity={0.2} />
-                  <stop offset="95%" stopColor={COLORI.risparmio} stopOpacity={0.01} />
-                </linearGradient>
+                {[['prevTassoSu', COLORI.entrate], ['prevTassoGiu', COLORI.soglia]].map(([id, c]) => (
+                  <linearGradient key={id} id={id} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={c} stopOpacity={0.35} />
+                    <stop offset="95%" stopColor={c} stopOpacity={0.1} />
+                  </linearGradient>
+                ))}
               </defs>
               <CartesianGrid {...GRIGLIA} />
               <XAxis dataKey="mese" tickFormatter={meseAsse} {...ASSE_X} minTickGap={24} />
@@ -183,14 +188,14 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
               <Tooltip content={({ active, payload }: any) => {
                 if (!active || !payload?.length) return null;
                 const p = payload[0].payload;
-                const righe = [{ nome: 'Ultimi 12 mesi', valore: percentuale(p.tasso, 1), colore: COLORI.risparmio }];
-                if (p.tassoMese !== null) righe.push({ nome: 'Solo quel mese', valore: percentuale(p.tassoMese, 1), colore: COLORI.risparmio });
+                const righe = [{ nome: 'Ultimi 12 mesi', valore: percentuale(p.tasso, 1), colore: COLORI.stima }];
+                if (p.tassoMese !== null) righe.push({ nome: 'Solo quel mese', valore: percentuale(p.tassoMese, 1), colore: p.tassoMese >= 0 ? COLORI.entrate : COLORI.soglia });
                 return <Suggerimento titolo={meseLungo(p.mese)} righe={righe} />;
               }} />
-              {/* Come Km/Litro: area tenue = singolo mese, linea piena = media sugli ultimi 12 mesi */}
-              <Area type="monotone" dataKey="tassoMese" stroke={COLORI.risparmio} strokeOpacity={0.35} strokeWidth={1.5} fill="url(#prevTasso)" fillOpacity={1}
-                dot={false} activeDot={{ r: 5 }} connectNulls isAnimationActive={false} />
-              <Line type="monotone" dataKey="tasso" stroke={COLORI.risparmio} strokeWidth={2.5} dot={false} activeDot={false} connectNulls />
+              {/* Area = singolo mese (verde sopra lo zero, rossa sotto), linea viola = ultimi 12 mesi */}
+              <Area type="monotone" dataKey="mesePos" stroke="none" fill="url(#prevTassoSu)" fillOpacity={1} connectNulls isAnimationActive={false} activeDot={false} />
+              <Area type="monotone" dataKey="meseNeg" stroke="none" fill="url(#prevTassoGiu)" fillOpacity={1} connectNulls isAnimationActive={false} activeDot={false} />
+              <Line type="monotone" dataKey="tasso" stroke={COLORI.stima} strokeWidth={2.5} dot={false} activeDot={false} connectNulls />
             </Grafico>
           </div>
         </div>
