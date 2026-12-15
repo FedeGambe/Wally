@@ -30,6 +30,7 @@ import Modal from '../components/Modal';
 import FloatingAddButton from '../components/FloatingAddButton';
 import CategoryPieCard from '../components/uscite/CategoryPieCard';
 import UsciteKpiCards from '../components/uscite/UsciteKpiCards';
+import UsciteGiornalieroChart from '../components/uscite/UsciteGiornalieroChart';
 import UsciteTrendChart, { scalaAsseUscite } from '../components/uscite/UsciteTrendChart';
 import AggiungiUscitaForm from '../components/uscite/AggiungiUscitaForm';
 import SpeseFuoriNormaCard from '../components/uscite/SpeseFuoriNormaCard';
@@ -81,6 +82,10 @@ export default function Uscite({
   const [zoomedOut, setZoomedOut] = useState(false);
   const { hasOutliers } = scalaAsseUscite(rolling12MonthsData, activeChartFilter);
   const [scheda, setScheda] = useState<UsciteScheda>('mese');
+  // Uscite del mese ristrette alle categorie scelte (come il grafico a 12 mesi).
+  const transazioniGrafico = activeMonthAllTransactions.filter(t =>
+    (selectedMacroCat === 'Tutte' || t.macroCategoria === selectedMacroCat) &&
+    (selectedMicroCat === 'Tutte' || t.categoria === selectedMicroCat));
   const soloTipo = activeChartFilter === 'all' ? '' : ` · solo ${activeChartFilter}`;
 
   // Filtri di colonna dell'archivio: macro, categoria e testo vivono nell'hook
@@ -202,12 +207,22 @@ export default function Uscite({
             )}
           </div>
         </div>
+        <h3 className="mt-6 text-xs font-bold text-ink-soft uppercase tracking-wider">Ultimi 12 mesi</h3>
         <UsciteTrendChart
           rolling12MonthsData={rolling12MonthsData}
           activeChartFilter={activeChartFilter}
           localSelectedMonth={localSelectedMonth}
           handleChartClick={handleChartClick}
           zoomedOut={zoomedOut}
+        />
+        <h3 className="mt-8 text-xs font-bold text-ink-soft uppercase tracking-wider capitalize">
+          {localSelectedMonth} {selectedRecord.anno}: spese giorno per giorno
+        </h3>
+        <UsciteGiornalieroChart
+          transazioni={transazioniGrafico}
+          mese={selectedRecord.mese}
+          anno={selectedRecord.anno}
+          activeChartFilter={activeChartFilter}
         />
       </div>
 
