@@ -113,15 +113,6 @@ class Ipotesi:
                 "rendimenti": {k: {"medio": r.medio, "volatilita": r.volatilita} for k, r in self.rendimenti.items()}}
 
 
-def _e_fondo(nome: str) -> bool:
-    # "Fondo Unicredit" è il fondo pensione (valore di mercato).
-    """True se il conto della scheda Patrimonio è il fondo pensione.
-
-    Esempio: "Fondo Unicredit" → True; "Conto Santander" → False.
-    """
-    return "fondo" in nome.lower()
-
-
 # --- 1. Storico ----------------------------------------------------------------
 
 def storico(risparmio: list[dict], rendimenti: list[dict], fondo_pensione: list[dict], oggi: date) -> dict:
@@ -201,27 +192,25 @@ def storico(risparmio: list[dict], rendimenti: list[dict], fondo_pensione: list[
 
 # --- 2. Oggi ---------------------------------------------------------------------
 
-def situazione(patrimonio: list[dict], capitale_impegnato: list[dict], spese_medie: float) -> dict:
+def situazione(patrimonio: list[dict], capitale_impegnato: list[dict], spese_medie: float,
+              fondo_pensione: float = 0.0) -> dict:
     """Il patrimonio di oggi diviso in parti, e quanto è solido.
 
-    Riceve: i conti della scheda Patrimonio, il capitale impegnato e le spese
-    medie di un mese.
+    Riceve: i conti della scheda Patrimonio, il capitale impegnato, le spese
+    medie di un mese e il valore del fondo pensione (dalla scheda Fondo Pensione:
+    nei conti di Patrimonio non c'è, "Fondo Unicredit" lì è un investimento).
+    Il totale è i conti più il fondo pensione.
     Restituisce: totale, liquidità, investimenti, fondo pensione, impegnato,
     liquidità libera e due indicatori:
       mesiAutonomia  per quanti mesi la liquidità libera copre le spese
       anniDiSpese    quanti anni di spese vale tutto il patrimonio
     Esempio: 12.000 € liberi e 1.000 € di spese al mese → 12 mesi di autonomia.
     """
-    totale = investimenti = fondo = 0.0
-    for c in patrimonio or []:
-        nome = str(c.get("categoria") or "")
-        valore = numero(c.get("capitaleTotale"))
-        totale += valore
-        if _e_fondo(nome):
-            fondo += valore
-        else:
-            investimenti += numero(c.get("capitaleInvestito"))
-    liquidita = totale - investimenti - fondo
+    conti = sum(numero(c.get("capitaleTotale")) for c in patrimonio or [])
+    investimenti = sum(numero(c.get("capitaleInvestito")) for c in patrimonio or [])
+    fondo = fondo_pensione
+    totale = conti + fondo
+    liquidita = conti - investimenti
     impegnato = sum(numero(c.get("capitaleImpegnato")) for c in capitale_impegnato or [])
     libera = max(0.0, liquidita - impegnato)
     return {
@@ -412,13 +401,14 @@ def previsioni_patrimonio(dati: dict, oggi: date, ipotesi: Ipotesi, flussi: dict
         normali = [s["spese"] for s in flussi["storico"][-12:]]
         spese_medie = float(np.mean(normali)) if normali else spese_medie
 
-    oggi_patrimonio = situazione(dati.get("patrimonio"), dati.get("capitaleImpegnato"), spese_medie)
+    fondo_mesi = serie_fondo_pensione(dati.get("fondoPensione"), oggi)
+    oggi_patrimonio = situazione(dati.get("patrimonio"), dati.get("capitaleImpegnato"), spese_medie,
+                                 sum(fondo_mesi.values()))
     pesi = allocazione(dati.get("cruscottoInvestimenti"), oggi)
 
     pac = sum(numero(p.get("importo")) for p in dati.get("presetInvestimenti") or [])
     if not pac and chiusi:
         pac = float(np.mean([r["investito"] for r in chiusi]))
-    fondo_mesi = serie_fondo_pensione(dati.get("fondoPensione"), oggi)
     fondo_mensile = float(np.mean(list(fondo_mesi.values())[-12:])) if fondo_mesi else 0.0
 
     # Il patrimonio di oggi contiene già il mese in corso: si parte dal prossimo.
