@@ -182,7 +182,7 @@ def test_storico_divide_la_crescita():
     fondo = [{"mese": "settembre", "totMensile": 100}]
     s = storico(risparmio, rendimenti, fondo, OGGI)
     ultimo = s["mesi"][-1]
-    assert ultimo["cumulato"] == {"risparmio": 1500, "versamenti": 900, "mercato": 50, "fondoPensione": 100}
+    assert ultimo["cumulato"] == {"risparmio": 1500, "versamenti": 900, "mercato": 50, "fondoPensione": 100, "fondoUnicredit": 0}
     assert ultimo["tassoRisparmio"] == 0.4
     assert s["ultimi12"]["totale"] == 2550
     assert s["liquiditaPartenza"] == 0 and s["ultimi12"]["liquiditaFine"] == 1500
@@ -203,6 +203,12 @@ def test_storico_mercato_segue_il_cumulato_del_foglio():
                   {"mese": "Settembre 2026", "rendimentoMensileEuro": -0.8, "rendimentoCumulativoEuro": 0}]
     s = storico(righe_risparmio(3), rendimenti, [], OGGI)
     assert s["mesi"][-1]["cumulato"]["mercato"] == 20.5
+
+
+def test_storico_fondo_unicredit_costante():
+    s = storico(righe_risparmio(3), [], [], OGGI, fondo_unicredit=1200)
+    assert [m["cumulato"]["fondoUnicredit"] for m in s["mesi"]] == [1200, 1200, 1200]
+    assert s["ultimi12"]["totale"] == 1500 + 900  # il fondo costante non è crescita
 
 
 def test_storico_tasso_12_mesi_senza_il_mese_in_corso():

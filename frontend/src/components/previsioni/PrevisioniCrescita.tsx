@@ -13,6 +13,8 @@ const VOCI = [
   { chiave: 'versamenti', nome: 'Versamenti negli investimenti', colore: COLORI.versamenti },
   { chiave: 'fondoPensione', nome: 'Versamenti nel fondo pensione', colore: COLORI.fondoPensione },
   { chiave: 'mercato', nome: 'Rendimento di mercato', colore: COLORI.mercato },
+  // Costante: senza storico, solo nel grafico (non c'è una variazione negli ultimi 12 mesi)
+  { chiave: 'fondoUnicredit', nome: 'Fondo Unicredit', colore: COLORI.fondoUnicredit },
 ] as const;
 
 /**
@@ -28,7 +30,8 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
   const { storico, oggi } = patrimonio;
   // tassoMese: il tasso del solo mese (sfondo del grafico), non per il mese in corso che è a metà.
   const mesi = useMemo(() => storico.mesi.map(m => ({
-    mese: m.mese, ...m.cumulato, tasso: m.tassoRisparmio12, tassoMese: m.inCorso ? null : m.tassoRisparmio,
+    mese: m.mese, ...m.cumulato, fondoUnicredit: m.cumulato.fondoUnicredit ?? 0, // ?? 0: i dati demo non l'hanno
+    tasso: m.tassoRisparmio12, tassoMese: m.inCorso ? null : m.tassoRisparmio,
   })), [storico]);
   // L'asse segue la media sui 12 mesi; i mesi singoli molto fuori scala (es. -200%) escono dal grafico
   // invece di schiacciarlo, il valore esatto resta nel tooltip.
@@ -44,7 +47,8 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
   const [nascoste, setNascoste] = useState<string[]>([]);
   const voci = conFondo ? VOCI : VOCI.filter(v => v.chiave !== 'fondoPensione');
   const vociGrafico = voci.filter(v => !nascoste.includes(v.chiave));
-  const u = storico.ultimi12;
+  const vociVariazione = voci.filter(v => v.chiave !== 'fondoUnicredit');
+  const u: Record<string, number> = storico.ultimi12;
   const totale12 = u.totale - (conFondo ? 0 : u.fondoPensione);
   const daTe = u.risparmio + u.versamenti + (conFondo ? u.fondoPensione : 0);
   const quotaTe = totale12 ? daTe / totale12 : null;
@@ -75,16 +79,16 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
           <div>
             <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft">Ultimi 12 mesi: +{euroEsatto(totale12)}</div>
             <div className="flex h-3 rounded-full overflow-hidden mt-2 bg-canvas dark:bg-white/10">
-              {voci.map(v => {
+              {vociVariazione.map(v => {
                 const valore = u[v.chiave];
-                const positivi = voci.reduce((s, x) => s + Math.max(0, u[x.chiave]), 0);
+                const positivi = vociVariazione.reduce((s, x) => s + Math.max(0, u[x.chiave]), 0);
                 return valore > 0 && positivi > 0
                   ? <div key={v.chiave} style={{ width: `${(valore / positivi) * 100}%`, background: v.colore }} title={v.nome} />
                   : null;
               })}
             </div>
             <ul className="mt-2 space-y-1">
-              {voci.map(v => (
+              {vociVariazione.map(v => (
                 <li key={v.chiave} className="text-xs">
                   <div className="flex justify-between">
                     <span className="flex items-center gap-1.5 text-ink-soft"><span className="w-2 h-2 rounded-full" style={{ background: v.colore }} />{v.nome}</span>

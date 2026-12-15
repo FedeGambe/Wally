@@ -115,10 +115,13 @@ class Ipotesi:
 
 # --- 1. Storico ----------------------------------------------------------------
 
-def storico(risparmio: list[dict], rendimenti: list[dict], fondo_pensione: list[dict], oggi: date) -> dict:
+def storico(risparmio: list[dict], rendimenti: list[dict], fondo_pensione: list[dict], oggi: date,
+            fondo_unicredit: float = 0.0) -> dict:
     """Da dove è venuta la crescita del patrimonio, mese per mese.
 
-    Riceve: le schede Risparmio, Rendimenti e Fondo Pensione, e la data di oggi.
+    Riceve: le schede Risparmio, Rendimenti e Fondo Pensione, la data di oggi e il
+    valore del "Fondo Unicredit" (un investimento a parte, senza storico: nel
+    cumulato è una quota costante dal primo mese).
     Restituisce:
       mesi       per ogni mese: risparmio rimasto sui conti, versamenti negli
                  investimenti, rendimento di mercato, fondo pensione, i loro
@@ -141,6 +144,7 @@ def storico(risparmio: list[dict], rendimenti: list[dict], fondo_pensione: list[
     # quello che è rimasto in quel mese (se il foglio ha la colonna).
     partenza = righe[0]["liquidita"] - righe[0]["risparmio"] if righe and righe[0]["liquidita"] else 0.0
     mesi, cumulato = [], {"risparmio": partenza, "versamenti": 0.0, "mercato": 0.0, "fondoPensione": 0.0}
+    cumulato["fondoUnicredit"] = fondo_unicredit
     # Versamenti: dal primo mese con dati in Rendimenti si usa la sua colonna "Importo Mensile
     # investito" (la stessa della pagina Investimenti); prima, "Investiti" di Risparmio. Le due
     # colonne del foglio differiscono di qualche euro al mese: così il totale torna con Investimenti.
@@ -185,7 +189,7 @@ def storico(risparmio: list[dict], rendimenti: list[dict], fondo_pensione: list[
     somma = {k: sum(v[k] for v in ultimi) for k in ("risparmio", "versamenti", "mercato", "fondoPensione")}
     crescita = sum(somma.values())
     fine = ultimi[-1]["cumulato"]["risparmio"] if ultimi else partenza
-    return {"mesi": mesi, "liquiditaPartenza": round(partenza, 2),
+    return {"mesi": mesi, "fondoUnicredit": round(fondo_unicredit, 2), "liquiditaPartenza": round(partenza, 2),
             "ultimi12": {**{k: round(v, 2) for k, v in somma.items()}, "totale": round(crescita, 2),
                          "liquiditaInizio": round(fine - somma["risparmio"], 2), "liquiditaFine": round(fine, 2)}}
 
@@ -402,6 +406,9 @@ def previsioni_patrimonio(dati: dict, oggi: date, ipotesi: Ipotesi, flussi: dict
         spese_medie = float(np.mean(normali)) if normali else spese_medie
 
     fondo_mesi = serie_fondo_pensione(dati.get("fondoPensione"), oggi)
+    # "Fondo Unicredit": conto di Patrimonio con "fondo" nel nome, un investimento fuori da Rendimenti.
+    fondo_unicredit = sum(numero(c.get("capitaleTotale")) for c in dati.get("patrimonio") or []
+                          if "fondo" in str(c.get("categoria") or "").lower())
     oggi_patrimonio = situazione(dati.get("patrimonio"), dati.get("capitaleImpegnato"), spese_medie,
                                  sum(fondo_mesi.values()))
     pesi = allocazione(dati.get("cruscottoInvestimenti"), oggi)
@@ -416,7 +423,8 @@ def previsioni_patrimonio(dati: dict, oggi: date, ipotesi: Ipotesi, flussi: dict
 
     return {
         "disponibile": True,
-        "storico": storico(dati.get("risparmio"), dati.get("rendimentiInvestimenti"), dati.get("fondoPensione"), oggi),
+        "storico": storico(dati.get("risparmio"), dati.get("rendimentiInvestimenti"), dati.get("fondoPensione"), oggi,
+                           fondo_unicredit),
         "oggi": oggi_patrimonio,
         "allocazione": {k: round(v, 4) for k, v in pesi.items()},
         "proiezione": proiezione(oggi_patrimonio, pesi, pac, fondo_mensile, previsione_avanzo,

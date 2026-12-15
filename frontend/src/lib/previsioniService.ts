@@ -101,7 +101,7 @@ export interface MeseStorico {
   versamenti: number;
   mercato: number;
   fondoPensione: number;
-  cumulato: { risparmio: number; versamenti: number; mercato: number; fondoPensione: number };
+  cumulato: { risparmio: number; versamenti: number; mercato: number; fondoPensione: number; fondoUnicredit: number };
   tassoRisparmio: number | null;
   tassoRisparmio12: number | null;
 }
@@ -124,6 +124,8 @@ export interface Patrimonio {
   disponibile: true;
   storico: {
     mesi: MeseStorico[];
+    /** Valore costante del Fondo Unicredit, presente in tutto il cumulato. */
+    fondoUnicredit: number;
     /** Soldi sui conti prima del primo mese del foglio: il cumulato "risparmio" parte da qui. */
     liquiditaPartenza: number;
     ultimi12: {
