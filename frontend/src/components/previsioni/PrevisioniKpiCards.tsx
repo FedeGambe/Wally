@@ -11,9 +11,9 @@ export type SchedaPrevisioni = 'mese' | 'prossimi' | 'patrimonio' | 'auto';
  * Le quattro card in alto di Previsioni. Ognuna ha il colore del suo dato,
  * come nei grafici (spese arancio, avanzo fucsia, patrimonio di oggi neutro),
  * e il viola della pagina resta alla sola proiezione del patrimonio.
- * Sotto la cifra una barra fa vedere la stima: la parte piena è quello che
- * c'è già, la parte chiara è la fascia (8 volte su 10), la tacca è la stima
- * più probabile. Ogni card apre la sua scheda.
+ * Sotto la cifra una barra fa vedere la stima: la fascia colorata è dove
+ * cade 8 volte su 10, il pallino è la stima più probabile. Solo nelle spese
+ * a fine mese c'è anche la parte piena, quanto è già stato speso. Ogni card apre la sua scheda.
  */
 
 type Tono = 'spese' | 'risparmio' | 'neutro' | 'stima';
@@ -157,8 +157,7 @@ export default function PrevisioniKpiCards({ risposta, anni, scheda, setScheda }
       <Card tono="risparmio" icona={CalendarRange} titolo={`Avanzo fino a ${meseBreve(ultimo.mese)}`} stima
         valore={`~ ${euroStima(s.centrale)}`}
         barra={<BarraStima max={s.alto * 1.05 || 1} tacca={s.centrale} tratti={[
-          { da: 0, a: s.basso, colore: COLORI.risparmio, opacita: 0.85 },
-          { da: s.basso, a: s.alto, colore: COLORI.risparmio, opacita: 0.35, titolo: '8 volte su 10' },
+          { da: s.basso, a: s.alto, colore: COLORI.risparmio, opacita: 0.5, titolo: '8 volte su 10' },
         ]} />}
         sotto={<>
           <span>~ {euroStima(s.centrale / mesi)} al mese</span>
@@ -203,8 +202,7 @@ export default function PrevisioniKpiCards({ risposta, anni, scheda, setScheda }
       <Card tono="stima" icona={TrendingUp} titolo={titolo} stima
         valore={`~ ${euroStima(fine.p50)}`}
         barra={<BarraStima max={fine.p90 * 1.05 || 1} tacca={fine.p50} tratti={[
-          { da: 0, a: partenza, colore: COLORI.stima, titolo: 'oggi' },
-          { da: fine.p10, a: fine.p90, colore: COLORI.stima, opacita: 0.35, titolo: '8 volte su 10' },
+          { da: fine.p10, a: fine.p90, colore: COLORI.stima, opacita: 0.5, titolo: '8 volte su 10' },
         ]} />}
         sotto={<>
           {volte !== null && <span>× {volte.toLocaleString('it-IT', { maximumFractionDigits: 1 })} da oggi</span>}
