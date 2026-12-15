@@ -143,7 +143,7 @@ def serie_rendimenti(righe: list[dict], oggi: date) -> dict[int, dict]:
     """Rendimento di mercato e valore del portafoglio, mese per mese.
 
     Riceve: le righe della scheda Rendimenti e la data di oggi.
-    Restituisce: {indice del mese: {"rendimento", "versato", "valore"}}, in euro,
+    Restituisce: {indice del mese: {"rendimento", "cumulato", "versato", "valore"}}, in euro,
     solo fino al mese di oggi.
     """
     corrente = indice_mese(oggi.year, oggi.month)
@@ -154,6 +154,7 @@ def serie_rendimenti(righe: list[dict], oggi: date) -> dict[int, dict]:
             continue
         risultato[indice] = {
             "rendimento": numero(r.get("rendimentoMensileEuro")),
+            "cumulato": numero(r.get("rendimentoCumulativoEuro")),
             "versato": numero(r.get("importoMensileInvestito")),
             "valore": numero(r.get("valoreAttualePortafoglio")),
         }

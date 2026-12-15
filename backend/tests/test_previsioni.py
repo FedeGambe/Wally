@@ -188,6 +188,23 @@ def test_storico_divide_la_crescita():
     assert s["liquiditaPartenza"] == 0 and s["ultimi12"]["liquiditaFine"] == 1500
 
 
+def test_storico_versamenti_come_la_scheda_rendimenti():
+    # Dal primo mese con dati in Rendimenti i versamenti sono i suoi (come la pagina Investimenti);
+    # prima, "Investiti" di Risparmio (300 € al mese).
+    rendimenti = [{"mese": "Agosto 2026", "importoMensileInvestito": 310}, {"mese": "Settembre 2026", "importoMensileInvestito": 320}]
+    s = storico(righe_risparmio(3), rendimenti, [], OGGI)
+    assert [m["versamenti"] for m in s["mesi"]] == [300, 310, 320]
+
+
+def test_storico_mercato_segue_il_cumulato_del_foglio():
+    # Mensili 10+10 ma cumulato 20,5 (scarto del foglio); il mese in corso senza cumulato non aggiunge nulla.
+    rendimenti = [{"mese": "Luglio 2026", "rendimentoMensileEuro": 10, "rendimentoCumulativoEuro": 10},
+                  {"mese": "Agosto 2026", "rendimentoMensileEuro": 10, "rendimentoCumulativoEuro": 20.5},
+                  {"mese": "Settembre 2026", "rendimentoMensileEuro": -0.8, "rendimentoCumulativoEuro": 0}]
+    s = storico(righe_risparmio(3), rendimenti, [], OGGI)
+    assert s["mesi"][-1]["cumulato"]["mercato"] == 20.5
+
+
 def test_storico_tasso_12_mesi_senza_il_mese_in_corso():
     # Fino a ottobre (il mese in corso): il tasso a 12 mesi c'è solo per i mesi chiusi.
     s = storico(righe_risparmio(8, fino_a=(2026, 10)), [], [], OGGI)

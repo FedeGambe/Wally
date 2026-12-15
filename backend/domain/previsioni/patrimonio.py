@@ -7,7 +7,9 @@ Tre parti:
      risparmio rimasto sui conti + versamenti negli investimenti
      + rendimento di mercato + versamenti nel fondo pensione.
    Sono le cifre del foglio (Risparmio, Rendimenti, Fondo Pensione), solo
-   sommate mese dopo mese: niente stime.
+   sommate mese dopo mese: niente stime. I versamenti negli investimenti sono
+   quelli di Rendimenti dal suo primo mese (come la pagina Investimenti), prima
+   quelli di Risparmio. Il rendimento di mercato segue il cumulato del foglio.
 
 2. OGGI: patrimonio totale (somma dei conti della scheda Patrimonio, come la
    pagina Patrimonio), diviso in liquidità, investimenti e fondo pensione, più
@@ -148,10 +150,25 @@ def storico(risparmio: list[dict], rendimenti: list[dict], fondo_pensione: list[
     # quello che è rimasto in quel mese (se il foglio ha la colonna).
     partenza = righe[0]["liquidita"] - righe[0]["risparmio"] if righe and righe[0]["liquidita"] else 0.0
     mesi, cumulato = [], {"risparmio": partenza, "versamenti": 0.0, "mercato": 0.0, "fondoPensione": 0.0}
+    # Versamenti: dal primo mese con dati in Rendimenti si usa la sua colonna "Importo Mensile
+    # investito" (la stessa della pagina Investimenti); prima, "Investiti" di Risparmio. Le due
+    # colonne del foglio differiscono di qualche euro al mese: così il totale torna con Investimenti.
+    # Mercato: si segue il "Rendimento cumulativo €" del foglio (come la pagina Investimenti); il
+    # mensile del foglio non somma esattamente al cumulato. Mese senza cumulato (quello in corso): resta
+    # l'ultimo noto. Senza colonna cumulata si sommano i mensili.
+    usa_cumulato = any(v["cumulato"] for v in rend.values())
+    cumulato_noto = 0.0
+    primo_rend = min((m for m, v in rend.items() if v["versato"]), default=None)
     for r in righe:
         m = r["mese"]
-        voce = {"risparmio": r["risparmio"], "versamenti": r["investito"],
-                "mercato": rend.get(m, {}).get("rendimento", 0.0), "fondoPensione": fondo.get(m, 0.0)}
+        versato = rend.get(m, {}).get("versato", 0.0) if primo_rend is not None and m >= primo_rend else r["investito"]
+        if usa_cumulato:
+            c = rend.get(m, {}).get("cumulato", 0.0)
+            mercato, cumulato_noto = (c - cumulato_noto, c) if c else (0.0, cumulato_noto)
+        else:
+            mercato = rend.get(m, {}).get("rendimento", 0.0)
+        voce = {"risparmio": r["risparmio"], "versamenti": versato,
+                "mercato": mercato, "fondoPensione": fondo.get(m, 0.0)}
         for k, v in voce.items():
             cumulato[k] += v
         tasso = (r["entrate"] - r["spese"]) / r["entrate"] if r["entrate"] else None
