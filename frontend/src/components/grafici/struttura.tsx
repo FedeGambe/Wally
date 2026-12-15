@@ -13,8 +13,15 @@ import { ComposedChart, ResponsiveContainer } from 'recharts';
  * - Tooltip: riquadro scuro, nome nel colore della serie, cifra in bianco.
  */
 
-/** Griglia: linee orizzontali tratteggiate e tenui. */
-export const GRIGLIA = { strokeDasharray: '3 3', vertical: false, stroke: '#f1f5f9', strokeOpacity: 0.5 } as const;
+/**
+ * Riga di griglia che salta quella sul fondo: lì c'è la linea di base dell'asse X
+ * (solida) e una riga tratteggiata sotto di lei traspare e sembra una base tratteggiata.
+ */
+const rigaGriglia = ({ offset, key, ...riga }: any) =>
+  Math.abs(riga.y1 - (offset.top + offset.height)) < 1 ? <g key={key} /> : <line key={key} {...riga} />;
+
+/** Griglia: linee orizzontali tratteggiate e tenui, senza la riga sul fondo. */
+export const GRIGLIA = { strokeDasharray: '3 3', vertical: false, horizontal: rigaGriglia, stroke: '#f1f5f9', strokeOpacity: 0.5 } as const;
 
 export const ASSE = { stroke: '#94a3b8', fontSize: 11, tickLine: false, axisLine: false } as const;
 
