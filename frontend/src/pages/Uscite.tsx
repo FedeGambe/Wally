@@ -207,23 +207,29 @@ export default function Uscite({
             )}
           </div>
         </div>
-        <h3 className="mt-6 text-xs font-bold text-ink-soft uppercase tracking-wider">Ultimi 12 mesi</h3>
-        <UsciteTrendChart
-          rolling12MonthsData={rolling12MonthsData}
-          activeChartFilter={activeChartFilter}
-          localSelectedMonth={localSelectedMonth}
-          handleChartClick={handleChartClick}
-          zoomedOut={zoomedOut}
-        />
-        <h3 className="mt-8 text-xs font-bold text-ink-soft uppercase tracking-wider capitalize">
-          {localSelectedMonth} {selectedRecord.anno}: spese giorno per giorno
-        </h3>
-        <UsciteGiornalieroChart
-          transazioni={transazioniGrafico}
-          mese={selectedRecord.mese}
-          anno={selectedRecord.anno}
-          activeChartFilter={activeChartFilter}
-        />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+          <div>
+            <h3 className="text-xs font-bold text-ink-soft uppercase tracking-wider">Ultimi 12 mesi</h3>
+            <UsciteTrendChart
+              rolling12MonthsData={rolling12MonthsData}
+              activeChartFilter={activeChartFilter}
+              localSelectedMonth={localSelectedMonth}
+              handleChartClick={handleChartClick}
+              zoomedOut={zoomedOut}
+            />
+          </div>
+          <div>
+            <h3 className="text-xs font-bold text-ink-soft uppercase tracking-wider capitalize">
+              {localSelectedMonth} {selectedRecord.anno}: spese cumulate
+            </h3>
+            <UsciteGiornalieroChart
+              transazioni={transazioniGrafico}
+              mese={selectedRecord.mese}
+              anno={selectedRecord.anno}
+              activeChartFilter={activeChartFilter}
+            />
+          </div>
+        </div>
       </div>
 
       {/* Split grid of distributions (Macro Categories & Icons Used) */}
