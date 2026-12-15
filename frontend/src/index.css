@@ -159,7 +159,7 @@ body {
 /* Barra delle schede (components/BarraSchede.tsx): stesso fondo della sidebar,
    bianco nel tema chiaro; nel tema scuro usa .fondo-sidebar (in fondo al file). */
 .barra-schede-pillola {
-  background-color: rgba(255, 255, 255, 0.78);
+  background-color: rgba(255, 255, 255, 0.95);
   border-color: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(16px) saturate(1.6);
   -webkit-backdrop-filter: blur(16px) saturate(1.6);
@@ -477,7 +477,7 @@ input[type="date"]::-webkit-date-and-time-value {
    perché i colori sotto si accendano, luce sul bordo alto. */
 .glass-theme .barra-schede-pillola.fondo-sidebar.fondo-sidebar.fondo-sidebar,
 .glass-theme .barra-schede-pillola.fondo-sidebar.fondo-sidebar.fondo-sidebar:hover {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)), rgba(11, 15, 25, 0.62) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02)), rgba(11, 15, 25, 0.92) !important;
   backdrop-filter: blur(16px) saturate(1.5) !important;
   -webkit-backdrop-filter: blur(16px) saturate(1.5) !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
