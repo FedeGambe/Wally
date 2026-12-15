@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CalendarClock } from 'lucide-react';
-import { Area, CartesianGrid, Line, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, CartesianGrid, Line, ReferenceDot, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import type { FineMese, NonDisponibile as ND } from '../../lib/previsioniService';
 import {
   ASSE_X, ASSE_Y, Grafico, COLORI, GRIGLIA, Legenda, NonDisponibile, Nota, Riquadro, Segmenti, Suggerimento, ValoreEsatto, ValoreStimato,
@@ -20,6 +20,7 @@ function elenco(voci: string[]) {
 
 export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | ND }) {
   const [tipo, setTipo] = useState<Tipo>('totale');
+  const [sopra, setSopra] = useState<number | null>(null); // giorno sotto il mouse
   if (!fineMese.disponibile) {
     return <Riquadro icona={CalendarClock} titolo="Chiusura del mese"><NonDisponibile motivo={fineMese.motivo} /></Riquadro>;
   }
@@ -37,6 +38,9 @@ export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | 
     fascia: p.basso !== undefined && p.alto !== undefined ? [p.basso, p.alto] : undefined,
   }));
   const ultimoGiorno = f.giorno >= f.giorniMese;
+  const valoreOggi = curva.find(p => p.giorno === f.giorno)?.speso;
+  // Asse X regolare: 1, 5, 10… e l'ultimo giorno del mese (prima ne saltava uno a caso).
+  const ticksGiorni = [1, 5, 10, 15, 20, 25, f.giorniMese];
   // Il mese prima, sullo sfondo: la sua spesa cumulata giorno per giorno.
   const nomePrecedente = f.mesePrecedente && curva.some(p => p.precedente !== undefined) ? meseLungo(f.mesePrecedente) : null;
   // Primarie stimate sui giorni della settimana rimasti (es. il rifornimento nel weekend).
@@ -106,7 +110,9 @@ export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | 
             ...(nomePrecedente ? [{ nome: nomePrecedente, colore: COLORI.precedente }] : []),
             ...(limite !== undefined ? [{ nome: `Soglia ${euroIntero(limite)}${ast}`, colore: COLORI.soglia, forma: 'puntini' as const }] : []),
           ]} />
-          <Grafico className="h-72" data={curva}>
+          <Grafico className="h-72" data={curva}
+            onMouseMove={(s: any) => setSopra(s?.isTooltipActive ? Number(s.activeLabel) : null)}
+            onMouseLeave={() => setSopra(null)}>
             <defs>
               <linearGradient id="prevSpeso" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor={COLORI.spese} stopOpacity={0.15} />
@@ -114,7 +120,7 @@ export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | 
               </linearGradient>
             </defs>
             <CartesianGrid {...GRIGLIA} />
-            <XAxis dataKey="giorno" {...ASSE_X} interval="preserveStartEnd" minTickGap={12} />
+            <XAxis dataKey="giorno" {...ASSE_X} ticks={ticksGiorni} interval={0} />
             {/* l'asse arriva almeno alla soglia, così la linea si vede anche quando la spesa è lontana */}
             <YAxis {...ASSE_Y} width={60} tickFormatter={euroAsse}
               domain={[0, (max: number) => Math.max(max, (limite ?? 0) * 1.05)]} />
@@ -141,6 +147,10 @@ export default function PrevisioniFineMese({ fineMese }: { fineMese: FineMese | 
             <Area type="monotone" dataKey="fascia" stroke="none" fill={COLORI.fascia} fillOpacity={0.15} connectNulls={false} activeDot={false} />
             <Area type="monotone" dataKey="speso" stroke={COLORI.spese} strokeWidth={2.5} fill="url(#prevSpeso)" fillOpacity={1} dot={false} activeDot={{ r: 5 }} />
             <Line type="monotone" dataKey="centrale" stroke={COLORI.stima} strokeWidth={2.5} strokeDasharray="6 4" dot={false} activeDot={{ r: 5 }} />
+            {/* pallino di oggi; col mouse sopra lo prende il pallino che segue il cursore */}
+            {sopra === null && valoreOggi !== undefined && (
+              <ReferenceDot x={f.giorno} y={valoreOggi} r={5} fill={COLORI.spese} stroke="#fff" strokeWidth={2} ifOverflow="extendDomain" />
+            )}
           </Grafico>
         </div>
       </div>
