@@ -126,7 +126,6 @@ export function useAnalisiUsciteData() {
   // Le torte ignorano il proprio filtro (come in Uscite: la fetta scelta resta
   // evidenziata e le altre si vedono ancora).
   const transazioniMacro = useMemo(() => filtraUscite(transazioniPeriodo, filtri, ['macro', 'categoria']), [transazioniPeriodo, filtri]);
-  const transazioniCategoria = useMemo(() => filtraUscite(transazioniPeriodo, filtri, ['categoria']), [transazioniPeriodo, filtri]);
   const perMacro = useMemo(() => raggruppaPer(transazioniMacro, t => t.macroCategoria || 'Altro'), [transazioniMacro]);
   const tutte = useMemo(() => conChiave.map(x => x.t), [conChiave]);
 
@@ -141,7 +140,7 @@ export function useAnalisiUsciteData() {
     mediaMensile: numeroMesi > 0 ? totale / numeroMesi : 0,
     mesiConSpesa: andamentoMensile.filter(p => p.totale > 0).length,
     andamento, mesePiuAlto, precedente,
-    perMacro, perTipo, transazioniMacro, transazioniCategoria, tutte
+    perMacro, perTipo, transazioniMacro, tutte
   };
 }
 

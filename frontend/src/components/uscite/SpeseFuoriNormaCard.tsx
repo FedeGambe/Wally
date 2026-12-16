@@ -15,9 +15,10 @@ interface Props {
   periodo: string;
   categoriaScelta: string;
   onScegli: (s: SpesaFuoriNorma) => void;
-  /** Sotto il titolo e quando non c'è niente, se non si guarda un singolo mese. */
-  sottotitolo?: string;
+  /** Testo quando non c'è niente, se non si guarda un singolo mese. */
   vuoto?: string;
+  /** Solo l'elenco, senza riquadro né titolo (dentro un'altra card). */
+  incorporata?: boolean;
 }
 
 const MOVIMENTI_MOSTRATI = 3;
@@ -29,7 +30,7 @@ function spiegazione(s: SpesaFuoriNorma): string {
   return `spesa saltuaria: al massimo ${formatEuro(s.riferimento)} in un mese, negli ultimi 12`;
 }
 
-export default function SpeseFuoriNormaCard({ spese, periodo, categoriaScelta, onScegli, sottotitolo, vuoto }: Props) {
+export default function SpeseFuoriNormaCard({ spese, periodo, categoriaScelta, onScegli, vuoto, incorporata }: Props) {
   if (spese.length === 0) {
     return (
       <p className="flex items-center gap-2 text-xs text-ink-soft px-1">
@@ -39,20 +40,7 @@ export default function SpeseFuoriNormaCard({ spese, periodo, categoriaScelta, o
     );
   }
 
-  return (
-    <section className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left" aria-labelledby="fuori-norma-titolo">
-      <div className="flex items-start gap-3 mb-4">
-        <div className="w-9 h-9 rounded-xl bg-orange-500/10 flex items-center justify-center shrink-0">
-          <TriangleAlert className="w-[18px] h-[18px] text-orange-600" />
-        </div>
-        <div>
-          <h2 id="fuori-norma-titolo" className="font-bold text-ink font-display text-base">Fuori dal normale</h2>
-          <p className="text-xs text-ink-soft mt-0.5">
-            {sottotitolo ?? `Categorie di ${periodo} con una spesa molto sopra i 12 mesi prima. Tocca per filtrare l'archivio.`}
-          </p>
-        </div>
-      </div>
-
+  const elenco = (
       <ul className="space-y-2">
         {spese.map(s => {
           const scelta = categoriaScelta === s.categoria;
@@ -91,6 +79,25 @@ export default function SpeseFuoriNormaCard({ spese, periodo, categoriaScelta, o
           );
         })}
       </ul>
+  );
+
+  if (incorporata) return elenco;
+
+  return (
+    <section className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left" aria-labelledby="fuori-norma-titolo">
+      <div className="flex items-start gap-3 mb-4">
+        <div className="w-9 h-9 rounded-xl bg-orange-500/10 flex items-center justify-center shrink-0">
+          <TriangleAlert className="w-[18px] h-[18px] text-orange-600" />
+        </div>
+        <div>
+          <h2 id="fuori-norma-titolo" className="font-bold text-ink font-display text-base">Fuori dal normale</h2>
+          <p className="text-xs text-ink-soft mt-0.5">
+            Categorie di {periodo} con una spesa molto sopra i 12 mesi prima. Tocca per filtrare l'archivio.
+          </p>
+        </div>
+      </div>
+
+      {elenco}
     </section>
   );
 }

@@ -189,6 +189,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | `uscite/` | `UsciteKpiCards.tsx` | Le 3 card (totali, primarie, secondarie) con barra della soglia |
 | | `UsciteTrendChart.tsx` | Andamento ultimi 12 mesi, cliccabile |
 | | `UsciteResocontoAnno.tsx` | Spese totali, primarie e secondarie dell'anno, accanto all'andamento |
+| | `UsciteApprofondimentiCard.tsx` | Confronto con l'anno prima (fuori norma, anno su anno, macro) in Analisi periodo |
 | | `AggiungiUscitaForm.tsx` | Modulo "Aggiungi Uscita", con preset e trasferimento collegato |
 | | `AggiungiUsciteRicorrentiForm.tsx` | Aggiunge in blocco le uscite ricorrenti mancanti del mese |
 | `trasferimenti/` | `AggiungiTrasferimentoForm.tsx` | Modulo "Aggiungi Trasferimento" tra conti (non cambia i saldi di Patrimonio) |

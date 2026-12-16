@@ -1,11 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { Bar, CartesianGrid, Legend, Rectangle, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, CartesianGrid, Rectangle, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../components/grafici/struttura';
 import { CreditCard, Grid, Search, Tag } from 'lucide-react';
 import UsciteCategorieCard from '../components/uscite/UsciteCategorieCard';
-import SpeseFuoriNormaCard from '../components/uscite/SpeseFuoriNormaCard';
-import { sopraAnnoPrima } from '../utils/speseFuoriNorma';
-import { etichettaMese } from '../hooks/usePeriodoAnalisi';
+import UsciteApprofondimentiCard from '../components/uscite/UsciteApprofondimentiCard';
 import UsciteTransazioniTable from '../components/uscite/UsciteTransazioniTable';
 import UsciteKpiCards from '../components/uscite/UsciteKpiCards';
 import DropdownMenu from '../components/DropdownMenu';
@@ -35,6 +33,7 @@ interface AnalisiUsciteProps {
 export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
   const isMobile = useIsMobile();
   const [vista, setVista] = useState<'tipologia' | 'categoria'>('tipologia');
+  const [escluse, setEscluse] = useState<string[]>([]);
   const d = useAnalisiUsciteData();
   const { filtri, setFiltri } = d;
   const set = (patch: Partial<FiltriUscite>) => setFiltri({ ...filtri, ...patch });
@@ -50,6 +49,7 @@ export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
 
   const delta = d.precedente && d.precedente.totale > 0 ? ((d.totale - d.precedente.totale) / d.precedente.totale) * 100 : null;
   const maxAsse = d.andamento.reduce((m, p) => Math.max(m, p.totale), 0);
+
   const perAnno = d.raggruppa === 'anno' && d.piuAnni;
 
   const menu = (label: string, icon: React.ComponentType<{ className?: string }>, valore: string, valori: string[], onSelect: (v: string) => void, etichette?: (v: string) => string) => (
@@ -68,7 +68,7 @@ export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
 
   // Serie del grafico: primarie/secondarie, oppure una per macro categoria
   // (stessi colori della torta delle macro).
-  const serie = vista === 'tipologia'
+  const tutteLeSerie = vista === 'tipologia'
     ? [
         { nome: 'Primarie', colore: PRIMARIE, valore: (p: PuntoAndamento) => p.primarie },
         { nome: 'Secondarie', colore: SECONDARIE, valore: (p: PuntoAndamento) => p.secondarie }
@@ -76,12 +76,9 @@ export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
     : d.perMacro
         .map((m, i) => ({ nome: m.name, colore: COLORI[i % COLORI.length], valore: (p: PuntoAndamento) => p.macro[m.name] || 0 }))
         .filter(s => d.andamento.some(p => s.valore(p) > 0));
-
-  // Fuori norma rispetto all'anno prima: gli ultimi 12 mesi (al massimo) del periodo.
-  const daConfronto = Math.max(d.inizio, d.fine - 11);
-  const confrontabile = d.primoMese <= daConfronto - 12;
-  const intervallo = (a: number, b: number) => (a === b ? etichettaMese(a) : `${etichettaMese(a)} – ${etichettaMese(b)}`);
-  const fuoriNorma = confrontabile ? sopraAnnoPrima(filtraUscite(d.tutte, filtri, ['categoria']), d.inizio, d.fine) : [];
+  // Le voci spente dalla legenda escono da barre, scala e media.
+  const serie = tutteLeSerie.filter(s => !escluse.includes(s.nome));
+  const media = d.numeroMesi > 0 ? d.andamento.reduce((t, p) => t + serie.reduce((s, x) => s + x.valore(p), 0), 0) / d.numeroMesi : 0;
 
   const renderTooltip = ({ active, payload, label }: any) => {
     if (!active || !payload?.length) return null;
@@ -217,6 +214,20 @@ export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
           )}
           </div>
         </div>
+        <div className="flex flex-wrap justify-center gap-2 mt-5">
+          {tutteLeSerie.map(s => {
+            const spenta = escluse.includes(s.nome);
+            return (
+              <button key={s.nome} type="button" aria-pressed={!spenta}
+                title={spenta ? 'Rimetti nel grafico' : 'Togli dal grafico'}
+                onClick={() => setEscluse(e => spenta ? e.filter(n => n !== s.nome) : [...e, s.nome])}
+                className={`text-2xs font-bold text-white px-2.5 py-1 rounded-lg cursor-pointer transition ${spenta ? 'opacity-35 line-through' : 'hover:brightness-110'}`}
+                style={{ backgroundColor: s.colore }}>
+                {s.nome}
+              </button>
+            );
+          })}
+        </div>
         <Grafico className="h-72 mt-6" data={d.andamento} margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}>
           <CartesianGrid {...GRIGLIA} />
           <XAxis {...ASSE_X} dataKey="etichetta" minTickGap={isMobile ? 8 : 4} />
@@ -225,51 +236,35 @@ export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
             tickFormatter={v => isMobile ? formatAxisCompact(v, maxAsse) : `${Number(v).toLocaleString('it-IT')}\u00A0€`}
           />
           <Tooltip content={renderTooltip} cursor={{ fill: 'rgba(148,163,184,0.12)' }} />
-          <Legend verticalAlign="top" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, fontWeight: 600 }} />
           {serie.map((sr, i) => (
             // Angoli alti arrotondati solo sul segmento in cima alla pila
             <Bar key={sr.nome} dataKey={sr.valore} name={sr.nome} stackId="s" fill={sr.colore} maxBarSize={48}
               shape={(p: any) => <Rectangle {...p} radius={serie.slice(i + 1).some(x => x.valore(p.payload) > 0) ? 0 : [6, 6, 0, 0]} />} />
           ))}
-          {!perAnno && d.mediaMensile > 0 && (
-            <ReferenceLine y={d.mediaMensile} stroke="#64748b" strokeDasharray="4 4" ifOverflow="extendDomain" />
+          {!perAnno && media > 0 && (
+            <ReferenceLine y={media} stroke="#64748b" strokeDasharray="4 4" ifOverflow="extendDomain" />
           )}
         
         </Grafico>
       </div>
 
-      {/* Ripartizione: macro e categorie sempre separate */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {(['macro', 'micro'] as const).map(livello => (
+      {/* Torta (un terzo) e confronti con l'anno prima (due terzi), stessa altezza */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 xl:h-[34rem]">
+        <div className="min-h-0 [&>*]:h-full">
           <UsciteCategorieCard
-            key={livello}
-            solo={livello}
-            transazioni={livello === 'macro' ? d.transazioniMacro : d.transazioniCategoria}
+            approfondisci
+            transazioni={d.transazioniMacro}
             colors={COLORI}
             selectedMacro={filtri.macro || 'Tutte'}
             onSelectMacro={v => set({ macro: v === 'Tutte' ? '' : v, categoria: '' })}
             selectedMicro={filtri.categoria || 'Tutte'}
             onSelectMicro={v => set({ categoria: v === 'Tutte' ? '' : v })}
           />
-        ))}
+        </div>
+        <div className="xl:col-span-2 min-w-0 min-h-0 h-[30rem] xl:h-auto">
+          <UsciteApprofondimentiCard d={d} onFiltra={set} />
+        </div>
       </div>
-
-      {/* Fuori norma rispetto all'anno prima */}
-      {confrontabile ? (
-        <SpeseFuoriNormaCard
-          spese={fuoriNorma}
-          periodo={intervallo(daConfronto, d.fine)}
-          sottotitolo={`${intervallo(daConfronto, d.fine)} contro ${intervallo(daConfronto - 12, d.fine - 12)}: categorie con almeno 100 € e il 25% in più. Tocca per filtrare.`}
-          vuoto={`Niente fuori norma: nessuna categoria di ${intervallo(daConfronto, d.fine)} è molto sopra l'anno prima.`}
-          categoriaScelta={filtri.categoria}
-          onScegli={s => {
-            const gia = filtri.categoria === s.categoria && filtri.macro === s.macroCategoria;
-            set({ macro: gia ? '' : s.macroCategoria, categoria: gia ? '' : s.categoria });
-          }}
-        />
-      ) : (
-        <p className="text-xs text-ink-soft px-1">Confronto con l'anno prima non disponibile: non ci sono dati di {intervallo(daConfronto - 12, d.fine - 12)} per intero.</p>
-      )}
 
       {/* Transazioni del periodo */}
       <div className={CARD}>
