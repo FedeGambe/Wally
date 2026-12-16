@@ -10,8 +10,8 @@ const VOCI = [
   // Nell'elenco dei 12 mesi è quanto è salita o scesa la liquidità; nel grafico
   // cumulato è la liquidità stessa (parte dai soldi che c'erano già sui conti).
   { chiave: 'risparmio', nome: 'Variazione della liquidità', nomeGrafico: 'Liquidità sui conti', colore: COLORI.risparmio },
-  // Parte della liquidità (soldi sui conti impegnati, Santander e BBVA): solo nel grafico, e solo se incluso; quando c'è,
-  // la liquidità del grafico si riduce di questa cifra, così il totale impilato non cambia.
+  // Parte della liquidità (soldi sui conti impegnati, Santander e BBVA): solo se incluso; quando c'è,
+  // la liquidità (grafico e ultimi 12 mesi) si riduce di questa cifra, così il totale non cambia.
   { chiave: 'accantonato', nome: 'Accantonato', colore: COLORI.accantonato },
   { chiave: 'versamenti', nome: 'Versamenti negli investimenti', colore: COLORI.versamenti },
   { chiave: 'fondoPensione', nome: 'Versamenti nel fondo pensione', colore: COLORI.fondoPensione },
@@ -59,11 +59,21 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
   // (diventa la liquidità libera) e il totale resta quello di prima.
   const dati = useMemo(() => mostraAccantonato ? mesi.map(m => ({ ...m, risparmio: m.risparmio - m.accantonato })) : mesi,
     [mesi, mostraAccantonato]);
+  const nomeVariazione = (v: (typeof VOCI)[number]) =>
+    v.chiave === 'risparmio' && mostraAccantonato ? 'Variazione della liquidità libera' : v.nome;
   const nomeSerie = (v: (typeof VOCI)[number]) =>
     v.chiave === 'risparmio' && mostraAccantonato ? 'Liquidità libera' : 'nomeGrafico' in v ? v.nomeGrafico : v.nome;
-  // Le voci dell'elenco "ultimi 12 mesi" sono variazioni: il fondo Unicredit e l'accantonato (solo nel grafico) non ci sono.
-  const vociVariazione = voci.filter(v => v.chiave !== 'fondoUnicredit' && v.chiave !== 'accantonato');
+  // Aree impilate dalla più piccola (in basso) alla più grande, in base al valore dell'ultimo mese.
+  const vociAree = [...vociGrafico].sort((a, b) => (dati.at(-1)?.[a.chiave] ?? 0) - (dati.at(-1)?.[b.chiave] ?? 0));
+  const ordineAree = vociAree.map(v => v.chiave).join();
+  // Le voci dell'elenco "ultimi 12 mesi" sono variazioni: il fondo Unicredit (senza storico) non c'è.
+  const vociVariazione = voci.filter(v => v.chiave !== 'fondoUnicredit');
+  // Accantonato: variazione tra l'ultimo mese chiuso e quello di 12 mesi prima. Se incluso si toglie dalla liquidità.
+  const chiusi = storico.mesi.filter(m => !m.inCorso);
+  const accFine = mostraAccantonato ? chiusi.at(-1)?.accantonato ?? 0 : 0;
+  const accInizio = mostraAccantonato ? chiusi.at(-13)?.accantonato ?? 0 : 0;
   const u: Record<string, number> = storico.ultimi12;
+  const variazioni: Record<string, number> = { ...u, accantonato: accFine - accInizio, risparmio: u.risparmio - (accFine - accInizio) };
   const totale12 = u.totale - (conFondo ? 0 : u.fondoPensione);
   const daTe = u.risparmio + u.versamenti + (conFondo ? u.fondoPensione : 0);
   const quotaTe = totale12 ? daTe / totale12 : null;
@@ -112,10 +122,10 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
             <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft">Ultimi 12 mesi: +{euroEsatto(totale12)}</div>
             <div className="flex h-3 rounded-full overflow-hidden mt-2 bg-canvas dark:bg-white/10">
               {vociVariazione.map(v => {
-                const valore = u[v.chiave];
-                const positivi = vociVariazione.reduce((s, x) => s + Math.max(0, u[x.chiave]), 0);
+                const valore = variazioni[v.chiave];
+                const positivi = vociVariazione.reduce((s, x) => s + Math.max(0, variazioni[x.chiave]), 0);
                 return valore > 0 && positivi > 0
-                  ? <div key={v.chiave} style={{ width: `${(valore / positivi) * 100}%`, background: v.colore }} title={v.nome} />
+                  ? <div key={v.chiave} style={{ width: `${(valore / positivi) * 100}%`, background: v.colore }} title={nomeVariazione(v)} />
                   : null;
               })}
             </div>
@@ -123,11 +133,11 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
               {vociVariazione.map(v => (
                 <li key={v.chiave} className="text-xs">
                   <div className="flex justify-between">
-                    <span className="flex items-center gap-1.5 text-ink-soft"><span className="w-2 h-2 rounded-full" style={{ background: v.colore }} />{v.nome}</span>
-                    <span className={`font-semibold ${u[v.chiave] < 0 ? 'text-down' : 'text-ink'}`}>{euroEsatto(u[v.chiave])}</span>
+                    <span className="flex items-center gap-1.5 text-ink-soft"><span className="w-2 h-2 rounded-full" style={{ background: v.colore }} />{nomeVariazione(v)}</span>
+                    <span className={`font-semibold ${variazioni[v.chiave] < 0 ? 'text-down' : 'text-ink'}`}>{euroEsatto(variazioni[v.chiave])}</span>
                   </div>
                   {v.chiave === 'risparmio' && (
-                    <div className="pl-3.5 text-2xs text-ink-soft">da {euroEsatto(u.liquiditaInizio)} a {euroEsatto(u.liquiditaFine)} sui conti</div>
+                    <div className="pl-3.5 text-2xs text-ink-soft">da {euroEsatto(u.liquiditaInizio - accInizio)} a {euroEsatto(u.liquiditaFine - accFine)} {mostraAccantonato ? 'liberi ' : ''}sui conti</div>
                   )}
                 </li>
               ))}
@@ -163,8 +173,9 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
                 return <Suggerimento titolo={meseLungo(p.mese)}
                   righe={vociGrafico.map(v => ({ nome: nomeSerie(v), valore: euroEsatto(p[v.chiave]), colore: v.colore }))} />;
               }} />
-              {vociGrafico.map(v => (
-                <Area key={v.chiave} type="monotone" dataKey={v.chiave} stackId="1" stroke={v.colore} strokeWidth={2}
+              {/* key con l'ordine: recharts impila nell'ordine di montaggio, se cambia vanno rimontate */}
+              {vociAree.map(v => (
+                <Area key={`${ordineAree}-${v.chiave}`} type="monotone" dataKey={v.chiave} stackId="1" stroke={v.colore} strokeWidth={2}
                   fill={`url(#prevCrescita-${v.chiave})`} fillOpacity={1} />
               ))}
             </Grafico>
