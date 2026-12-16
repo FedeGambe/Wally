@@ -103,7 +103,13 @@ export default function UsciteCategorieCard({ transazioni, colors, selectedMacro
         Uscite per categoria
       </h2>
       <div className="flex items-center justify-between gap-2 mt-1">
-        <p className="text-xs text-ink-soft">{sola ? `Le micro di ${sola}.` : dentroMacro ? 'Dentro le macro, fuori le micro.' : 'Dentro le micro, fuori le macro.'}</p>
+        {sola ? (
+          <button type="button" onClick={() => scegliLivello('macro')} className="text-xs font-bold text-orange-700 dark:text-orange-300 hover:underline cursor-pointer text-left min-w-0 truncate">
+            ← Tutte le macro <span className="font-medium text-ink-soft">· {sola}</span>
+          </button>
+        ) : (
+          <p className="text-xs text-ink-soft">{dentroMacro ? 'Dentro le macro, fuori le micro.' : 'Dentro le micro, fuori le macro.'}</p>
+        )}
         <div role="group" aria-label="Cosa mostrare dentro" className="flex bg-canvas p-0.5 rounded-lg gap-0.5 border border-hairline select-none shrink-0">
           {(['macro', 'micro'] as Livello[]).map(l => (
             <button key={l} type="button" onClick={() => scegliLivello(l)} aria-pressed={livello === l}
