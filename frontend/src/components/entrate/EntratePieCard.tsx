@@ -16,6 +16,8 @@ interface EntratePieCardProps {
   colors: string[];
   colorOffset?: number;
   emptyMessage: string;
+  /** Classi in più per la card (Entrate la fa riempire la colonna senza allungarla). */
+  className?: string;
 }
 
 // Tooltip custom per i grafici a torta (Recharts passa "active"/"payload"
@@ -48,16 +50,16 @@ function renderPieTooltip({ active, payload }: any) {
  * con la legenda sotto la ciambella (sta in una colonna stretta) — a differenza di CategoryPieCard (Uscite), qui
  * niente selezione/evidenziazione: le entrate non hanno quel filtro.
  */
-export default function EntratePieCard({ icon: Icon, title, subtitle, data, colors, colorOffset = 0, emptyMessage }: EntratePieCardProps) {
+export default function EntratePieCard({ icon: Icon, title, subtitle, data, colors, colorOffset = 0, emptyMessage, className = '' }: EntratePieCardProps) {
   return (
-    <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
+    <div className={`bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md flex flex-col ${className}`}>
       <h2 className="font-bold text-ink font-display text-base flex items-center gap-2">
         <Icon className="w-5 h-5 text-up" />
         {title}
       </h2>
       <p className="text-xs text-ink-soft mt-1">{subtitle}</p>
 
-      <div className="flex flex-col items-center gap-6 mt-6">
+      <div className="flex flex-col items-center gap-6 mt-6 flex-1 min-h-0">
         {data.length === 0 ? (
           <div className="h-44 w-full flex flex-col items-center justify-center text-center text-ink-soft">
             <Icon className="w-8 h-8 text-slate-300 mb-2" />
@@ -93,7 +95,7 @@ export default function EntratePieCard({ icon: Icon, title, subtitle, data, colo
               </ResponsiveContainer>
             </div>
 
-            <div className="hidden md:block space-y-2.5 text-xs w-full max-w-xs">
+            <div className="hidden md:block space-y-2.5 text-xs w-full max-w-xs overflow-y-auto min-h-0 flex-1 max-h-48 xl:max-h-none pr-1">
               {data.map((entry, idx) => (
                 <div key={idx} className="flex items-center justify-between">
                   <div className="flex items-center gap-2">

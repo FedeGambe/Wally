@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bar, CartesianGrid, Line, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, Bar, CartesianGrid, Line, Tooltip, XAxis, YAxis } from 'recharts';
 import { Lightbulb } from 'lucide-react';
 import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../grafici/struttura';
 import { useIsMobile } from '../../hooks/useIsMobile';
@@ -11,6 +11,7 @@ const SCHEDE: Record<Scheda, string> = { spese: 'Entrate e spese', stipendio: 'F
 const VERDE = '#059669';
 const ARANCIO = '#ea580c';
 const GRIGIO = '#94a3b8';
+const FUCSIA = '#d946ef'; // risparmio, come nel resto dell'app
 
 interface Props {
   /** Risultati del hook useAnalisiEntrateData. */
@@ -28,7 +29,7 @@ function Numero({ titolo, valore, nota }: { titolo: string; valore: string; nota
   );
 }
 
-const tooltip = (righe: (q: any) => { nome: string; valore: number | null; colore: string }[]) => ({ active, payload }: any) => {
+const tooltip = (righe: (q: any) => { nome: string; valore: number | null; colore: string; percentuale?: boolean }[]) => ({ active, payload }: any) => {
   if (!active || !payload?.length) return null;
   const q = payload[0].payload;
   return (
@@ -37,7 +38,7 @@ const tooltip = (righe: (q: any) => { nome: string; valore: number | null; color
       {righe(q).map(r => (
         <div key={r.nome} className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: r.colore }} />
-          <span>{r.nome}: {r.valore === null ? 'non disponibile' : formatEuro(r.valore)}</span>
+          <span>{r.nome}: {r.valore === null ? 'non disponibile' : r.percentuale ? formatPercent(r.valore) : formatEuro(r.valore)}</span>
         </div>
       ))}
     </div>
@@ -83,15 +84,21 @@ export default function EntrateApprofondimentiCard({ d, onSelectCategoria }: Pro
           <Numero titolo="Spese al mese" valore={v.speseMedie === null ? '—' : formatEuro(v.speseMedie)} nota={`su ${v.mesiConSpese} ${v.mesiConSpese === 1 ? 'mese' : 'mesi'}`} />
           <Numero titolo="Mesi in rosso" valore={String(v.mesiInRosso)} nota="spese sopra le entrate" />
         </div>
-        <Legenda voci={[{ nome: 'Entrate', colore: VERDE }, { nome: 'Spese', colore: ARANCIO }]} />
-        <Grafico className="h-60" data={v.punti} margin={margin}>
+        <Legenda voci={[{ nome: 'Entrate', colore: VERDE }, { nome: 'Spese', colore: ARANCIO }, { nome: 'Tasso di risparmio', colore: FUCSIA }]} />
+        <Grafico className="flex-1 min-h-[15rem]" data={v.punti} margin={margin}>
           <CartesianGrid {...GRIGLIA} />
           <XAxis {...ASSE_X} dataKey="etichetta" minTickGap={isMobile ? 8 : 4} />
           {asseY(max)}
+          {/* Tasso di risparmio del mese in sfondo (asse a destra, in %), disegnato prima delle barre */}
+          <YAxis {...ASSE_Y} yAxisId="tasso" orientation="right" width={isMobile ? 36 : 44}
+            tickFormatter={(p: number) => `${Math.round(p)}%`} />
           <Tooltip cursor={{ fill: 'rgba(148,163,184,0.12)' }} content={tooltip(q => [
             { nome: 'Entrate', valore: q.entrate, colore: VERDE },
             { nome: 'Spese', valore: q.spese, colore: ARANCIO },
+            { nome: 'Tasso di risparmio', valore: q.tasso, colore: FUCSIA, percentuale: true },
           ])} />
+          <Area yAxisId="tasso" type="monotone" dataKey="tasso" name="Tasso di risparmio" stroke={FUCSIA} strokeOpacity={0.55} strokeWidth={2}
+            fill={FUCSIA} fillOpacity={0.08} dot={false} activeDot={false} connectNulls isAnimationActive={false} />
           <Bar dataKey="entrate" name="Entrate" fill={VERDE} maxBarSize={22} radius={[4, 4, 0, 0]} />
           <Bar dataKey="spese" name="Spese" fill={ARANCIO} maxBarSize={22} radius={[4, 4, 0, 0]} />
         </Grafico>
@@ -109,7 +116,7 @@ export default function EntrateApprofondimentiCard({ d, onSelectCategoria }: Pro
           <Numero titolo="Regolarità" valore={regolarita} nota={`media ${formatEuro(f.media)} al mese`} />
           <Numero titolo="Dal primo all'ultimo" valore={f.primo !== null && f.ultimo !== null ? `${formatEuro(f.primo)} → ${formatEuro(f.ultimo)}` : '—'} nota="cifra mensile" />
         </div>
-        <Grafico className="h-60" data={f.serie} margin={margin}>
+        <Grafico className="flex-1 min-h-[15rem]" data={f.serie} margin={margin}>
           <CartesianGrid {...GRIGLIA} />
           <XAxis {...ASSE_X} dataKey="etichetta" minTickGap={isMobile ? 8 : 4} />
           {asseY(max)}
@@ -130,7 +137,7 @@ export default function EntrateApprofondimentiCard({ d, onSelectCategoria }: Pro
             nota={a.percentuale === null ? undefined : formatPercent(a.percentuale, { signed: true })} />
         </div>
         <Legenda voci={[{ nome: 'Quest\'anno', colore: VERDE }, { nome: 'Un anno prima', colore: GRIGIO }]} />
-        <Grafico className="h-60" data={a.punti} margin={margin}>
+        <Grafico className="flex-1 min-h-[15rem]" data={a.punti} margin={margin}>
           <CartesianGrid {...GRIGLIA} />
           <XAxis {...ASSE_X} dataKey="etichetta" minTickGap={isMobile ? 8 : 4} />
           {asseY(max)}
@@ -172,7 +179,7 @@ export default function EntrateApprofondimentiCard({ d, onSelectCategoria }: Pro
   }
 
   return (
-    <section className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md min-w-0">
+    <section className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md min-w-0 h-full flex flex-col">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
         <div>
           <h2 className="font-bold text-ink font-display text-base flex items-center gap-2">

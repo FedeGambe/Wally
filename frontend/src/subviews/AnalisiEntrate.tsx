@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Bar, CartesianGrid, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, CartesianGrid, Rectangle, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../components/grafici/struttura';
 import { ArrowRight, CreditCard, Percent, Search, Tag } from 'lucide-react';
 import { eInteresse, nomeConto } from '../utils/interessi';
@@ -220,8 +220,13 @@ export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: 
             tickFormatter={v => isMobile ? formatAxisCompact(v, maxAsse) : `${Number(v).toLocaleString('it-IT')}\u00A0€`}
           />
           <Tooltip content={renderTooltip} cursor={{ fill: 'rgba(148,163,184,0.12)' }} />
-          {serie.map(sr => (
-            <Bar key={sr.key} dataKey={sr.key} name={sr.name} stackId="entrate" fill={sr.color} maxBarSize={48} />
+          {serie.map((sr, i) => (
+            // Angoli alti arrotondati solo sul segmento in cima alla pila (l'ultimo con valore > 0)
+            <Bar key={sr.key} dataKey={sr.key} name={sr.name} stackId="entrate" fill={sr.color} maxBarSize={48}
+              shape={(p: any) => {
+                const inCima = !serie.slice(i + 1).some(x => Number(p.payload?.[x.key]) > 0);
+                return <Rectangle {...p} radius={inCima ? [4, 4, 0, 0] : 0} />;
+              }} />
           ))}
           {!perAnno && d.mediaMensile > 0 && (
             <ReferenceLine y={d.mediaMensile} stroke="#64748b" strokeDasharray="4 4" ifOverflow="extendDomain" />
@@ -241,7 +246,7 @@ export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: 
         selectedConto={filtri.conto || 'Tutte'}
         onSelectConto={v => set({ conto: v === 'Tutte' ? '' : v })}
       />
-      <div className="xl:col-span-2 min-w-0">
+      <div className="xl:col-span-2 min-w-0 [&>*]:h-full">
         <EntrateApprofondimentiCard d={d} onSelectCategoria={v => set({ categoria: v })} />
       </div>
       </div>

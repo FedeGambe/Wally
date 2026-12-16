@@ -7,6 +7,8 @@ describe('entrateVsSpese', () => {
   it('calcola il tasso solo sui mesi con spese note', () => {
     const x = entrateVsSpese([r(0, 'Stipendio', 2000), r(1, 'Stipendio', 2000), r(2, 'Stipendio', 2000)], new Map([[0, 1000], [1, 2500]]), 0, 2);
     expect(x.punti[2].spese).toBeNull();
+    expect(x.punti[2].tasso).toBeNull();
+    expect(x.punti[0].tasso).toBe(50); // (2000-1000)/2000
     expect(x.mesiConSpese).toBe(2);
     expect(x.tasso).toBeCloseTo(12.5); // (4000-3500)/4000
     expect(x.speseMedie).toBe(1750);

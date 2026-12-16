@@ -108,8 +108,10 @@ export default function Entrate({
             handlePointClick={handlePointClick}
           />
         </div>
-        <div className="[&>*]:h-full">
+        {/* In due colonne la card si appoggia alla colonna (absolute) invece di spingerla: con molte voci la legenda scorre e le due sezioni restano alte uguali */}
+        <div className="relative xl:min-h-0">
           <EntratePieCard
+            className="xl:absolute xl:inset-0"
             icon={Grid}
             title="Ripartizione Categoria Ricavi"
             subtitle={`Suddivisione delle entrate ${periodo === 'anno' ? `del ${selectedRecord?.anno}` : 'del mese'} per causale o tipologia`}

@@ -22,8 +22,13 @@ function totaliPerMese(righe: RigaEntrata[]) {
  */
 export function entrateVsSpese(righe: RigaEntrata[], spesePerMese: Map<number, number>, inizio: number, fine: number) {
   const entrate = totaliPerMese(righe);
-  const punti: { k: number; entrate: number; spese: number | null }[] = [];
-  for (let k = inizio; k <= fine; k++) punti.push({ k, entrate: entrate.get(k) ?? 0, spese: spesePerMese.get(k) ?? null });
+  const punti: { k: number; entrate: number; spese: number | null; tasso: number | null }[] = [];
+  for (let k = inizio; k <= fine; k++) {
+    const e = entrate.get(k) ?? 0;
+    const sp = spesePerMese.get(k) ?? null;
+    // Tasso di risparmio del mese: serve la spesa nota e un'entrata.
+    punti.push({ k, entrate: e, spese: sp, tasso: sp !== null && e > 0 ? ((e - sp) / e) * 100 : null });
+  }
   const noti = punti.filter(p => p.spese !== null);
   const totEntrate = somma(noti.map(p => p.entrate));
   const totSpese = somma(noti.map(p => p.spese as number));
