@@ -21,6 +21,11 @@ function ipotesiSalvate(): IpotesiPrevisioni {
   return IPOTESI_PREDEFINITE;
 }
 
+// Ultima risposta del backend, tenuta finché l'app è aperta: il riquadro in
+// Uscite si rimonta a ogni cambio di mese o scheda e non deve richiederla.
+// Vale solo per gli stessi dati, le stesse ipotesi e lo stesso giorno.
+let ultima: { data: unknown; chiave: string; risposta: RispostaPrevisioni } | null = null;
+
 /**
  * Dati della pagina Previsioni. Manda al backend (POST /api/previsioni) i dati
  * già in memoria e le ipotesi scelte con i cursori; risponde con le stime.
@@ -31,7 +36,7 @@ function ipotesiSalvate(): IpotesiPrevisioni {
 export function usePrevisioni() {
   const { data, accessToken, isIncognito } = useFinanceData();
   const [ipotesi, setIpotesi] = useState<IpotesiPrevisioni>(ipotesiSalvate);
-  const [risposta, setRisposta] = useState<RispostaPrevisioni | null>(null);
+  const [risposta, setRisposta] = useState<RispostaPrevisioni | null>(() => (ultima?.data === data ? ultima.risposta : null));
   const [errore, setErrore] = useState<string | null>(null);
   const [inCaricamento, setInCaricamento] = useState(false);
   const richiesta = useRef(0);
@@ -64,15 +69,27 @@ export function usePrevisioni() {
   useEffect(() => {
     const numero = ++richiesta.current;
     if (soloDemo || !accessToken) return;
+    const chiave = `${new Date().toDateString()}|${JSON.stringify(ipotesi)}`;
+    if (ultima?.data === data && ultima.chiave === chiave) {
+      setRisposta(ultima.risposta);
+      setErrore(null);
+      setInCaricamento(false);
+      return;
+    }
     setInCaricamento(true);
     const timer = setTimeout(() => {
       chiediPrevisioni(accessToken, dati, ipotesi)
-        .then(r => { if (numero === richiesta.current) { setRisposta(r); setErrore(null); } })
+        .then(r => {
+          if (numero !== richiesta.current) return;
+          ultima = { data, chiave, risposta: r };
+          setRisposta(r);
+          setErrore(null);
+        })
         .catch((e: Error) => { if (numero === richiesta.current) setErrore(e.message); })
         .finally(() => { if (numero === richiesta.current) setInCaricamento(false); });
-    }, ATTESA_MS);
+    }, risposta ? ATTESA_MS : 0); // l'attesa serve solo ai cursori
     return () => clearTimeout(timer);
-  }, [accessToken, dati, ipotesi, soloDemo]);
+  }, [accessToken, data, dati, ipotesi, soloDemo]);
 
   // Il primo obiettivo proposto: il patrimonio di oggi raddoppiato, a decine di migliaia.
   useEffect(() => {

@@ -3,7 +3,7 @@ import { CalendarClock } from 'lucide-react';
 import { Area, CartesianGrid, Line, ReferenceDot, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import type { FineMese, NonDisponibile as ND } from '../../lib/previsioniService';
 import {
-  ASSE_X, ASSE_Y, Grafico, COLORI, GRIGLIA, Legenda, NonDisponibile, Nota, Riquadro, Segmenti, Suggerimento, ValoreEsatto, ValoreStimato,
+  ASSE_X, ASSE_Y, Grafico, COLORI, GRIGLIA, Legenda, EtichettaSoglia, NonDisponibile, Nota, Riquadro, Segmenti, Suggerimento, ValoreEsatto, ValoreStimato,
   euroAsse, euroEsatto, euroIntero, euroStima, meseLungo, percentuale,
 } from './comune';
 
@@ -132,7 +132,7 @@ export default function PrevisioniFineMese({ fineMese, arancio = false, tipo: ti
               domain={[0, (max: number) => Math.max(max, (limite ?? 0) * 1.05)]} />
             {limite !== undefined && (
               <ReferenceLine y={limite} stroke={COLORI.soglia} strokeWidth={2} strokeDasharray="3 3" ifOverflow="extendDomain"
-                label={{ value: `soglia ${euroIntero(limite)}${ast}`, position: 'insideTopLeft', fill: COLORI.soglia, fontSize: 11 }} />
+                label={<EtichettaSoglia testo={`soglia ${euroIntero(limite)}${ast}`} />} />
             )}
             <Tooltip content={({ active, payload }: any) => {
               if (!active || !payload?.length) return null;

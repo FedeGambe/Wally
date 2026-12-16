@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Area, CartesianGrid, Line, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import { CalendarClock } from 'lucide-react';
 import {
-  ASSE_X, ASSE_Y, Grafico, COLORI, GRIGLIA, Legenda, Riquadro, Suggerimento, euroAsse, euroEsatto, euroIntero,
+  ASSE_X, ASSE_Y, Grafico, COLORI, GRIGLIA, Legenda, EtichettaSoglia, Riquadro, Suggerimento, euroAsse, euroEsatto, euroIntero,
 } from '../previsioni/comune';
 import { dataTransazioneMs, getMonthIndex } from '../../utils/date';
 
@@ -77,7 +77,7 @@ export default function UsciteAndamentoMese({ transazioni, precedenti, mese, ann
           domain={[0, (max: number) => Math.max(max, (limite ?? 0) * 1.05)]} />
         {limite !== undefined && (
           <ReferenceLine y={limite} stroke={COLORI.soglia} strokeWidth={2} strokeDasharray="3 3" ifOverflow="extendDomain"
-            label={{ value: `soglia ${euroIntero(limite)}`, position: 'insideTopLeft', fill: COLORI.soglia, fontSize: 11 }} />
+            label={<EtichettaSoglia testo={`soglia ${euroIntero(limite)}`} />} />
         )}
         <Tooltip content={({ active, payload }: any) => {
           if (!active || !payload?.length) return null;

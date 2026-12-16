@@ -179,3 +179,17 @@ export function Nota({ children }: { children: React.ReactNode }) {
     </details>
   );
 }
+
+/** Cifra della soglia sulla sua linea: bianco su fondino rosso, leggibile anche sul fondo scuro.
+ * Da usare come `label` di una ReferenceLine (recharts passa `viewBox`). */
+export function EtichettaSoglia({ testo, viewBox }: { testo: string; viewBox?: { x?: number; y?: number } }) {
+  const x = (viewBox?.x ?? 0) + 6;
+  const y = (viewBox?.y ?? 0) + 4;
+  return (
+    <g>
+      {/* larghezza stimata: in SVG il rettangolo non si adatta da solo al testo */}
+      <rect x={x} y={y} width={testo.length * 6.5 + 12} height={18} rx={6} fill="#e11d48" />
+      <text x={x + 6} y={y + 13} fill="#ffffff" fontSize={11} fontWeight={600}>{testo}</text>
+    </g>
+  );
+}
