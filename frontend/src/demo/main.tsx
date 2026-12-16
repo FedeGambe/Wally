@@ -6,6 +6,7 @@
  * L'altezza del contenuto viene mandata alla pagina che la incorpora (postMessage), così l'iframe
  * si adatta; aperta da sola funziona come una pagina normale.
  */
+import './oggi';
 import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../index.css';
@@ -26,9 +27,9 @@ const vistaIniziale = VISTE.includes(parametri.get('vista') || '') ? parametri.g
 
 function Demo() {
   const [vista, setVista] = useState(vistaIniziale);
-  // ultimo mese dei dati demo (gennaio-giugno 2026)
+  // mese della data fissa in ./oggi.ts
   const [selectedYear, setSelectedYear] = useState('2026');
-  const [selectedMonth, setSelectedMonth] = useState('Giugno');
+  const [selectedMonth, setSelectedMonth] = useState('Dicembre');
   const mese = { selectedYear, setSelectedYear, selectedMonth, setSelectedMonth };
 
   useEffect(() => {

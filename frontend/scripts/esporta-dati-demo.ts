@@ -10,6 +10,7 @@ const memoria = new Map<string, string>([['sf_incognito_mode', 'true']]);
   removeItem: (k: string) => { memoria.delete(k); },
 };
 
+await import('../src/demo/oggi');
 const { getExportableData } = await import('../src/data/mockData');
 const { CHIAVI_DATI } = await import('../src/lib/previsioniService');
 const dati = getExportableData(true) as Record<string, unknown>;

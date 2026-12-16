@@ -4,8 +4,8 @@ Previsioni sui dati finti per la demo pubblicata, che non ha backend.
     npm run previsioni:demo
 
 Legge da stdin i dati demo (frontend/scripts/esporta-dati-demo.ts) e scrive
-frontend/src/data/demoPrevisioni.json. La data è fissa, a metà dell'ultimo mese
-dei dati demo, così il file cambia solo se cambiano i dati demo.
+frontend/src/data/demoPrevisioni.json. La data è fissa (la stessa di
+frontend/src/demo/oggi.ts), così il file cambia solo se cambiano i dati demo.
 """
 import json
 import sys
@@ -15,7 +15,7 @@ from pathlib import Path
 from backend.domain.previsioni import calcola_previsioni
 from backend.domain.previsioni.patrimonio import Ipotesi
 
-OGGI_DEMO = date(2026, 6, 18)
+OGGI_DEMO = date(2026, 12, 16)
 DESTINAZIONE = Path(__file__).resolve().parents[2] / "frontend" / "src" / "data" / "demoPrevisioni.json"
 
 

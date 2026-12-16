@@ -29,7 +29,12 @@ import {
   DEMO_SCALABLE_MONTHLY,
   DEMO_TRADE_REPUBLIC_MONTHLY,
   DEMO_FONDO_PENSIONE_DATA,
-  DEMO_RISPARMIO_HEADERS
+  DEMO_RISPARMIO_HEADERS,
+  DEMO_TRASFERIMENTI,
+  DEMO_PRESET_USCITE,
+  DEMO_PRESET_TRASFERIMENTI,
+  DEMO_PRESET_INVESTIMENTI,
+  DEMO_QUOTA_FONDO_PENSIONE
 } from './demoData';
 import {
   MacroCategoriaUscita,
@@ -659,14 +664,14 @@ const getDemoExportableData = () => ({
   rendimentiInvestimenti: DEMO_RENDIMENTI_MENSILI,
   analisiConsumi: DEMO_HISTORICAL_CAR_MEASUREMENTS,
   entrate: DEMO_ENTRATE_LIST,
-  trasferimenti: [],
+  trasferimenti: DEMO_TRASFERIMENTI,
   conti: CONTI_SEED,
   categorieEntrate: CATEGORIE_ENTRATE_SEED,
   macroCategorieUscite: MACRO_CATEGORIE_USCITE_SEED,
-  presetUscite: PRESET_USCITE_SEED,
-  presetTrasferimenti: PRESET_TRASFERIMENTI_SEED,
-  presetInvestimenti: PRESET_INVESTIMENTI_SEED,
-  quotaFondoPensione: QUOTA_FONDO_PENSIONE_SEED,
+  presetUscite: DEMO_PRESET_USCITE,
+  presetTrasferimenti: DEMO_PRESET_TRASFERIMENTI,
+  presetInvestimenti: DEMO_PRESET_INVESTIMENTI,
+  quotaFondoPensione: DEMO_QUOTA_FONDO_PENSIONE,
   soglie: SOGLIE_SEED,
   capitaleImpegnato: DEMO_CAPITALE_IMPEGNATO,
   risparmioHeaders: DEMO_RISPARMIO_HEADERS,
