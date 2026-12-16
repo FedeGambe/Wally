@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Transaction } from '../data/mockData';
-import { speseFuoriNorma } from './speseFuoriNorma';
+import { sopraAnnoPrima, speseFuoriNorma } from './speseFuoriNorma';
 
 let n = 0;
 const tx = (anno: number, mese: number, importo: number, categoria = 'Bar', macroCategoria = 'Cibo'): Transaction => ({
@@ -44,5 +44,18 @@ describe('speseFuoriNorma', () => {
   it('stessa categoria in macro diverse resta separata', () => {
     const r = speseFuoriNorma([...anno(20, 'Bar', 'Cibo'), tx(2026, 12, 150, 'Bar', 'Vacanze')], DIC_2026);
     expect(r.map(s => `${s.macroCategoria}/${s.categoria}`)).toEqual(['Vacanze/Bar']);
+  });
+});
+
+describe('sopraAnnoPrima', () => {
+  it('confronta con gli stessi mesi dell\'anno prima', () => {
+    const uscite = [
+      tx(2025, 3, 200, 'Bici', 'Sport'), tx(2026, 3, 400, 'Bici', 'Sport'),
+      tx(2025, 3, 500), tx(2026, 3, 550), // +10%: nella norma
+      tx(2025, 12, 900, 'Bici', 'Sport'), // fuori dagli stessi mesi: non conta
+    ];
+    const r = sopraAnnoPrima(uscite, 2026 * 12, 2026 * 12 + 5);
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({ categoria: 'Bici', importo: 400, riferimento: 200, differenza: 200 });
   });
 });

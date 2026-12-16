@@ -47,7 +47,7 @@ function renderPieTooltip({ active, payload }: any) {
 
 /**
  * Torta + legenda per la distribuzione delle entrate del mese per categoria,
- * con la legenda sotto la ciambella (sta in una colonna stretta) — a differenza di CategoryPieCard (Uscite), qui
+ * con la legenda sotto la ciambella (sta in una colonna stretta), qui
  * niente selezione/evidenziazione: le entrate non hanno quel filtro.
  */
 export default function EntratePieCard({ icon: Icon, title, subtitle, data, colors, colorOffset = 0, emptyMessage, className = '' }: EntratePieCardProps) {

@@ -16,7 +16,8 @@
 //  1b. SpeseFuoriNormaCard: categorie del mese molto sopra il solito
 //  1c. Grafico del mese (UsciteChiusuraMese se in corso, UsciteAndamentoMese se
 //     passato) e UsciteCategorieCard (torta doppia, macro o micro all'interno): come sta andando il mese
-//  2. UsciteTrendChart: grafico ad area con lo storico spese ultimi 12 mesi
+//  2. UsciteTrendChart: grafico ad area con lo storico spese ultimi 12 mesi,
+//     e accanto UsciteResocontoAnno (totali, primarie, secondarie dell'anno)
 //  3. UsciteTransazioniTable: archivio del mese, dal più recente, con
 //     ordinamento per colonna e un filtro per ogni colonna
 //  4. Drawer laterale con il dettaglio movimenti quando si apre un mese
@@ -36,6 +37,7 @@ import UsciteAndamentoMese from '../components/uscite/UsciteAndamentoMese';
 import { getMonthIndex } from '../utils/date';
 import UsciteTrendChart, { scalaAsseUscite } from '../components/uscite/UsciteTrendChart';
 import AggiungiUscitaForm from '../components/uscite/AggiungiUscitaForm';
+import UsciteResocontoAnno from '../components/uscite/UsciteResocontoAnno';
 import SpeseFuoriNormaCard from '../components/uscite/SpeseFuoriNormaCard';
 import UsciteTransazioniTable from '../components/uscite/UsciteTransazioniTable';
 import AnalisiUscite from '../subviews/AnalisiUscite';
@@ -169,9 +171,10 @@ export default function Uscite({
         />
       </div>
 
-      {/* Monthly expense distribution stacked lines */}
-      <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      {/* Andamento largo come il grafico del mese, con accanto il resoconto dell'anno */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <div className="xl:col-span-2 min-w-0 bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between flex-wrap gap-4 mb-6">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-bold text-ink font-display text-base">
@@ -228,6 +231,8 @@ export default function Uscite({
           handleChartClick={handleChartClick}
           zoomedOut={zoomedOut}
         />
+      </div>
+      <UsciteResocontoAnno anno={selectedRecord.anno} />
       </div>
 
       {/* Archivio del mese: ordinamento e filtri per colonna (macro e categoria

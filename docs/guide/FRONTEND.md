@@ -188,7 +188,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | | `AggiungiEntrataForm.tsx` | Modulo "Aggiungi Entrata". Con lo stipendio propone anche la riga del fondo pensione |
 | `uscite/` | `UsciteKpiCards.tsx` | Le 3 card (totali, primarie, secondarie) con barra della soglia |
 | | `UsciteTrendChart.tsx` | Andamento ultimi 12 mesi, cliccabile |
-| | `CategoryPieCard.tsx` | Ciambella per categoria, cliccabile per filtrare |
+| | `UsciteResocontoAnno.tsx` | Spese totali, primarie e secondarie dell'anno, accanto all'andamento |
 | | `AggiungiUscitaForm.tsx` | Modulo "Aggiungi Uscita", con preset e trasferimento collegato |
 | | `AggiungiUsciteRicorrentiForm.tsx` | Aggiunge in blocco le uscite ricorrenti mancanti del mese |
 | `trasferimenti/` | `AggiungiTrasferimentoForm.tsx` | Modulo "Aggiungi Trasferimento" tra conti (non cambia i saldi di Patrimonio) |

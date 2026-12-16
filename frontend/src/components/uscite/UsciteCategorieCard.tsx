@@ -13,6 +13,8 @@ interface Props {
   onSelectMacro: (nome: string) => void;
   selectedMicro: string;
   onSelectMicro: (nome: string) => void;
+  /** Un solo livello, senza interruttore né anello esterno (Analisi periodo). */
+  solo?: Livello;
 }
 
 type Livello = 'macro' | 'micro';
@@ -38,8 +40,9 @@ const tooltip = ({ active, payload }: any) => {
  * più chiare del colore della loro macro. Toccare una voce la sceglie come filtro
  * (grafico a 12 mesi e archivio la seguono).
  */
-export default function UsciteCategorieCard({ transazioni, colors, selectedMacro, onSelectMacro, selectedMicro, onSelectMicro }: Props) {
-  const [livello, setLivello] = useState<Livello>('macro');
+export default function UsciteCategorieCard({ transazioni, colors, selectedMacro, onSelectMacro, selectedMicro, onSelectMicro, solo }: Props) {
+  const [scelto, setLivello] = useState<Livello>('macro');
+  const livello = solo ?? scelto;
   const { macro, micro, totale } = useMemo(() => {
     const perMacro = new Map<string, Map<string, number>>();
     const emoji = new Map<string, string>();
@@ -82,9 +85,9 @@ export default function UsciteCategorieCard({ transazioni, colors, selectedMacro
     <section className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md flex flex-col">
       <h2 className="font-bold text-ink font-display text-base flex items-center gap-2">
         <PieIcon className="w-5 h-5 text-orange-600 dark:text-orange-400 shrink-0" />
-        Uscite per categoria
+        {solo === 'macro' ? 'Per macro categoria' : solo === 'micro' ? 'Per categoria' : 'Uscite per categoria'}
       </h2>
-      <div className="flex items-center justify-between gap-2 mt-1">
+      {solo ? <p className="text-xs text-ink-soft mt-1">Tocca una voce per filtrare.</p> : <div className="flex items-center justify-between gap-2 mt-1">
         <p className="text-xs text-ink-soft">{dentroMacro ? 'Dentro le macro, fuori le micro.' : 'Dentro le micro, fuori le macro.'}</p>
         <div role="group" aria-label="Cosa mostrare dentro" className="flex bg-canvas p-0.5 rounded-lg gap-0.5 border border-hairline select-none shrink-0">
           {(['macro', 'micro'] as Livello[]).map(l => (
@@ -94,23 +97,23 @@ export default function UsciteCategorieCard({ transazioni, colors, selectedMacro
             </button>
           ))}
         </div>
-      </div>
+      </div>}
 
       {macro.length === 0 ? (
-        <p className="text-xs text-ink-soft mt-6">Nessuna uscita in questo mese.</p>
+        <p className="text-xs text-ink-soft mt-6">Nessuna uscita {solo ? 'nel periodo' : 'in questo mese'}.</p>
       ) : (
         <>
           <BarreCategorie className="md:hidden mt-4 -mx-3" voci={interno.map(m => ({ nome: m.name, valore: m.value, colore: m.color }))}
             selezionata={dentroMacro ? selectedMacro : selectedMicro} onSelect={dentroMacro ? toggleMacro : toggleMicro} classeSelezionata="bg-orange-500/10" />
 
-          <div className="hidden md:block h-48 mt-4 relative">
+          <div className={`hidden md:block ${solo ? 'h-56' : 'h-48'} mt-4 relative`}>
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Tooltip wrapperStyle={{ zIndex: 50 }} content={tooltip} />
-                <Pie data={esterno} cx="50%" cy="50%" innerRadius="88%" outerRadius="95%" paddingAngle={1} stroke="none" dataKey="value" isAnimationActive={false}>
+                {!solo && <Pie data={esterno} cx="50%" cy="50%" innerRadius="88%" outerRadius="95%" paddingAngle={1} stroke="none" dataKey="value" isAnimationActive={false}>
                   {esterno.map((e, i) => <Cell key={i} fill={e.color} opacity={e.opacity} />)}
-                </Pie>
-                <Pie data={interno} cx="50%" cy="50%" innerRadius="55%" outerRadius="85%" paddingAngle={0} stroke="none" dataKey="value" isAnimationActive={false}>
+                </Pie>}
+                <Pie data={interno} cx="50%" cy="50%" innerRadius={solo ? '62%' : '55%'} outerRadius={solo ? '95%' : '85%'} paddingAngle={0} stroke="none" dataKey="value" isAnimationActive={false}>
                   {interno.map(e => (
                     <Cell key={e.key} fill={e.color} opacity={e.opacity} style={{ cursor: 'pointer', outline: 'none' }} onClick={e.toggle} />
                   ))}
@@ -123,7 +126,7 @@ export default function UsciteCategorieCard({ transazioni, colors, selectedMacro
             </div>
           </div>
 
-          <ul className="hidden md:block mt-3 space-y-1 max-h-28 overflow-y-auto pr-1">
+          <ul className={`hidden md:block mt-3 space-y-1 ${solo ? 'max-h-56' : 'max-h-28'} overflow-y-auto pr-1`}>
             {interno.map(m => (
               <li key={m.key}>
                 <button type="button" onClick={m.toggle} aria-pressed={m.scelta}

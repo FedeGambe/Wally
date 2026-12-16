@@ -36,7 +36,7 @@ export interface SpesaFuoriNorma {
   importo: number;
   /** Ricorrente: la mediana dei 12 mesi prima. Occasionale: il mese più alto. */
   riferimento: number;
-  tipo: 'ricorrente' | 'occasionale';
+  tipo: 'ricorrente' | 'occasionale' | 'anno';
   /** In quanti dei 12 mesi prima c'è stata una spesa. */
   mesiConSpesa: number;
   /** Quanto in più rispetto al riferimento. */
@@ -112,4 +112,42 @@ export function speseFuoriNorma(uscite: Transaction[], chiave: number): SpesaFuo
     });
   }
   return trovate.sort((a, b) => b.differenza - a.differenza);
+}
+
+/**
+ * Analisi periodo: categorie in cui negli ultimi mesi del periodo (al massimo 12,
+ * da `inizio` a `fine`) si è speso molto più che negli stessi mesi dell'anno prima:
+ * almeno 100 € in più e oltre 1,25 volte. `riferimento` è la spesa dell'anno prima.
+ */
+export function sopraAnnoPrima(uscite: Transaction[], inizio: number, fine: number): SpesaFuoriNorma[] {
+  const da = Math.max(inizio, fine - 11);
+  const perCategoria = new Map<string, { macro: string; categoria: string; ora: number; prima: number; movimenti: Transaction[] }>();
+  for (const t of uscite) {
+    const macro = (t.macroCategoria || '').trim();
+    const categoria = (t.categoria || '').trim();
+    if (!categoria || MACRO_ESCLUSE.has(macro.toLowerCase())) continue;
+    const k = chiaveMeseTransazione(t);
+    if (k === null) continue;
+    const ora = k >= da && k <= fine;
+    if (!ora && !(k >= da - 12 && k <= fine - 12)) continue;
+    const id = `${macro}\u0000${categoria}`;
+    let c = perCategoria.get(id);
+    if (!c) perCategoria.set(id, c = { macro, categoria, ora: 0, prima: 0, movimenti: [] });
+    const v = Number(t.importo) || 0;
+    if (ora) { c.ora += v; c.movimenti.push(t); } else c.prima += v;
+  }
+
+  return Array.from(perCategoria.values())
+    .filter(c => c.ora - c.prima >= MINIMO_OCCASIONALE && c.ora > 1.25 * c.prima)
+    .map(c => ({
+      macroCategoria: c.macro,
+      categoria: c.categoria,
+      importo: c.ora,
+      riferimento: c.prima,
+      tipo: 'anno' as const,
+      mesiConSpesa: 0,
+      differenza: c.ora - c.prima,
+      movimenti: [...c.movimenti].sort((a, b) => (Number(b.importo) || 0) - (Number(a.importo) || 0))
+    }))
+    .sort((a, b) => b.differenza - a.differenza);
 }

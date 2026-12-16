@@ -15,22 +15,26 @@ interface Props {
   periodo: string;
   categoriaScelta: string;
   onScegli: (s: SpesaFuoriNorma) => void;
+  /** Sotto il titolo e quando non c'è niente, se non si guarda un singolo mese. */
+  sottotitolo?: string;
+  vuoto?: string;
 }
 
 const MOVIMENTI_MOSTRATI = 3;
 
 function spiegazione(s: SpesaFuoriNorma): string {
+  if (s.tipo === 'anno') return s.riferimento > 0 ? `l'anno prima ${formatEuro(s.riferimento)}` : "niente negli stessi mesi dell'anno prima";
   if (s.tipo === 'ricorrente') return `di solito ${formatEuro(s.riferimento)} al mese`;
   if (s.riferimento <= 0) return 'nessuna spesa nei 12 mesi prima';
   return `spesa saltuaria: al massimo ${formatEuro(s.riferimento)} in un mese, negli ultimi 12`;
 }
 
-export default function SpeseFuoriNormaCard({ spese, periodo, categoriaScelta, onScegli }: Props) {
+export default function SpeseFuoriNormaCard({ spese, periodo, categoriaScelta, onScegli, sottotitolo, vuoto }: Props) {
   if (spese.length === 0) {
     return (
       <p className="flex items-center gap-2 text-xs text-ink-soft px-1">
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden />
-        Niente fuori dal normale a {periodo}: ogni categoria è nella sua norma degli ultimi 12 mesi.
+        {vuoto ?? `Niente fuori dal normale a ${periodo}: ogni categoria è nella sua norma degli ultimi 12 mesi.`}
       </p>
     );
   }
@@ -44,7 +48,7 @@ export default function SpeseFuoriNormaCard({ spese, periodo, categoriaScelta, o
         <div>
           <h2 id="fuori-norma-titolo" className="font-bold text-ink font-display text-base">Fuori dal normale</h2>
           <p className="text-xs text-ink-soft mt-0.5">
-            Categorie di {periodo} con una spesa molto sopra i 12 mesi prima. Tocca per filtrare l'archivio.
+            {sottotitolo ?? `Categorie di ${periodo} con una spesa molto sopra i 12 mesi prima. Tocca per filtrare l'archivio.`}
           </p>
         </div>
       </div>

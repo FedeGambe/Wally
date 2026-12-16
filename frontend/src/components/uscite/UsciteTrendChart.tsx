@@ -127,7 +127,7 @@ export default function UsciteTrendChart({
           interval={isMobile ? 2 : 0}
           tickFormatter={(val) => {
             const match = rolling12MonthsData.find(d => d.mese === val);
-            return match ? `${val} '${String(match.anno).slice(2)}` : val;
+            return match ? `${val.slice(0, 3)} '${String(match.anno).slice(2)}` : val;
           }}
         />
         <YAxis {...ASSE_Y}

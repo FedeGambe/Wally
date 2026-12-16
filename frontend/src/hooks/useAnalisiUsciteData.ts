@@ -34,6 +34,8 @@ export interface PuntoAndamento {
   secondarie: number;
   totale: number;
   movimenti: number;
+  /** Speso per macro categoria. */
+  macro: Record<string, number>;
 }
 
 export function useAnalisiUsciteData() {
@@ -62,7 +64,7 @@ export function useAnalisiUsciteData() {
   const andamentoMensile = useMemo((): (PuntoAndamento & { chiave: number })[] => {
     const punti = new Map<number, PuntoAndamento & { chiave: number }>();
     for (let k = inizio; k <= fine; k++) {
-      punti.set(k, { chiave: k, etichetta: etichettaMese(k), primarie: 0, secondarie: 0, totale: 0, movimenti: 0 });
+      punti.set(k, { chiave: k, etichetta: etichettaMese(k), primarie: 0, secondarie: 0, totale: 0, movimenti: 0, macro: {} });
     }
     righeFiltrate.forEach(({ t, k }) => {
       const p = punti.get(k)!;
@@ -70,6 +72,8 @@ export function useAnalisiUsciteData() {
       if (t.primaria) p.primarie += v; else p.secondarie += v;
       p.totale += v;
       p.movimenti += 1;
+      const m = t.macroCategoria || 'Altro';
+      p.macro[m] = (p.macro[m] || 0) + v;
     });
     return Array.from(punti.values());
   }, [righeFiltrate, inizio, fine]);
@@ -78,8 +82,9 @@ export function useAnalisiUsciteData() {
     const perAnno = new Map<number, PuntoAndamento & { mesi: number }>();
     andamentoMensile.forEach(p => {
       const anno = Math.floor(p.chiave / 12);
-      const q = perAnno.get(anno) ?? { etichetta: String(anno), primarie: 0, secondarie: 0, totale: 0, movimenti: 0, mesi: 0 };
+      const q = perAnno.get(anno) ?? { etichetta: String(anno), primarie: 0, secondarie: 0, totale: 0, movimenti: 0, mesi: 0, macro: {} };
       q.primarie += p.primarie; q.secondarie += p.secondarie; q.totale += p.totale; q.movimenti += p.movimenti; q.mesi += 1;
+      Object.entries(p.macro).forEach(([m, v]) => { q.macro[m] = (q.macro[m] || 0) + v; });
       perAnno.set(anno, q);
     });
     return Array.from(perAnno.values());
@@ -120,8 +125,10 @@ export function useAnalisiUsciteData() {
 
   // Le torte ignorano il proprio filtro (come in Uscite: la fetta scelta resta
   // evidenziata e le altre si vedono ancora).
-  const perMacro = useMemo(() => raggruppaPer(filtraUscite(transazioniPeriodo, filtri, ['macro', 'categoria']), t => t.macroCategoria || 'Altro'), [transazioniPeriodo, filtri]);
-  const perCategoria = useMemo(() => raggruppaPer(filtraUscite(transazioniPeriodo, filtri, ['categoria']), t => t.categoria || 'Altro'), [transazioniPeriodo, filtri]);
+  const transazioniMacro = useMemo(() => filtraUscite(transazioniPeriodo, filtri, ['macro', 'categoria']), [transazioniPeriodo, filtri]);
+  const transazioniCategoria = useMemo(() => filtraUscite(transazioniPeriodo, filtri, ['categoria']), [transazioniPeriodo, filtri]);
+  const perMacro = useMemo(() => raggruppaPer(transazioniMacro, t => t.macroCategoria || 'Altro'), [transazioniMacro]);
+  const tutte = useMemo(() => conChiave.map(x => x.t), [conChiave]);
 
 
   return {
@@ -134,7 +141,7 @@ export function useAnalisiUsciteData() {
     mediaMensile: numeroMesi > 0 ? totale / numeroMesi : 0,
     mesiConSpesa: andamentoMensile.filter(p => p.totale > 0).length,
     andamento, mesePiuAlto, precedente,
-    perMacro, perCategoria, perTipo
+    perMacro, perTipo, transazioniMacro, transazioniCategoria, tutte
   };
 }
 

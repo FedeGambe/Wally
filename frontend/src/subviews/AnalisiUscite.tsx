@@ -1,13 +1,16 @@
-import React, { useMemo } from 'react';
-import { Bar, CartesianGrid, Legend, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
+import React, { useMemo, useState } from 'react';
+import { Bar, CartesianGrid, Legend, Rectangle, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../components/grafici/struttura';
 import { CreditCard, Grid, Search, Tag } from 'lucide-react';
-import CategoryPieCard from '../components/uscite/CategoryPieCard';
+import UsciteCategorieCard from '../components/uscite/UsciteCategorieCard';
+import SpeseFuoriNormaCard from '../components/uscite/SpeseFuoriNormaCard';
+import { sopraAnnoPrima } from '../utils/speseFuoriNorma';
+import { etichettaMese } from '../hooks/usePeriodoAnalisi';
 import UsciteTransazioniTable from '../components/uscite/UsciteTransazioniTable';
 import UsciteKpiCards from '../components/uscite/UsciteKpiCards';
 import DropdownMenu from '../components/DropdownMenu';
 import SelettorePeriodo from '../components/SelettorePeriodo';
-import { useAnalisiUsciteData } from '../hooks/useAnalisiUsciteData';
+import { useAnalisiUsciteData, type PuntoAndamento } from '../hooks/useAnalisiUsciteData';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { formatAxisCompact, formatEuro, formatPercent } from '../utils/format';
 import { FILTRI_USCITE_VUOTI, FiltriUscite, filtraUscite } from '../utils/filtriUscite';
@@ -18,7 +21,7 @@ import { FILTRI_USCITE_VUOTI, FiltriUscite, filtraUscite } from '../utils/filtri
  * guidano KPI, andamento, torte e tabella; i filtri sono gli stessi dei filtri
  * di colonna della tabella, quindi cambiarli da una parte cambia anche l'altra.
  */
-const COLORI = ['#3b82f6', '#f59e0b', '#10b981', '#ec4899', '#8b5cf6', '#ef4444', '#14b8a6', '#06b6d4'];
+const COLORI = ['#3b82f6', '#f59e0b', '#10b981', '#ec4899', '#8b5cf6', '#ef4444', '#14b8a6', '#06b6d4', '#84cc16', '#f97316', '#94a3b8', '#d946ef'];
 const PRIMARIE = '#c2410c';
 const SECONDARIE = '#fb923c';
 const CARD = 'bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md';
@@ -31,6 +34,7 @@ interface AnalisiUsciteProps {
 
 export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
   const isMobile = useIsMobile();
+  const [vista, setVista] = useState<'tipologia' | 'categoria'>('tipologia');
   const d = useAnalisiUsciteData();
   const { filtri, setFiltri } = d;
   const set = (patch: Partial<FiltriUscite>) => setFiltri({ ...filtri, ...patch });
@@ -62,14 +66,31 @@ export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
     />
   );
 
+  // Serie del grafico: primarie/secondarie, oppure una per macro categoria
+  // (stessi colori della torta delle macro).
+  const serie = vista === 'tipologia'
+    ? [
+        { nome: 'Primarie', colore: PRIMARIE, valore: (p: PuntoAndamento) => p.primarie },
+        { nome: 'Secondarie', colore: SECONDARIE, valore: (p: PuntoAndamento) => p.secondarie }
+      ]
+    : d.perMacro
+        .map((m, i) => ({ nome: m.name, colore: COLORI[i % COLORI.length], valore: (p: PuntoAndamento) => p.macro[m.name] || 0 }))
+        .filter(s => d.andamento.some(p => s.valore(p) > 0));
+
+  // Fuori norma rispetto all'anno prima: gli ultimi 12 mesi (al massimo) del periodo.
+  const daConfronto = Math.max(d.inizio, d.fine - 11);
+  const confrontabile = d.primoMese <= daConfronto - 12;
+  const intervallo = (a: number, b: number) => (a === b ? etichettaMese(a) : `${etichettaMese(a)} – ${etichettaMese(b)}`);
+  const fuoriNorma = confrontabile ? sopraAnnoPrima(filtraUscite(d.tutte, filtri, ['categoria']), d.inizio, d.fine) : [];
+
   const renderTooltip = ({ active, payload, label }: any) => {
     if (!active || !payload?.length) return null;
     const p = payload[0].payload;
     return (
       <div style={{ background: '#1e293b', borderRadius: 12, color: '#fff', fontSize: 12, padding: '8px 12px' }}>
         <div className="font-bold" style={{ marginBottom: 4 }}>{label}</div>
-        {payload.map((x: any) => (
-          <div key={x.dataKey} className="flex items-center gap-1.5" style={{ marginTop: 2 }}>
+        {payload.filter((x: any) => Number(x.value) > 0).map((x: any) => (
+          <div key={x.name} className="flex items-center gap-1.5" style={{ marginTop: 2 }}>
             <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: x.color }} />
             <span>{x.name}: {formatEuro(Number(x.value))}</span>
           </div>
@@ -166,11 +187,20 @@ export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
               Andamento {perAnno ? 'anno per anno' : 'mese per mese'}
             </h2>
             <p className="text-xs text-ink-soft mt-1">
-              {filtri.tipo ? `Solo ${filtri.tipo}` : 'Primarie e secondarie'}{altriFiltri ? ` di ${altriFiltri}` : ''}{!perAnno && d.mediaMensile > 0 ? '; la linea tratteggiata è la media al mese' : ''}.
+              {vista === 'categoria' ? 'Per macro categoria' : filtri.tipo ? `Solo ${filtri.tipo}` : 'Primarie e secondarie'}{altriFiltri ? ` di ${altriFiltri}` : ''}{!perAnno && d.mediaMensile > 0 ? '; la linea tratteggiata è la media al mese' : ''}.
             </p>
           </div>
+          <div className="flex flex-wrap gap-2 self-start">
+          <div role="tablist" aria-label="Dividi per" className="flex p-1 rounded-xl bg-canvas border border-hairline gap-1">
+            {(['tipologia', 'categoria'] as const).map(x => (
+              <button key={x} type="button" role="tab" aria-selected={vista === x} onClick={() => setVista(x)}
+                className={`px-3 py-1 rounded-lg text-xs font-bold capitalize transition cursor-pointer ${vista === x ? 'bg-orange-700 text-white' : 'text-ink-soft hover:text-ink dark:hover:text-white'}`}>
+                {x}
+              </button>
+            ))}
+          </div>
           {d.piuAnni && (
-            <div role="tablist" aria-label="Raggruppa per" className="flex p-1 rounded-xl bg-canvas border border-hairline gap-1 self-start">
+            <div role="tablist" aria-label="Raggruppa per" className="flex p-1 rounded-xl bg-canvas border border-hairline gap-1">
               {(['mese', 'anno'] as const).map(r => (
                 <button
                   key={r}
@@ -185,6 +215,7 @@ export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
               ))}
             </div>
           )}
+          </div>
         </div>
         <Grafico className="h-72 mt-6" data={d.andamento} margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}>
           <CartesianGrid {...GRIGLIA} />
@@ -194,9 +225,12 @@ export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
             tickFormatter={v => isMobile ? formatAxisCompact(v, maxAsse) : `${Number(v).toLocaleString('it-IT')}\u00A0€`}
           />
           <Tooltip content={renderTooltip} cursor={{ fill: 'rgba(148,163,184,0.12)' }} />
-          <Legend verticalAlign="top" height={32} iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, fontWeight: 600 }} />
-          <Bar dataKey="primarie" name="Primarie" stackId="s" fill={PRIMARIE} maxBarSize={48} />
-          <Bar dataKey="secondarie" name="Secondarie" stackId="s" fill={SECONDARIE} radius={[6, 6, 0, 0]} maxBarSize={48} />
+          <Legend verticalAlign="top" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, fontWeight: 600 }} />
+          {serie.map((sr, i) => (
+            // Angoli alti arrotondati solo sul segmento in cima alla pila
+            <Bar key={sr.nome} dataKey={sr.valore} name={sr.nome} stackId="s" fill={sr.colore} maxBarSize={48}
+              shape={(p: any) => <Rectangle {...p} radius={serie.slice(i + 1).some(x => x.valore(p.payload) > 0) ? 0 : [6, 6, 0, 0]} />} />
+          ))}
           {!perAnno && d.mediaMensile > 0 && (
             <ReferenceLine y={d.mediaMensile} stroke="#64748b" strokeDasharray="4 4" ifOverflow="extendDomain" />
           )}
@@ -204,28 +238,38 @@ export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
         </Grafico>
       </div>
 
-      {/* Ripartizione */}
+      {/* Ripartizione: macro e categorie sempre separate */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <CategoryPieCard
-          icon={Grid}
-          title="Per Macro Categoria"
-          subtitle={`Ripartizione su ${d.etichettaPeriodo}; clicca per filtrare`}
-          data={d.perMacro}
-          colors={COLORI}
-          selected={filtri.macro || 'Tutte'}
-          onSelect={v => set({ macro: v === 'Tutte' ? '' : v, categoria: '' })}
-        />
-        <CategoryPieCard
-          icon={CreditCard}
-          title="Per Categoria"
-          subtitle={filtri.macro ? `Dentro ${filtri.macro}` : 'Tutte le categorie del periodo'}
-          data={d.perCategoria}
-          colors={COLORI}
-          colorOffset={3}
-          selected={filtri.categoria || 'Tutte'}
-          onSelect={v => set({ categoria: v === 'Tutte' ? '' : v })}
-        />
+        {(['macro', 'micro'] as const).map(livello => (
+          <UsciteCategorieCard
+            key={livello}
+            solo={livello}
+            transazioni={livello === 'macro' ? d.transazioniMacro : d.transazioniCategoria}
+            colors={COLORI}
+            selectedMacro={filtri.macro || 'Tutte'}
+            onSelectMacro={v => set({ macro: v === 'Tutte' ? '' : v, categoria: '' })}
+            selectedMicro={filtri.categoria || 'Tutte'}
+            onSelectMicro={v => set({ categoria: v === 'Tutte' ? '' : v })}
+          />
+        ))}
       </div>
+
+      {/* Fuori norma rispetto all'anno prima */}
+      {confrontabile ? (
+        <SpeseFuoriNormaCard
+          spese={fuoriNorma}
+          periodo={intervallo(daConfronto, d.fine)}
+          sottotitolo={`${intervallo(daConfronto, d.fine)} contro ${intervallo(daConfronto - 12, d.fine - 12)}: categorie con almeno 100 € e il 25% in più. Tocca per filtrare.`}
+          vuoto={`Niente fuori norma: nessuna categoria di ${intervallo(daConfronto, d.fine)} è molto sopra l'anno prima.`}
+          categoriaScelta={filtri.categoria}
+          onScegli={s => {
+            const gia = filtri.categoria === s.categoria && filtri.macro === s.macroCategoria;
+            set({ macro: gia ? '' : s.macroCategoria, categoria: gia ? '' : s.categoria });
+          }}
+        />
+      ) : (
+        <p className="text-xs text-ink-soft px-1">Confronto con l'anno prima non disponibile: non ci sono dati di {intervallo(daConfronto - 12, d.fine - 12)} per intero.</p>
+      )}
 
       {/* Transazioni del periodo */}
       <div className={CARD}>
