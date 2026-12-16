@@ -253,6 +253,7 @@ export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
         <div className="min-h-0 [&>*]:h-full">
           <UsciteCategorieCard
             approfondisci
+            livelloDaFuori={vista === 'categoria' ? 'micro' : 'macro'}
             transazioni={d.transazioniMacro}
             colors={COLORI}
             selectedMacro={filtri.macro || 'Tutte'}

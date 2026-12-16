@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { PieChart as PieIcon } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import BarreCategorie from '../BarreCategorie';
@@ -16,6 +16,9 @@ interface Props {
   /** Analisi periodo: toccare una macro apre le sue micro, e la torta mostra solo
    * quella macro; il bottone "macro" torna a tutte. */
   approfondisci?: boolean;
+  /** Livello imposto da fuori (il bottone Tipologia/Categoria dell'andamento);
+   * cambia la torta quando cambia, poi i bottoni della card restano liberi. */
+  livelloDaFuori?: Livello;
 }
 
 type Livello = 'macro' | 'micro';
@@ -41,8 +44,9 @@ const tooltip = ({ active, payload }: any) => {
  * più chiare del colore della loro macro. Toccare una voce la sceglie come filtro
  * (grafico a 12 mesi e archivio la seguono).
  */
-export default function UsciteCategorieCard({ transazioni, colors, selectedMacro, onSelectMacro, selectedMicro, onSelectMicro, approfondisci }: Props) {
+export default function UsciteCategorieCard({ transazioni, colors, selectedMacro, onSelectMacro, selectedMicro, onSelectMicro, approfondisci, livelloDaFuori }: Props) {
   const [livello, setLivello] = useState<Livello>('macro');
+  useEffect(() => { if (livelloDaFuori) setLivello(livelloDaFuori); }, [livelloDaFuori]);
   const { macro, micro, totale } = useMemo(() => {
     const perMacro = new Map<string, Map<string, number>>();
     const emoji = new Map<string, string>();
