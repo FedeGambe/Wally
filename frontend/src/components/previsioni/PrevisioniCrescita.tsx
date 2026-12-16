@@ -10,8 +10,8 @@ const VOCI = [
   // Nell'elenco dei 12 mesi è quanto è salita o scesa la liquidità; nel grafico
   // cumulato è la liquidità stessa (parte dai soldi che c'erano già sui conti).
   { chiave: 'risparmio', nome: 'Variazione della liquidità', nomeGrafico: 'Liquidità sui conti', colore: COLORI.risparmio },
-  // Parte della liquidità (soldi sui conti impegnati, Santander e BBVA): solo se incluso; quando c'è,
-  // la liquidità (grafico e ultimi 12 mesi) si riduce di questa cifra, così il totale non cambia.
+  // Soldi sui conti impegnati (Santander e BBVA). La voce "risparmio" è sempre la liquidità libera, senza di loro:
+  // con la casella "Accantonato" si aggiungono, come voce a parte, a liquidità e totali.
   { chiave: 'accantonato', nome: 'Accantonato', colore: COLORI.accantonato },
   { chiave: 'versamenti', nome: 'Versamenti negli investimenti', colore: COLORI.versamenti },
   { chiave: 'fondoPensione', nome: 'Versamenti nel fondo pensione', colore: COLORI.fondoPensione },
@@ -51,34 +51,34 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
   const [conAccantonato, setConAccantonato] = useState(false);
   // Serie nascoste dalla legenda sotto il grafico (il fondo pensione usa lo stesso interruttore in alto)
   const [nascoste, setNascoste] = useState<string[]>([]);
-  const haAccantonato = mesi.some(m => m.accantonato > 0);
+  const haAccantonato = oggi.impegnato > 0 || mesi.some(m => m.accantonato > 0);
   const mostraAccantonato = haAccantonato && conAccantonato;
   const voci = VOCI.filter(v => (v.chiave !== 'fondoPensione' || conFondo) && (v.chiave !== 'accantonato' || mostraAccantonato));
   const vociGrafico = voci.filter(v => !nascoste.includes(v.chiave));
-  // L'accantonato è dentro la liquidità: impilato come le altre voci, la liquidità del grafico scende di tanto
-  // (diventa la liquidità libera) e il totale resta quello di prima.
-  const dati = useMemo(() => mostraAccantonato ? mesi.map(m => ({ ...m, risparmio: m.risparmio - m.accantonato })) : mesi,
-    [mesi, mostraAccantonato]);
+  // Nel foglio l'accantonato è dentro la liquidità: qui si toglie sempre, e torna come voce a sé se incluso.
+  const dati = useMemo(() => mesi.map(m => ({ ...m, risparmio: m.risparmio - m.accantonato })), [mesi]);
   const nomeVariazione = (v: (typeof VOCI)[number]) =>
-    v.chiave === 'risparmio' && mostraAccantonato ? 'Variazione della liquidità libera' : v.nome;
+    v.chiave === 'risparmio' && haAccantonato ? 'Variazione della liquidità libera' : v.nome;
   const nomeSerie = (v: (typeof VOCI)[number]) =>
-    v.chiave === 'risparmio' && mostraAccantonato ? 'Liquidità libera' : 'nomeGrafico' in v ? v.nomeGrafico : v.nome;
+    v.chiave === 'risparmio' && haAccantonato ? 'Liquidità libera' : 'nomeGrafico' in v ? v.nomeGrafico : v.nome;
   // Aree impilate dalla più piccola (in basso) alla più grande, in base al valore dell'ultimo mese.
   const vociAree = [...vociGrafico].sort((a, b) => (dati.at(-1)?.[a.chiave] ?? 0) - (dati.at(-1)?.[b.chiave] ?? 0));
   const ordineAree = vociAree.map(v => v.chiave).join();
   // Le voci dell'elenco "ultimi 12 mesi" sono variazioni: il fondo Unicredit (senza storico) non c'è.
   const vociVariazione = voci.filter(v => v.chiave !== 'fondoUnicredit');
-  // Accantonato: variazione tra l'ultimo mese chiuso e quello di 12 mesi prima. Se incluso si toglie dalla liquidità.
+  // Accantonato: variazione tra l'ultimo mese chiuso e quello di 12 mesi prima. La liquidità libera è senza.
   const chiusi = storico.mesi.filter(m => !m.inCorso);
-  const accFine = mostraAccantonato ? chiusi.at(-1)?.accantonato ?? 0 : 0;
-  const accInizio = mostraAccantonato ? chiusi.at(-13)?.accantonato ?? 0 : 0;
+  const accFine = chiusi.at(-1)?.accantonato ?? 0;
+  const accInizio = chiusi.at(-13)?.accantonato ?? 0;
   const u: Record<string, number> = storico.ultimi12;
   const variazioni: Record<string, number> = { ...u, accantonato: accFine - accInizio, risparmio: u.risparmio - (accFine - accInizio) };
-  const totale12 = u.totale - (conFondo ? 0 : u.fondoPensione);
-  const daTe = u.risparmio + u.versamenti + (conFondo ? u.fondoPensione : 0);
+  const totale12 = vociVariazione.reduce((s, v) => s + variazioni[v.chiave], 0);
+  const daTe = totale12 - variazioni.mercato;
   const quotaTe = totale12 ? daTe / totale12 : null;
-  const patrimonioOggi = oggi.totale - (conFondo ? 0 : oggi.fondoPensione);
+  const liquiditaOggi = mostraAccantonato ? oggi.liquidita : oggi.liquiditaLibera;
+  const patrimonioOggi = oggi.totale - (conFondo ? 0 : oggi.fondoPensione) - (oggi.liquidita - liquiditaOggi);
   const anniDiSpese = oggi.speseMedieMensili > 0 ? patrimonioOggi / (oggi.speseMedieMensili * 12) : null;
+  const mesiAutonomia = oggi.speseMedieMensili > 0 ? liquiditaOggi / oggi.speseMedieMensili : null;
   const liquiditaFoglio = storico.mesi.at(-1)?.cumulato.risparmio ?? null;
   const tassoOra = storico.mesi.filter(m => !m.inCorso && m.tassoRisparmio12 !== null).at(-1)?.tassoRisparmio12 ?? null;
   const tassoAnnoPrima = storico.mesi.filter(m => !m.inCorso && m.tassoRisparmio12 !== null).at(-13)?.tassoRisparmio12 ?? null;
@@ -104,22 +104,25 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
         <div className="space-y-5">
           <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft">Oggi</div>
           <ValoreEsatto etichetta={conFondo ? 'Patrimonio di oggi' : 'Patrimonio di oggi, senza fondo pensione'} valore={patrimonioOggi}
-            nota={`liquidità ${euroEsatto(oggi.liquidita)} · investimenti ${euroEsatto(oggi.investimenti)}`
-              + (conFondo ? ` · fondo pensione ${euroEsatto(oggi.fondoPensione)}` : ` (tolto il fondo pensione: ${euroEsatto(oggi.fondoPensione)})`)} />
+            nota={`liquidità ${euroEsatto(liquiditaOggi)} · investimenti ${euroEsatto(oggi.investimenti)}`
+              + (conFondo ? ` · fondo pensione ${euroEsatto(oggi.fondoPensione)}` : ` (tolto il fondo pensione: ${euroEsatto(oggi.fondoPensione)})`)
+              + (!mostraAccantonato && oggi.impegnato > 0 ? ` (tolto l'accantonato: ${euroEsatto(oggi.impegnato)})` : '')} />
 
-          <ValoreEsatto etichetta="Liquidità libera di oggi" valore={oggi.liquiditaLibera}
-            nota={`sui conti ${euroEsatto(oggi.liquidita)} − impegnato ${euroEsatto(oggi.impegnato)}`
+          <ValoreEsatto etichetta={mostraAccantonato ? 'Liquidità di oggi' : 'Liquidità libera di oggi'} valore={liquiditaOggi}
+            nota={(mostraAccantonato
+              ? `sui conti, compreso l'impegnato ${euroEsatto(oggi.impegnato)}`
+              : `sui conti ${euroEsatto(oggi.liquidita)} − impegnato ${euroEsatto(oggi.impegnato)}`)
               + (liquiditaFoglio !== null ? ` · il foglio ne segna ${euroEsatto(liquiditaFoglio)}` : '')} />
 
           <div className="grid grid-cols-2 gap-4">
-            <ValoreEsatto etichetta="Mesi di autonomia" valore={decimale(oggi.mesiAutonomia)}
-              nota={`liquidità libera ${euroEsatto(oggi.liquiditaLibera)} (tolto l'impegnato) / spese medie ${euroEsatto(oggi.speseMedieMensili)}`} />
+            <ValoreEsatto etichetta="Mesi di autonomia" valore={decimale(mesiAutonomia)}
+              nota={`${mostraAccantonato ? 'liquidità' : 'liquidità libera'} ${euroEsatto(liquiditaOggi)} / spese medie ${euroEsatto(oggi.speseMedieMensili)}`} />
             <ValoreEsatto etichetta="Anni di spese" valore={decimale(anniDiSpese)}
               nota={conFondo ? 'patrimonio totale / spese di un anno' : 'patrimonio senza fondo pensione / spese di un anno'} />
           </div>
 
           <div className="border-t border-hairline pt-5">
-            <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft">Ultimi 12 mesi: +{euroEsatto(totale12)}</div>
+            <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft">Ultimi 12 mesi: {totale12 >= 0 ? '+' : ''}{euroEsatto(totale12)}</div>
             <div className="flex h-3 rounded-full overflow-hidden mt-2 bg-canvas dark:bg-white/10">
               {vociVariazione.map(v => {
                 const valore = variazioni[v.chiave];
@@ -137,7 +140,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
                     <span className={`font-semibold ${variazioni[v.chiave] < 0 ? 'text-down' : 'text-ink'}`}>{euroEsatto(variazioni[v.chiave])}</span>
                   </div>
                   {v.chiave === 'risparmio' && (
-                    <div className="pl-3.5 text-2xs text-ink-soft">da {euroEsatto(u.liquiditaInizio - accInizio)} a {euroEsatto(u.liquiditaFine - accFine)} {mostraAccantonato ? 'liberi ' : ''}sui conti</div>
+                    <div className="pl-3.5 text-2xs text-ink-soft">da {euroEsatto(u.liquiditaInizio - accInizio)} a {euroEsatto(u.liquiditaFine - accFine)} {haAccantonato ? 'liberi ' : ''}sui conti</div>
                   )}
                 </li>
               ))}
@@ -145,7 +148,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
             {quotaTe !== null && (
               <p className="text-xs text-ink mt-2">
                 <strong>{percentuale(quotaTe)}</strong> della crescita è venuta da te, <strong>{percentuale(1 - quotaTe)}</strong> dal mercato.
-                {u.risparmio < 0 && ' La liquidità è scesa: spese e investimenti hanno superato le entrate.'}
+                {variazioni.risparmio < 0 && ' La liquidità è scesa: spese e investimenti hanno superato le entrate.'}
               </p>
             )}
           </div>
@@ -245,7 +248,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
       <Nota>
         La liquidità nel grafico parte dai {euroEsatto(storico.liquiditaPartenza)} che c'erano sui conti prima del primo mese, poi si muove di entrate − spese − investiti di ogni mese.
         La piccola differenza con la liquidità vera sono movimenti che non passano da Entrate e Uscite (interessi, arrotondamenti).
-        Con "Accantonato" incluso la liquidità si divide in due: l'accantonato è la parte che sta sui conti impegnati, Santander e BBVA (rate di assicurazione, bollo, gomme…), la liquidità libera è il resto. Il totale non cambia.
+        L'accantonato è la parte di liquidità che sta sui conti impegnati, Santander e BBVA (rate di assicurazione, bollo, gomme…): è esclusa da liquidità e totali, e si aggiunge con la casella "Accantonato".
         Tasso di risparmio = (entrate - spese) / entrate, sommando gli ultimi 12 mesi chiusi: comprende sia quello che investi sia quello che resta sui conti.
         Il rendimento del fondo pensione non è nello storico (il foglio ha solo i versamenti).
       </Nota>
