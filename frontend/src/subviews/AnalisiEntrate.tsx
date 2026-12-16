@@ -4,6 +4,7 @@ import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../components/grafici/struttur
 import { ArrowRight, CreditCard, Percent, Search, Tag } from 'lucide-react';
 import { eInteresse, nomeConto } from '../utils/interessi';
 import EntrateCategorieCard from '../components/entrate/EntrateCategorieCard';
+import EntrateApprofondimentiCard from '../components/entrate/EntrateApprofondimentiCard';
 import DropdownMenu from '../components/DropdownMenu';
 import SelettorePeriodo from '../components/SelettorePeriodo';
 import { FILTRI_ENTRATE_VUOTI, FiltriEntrate, filtraEntrate, useAnalisiEntrateData } from '../hooks/useAnalisiEntrateData';
@@ -229,7 +230,8 @@ export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: 
         </Grafico>
       </div>
 
-      {/* Ripartizione: tipologie dentro, canali di accredito fuori */}
+      {/* Ripartizione (tipologie dentro, canali di accredito fuori) e approfondimenti, affiancati */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
       <EntrateCategorieCard
         entrate={filtraEntrate(d.entratePeriodo, filtri, ['categoria', 'conto'])}
         colors={COLORI}
@@ -239,6 +241,10 @@ export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: 
         selectedConto={filtri.conto || 'Tutte'}
         onSelectConto={v => set({ conto: v === 'Tutte' ? '' : v })}
       />
+      <div className="xl:col-span-2 min-w-0">
+        <EntrateApprofondimentiCard d={d} onSelectCategoria={v => set({ categoria: v })} />
+      </div>
+      </div>
 
       {/* Movimenti del periodo */}
       <div className={CARD}>

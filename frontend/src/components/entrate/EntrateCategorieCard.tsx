@@ -76,7 +76,7 @@ export default function EntrateCategorieCard({ entrate, colors, subtitle, select
           <BarreCategorie className="md:hidden mt-4 -mx-3" voci={categorie.map(c => ({ nome: c.name, valore: c.value, colore: c.color }))}
             selezionata={selectedCategoria} onSelect={toggleCat} classeSelezionata="bg-emerald-500/10" />
 
-          <div className="hidden md:flex items-center justify-around gap-6 mt-6">
+          <div className="hidden md:flex flex-col items-center gap-6 mt-6">
             <div className="h-60 w-60 shrink-0 relative">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -99,7 +99,7 @@ export default function EntrateCategorieCard({ entrate, colors, subtitle, select
               </div>
             </div>
 
-            <div className="flex-1 min-w-0 max-w-md space-y-3 max-h-60 overflow-y-auto pr-1">
+            <div className="w-full space-y-3 max-h-60 overflow-y-auto pr-1">
               {categorie.map(c => {
                 const suoi = conti.filter(k => k.categoria === c.name);
                 return (

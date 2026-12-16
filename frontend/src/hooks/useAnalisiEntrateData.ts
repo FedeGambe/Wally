@@ -3,6 +3,7 @@ import type { EntrataRecord } from '../data/mockData';
 import { useFinanceData } from '../context/FinanceDataContext';
 import { getMonthIndex } from '../utils/date';
 import { chiaveMese, etichettaMese, meseCorrenteChiave, usePeriodoAnalisi } from './usePeriodoAnalisi';
+import { annoSuAnno, entrateFuoriNorma, entrateVsSpese, fontePrincipale, type RigaEntrata } from '../utils/analisiEntrate';
 
 /**
  * Calcoli della scheda "Analisi periodo" di Entrate: i movimenti del foglio
@@ -129,6 +130,49 @@ export function useAnalisiEntrateData() {
   const perCategoria = useMemo(() => raggruppaPer(filtraEntrate(entratePeriodo, filtri, ['categoria', 'conto']), categoriaDi), [entratePeriodo, filtri]);
   const perConto = useMemo(() => raggruppaPer(filtraEntrate(entratePeriodo, filtri, ['conto']), contoDi), [entratePeriodo, filtri]);
 
+  // --- Approfondimenti (utils/analisiEntrate.ts) ---
+  const comeRiga = (x: { e: EntrataRecord; k: number }) => ({ k: x.k, categoria: categoriaDi(x.e), importo: Number(x.e.importo) || 0, e: x.e });
+  // Filtri categoria/conto/testo su tutti i mesi: serve anche all'anno prima.
+  const righeTutteFiltrate = useMemo(() => {
+    const ok = new Set(filtraEntrate(conChiave.map(x => x.e), filtri));
+    return conChiave.filter(x => ok.has(x.e)).map(comeRiga);
+  }, [conChiave, filtri]);
+  const righePeriodoFiltrate = useMemo(() => righeTutteFiltrate.filter(r => r.k >= inizio && r.k <= fine), [righeTutteFiltrate, inizio, fine]);
+  // Entrate contro spese: tutte le entrate del periodo (senza filtro categoria/conto), spese dal foglio Risparmio.
+  const righePeriodoSoloTesto = useMemo(() => {
+    const ok = new Set(filtraEntrate(nelPeriodo.map(x => x.e), filtri, ['categoria', 'conto']));
+    return nelPeriodo.filter(x => ok.has(x.e)).map(comeRiga);
+  }, [nelPeriodo, filtri]);
+  const spesePerMese = useMemo(() => {
+    const m = new Map<number, number>();
+    (data.risparmio || []).forEach(r => {
+      const [nomeMese, annoTesto] = String(r.mese || '').trim().split(/\s+/);
+      const mese = getMonthIndex(nomeMese || '');
+      let anno = Number(r.anno) || Number(annoTesto) || 0;
+      if (anno > 0 && anno < 100) anno += 2000;
+      if (mese === -1 || anno < 2000) return;
+      m.set(chiaveMese(anno, mese), Number(r.speseTotali) || 0);
+    });
+    return m;
+  }, [data.risparmio]);
+  const vsSpese = useMemo(() => {
+    const x = entrateVsSpese(righePeriodoSoloTesto, spesePerMese, inizio, fine);
+    return { ...x, punti: x.punti.map(q => ({ ...q, etichetta: etichettaMese(q.k) })) };
+  }, [righePeriodoSoloTesto, spesePerMese, inizio, fine]);
+  const fonte = useMemo(() => {
+    const x = fontePrincipale(righePeriodoFiltrate, inizio, fine);
+    return x && { ...x, serie: x.serie.map(q => ({ ...q, etichetta: etichettaMese(q.k) })) };
+  }, [righePeriodoFiltrate, inizio, fine]);
+  const sullAnno = useMemo(() => {
+    const x = annoSuAnno(righeTutteFiltrate, inizio, fine);
+    return { ...x, punti: x.punti.map(q => ({ ...q, etichetta: etichettaMese(q.k) })) };
+  }, [righeTutteFiltrate, inizio, fine]);
+  const fuoriNorma = useMemo(() => {
+    const x = entrateFuoriNorma(righePeriodoFiltrate);
+    const conEtichetta = (r: (typeof righePeriodoFiltrate)[number]) => ({ ...r.e, etichettaMese: etichettaMese(r.k) });
+    return { valido: x.valido, unaTantum: x.unaTantum.map(conEtichetta), grandi: x.grandi.map(conEtichetta) };
+  }, [righePeriodoFiltrate]);
+
   // Tabella: dal mese più recente; a parità di mese, dalla data più recente.
   const righe = useMemo(() => [...righeFiltrate]
     .sort((x, y) => y.k - x.k || String(y.e.data || '').localeCompare(String(x.e.data || '')))
@@ -144,6 +188,7 @@ export function useAnalisiEntrateData() {
     mediaMensile: numeroMesi > 0 ? totale / numeroMesi : 0,
     mesiConEntrate: andamentoMensile.filter(q => q.totale > 0).length,
     andamento, mesePiuAlto, precedente,
-    perCategoria, perConto, righe
+    perCategoria, perConto, righe,
+    vsSpese, fonte, sullAnno, fuoriNorma
   };
 }
