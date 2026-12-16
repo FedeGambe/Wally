@@ -60,7 +60,9 @@ interface DropdownMenuProps {
   disabledOptions?: string[];
   widthClass?: string;
   align?: 'left' | 'right';
-  layout?: 'list' | 'grid-2';
+  layout?: 'list' | 'grid-2' | 'grid-3';
+  /** Riga fissa sopra le voci (es. le frecce dell'anno nel selettore mese). */
+  intestazione?: React.ReactNode;
   /** Bottone a piena larghezza invece che sagomato sul contenuto — per usarlo
    * come campo di un form (label sopra, come gli altri input) invece che come
    * pillola compatta di filtro (es. Header, barre filtri tabelle). */
@@ -96,6 +98,7 @@ export default function DropdownMenu({
   widthClass = 'w-44',
   align = 'left',
   layout = 'list',
+  intestazione,
   fullWidth = false,
   hideLabel = false,
   hideLabelOnMobile = false,
@@ -115,6 +118,7 @@ export default function DropdownMenu({
   // per riconoscere i click fatti dentro il pannello e non chiuderlo per errore.
   const panelRef = useRef<HTMLDivElement>(null);
   const accentCls = ACCENT_STYLES[accent];
+  const griglia = layout === 'grid-3' ? 'grid grid-cols-3' : 'grid grid-cols-2';
 
   // Il pannello viene renderizzato in portal su document.body: cosi' non e' piu' un
   // discendente DOM della card bg-white che lo contiene, ed evita che l'hover su una
@@ -279,7 +283,8 @@ export default function DropdownMenu({
                   Chiudi
                 </button>
               </div>
-              <div className={`overflow-y-auto overscroll-contain px-3 pb-4 ${layout === 'grid-2' ? 'grid grid-cols-2 gap-1.5' : 'flex flex-col gap-1'}`}>
+              <div className={`overflow-y-auto overscroll-contain px-3 pb-4 ${layout !== 'list' ? `${griglia} gap-1.5` : 'flex flex-col gap-1'}`}>
+                {intestazione && <div className="col-span-full">{intestazione}</div>}
                 {options.map(opt => voce(opt, true))}
               </div>
             </div>
@@ -290,9 +295,10 @@ export default function DropdownMenu({
             role="listbox"
             aria-label={label}
             style={{ top: position!.top, bottom: position!.bottom, left: position!.left, right: position!.right, width: position!.width, maxHeight: position!.maxHeight }}
-            className={`dropdown-menu-panel fixed ${widthClass} ${borderless ? '' : 'border'} rounded-2xl shadow-xl z-[80] p-1.5 ${layout === 'grid-2' ? 'grid grid-cols-2 gap-1' : 'flex flex-col gap-0.5'
+            className={`dropdown-menu-panel fixed ${widthClass} ${borderless ? '' : 'border'} rounded-2xl shadow-xl z-[80] p-1.5 ${layout !== 'list' ? `${griglia} gap-1` : 'flex flex-col gap-0.5'
               } overflow-y-auto overscroll-contain animate-fadeIn`}
           >
+            {intestazione && <div className="col-span-full">{intestazione}</div>}
             {options.map(opt => voce(opt, false))}
           </div>
         ),

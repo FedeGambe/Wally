@@ -85,7 +85,7 @@ export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
           dalle card sotto i quattro indicatori */}
       <div className="bg-white p-3 md:p-4 rounded-3xl border border-hairline shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
-          <SelettorePeriodo p={d} accent="orange" ring="focus:ring-orange-500" />
+          <SelettorePeriodo p={d} accent="orange" />
           {menu('Macro', Grid, filtri.macro, opzioni.macro, v => set({ macro: v, categoria: '' }))}
           {menu('Categoria', Tag, filtri.categoria, opzioni.categoria, v => set({ categoria: v }))}
           {menu('Conto', CreditCard, filtri.conto, opzioni.conto, v => set({ conto: v }))}

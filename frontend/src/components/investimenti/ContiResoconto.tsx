@@ -132,7 +132,7 @@ export default function ContiResoconto({ tradeMensile }: { tradeMensile: any[] }
     <div className="space-y-6">
       <div className="bg-white dark:bg-[#0c1425]/45 p-3 md:p-4 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
-          <SelettorePeriodo p={p} accent="sky" ring="focus:ring-sky-500" />
+          <SelettorePeriodo p={p} accent="sky" />
           <span className="text-xs text-ink-soft font-medium ml-1">{p.etichettaPeriodo}</span>
         </div>
       </div>

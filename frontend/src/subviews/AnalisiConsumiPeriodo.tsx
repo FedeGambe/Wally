@@ -67,7 +67,7 @@ export default function AnalisiConsumiPeriodo() {
       {/* Periodo */}
       <div className="bg-white dark:bg-[#0c1425]/45 p-3 md:p-4 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
-          <SelettorePeriodo p={d} accent="rose" ring="focus:ring-rose-500" />
+          <SelettorePeriodo p={d} accent="rose" />
           <span className="text-xs text-ink-soft md:ml-auto">
             {t.rifornimenti} {t.rifornimenti === 1 ? 'rifornimento' : 'rifornimenti'} · {fmtNum(t.litri, 1)} Lt
           </span>
