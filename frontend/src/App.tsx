@@ -167,6 +167,7 @@ export default function App() {
   const [userPhoto, setUserPhoto] = useState<string | null>(null);
   const [userDisplayName, setUserDisplayName] = useState<string | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [isDemo, setIsDemo] = useState(false);
 
   // Layout View & Filters State
   const [activeView, setActiveView] = useState('panoramica');
@@ -296,8 +297,16 @@ export default function App() {
     setIsLoggedIn(true);
   };
 
+  // Demo: entra senza Google, con i dati fittizi (forceIncognito sul provider, nessuna sync).
+  const handleDemo = () => {
+    setUserEmail('demo');
+    setIsDemo(true);
+    setIsLoggedIn(true);
+  };
+
   const handleLogout = async () => {
-    await logout();
+    setIsDemo(false);
+    if (!isDemo) await logout();
     setIsLoggedIn(false);
     setUserEmail('');
     setUserPhoto(null);
@@ -369,7 +378,7 @@ export default function App() {
             exit={{ opacity: 0 }}
             className="relative z-10"
           >
-            <Login onLogin={handleLogin} />
+            <Login onLogin={handleLogin} onDemo={handleDemo} />
           </motion.div>
         ) : (
           <motion.div
@@ -379,7 +388,7 @@ export default function App() {
             exit={{ opacity: 0 }}
             className={`flex h-screen overflow-hidden ${theme === 'dark' ? 'glass-theme' : 'bg-transparent'} relative z-10 w-full`}
           >
-            <FinanceDataProvider accessToken={accessToken} onAuthError={handleAuthError}>
+            <FinanceDataProvider accessToken={accessToken} onAuthError={handleAuthError} forceIncognito={isDemo}>
               <DashboardShell
                 theme={theme}
                 toggleTheme={toggleTheme}

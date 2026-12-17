@@ -92,6 +92,7 @@ export function FinanceDataProvider({ accessToken, onAuthError, forceIncognito =
   }, [bumpVersion, forceIncognito]);
 
   const refreshData = useCallback(async () => {
+    if (forceIncognito) return; // demo: nessun foglio, niente sync né richieste di riconnessione
     const savedId = localStorage.getItem('sf_spreadsheet_id');
     if (!savedId) return;
 
@@ -143,10 +144,11 @@ export function FinanceDataProvider({ accessToken, onAuthError, forceIncognito =
       }
       setIsRefreshing(false);
     }
-  }, [accessToken, onAuthError, bumpVersion]);
+  }, [accessToken, onAuthError, bumpVersion, forceIncognito]);
 
   // Sincronizzazione automatica al login (quando accessToken diventa disponibile)
   const pushToSheet = useCallback(async (tabTitles?: string[]): Promise<boolean> => {
+    if (forceIncognito) return false; // demo: mai scrivere sul foglio
     const savedId = localStorage.getItem('sf_spreadsheet_id');
     if (!savedId) {
       setSyncError('Nessun foglio Google collegato. Collega un foglio da Impostazioni prima di aggiungere dati.');
@@ -185,7 +187,7 @@ export function FinanceDataProvider({ accessToken, onAuthError, forceIncognito =
       setIsPushing(false);
       return false;
     }
-  }, [accessToken, onAuthError]);
+  }, [accessToken, onAuthError, forceIncognito]);
 
   useEffect(() => {
     if (accessToken) {

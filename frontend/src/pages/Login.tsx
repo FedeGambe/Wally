@@ -17,9 +17,10 @@ import { googleSignIn } from '../lib/googleAuth';
 
 interface LoginProps {
   onLogin: (email: string, token: string, photo?: string | null, name?: string | null) => void;
+  onDemo: () => void;
 }
 
-export default function Login({ onLogin }: LoginProps) {
+export default function Login({ onLogin, onDemo }: LoginProps) {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [errMessage, setErrMessage] = useState<string | null>(null);
 
@@ -159,6 +160,14 @@ export default function Login({ onLogin }: LoginProps) {
                 <span>Accedi con Google</span>
               </>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onDemo}
+            className="w-full mt-3 text-xs font-semibold text-ink-soft hover:text-accent transition-colors cursor-pointer py-2"
+          >
+            Entra in demo (dati fittizi)
           </button>
         </div>
 
