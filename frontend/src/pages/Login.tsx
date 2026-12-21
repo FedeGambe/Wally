@@ -161,14 +161,6 @@ export default function Login({ onLogin, onDemo }: LoginProps) {
               </>
             )}
           </button>
-
-          <button
-            type="button"
-            onClick={onDemo}
-            className="w-full mt-3 text-xs font-semibold text-ink-soft hover:text-accent transition-colors cursor-pointer py-2"
-          >
-            Entra in demo (dati fittizi)
-          </button>
         </div>
 
         <div className="bg-canvas px-8 py-4 border-t border-hairline flex items-center justify-between text-xs text-ink-soft">
@@ -179,6 +171,14 @@ export default function Login({ onLogin, onDemo }: LoginProps) {
           <span>Google Sheets TLS 1.3</span>
         </div>
       </motion.div>
+
+      <button
+        type="button"
+        onClick={onDemo}
+        className="w-full max-w-md mt-4 z-10 py-3 px-4 rounded-xl border border-white/20 text-sm font-semibold text-white hover:bg-white/10 transition-colors cursor-pointer"
+      >
+        Entra in demo (dati fittizi)
+      </button>
 
       <p className="text-ink-soft text-xs mt-6 z-10 flex items-center gap-1">
         <span>© 2026</span>
