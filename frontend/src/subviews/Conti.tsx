@@ -4,6 +4,7 @@ import { rendColor, rendColorTesto } from '../utils/format';
 import RigheTelefono from '../components/RigheTelefono';
 import EuroAmount from '../components/EuroAmount';
 import InvestimentiResoconto from '../components/investimenti/InvestimentiResoconto';
+import Ultimi12Mesi from '../components/investimenti/Ultimi12Mesi';
 
 // Sotto-vista "Conti" della pagina Investimenti: mostra il dettaglio dei due
 // conti broker (Scalable Capital e Trade Republic), selezionabili con i tab in alto.
@@ -12,6 +13,7 @@ import InvestimentiResoconto from '../components/investimenti/InvestimentiResoco
 // Contenuti principali:
 //  - 4 KPI in alto: Saldo, Investito, Plusvalenza (ultimo mese disponibile) e dividendi dell'anno
 //  - scheda Resoconto (default): Scalable e Trade Republic a confronto
+//  - ultimi 12 mesi a confronto con i 12 prima (Ultimi12Mesi)
 //  - tabella "Storico mensile" del broker attivo (gli interessi sulla liquidità sono in Patrimonio)
 interface ContiProps {
   activeConto: 'resoconto' | 'scalable' | 'trade';
@@ -188,6 +190,8 @@ export default function Conti({
           </p>
         </div>
       </div>
+
+      <Ultimi12Mesi mensile={activeConto === 'trade' ? tradeMensile : scalableMensile} />
 
       {/* Historical Monthly Spreadsheet Structure */}
       <div className="bg-white dark:bg-[#0c1425]/45 p-6 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm transition-all duration-300 hover:shadow-md">

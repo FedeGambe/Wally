@@ -19,8 +19,8 @@ import { euroAsse } from '../previsioni/comune';
  */
 
 const BROKER = [
-  { id: 's', nome: 'Scalable', colore: '#06abc8' },
-  { id: 't', nome: 'Trade Republic', colore: '#ec4899' },
+  { id: 's', nome: 'Scalable', colore: '#38bdf8' },
+  { id: 't', nome: 'Trade Republic', colore: '#facc15' },
 ] as const;
 type Id = typeof BROKER[number]['id'];
 
@@ -30,11 +30,11 @@ const TIPI = [
   { tipo: 'Monetari', colore: '#059669' },
 ];
 
-const somma = (righe: any[], campo: string) => righe.reduce((s, r) => s + Number(r[campo] || 0), 0);
-const dividendi = (righe: any[]) => somma(righe, 'dividendiIbonds') + somma(righe, 'dividendiAmundi') + somma(righe, 'dividendi');
+export const somma = (righe: any[], campo: string) => righe.reduce((s, r) => s + Number(r[campo] || 0), 0);
+export const dividendi = (righe: any[]) => somma(righe, 'dividendiIbonds') + somma(righe, 'dividendiAmundi') + somma(righe, 'dividendi');
 
 /** Righe mensili non future, ciascuna con la sua chiave mese. */
-const conChiave = (mensile: any[]) => mensile.flatMap(r => {
+export const conChiave = (mensile: any[]) => mensile.flatMap(r => {
   const p = parseMeseStringToMonthYear(r.mese);
   return p && !isMeseAnnoFuturo(r.mese, p.year) ? [{ r, k: chiaveMese(p.year, p.month - 1) }] : [];
 }).sort((a, b) => a.k - b.k);
@@ -59,10 +59,14 @@ function Torta({ fette }: { fette: { nome: string; colore: string; valore: numbe
   return (
     <>
       {disegnabile ? (
-        <div className="h-36">
+        <div className="h-36 relative">
+          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <span className="text-3xs text-ink-soft font-bold uppercase">Totale</span>
+            <span className="text-xs font-black font-mono text-ink">{formatEuro(totale)}</span>
+          </div>
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
-              <Pie data={fette} dataKey="valore" nameKey="nome" innerRadius="62%" outerRadius="95%" paddingAngle={3} cornerRadius={8} stroke="none">
+              <Pie data={fette} dataKey="valore" nameKey="nome" innerRadius="68%" outerRadius="95%" stroke="none">
                 {fette.map(f => <Cell key={f.nome} fill={f.colore} />)}
               </Pie>
               <Tooltip content={({ active, payload }: any) => active && payload?.length
