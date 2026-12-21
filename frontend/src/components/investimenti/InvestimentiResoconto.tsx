@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { Bar, CartesianGrid, Line, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, CartesianGrid, Cell, Line, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import EuroAmount from '../EuroAmount';
 import SelettorePeriodo from '../SelettorePeriodo';
 import { formatEuro, formatPercent } from '../../utils/format';
@@ -19,8 +19,8 @@ import { euroAsse } from '../previsioni/comune';
  */
 
 const BROKER = [
-  { id: 's', nome: 'Scalable', colore: '#0d9488' },
-  { id: 't', nome: 'Trade Republic', colore: '#7c3aed' },
+  { id: 's', nome: 'Scalable', colore: '#06abc8' },
+  { id: 't', nome: 'Trade Republic', colore: '#ec4899' },
 ] as const;
 type Id = typeof BROKER[number]['id'];
 
@@ -41,13 +41,51 @@ const conChiave = (mensile: any[]) => mensile.flatMap(r => {
 
 const card = 'bg-white dark:bg-[#0c1425]/45 p-5 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm';
 
-function Riquadro({ titolo, nota, children }: { titolo: string; nota: string; children: ReactNode }) {
+function Riquadro({ titolo, nota, className = '', children }: { titolo: string; nota: string; className?: string; children: ReactNode }) {
   return (
-    <section className={card}>
+    <section className={`${card} ${className}`}>
       <h2 className="font-bold text-ink font-display text-base">{titolo}</h2>
       <p className="text-xs text-ink-soft mt-1 mb-3">{nota}</p>
       {children}
     </section>
+  );
+}
+
+/** Ciambella Scalable / Trade Republic, con cifre e quote sotto. */
+function Torta({ fette }: { fette: { nome: string; colore: string; valore: number }[] }) {
+  const totale = fette.reduce((s, f) => s + f.valore, 0);
+  // Una torta non sa disegnare una perdita: restano le cifre.
+  const disegnabile = totale > 0 && fette.every(f => f.valore >= 0);
+  return (
+    <>
+      {disegnabile ? (
+        <div className="h-36">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie data={fette} dataKey="valore" nameKey="nome" innerRadius="62%" outerRadius="95%" paddingAngle={3} cornerRadius={8} stroke="none">
+                {fette.map(f => <Cell key={f.nome} fill={f.colore} />)}
+              </Pie>
+              <Tooltip content={({ active, payload }: any) => active && payload?.length
+                ? <Suggerimento titolo={payload[0].name} righe={[{ nome: `${Math.round((payload[0].value / totale) * 100)}%`, valore: formatEuro(payload[0].value), colore: payload[0].payload.colore }]} />
+                : null} />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      ) : (
+        <p className="h-36 flex items-center justify-center text-center text-xs text-ink-soft">Niente torta: un conto è in perdita o mancano i dati.</p>
+      )}
+      <ul className="mt-3 space-y-1.5">
+        {fette.map(f => (
+          <li key={f.nome} className="flex flex-wrap items-center justify-between gap-x-2 text-xs">
+            <span className="flex items-center gap-1.5 font-semibold text-ink">
+              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: f.colore }} />
+              {f.nome}{disegnabile && ` ${Math.round((f.valore / totale) * 100)}%`}
+            </span>
+            <span className="font-mono text-ink-soft">{formatEuro(f.valore)}</span>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -71,8 +109,8 @@ function Confronto({ dati, campo, tipo, formato, asse, etichetta }: {
             .map(b => ({ nome: b.nome, colore: b.colore, valore: formato(d[`${campo}_${b.id}`]) }))} />;
         }} />
         {BROKER.map(b => tipo === 'linee'
-          ? <Line key={b.id} dataKey={`${campo}_${b.id}`} stroke={b.colore} strokeWidth={2} dot={pallino(b.colore)} connectNulls />
-          : <Bar key={b.id} dataKey={`${campo}_${b.id}`} fill={b.colore} radius={[4, 4, 0, 0]} maxBarSize={18} />)}
+          ? <Line key={b.id} type="monotone" dataKey={`${campo}_${b.id}`} stroke={b.colore} strokeWidth={2} dot={pallino(b.colore)} connectNulls />
+          : <Bar key={b.id} dataKey={`${campo}_${b.id}`} fill={b.colore} radius={[8, 8, 0, 0]} maxBarSize={18} />)}
       </Grafico>
     </>
   );
@@ -135,6 +173,10 @@ export default function InvestimentiResoconto({ scalableMensile, tradeMensile }:
     return { ...b, tipi, totale: tipi.reduce((s, t) => s + t.valore, 0) };
   });
 
+  const fette = (campo: string) => BROKER.map(b => ({ nome: b.nome, colore: b.colore, valore: Number(ultimo(b.id)[campo] || 0) }));
+  const conTipi = composizione.some(b => b.totale > 0);
+  const lato = conTipi ? '' : 'lg:col-span-2';
+
   const cifre = [
     { titolo: 'Valore dei due conti', valore, nota: oggi.map(b => `${b.nome} ${valore > 0 ? Math.round((b.saldo / valore) * 100) : 0}%`).join(' · ') },
     { titolo: 'Capitale investito', valore: totale('totaleInvestito'), nota: 'Versato netto' },
@@ -154,8 +196,9 @@ export default function InvestimentiResoconto({ scalableMensile, tradeMensile }:
         ))}
       </div>
 
-      {composizione.some(b => b.totale > 0) && (
-      <Riquadro titolo="Composizione per tipo" nota="Versato netto per tipo di strumento, da sempre">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {conTipi && (
+      <Riquadro titolo="Composizione per tipo" nota="Versato netto per tipo di strumento, da sempre" className="sm:col-span-2">
         <Legenda voci={TIPI.map(t => ({ nome: t.tipo, colore: t.colore }))} className="mb-3" />
         <div className="space-y-3">
           {composizione.map(b => (
@@ -180,6 +223,13 @@ export default function InvestimentiResoconto({ scalableMensile, tradeMensile }:
         </div>
       </Riquadro>
       )}
+        <Riquadro titolo="Capitale" nota="Investito in ciascun conto" className={lato}>
+          <Torta fette={fette('totaleInvestito')} />
+        </Riquadro>
+        <Riquadro titolo="Rendimenti" nota="Plusvalenza di ciascun conto" className={lato}>
+          <Torta fette={fette('rendimentoCumulativoEuro')} />
+        </Riquadro>
+      </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <SelettorePeriodo p={p} accent="sky" />
