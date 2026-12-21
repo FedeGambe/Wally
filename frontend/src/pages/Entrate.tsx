@@ -35,7 +35,7 @@ interface EntrateProps {
   setSelectedYear: (year: string) => void;
   selectedMonth: string;
   setSelectedMonth: (month: string) => void;
-  /** Porta al Resoconto dei Conti in Investimenti (bottone dell'Analisi periodo) */
+  /** Porta agli interessi in Patrimonio (bottone dell'Analisi periodo) */
   onApriInteressi?: () => void;
 }
 

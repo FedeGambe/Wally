@@ -676,7 +676,7 @@ export function useInvestimentiData(globalSelectedMonth: string, globalSelectedY
     accountKPIs,
     localScalableInstruments, localTradeRepublicInstruments,
     sortedFilteredRecords,
-    localTradeRepublicMonthly,
+    localScalableMonthly, localTradeRepublicMonthly,
     localFondoPensione,
     localRendimenti, activeRendimenti
   };

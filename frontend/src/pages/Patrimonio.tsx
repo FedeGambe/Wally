@@ -18,6 +18,7 @@
 //     (PatrimonioCapitalSplitCard, PatrimonioEngagedCapitalCard)
 //  4. Grafico ad area "Andamento Finanziario" con zoom, 3 linee attivabili e
 //     riepilogo mensile (PatrimonioTrendChart)
+//  5. Interessi sulla liquidità, con un periodo a scelta (PatrimonioInteressi)
 // ============================================================================
 import {
   Coins,
@@ -31,6 +32,7 @@ import PatrimonioContoCard, { NOMI_FILTRO, importoConto, type FiltroCapitale } f
 import PatrimonioCapitalSplitCard from '../components/patrimonio/PatrimonioCapitalSplitCard';
 import PatrimonioEngagedCapitalCard from '../components/patrimonio/PatrimonioEngagedCapitalCard';
 import PatrimonioTrendChart from '../components/patrimonio/PatrimonioTrendChart';
+import PatrimonioInteressi from '../components/patrimonio/PatrimonioInteressi';
 import { formatEuro, formatPercent } from '../utils/format';
 import { usePatrimonioData } from '../hooks/usePatrimonioData';
 
@@ -222,6 +224,8 @@ export default function Patrimonio() {
         visibleLines={visibleLines}
         setVisibleLines={setVisibleLines}
       />
+
+      <PatrimonioInteressi />
     </div>
   );
 }

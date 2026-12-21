@@ -1,12 +1,12 @@
 import type { EntrataRecord } from '../data/mockData';
 
 /**
- * Regole comuni per gli interessi dei conti (Resoconto dei Conti in
- * Investimenti e accenno in Analisi periodo di Entrate), così le due pagine
+ * Regole comuni per gli interessi dei conti (Patrimonio
+ * e accenno in Analisi periodo di Entrate), così le due pagine
  * contano le stesse righe:
  *  - un interesse è un'Entrata con categoria "Interessi";
  *  - le cedole di iBonds/Amundi registrate come "Interessi" sono dividendi e
- *    restano fuori (stanno nel dettaglio di Trade Republic);
+ *    restano fuori (stanno in Investimenti → Conti);
  *  - "Scalable CD" è Scalable, "Unicredit …" è Unicredit, ecc.
  */
 

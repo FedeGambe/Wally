@@ -71,7 +71,7 @@ export default function Investimenti({
     accountKPIs,
     localScalableInstruments, localTradeRepublicInstruments,
     sortedFilteredRecords,
-    localTradeRepublicMonthly,
+    localScalableMonthly, localTradeRepublicMonthly,
     localFondoPensione,
     localRendimenti, activeRendimenti
   } = useInvestimentiData(globalSelectedMonth, globalSelectedYear);
@@ -166,6 +166,7 @@ export default function Investimenti({
           localScalableInstruments={localScalableInstruments}
           localTradeRepublicInstruments={localTradeRepublicInstruments}
           sortedFilteredRecords={sortedFilteredRecords}
+          scalableMensile={localScalableMonthly}
           tradeMensile={localTradeRepublicMonthly}
           globalSelectedYear={globalSelectedYear}
           formatEuro={formatEuro}

@@ -1,23 +1,23 @@
 import { useMemo } from 'react';
-import { ChevronUp, Landmark, TrendingUp } from 'lucide-react';
+import { ChevronUp, TrendingUp } from 'lucide-react';
 import { rendColor, rendColorTesto } from '../utils/format';
 import RigheTelefono from '../components/RigheTelefono';
 import EuroAmount from '../components/EuroAmount';
-import ContiResoconto from '../components/investimenti/ContiResoconto';
+import InvestimentiResoconto from '../components/investimenti/InvestimentiResoconto';
 
 // Sotto-vista "Conti" della pagina Investimenti: mostra il dettaglio dei due
 // conti broker (Scalable Capital e Trade Republic), selezionabili con i tab in alto.
 // Dati usati: sortedFilteredRecords (righe mensili del broker attivo, già filtrate
 // per anno) e accountKPIs (valori di fallback quando non ci sono dati reali dal foglio).
 // Contenuti principali:
-//  - 3 KPI in alto (Saldo, Investito, Plusvalenza) calcolati dall'ultimo mese disponibile
-//  - scheda Resoconto (default): interessi di tutti i conti e saveback, su un periodo a scelta
-//  - per Trade Republic: pannello bond e dividendi con lo storico cumulato
-//  - tabella "Registro Storico Mensile" con tutte le colonne del foglio Google per il broker attivo
+//  - 4 KPI in alto: Saldo, Investito, Plusvalenza (ultimo mese disponibile) e dividendi dell'anno
+//  - scheda Resoconto (default): Scalable e Trade Republic a confronto
+//  - tabella "Storico mensile" del broker attivo (gli interessi sulla liquidità sono in Patrimonio)
 interface ContiProps {
   activeConto: 'resoconto' | 'scalable' | 'trade';
   setActiveConto: (conto: 'resoconto' | 'scalable' | 'trade') => void;
-  /** Tutte le righe mensili di Trade Republic (saveback del Resoconto, non filtrate per anno) */
+  /** Tutte le righe mensili dei due broker, non filtrate per anno (Resoconto) */
+  scalableMensile: any[];
   tradeMensile: any[];
   accountKPIs: any;
   localScalableInstruments: any[];
@@ -33,6 +33,7 @@ export default function Conti({
   setActiveConto,
   accountKPIs,
   sortedFilteredRecords,
+  scalableMensile,
   tradeMensile,
   globalSelectedYear,
   formatEuro,
@@ -93,29 +94,16 @@ export default function Conti({
     };
   }, [latestRecord, sortedFilteredRecords, accountKPIs, activeConto]);
 
-  // 3. Dividendi di Trade Republic (interessi e saveback sono nel Resoconto).
-  // I dividendi sono la somma di più colonne del foglio (iBonds + Amundi + generico "dividendi"),
-  // perché lo sheet storicamente ha aggiunto colonne separate per ogni fonte di dividendo.
-  // runningTotals: cumulato mese su mese per la lista "Progressione Storica".
-  const runningTotals = useMemo(() => {
-    let cumDividendi = 0;
-    return sortedFilteredRecords.map(r => {
-      const divVal = Number(r.dividendiIbonds || 0) + Number(r.dividendiAmundi || 0) + Number(r.dividendi || 0);
-      cumDividendi += divVal;
-      return {
-        mese: r.mese,
-        dividendi: divVal,
-        cumDividendi,
-        dividendiIbonds: Number(r.dividendiIbonds || 0),
-        dividendiAmundi: Number(r.dividendiAmundi || 0),
-      };
-    });
-  }, [sortedFilteredRecords]);
-  const totaleDividendi = runningTotals.length ? runningTotals[runningTotals.length - 1].cumDividendi : 0;
+  // 3. Dividendi dell'anno. Il foglio ha più colonne (iBonds, Amundi, generico
+  // "dividendi") perché ne ha aggiunta una per ogni fonte.
+  const somma = (campo: string) => sortedFilteredRecords.reduce((s, r) => s + Number(r[campo] || 0), 0);
+  const ibonds = somma('dividendiIbonds');
+  const amundi = somma('dividendiAmundi');
+  const totaleDividendi = ibonds + amundi + somma('dividendi');
 
   return (
     <div className="space-y-6 text-left animate-fadeIn">
-      {/* Schede: Resoconto (interessi e saveback dei due conti), Scalable, Trade Republic */}
+      {/* Schede: Resoconto (i due broker a confronto), Scalable, Trade Republic */}
       <div className="flex border-b border-hairline dark:border-slate-800/60 gap-6 mb-6 select-none outline-hidden overflow-x-auto">
         {([
           ['resoconto', 'Resoconto'],
@@ -137,10 +125,10 @@ export default function Conti({
       </div>
 
       {activeConto === 'resoconto' ? (
-        <ContiResoconto tradeMensile={tradeMensile} />
+        <InvestimentiResoconto scalableMensile={scalableMensile} tradeMensile={tradeMensile} anno={globalSelectedYear} />
       ) : (<>
       {/* Accounts KPIs panels */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white dark:bg-[#0c1425]/45 p-5 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm flex flex-col justify-between h-32 transition-all duration-300 hover:shadow-md">
           <span className="text-3xs text-ink-soft dark:text-slate-500 font-bold uppercase tracking-wider block">Saldo Attuale Portafoglio</span>
           <span className="text-2xl font-black font-display text-ink dark:text-slate-100 block mt-1">
@@ -187,69 +175,19 @@ export default function Conti({
                 : 'Contributore principale non disponibile'}
           </p>
         </div>
-      </div>
 
-      {/* Trade Republic: bond e dividendi */}
-      {activeConto === 'trade' && (
-        <div className="bg-white dark:bg-[#0c1425]/45 p-6 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm transition-all duration-300 hover:shadow-md">
-          <div className="mb-6 border-b border-hairline dark:border-slate-800/60 pb-4">
-            <h2 className="font-bold text-ink dark:text-slate-100 font-display text-base flex items-center gap-2">
-              <Landmark className="w-5 h-5 text-sky-500 dark:text-sky-400" />
-              Bond e dividendi ({globalSelectedYear})
-            </h2>
-            <p className="text-xs text-ink-soft dark:text-slate-500 mt-0.5">
-              Cedole e dividendi incassati, con il cumulato mese per mese. Interessi e saveback sono nel Resoconto.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6">
-            {/* Bond & dividendi (interessi e saveback stanno nel Resoconto) */}
-            <div className="p-5 rounded-2xl bg-emerald-50/10 dark:bg-emerald-950/10 border border-emerald-100/20 dark:border-emerald-900/20 flex flex-col justify-between">
-              <div>
-                <div className="flex justify-between items-center mb-3">
-                  <span className="text-xs font-bold text-ink-soft dark:text-slate-400 uppercase tracking-wider block">Bond & Dividendi</span>
-                  <span className="px-2 py-0.5 text-3xs font-bold bg-emerald-100/30 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded">Cedole</span>
-                </div>
-                <div className="mb-4">
-                  <span className="text-3xl font-black text-up font-display block">
-                    <EuroAmount value={totaleDividendi} />
-                  </span>
-                  <span className="text-2xs text-ink-soft dark:text-slate-500 block font-medium mt-1">
-                    Totale pagato nell'anno
-                  </span>
-                </div>
-              </div>
-
-              {/* Historical progression list */}
-              <div className="mt-4 border-t border-emerald-100/20 dark:border-emerald-900/20 pt-4">
-                <span className="text-3xs font-bold uppercase tracking-wider text-ink-soft dark:text-slate-500 block mb-2">Progressione Storica (Cumulato)</span>
-                <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-emerald-100/30 dark:scrollbar-thumb-emerald-900/30">
-                  {runningTotals.length === 0 ? (
-                    <span className="text-xs text-ink-soft block py-2">Nessun dato registrato</span>
-                  ) : (
-                    runningTotals.slice().reverse().map((m, i) => (
-                      <div key={i} className="flex flex-col text-xs py-1 border-b border-hairline/10 last:border-0">
-                        <div className="flex justify-between">
-                          <span className="text-ink-soft dark:text-slate-400 capitalize font-medium">{m.mese}</span>
-                          <span className="font-mono text-up font-bold">
-                            {formatEuro(m.cumDividendi)}
-                          </span>
-                        </div>
-                        {(m.dividendiIbonds > 0 || m.dividendiAmundi > 0) && (
-                          <div className="flex justify-between text-3xs text-ink-soft dark:text-slate-500 pl-2 font-mono mt-0.5">
-                            <span>iBonds: {formatEuro(m.dividendiIbonds)}</span>
-                            <span>Amundi: {formatEuro(m.dividendiAmundi)}</span>
-                          </div>
-                        )}
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
+        <div className="bg-white dark:bg-[#0c1425]/45 p-5 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm flex flex-col justify-between h-32 transition-all duration-300 hover:shadow-md">
+          <span className="text-3xs text-ink-soft dark:text-slate-500 font-bold uppercase tracking-wider block">{activeConto === 'trade' ? 'Bond e dividendi' : 'Dividendi'}</span>
+          <span className="text-2xl font-black font-display text-up block mt-1">
+            <EuroAmount value={totaleDividendi} />
+          </span>
+          <p className="text-3xs text-ink-soft dark:text-slate-500 mt-1 truncate">
+            {activeConto === 'trade'
+              ? `${globalSelectedYear}: iBonds ${formatEuro(ibonds)} · Amundi ${formatEuro(amundi)}`
+              : `Incassati nel ${globalSelectedYear}`}
+          </p>
         </div>
-      )}
+      </div>
 
       {/* Historical Monthly Spreadsheet Structure */}
       <div className="bg-white dark:bg-[#0c1425]/45 p-6 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm transition-all duration-300 hover:shadow-md">
@@ -274,7 +212,7 @@ export default function Conti({
           </div>
         ) : (
           <>
-          {/* Telefono: un mese per riga con le cifre principali; le 14 colonne restano da computer */}
+          {/* Telefono: un mese per riga con le cifre principali; le altre colonne restano da computer */}
           <RigheTelefono
             righe={sortedFilteredRecords.map((r, idx) => {
               const rendMese = Number(r.rendimentoMensileEuro || 0);
@@ -290,9 +228,7 @@ export default function Conti({
                   { etichetta: 'Investito mese', valore: formatEuro(r.importoMensileInvestitoe || r.importoMensileInvestito || 0) },
                   { etichetta: 'Rend. cumulato', valore: `${rendCum >= 0 ? '+' : ''}${formatEuro(rendCum)}`, colore: rendColorTesto(Number(r.rendimentoCumulativoPerc || 0)) },
                   { etichetta: 'Tot. investito', valore: formatEuro(r.totaleInvestito || 0) },
-                  activeConto === 'trade'
-                    ? { etichetta: 'Saveback', valore: formatEuro(r.savebacks || 0) }
-                    : { etichetta: 'Interessi', valore: formatEuro(r.interessiConto || 0) },
+                  { etichetta: 'Commissioni', valore: formatEuro(r.commissioniMensili || 0) },
                   ...(divSum > 0 ? [{ etichetta: 'Dividendi', valore: formatEuro(divSum) }] : [])
                 ]
               };
@@ -314,14 +250,7 @@ export default function Conti({
                   {activeConto === 'scalable' && (
                     <th scope="col" className="py-3 px-4 text-right">Saldo Conto Compl.</th>
                   )}
-                  <th scope="col" className="py-3 px-4 text-right">Interessi Conto</th>
-                  {activeConto === 'trade' ? (
-                    <th scope="col" className="py-3 px-4 text-right">Savebacks</th>
-                  ) : (
-                    <th scope="col" className="py-3 px-4 text-right">Interessi Cumulati</th>
-                  )}
                   <th scope="col" className="py-3 px-4 text-right">Commissioni Mese</th>
-                  <th scope="col" className="py-3 px-4 text-right">Commissioni Cumul.</th>
                   <th scope="col" className="py-3 px-4 text-right">Dividendi</th>
                 </tr>
               </thead>
@@ -351,14 +280,7 @@ export default function Conti({
                       {activeConto === 'scalable' && (
                         <td className="py-3.5 px-4 text-right font-mono">{formatEuro(r.saldoContoCompleto || 0)}</td>
                       )}
-                      <td className="py-3.5 px-4 text-right font-mono text-up">{formatEuro(r.interessiConto || 0)}</td>
-                      {activeConto === 'trade' ? (
-                        <td className="py-3.5 px-4 text-right font-mono text-sky-600 dark:text-sky-400">{formatEuro(r.savebacks || 0)}</td>
-                      ) : (
-                        <td className="py-3.5 px-4 text-right font-mono text-sky-600 dark:text-sky-400">{formatEuro(r.interessiContoComulativo || 0)}</td>
-                      )}
                       <td className="py-3.5 px-4 text-right font-mono text-ink-soft dark:text-slate-500">{formatEuro(r.commissioniMensili || 0)}</td>
-                      <td className="py-3.5 px-4 text-right font-mono text-ink-soft dark:text-slate-500">{formatEuro(r.commissioniomulative || 0)}</td>
                       <td className="py-3.5 px-4 text-right font-mono font-bold text-sky-600 dark:text-sky-400">{formatEuro(divSum)}</td>
                     </tr>
                   );

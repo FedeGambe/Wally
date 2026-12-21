@@ -4,11 +4,9 @@ import { BarChart3, Landmark, Info, CalendarRange } from 'lucide-react';
 import EuroAmount from '../EuroAmount';
 import SelettorePeriodo from '../SelettorePeriodo';
 import { formatEuro } from '../../utils/format';
-import { isMeseAnnoFuturo } from '../../utils/date';
 import { useFinanceData } from '../../context/FinanceDataContext';
-import { parseMeseStringToMonthYear } from '../../hooks/useInvestimentiData';
 import { chiaveEntrata } from '../../hooks/useAnalisiEntrateData';
-import { chiaveMese, etichettaMese as etichettaMeseConApostrofo, meseCorrenteChiave, usePeriodoAnalisi } from '../../hooks/usePeriodoAnalisi';
+import { etichettaMese as etichettaMeseConApostrofo, meseCorrenteChiave, usePeriodoAnalisi } from '../../hooks/usePeriodoAnalisi';
 // Qui l'etichetta e' "Gen 26", senza apostrofo (negli altri grafici resta "Gen '26").
 const etichettaMese = (k: number) => etichettaMeseConApostrofo(k).replace("'", '');
 import { eInteresse, nomeConto } from '../../utils/interessi';
@@ -16,19 +14,15 @@ import { ASSE_X, ASSE_Y, GRIGLIA, Grafico, Legenda, Suggerimento } from '../graf
 import { euroAsse } from '../previsioni/comune';
 
 /**
- * Resoconto della scheda Conti (Investimenti): quanto hanno reso i conti da soli.
- *  - Interessi: le Entrate con categoria "Interessi", divise per conto (BBVA,
- *    Santander, Trade Republic, Scalable, Unicredit…). È l'unica fonte: gli
- *    interessi di TR e Scalable sono anche nei fogli dei broker, ma sono le
- *    stesse cifre e contarli due volte gonfierebbe il totale. Le cedole di
- *    iBonds/Amundi registrate come "Interessi" restano fuori: sono dividendi e
- *    stanno nel dettaglio di Trade Republic.
- *  - Saveback: colonna "Savebacks" del foglio Trade Republic (non è nelle Entrate).
+ * Patrimonio → Interessi sulla liquidità: quanto hanno reso i soldi fermi sui
+ * conti. Sono le Entrate con categoria "Interessi", divise per conto (BBVA,
+ * Santander, Trade Republic, Scalable, Unicredit…). È l'unica fonte: gli
+ * interessi di TR e Scalable sono anche nei fogli dei broker, ma sono le stesse
+ * cifre. Le cedole di iBonds/Amundi registrate come "Interessi" restano fuori:
+ * sono dividendi, in Investimenti → Conti. Lì sta anche il saveback.
  * Periodo come nell'analisi di Entrate/Uscite: di base gli ultimi 12 mesi.
  */
 
-const SAVEBACK = 'Saveback';
-const COLORE_SAVEBACK = '#f59e0b';
 const COLORI_CONTO: Record<string, string> = {
   'Trade Republic': '#0ea5e9',
   BBVA: '#1d4ed8',
@@ -40,7 +34,7 @@ const ALTRI_COLORI = ['#8b5cf6', '#0891b2', '#84cc16', '#a16207', '#94a3b8'];
 
 type Movimento = { k: number; voce: string; importo: number };
 
-export default function ContiResoconto({ tradeMensile }: { tradeMensile: any[] }) {
+export default function PatrimonioInteressi() {
   const { data } = useFinanceData();
   const [vista, setVista] = useState<'mensile' | 'cumulato'>('mensile');
   const meseCorrente = meseCorrenteChiave();
@@ -54,34 +48,24 @@ export default function ContiResoconto({ tradeMensile }: { tradeMensile: any[] }
       if (k === null || k > meseCorrente || importo === 0) continue;
       out.push({ k, voce: nomeConto(e.conto), importo });
     }
-    for (const r of tradeMensile) {
-      const p = parseMeseStringToMonthYear(r.mese);
-      const importo = Number(r.savebacks) || 0;
-      if (!p || isMeseAnnoFuturo(r.mese, p.year) || importo === 0) continue;
-      out.push({ k: chiaveMese(p.year, p.month - 1), voce: SAVEBACK, importo });
-    }
     return out;
-  }, [data.entrate, tradeMensile, meseCorrente]);
+  }, [data.entrate, meseCorrente]);
 
   const p = usePeriodoAnalisi(useMemo(() => movimenti.map(m => m.k), [movimenti]));
   const { inizio, fine, numeroMesi } = p;
 
   const nelPeriodo = useMemo(() => movimenti.filter(m => m.k >= inizio && m.k <= fine), [movimenti, inizio, fine]);
 
-  // Voci in ordine di importo nel periodo; il saveback sempre per ultimo
+  // Conti in ordine di importo nel periodo
   const voci = useMemo(() => {
     const tot = new Map<string, number>();
     nelPeriodo.forEach(m => tot.set(m.voce, (tot.get(m.voce) || 0) + m.importo));
-    const conti = [...tot.keys()].filter(v => v !== SAVEBACK).sort((a, b) => tot.get(b)! - tot.get(a)!);
     let altro = 0;
-    const lista = conti.map(nome => ({
+    return [...tot.keys()].sort((a, b) => tot.get(b)! - tot.get(a)!).map(nome => ({
       nome,
       colore: COLORI_CONTO[nome] ?? ALTRI_COLORI[altro++ % ALTRI_COLORI.length],
       totale: tot.get(nome)!,
-      eSaveback: false,
     }));
-    if (tot.has(SAVEBACK)) lista.push({ nome: SAVEBACK, colore: COLORE_SAVEBACK, totale: tot.get(SAVEBACK)!, eSaveback: true });
-    return lista;
   }, [nelPeriodo]);
 
   const serie = useMemo(() => {
@@ -101,8 +85,6 @@ export default function ContiResoconto({ tradeMensile }: { tradeMensile: any[] }
   }, [nelPeriodo, inizio, fine, voci]);
 
   const totale = voci.reduce((s, v) => s + v.totale, 0);
-  const interessi = voci.filter(v => !v.eSaveback).reduce((s, v) => s + v.totale, 0);
-  const saveback = voci.find(v => v.eSaveback)?.totale ?? 0;
   const precedente = useMemo(() => {
     if (!p.precedenteCompleto) return null;
     return movimenti.filter(m => m.k >= inizio - numeroMesi && m.k < inizio).reduce((s, m) => s + m.importo, 0);
@@ -111,25 +93,21 @@ export default function ContiResoconto({ tradeMensile }: { tradeMensile: any[] }
 
   // Anno per anno su tutti i dati (non dipende dal periodo scelto)
   const perAnno = useMemo(() => {
-    const anni = new Map<number, { anno: number; interessi: number; saveback: number; mesi: Set<number> }>();
+    const anni = new Map<number, number>();
     movimenti.forEach(m => {
       const anno = Math.floor(m.k / 12);
-      const a = anni.get(anno) ?? { anno, interessi: 0, saveback: 0, mesi: new Set<number>() };
-      if (m.voce === SAVEBACK) a.saveback += m.importo; else a.interessi += m.importo;
-      a.mesi.add(m.k);
-      anni.set(anno, a);
+      anni.set(anno, (anni.get(anno) || 0) + m.importo);
     });
-    return [...anni.values()].sort((x, y) => y.anno - x.anno);
+    return [...anni].map(([anno, totale]) => ({ anno, totale })).sort((x, y) => y.anno - x.anno);
   }, [movimenti]);
-  const totInteressi = perAnno.reduce((s, a) => s + a.interessi, 0);
-  const totSaveback = perAnno.reduce((s, a) => s + a.saveback, 0);
   const annoScelto = p.periodo.startsWith('anno-') ? parseInt(p.periodo.slice(5), 10) : null;
-  const maxAnno = perAnno.reduce((m, a) => Math.max(m, a.interessi + a.saveback), 0);
+  const maxAnno = perAnno.reduce((m, a) => Math.max(m, a.totale), 0);
 
   const card = 'bg-white dark:bg-[#0c1425]/45 p-5 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm transition-all duration-300 hover:shadow-md';
 
   return (
     <div className="space-y-6">
+      <h2 className="font-bold text-ink font-display text-base">Interessi sulla liquidità</h2>
       <div className="bg-white dark:bg-[#0c1425]/45 p-3 md:p-4 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
           <SelettorePeriodo p={p} accent="sky" />
@@ -139,11 +117,11 @@ export default function ContiResoconto({ tradeMensile }: { tradeMensile: any[] }
 
       {movimenti.length === 0 ? (
         <div className="text-center py-10 bg-white dark:bg-[#0c1425]/45 rounded-3xl border border-dashed border-hairline dark:border-slate-800">
-          <p className="text-sm text-ink-soft">Non ci sono ancora interessi (Entrate, categoria "Interessi") né saveback registrati.</p>
+          <p className="text-sm text-ink-soft">Non ci sono ancora interessi (Entrate, categoria "Interessi").</p>
         </div>
       ) : (<>
         {/* Cifre in alto */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div className={`${card} border-sky-500/30 dark:border-sky-500/25`}>
             <span className="text-3xs text-ink-soft font-bold uppercase tracking-wider block">Totale fruttato</span>
             <span className="text-2xl font-black font-display text-sky-600 dark:text-sky-400 block mt-2">
@@ -159,19 +137,9 @@ export default function ContiResoconto({ tradeMensile }: { tradeMensile: any[] }
             </p>
           </div>
           <div className={card}>
-            <span className="text-3xs text-ink-soft font-bold uppercase tracking-wider block">Interessi</span>
-            <span className="text-2xl font-black font-display text-ink block mt-2"><EuroAmount value={interessi} /></span>
-            <p className="text-3xs text-ink-soft mt-1.5">
-              Da {voci.filter(v => !v.eSaveback).length} cont{voci.filter(v => !v.eSaveback).length === 1 ? 'o' : 'i'}
-            </p>
-          </div>
-          <div className={card}>
-            <span className="text-3xs text-ink-soft font-bold uppercase tracking-wider flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: COLORE_SAVEBACK }} />
-              Saveback
-            </span>
-            <span className="text-2xl font-black font-display text-ink block mt-2"><EuroAmount value={saveback} /></span>
-            <p className="text-3xs text-ink-soft mt-1.5">Trade Republic, sulle spese con carta</p>
+            <span className="text-3xs text-ink-soft font-bold uppercase tracking-wider block">Conto che rende di più</span>
+            <span className="text-2xl font-black font-display text-ink block mt-2">{voci[0]?.nome ?? '—'}</span>
+            <p className="text-3xs text-ink-soft mt-1.5">{voci[0] ? formatEuro(voci[0].totale) : 'Niente nel periodo'}</p>
           </div>
           <div className={card}>
             <span className="text-3xs text-ink-soft font-bold uppercase tracking-wider block">Da sempre</span>
@@ -271,11 +239,11 @@ export default function ContiResoconto({ tradeMensile }: { tradeMensile: any[] }
             )}
             <p className="text-3xs text-ink-soft mt-6 pt-4 border-t border-hairline flex gap-1.5 leading-relaxed">
               <Info className="w-3.5 h-3.5 shrink-0 mt-px" />
-              Interessi dalle Entrate con categoria "Interessi" (cedole iBonds/Amundi escluse, sono nel dettaglio Trade Republic); saveback dal foglio Trade Republic.
+              Dalle Entrate con categoria "Interessi". Cedole, dividendi e saveback sono in Investimenti → Conti.
             </p>
           </section>
         </div>
-        {/* Anno per anno: interessi, saveback e totale; clic su un anno = periodo di quell'anno */}
+        {/* Anno per anno; clic su un anno = periodo di quell'anno */}
         <section className={`${card} p-6`}>
           <div className="mb-4">
             <h2 className="font-bold text-ink font-display text-base flex items-center gap-2">
@@ -290,15 +258,12 @@ export default function ContiResoconto({ tradeMensile }: { tradeMensile: any[] }
                 <tr className="border-b border-hairline dark:border-slate-800/60 text-2xs font-bold text-ink-soft uppercase tracking-wider">
                   <th scope="col" className="py-3 px-3">Anno</th>
                   <th scope="col" className="py-3 px-3 text-right">Interessi</th>
-                  <th scope="col" className="py-3 px-3 text-right">Saveback</th>
-                  <th scope="col" className="py-3 px-3 text-right">Totale</th>
                   <th scope="col" className="py-3 px-3 text-right hidden sm:table-cell">Al mese</th>
                   <th scope="col" className="py-3 px-3 hidden md:table-cell w-1/4"><span className="sr-only">Barra</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50 dark:divide-slate-800/50 text-xs font-mono">
                 {perAnno.map(a => {
-                  const tot = a.interessi + a.saveback;
                   // Mesi coperti: dal primo mese con dati (o gennaio) a dicembre, o al mese corrente
                   const primo = Math.max(a.anno * 12, p.primoMese);
                   const ultimo = Math.min(a.anno * 12 + 11, meseCorrente);
@@ -309,14 +274,11 @@ export default function ContiResoconto({ tradeMensile }: { tradeMensile: any[] }
                       <td className="py-3 px-3 font-sans font-semibold text-ink">
                         {a.anno}{a.anno * 12 + 11 > meseCorrente && <span className="ml-1.5 text-3xs font-medium text-ink-soft">in corso</span>}
                       </td>
-                      <td className="py-3 px-3 text-right">{formatEuro(a.interessi)}</td>
-                      <td className="py-3 px-3 text-right">{a.saveback ? formatEuro(a.saveback) : '—'}</td>
-                      <td className="py-3 px-3 text-right font-bold text-ink">{formatEuro(tot)}</td>
-                      <td className="py-3 px-3 text-right text-ink-soft hidden sm:table-cell">{formatEuro(tot / mesi)}</td>
+                      <td className="py-3 px-3 text-right font-bold text-ink">{formatEuro(a.totale)}</td>
+                      <td className="py-3 px-3 text-right text-ink-soft hidden sm:table-cell">{formatEuro(a.totale / mesi)}</td>
                       <td className="py-3 px-3 hidden md:table-cell">
                         <div className="h-1.5 rounded-full bg-canvas overflow-hidden flex">
-                          <div className="h-full" style={{ width: `${maxAnno ? (a.interessi / maxAnno) * 100 : 0}%`, backgroundColor: '#0ea5e9' }} />
-                          <div className="h-full" style={{ width: `${maxAnno ? (a.saveback / maxAnno) * 100 : 0}%`, backgroundColor: COLORE_SAVEBACK }} />
+                          <div className="h-full bg-sky-500" style={{ width: `${maxAnno ? (a.totale / maxAnno) * 100 : 0}%` }} />
                         </div>
                       </td>
                     </tr>
@@ -324,9 +286,7 @@ export default function ContiResoconto({ tradeMensile }: { tradeMensile: any[] }
                 })}
                 <tr className="border-t-2 border-hairline dark:border-slate-700">
                   <td className="py-3 px-3 font-sans font-bold text-ink">Da sempre</td>
-                  <td className="py-3 px-3 text-right font-bold">{formatEuro(totInteressi)}</td>
-                  <td className="py-3 px-3 text-right font-bold">{formatEuro(totSaveback)}</td>
-                  <td className="py-3 px-3 text-right font-black text-sky-600 dark:text-sky-400">{formatEuro(totInteressi + totSaveback)}</td>
+                  <td className="py-3 px-3 text-right font-black text-sky-600 dark:text-sky-400">{formatEuro(daSempre)}</td>
                   <td className="hidden sm:table-cell" />
                   <td className="hidden md:table-cell" />
                 </tr>

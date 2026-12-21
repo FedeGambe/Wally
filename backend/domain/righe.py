@@ -32,7 +32,8 @@ def _semplifica(testo: str) -> str:
     Corregge anche il refuso "comulativ…" dei fogli Scalable e Trade Republic.
     Esempio: "Commissioni Comulative" → "commissionicumulative".
     """
-    return re.sub(r"[^a-z0-9]", "", testo.lower()).replace("comulativ", "cumulativ")
+    semplice = re.sub(r"[^a-z0-9]", "", testo.lower()).replace("comulativ", "cumulativ")
+    return semplice.replace("nelmese", "mese")
 
 
 def _colonna_del_campo(campo: str, intestazione_attesa: str, intestazioni_foglio: list[str]) -> int:
@@ -57,6 +58,10 @@ def _colonna_del_campo(campo: str, intestazione_attesa: str, intestazioni_foglio
         intestazione_s = _semplifica(intestazione)
         if intestazione_s in (attesa_s, campo_s):
             return indice
+        # Per somiglianza mai la colonna "Mese" né una senza titolo: sono
+        # contenute in qualsiasi nome ("Commissioni nel mese" leggeva l'anno).
+        if intestazione_s in ("", "mese"):
+            continue
         # Non confondere "Risparmio" con "Andamento Risparmio".
         cerca_risparmio = "risparmio" in (attesa_s, campo_s)
         cerca_andamento = "andamento" in attesa_s or "andamento" in campo_s

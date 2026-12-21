@@ -23,7 +23,7 @@ const PAGINA = 100;
 
 const unici = (valori: string[]) => Array.from(new Set(valori.filter(Boolean))).sort((a, b) => a.localeCompare(b, 'it'));
 
-/** `onApriInteressi`: porta al Resoconto dei Conti (Investimenti); senza, il bottone non c'è. */
+/** `onApriInteressi`: porta agli interessi in Patrimonio; senza, il bottone non c'è. */
 export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: () => void } = {}) {
   const isMobile = useIsMobile();
   const d = useAnalisiEntrateData();
@@ -38,7 +38,7 @@ export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: 
   const altriFiltri = [filtri.categoria, filtri.conto, filtri.testo ? `“${filtri.testo}”` : ''].filter(Boolean).join(' · ');
   const conFiltri = JSON.stringify(filtri) !== JSON.stringify(FILTRI_ENTRATE_VUOTI);
 
-  // Accenno agli interessi del periodo (stesse regole del Resoconto, filtri ignorati)
+  // Accenno agli interessi del periodo (stesse regole di Patrimonio, filtri ignorati)
   const interessi = useMemo(() => {
     const righe = d.entratePeriodo.filter(eInteresse);
     return {
@@ -152,7 +152,7 @@ export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: 
         </Kpi>
       </div>
 
-      {/* Accenno agli interessi dei conti, con il link al Resoconto */}
+      {/* Accenno agli interessi dei conti, con il link a Patrimonio */}
       {interessi.totale > 0 && (
         <div className="bg-white p-4 md:px-6 rounded-3xl border border-hairline shadow-sm flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
           <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -163,13 +163,13 @@ export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: 
               Nel periodo i conti ti hanno reso <span className="font-bold text-ink">{formatEuro(interessi.totale)}</span> di interessi
               {interessi.conti > 1 ? ` da ${interessi.conti} conti` : ''}
               {interessi.totaleEntrate > 0 && <> ({formatPercent((interessi.totale / interessi.totaleEntrate) * 100)} delle entrate)</>}.
-              {onApriInteressi && ' Con il saveback e anno per anno nel Resoconto dei Conti.'}
+              {onApriInteressi && ' Conto per conto e anno per anno in Patrimonio.'}
             </p>
           </div>
           {onApriInteressi && (
             <button type="button" onClick={onApriInteressi}
               className="self-start sm:self-center flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer whitespace-nowrap">
-              Vedi interessi e saveback <ArrowRight className="w-3.5 h-3.5" />
+              Vedi gli interessi <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}
         </div>

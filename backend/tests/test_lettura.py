@@ -149,3 +149,12 @@ def test_soglie_una_riga_per_periodo():
         {"categoria": "Risparmio", "percentuale": 25, "dal": "2026-04"},
         {"categoria": "Spese Primarie", "percentuale": 23, "dal": "2026-10"},
     ]
+
+
+def test_commissioni_non_leggono_la_colonna_mese():
+    from backend.domain.righe import righe_in_oggetti
+
+    for titolo in ("Commissioni", "Commissioni mese"):
+        righe = [["Mese", "", titolo], ["gennaio 2026", "", "1,00"]]
+        oggetto = righe_in_oggetti(righe, ["commissioniMensili"], ["Commissioni nel mese"], numerici=["commissioniMensili"])[0]
+        assert oggetto["commissioniMensili"] == 1
