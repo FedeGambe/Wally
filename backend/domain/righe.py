@@ -58,9 +58,10 @@ def _colonna_del_campo(campo: str, intestazione_attesa: str, intestazioni_foglio
         intestazione_s = _semplifica(intestazione)
         if intestazione_s in (attesa_s, campo_s):
             return indice
-        # Per somiglianza mai la colonna "Mese" né una senza titolo: sono
+        # Per somiglianza mai la colonna "Mese" né una con un titolo di una o
+        # due lettere (la numerazione "n") o senza: sono
         # contenute in qualsiasi nome ("Commissioni nel mese" leggeva l'anno).
-        if intestazione_s in ("", "mese"):
+        if len(intestazione_s) < 3 or intestazione_s == "mese":
             continue
         # Non confondere "Risparmio" con "Andamento Risparmio".
         cerca_risparmio = "risparmio" in (attesa_s, campo_s)

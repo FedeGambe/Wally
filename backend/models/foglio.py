@@ -150,7 +150,7 @@ SCHEDE: list[SchedaFoglio] = [
         campi=["categoria", "capitaleTotale", "capitaleDisponibile", "capitaleInvestito", "capitaleImpegnato",
                "allarmeSoglia", "rimanenteSoglia"],
         intestazioni=["Categoria", "Capitale totale", "Capitale disponibile", "Capitale Investito",
-                      "Capitale Impegnato", "Allarme soglia 5000", "Rimanente soglia"],
+                      "Capitale Accantonato", "Allarme soglia 5000", "Rimanente soglia"],
         numerici=["capitaleTotale", "capitaleDisponibile", "capitaleInvestito", "capitaleImpegnato",
                   "allarmeSoglia", "rimanenteSoglia"],
         chiave="patrimonio",
