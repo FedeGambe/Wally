@@ -32,27 +32,11 @@ import PatrimonioTrendChart from '../components/patrimonio/PatrimonioTrendChart'
 import PatrimonioInteressi from '../components/patrimonio/PatrimonioInteressi';
 import PatrimonioAccantonatoChart from '../components/patrimonio/PatrimonioAccantonatoChart';
 import { formatEuro, formatPercent } from '../utils/format';
+import Segmentato from '../components/Segmentato';
 import { usePatrimonioData } from '../hooks/usePatrimonioData';
 
 // Colori dei pulsanti della Sintesi conti, gli stessi delle 4 card in alto
-const COLORI_FILTRO: Record<FiltroCapitale, { spento: string; attivo: string }> = {
-  totale: {
-    spento: 'border-slate-200 text-slate-400 hover:bg-slate-50 dark:border-slate-700/70 dark:text-slate-500 dark:hover:bg-white/5',
-    attivo: 'border-slate-400 bg-slate-400 text-white dark:border-slate-600 dark:bg-slate-600/80',
-  },
-  disponibile: {
-    spento: 'border-emerald-200/70 text-emerald-900/40 hover:bg-emerald-50/60 dark:border-emerald-900/50 dark:text-emerald-200/40 dark:hover:bg-emerald-950/30',
-    attivo: 'border-emerald-700 bg-emerald-700 text-white dark:border-emerald-600 dark:bg-emerald-700',
-  },
-  investito: {
-    spento: 'border-sky-200/70 text-sky-900/40 hover:bg-sky-50/60 dark:border-sky-900/50 dark:text-sky-200/40 dark:hover:bg-sky-950/30',
-    attivo: 'border-sky-700 bg-sky-700 text-white dark:border-sky-600 dark:bg-sky-700',
-  },
-  accantonato: {
-    spento: 'border-amber-200/70 text-amber-900/40 hover:bg-amber-50/60 dark:border-amber-900/50 dark:text-amber-200/40 dark:hover:bg-amber-950/30',
-    attivo: 'border-amber-600 bg-amber-600 text-white dark:border-amber-500 dark:bg-amber-700',
-  },
-};
+const COLORI_FILTRO = { totale: 'slate', disponibile: 'emerald', investito: 'sky', accantonato: 'amber' } as const;
 
 export type SchedaPatrimonio = 'capitale' | 'accantonato' | 'interessi';
 
@@ -185,16 +169,9 @@ export default function Patrimonio({ schedaIniziale, onAperta }: { schedaInizial
               <strong className="text-sm font-bold font-display text-ink">{formatEuro(totaleFiltro)}</strong>
             </p>
           </div>
-          {/* Pulsanti coi colori delle 4 card in alto: bordo sottile e testo colorato,
-              attivo con lo sfondo scuro del suo colore */}
-          <div className="flex flex-wrap gap-1" role="group" aria-label="Capitale da mostrare">
-            {(Object.keys(NOMI_FILTRO) as FiltroCapitale[]).map(f => (
-              <button key={f} type="button" onClick={() => setFiltro(f)} aria-pressed={filtro === f}
-                className={`px-2.5 py-1 rounded-lg border text-2xs font-semibold transition-colors cursor-pointer ${COLORI_FILTRO[f][filtro === f ? 'attivo' : 'spento']}`}>
-                {NOMI_FILTRO[f]}
-              </button>
-            ))}
-          </div>
+          {/* Ogni voce attiva prende il colore della sua card in alto */}
+          <Segmentato accento="amber" etichetta="Capitale da mostrare" attiva={filtro} onChange={setFiltro}
+            voci={(Object.keys(NOMI_FILTRO) as FiltroCapitale[]).map(f => [f, NOMI_FILTRO[f], COLORI_FILTRO[f]] as const)} />
         </div>
 
         {contiFiltrati.length === 0 ? (

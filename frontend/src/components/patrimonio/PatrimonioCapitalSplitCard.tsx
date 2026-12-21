@@ -92,12 +92,14 @@ export default function PatrimonioCapitalSplitCard({
 
   return (
     <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md flex flex-col">
-      <h2 className="font-bold text-ink font-display text-base flex items-center gap-2">
-        <Wallet className="w-5 h-5 text-amber-500 shrink-0" />
-        Suddivisione Capitale
-      </h2>
-      <div className="flex items-center justify-between gap-2 mt-1">
-        <p className="text-xs text-ink-soft">{perTipo ? 'Dentro le tipologie, fuori i conti.' : 'Dentro i conti, fuori le tipologie.'}</p>
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:min-h-[4.5rem] border-b border-hairline pb-4">
+        <div className="flex items-center gap-2 min-w-0">
+          <Wallet className="w-5 h-5 text-amber-500 shrink-0" />
+          <div>
+            <h2 className="font-bold text-ink font-display text-base leading-snug">Suddivisione</h2>
+            <p className="text-xs text-ink-soft mt-0.5">{perTipo ? 'Capitale per tipologia' : 'Capitale per conto'}</p>
+          </div>
+        </div>
         <Segmentato accento="amber" etichetta="Cosa mostrare dentro" attiva={livello} onChange={l => { setLivello(l); setScelta(null); }}
           voci={[['tipologia', 'Tipologia'], ['conto', 'Conto']]} />
       </div>

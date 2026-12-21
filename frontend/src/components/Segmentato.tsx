@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 // Classi scritte per intero (Tailwind). Sono quelle che index.css veste di
 // sfumatura, bordo e ombra nel tema scuro.
 const ACCENTI = {
+  slate: { attivo: 'bg-slate-500', spento: 'hover:text-slate-600 dark:hover:text-slate-200' },
   blue: { attivo: 'bg-blue-600', spento: 'hover:text-blue-600 dark:hover:text-blue-300' },
   emerald: { attivo: 'bg-emerald-600', spento: 'hover:text-emerald-600 dark:hover:text-emerald-300' },
   orange: { attivo: 'bg-orange-600', spento: 'hover:text-orange-600 dark:hover:text-orange-300' },
@@ -14,26 +15,29 @@ const ACCENTI = {
 
 /**
  * L'unico interruttore a segmenti dell'app (Mensile/Cumulato, Mesi/Anni, ...):
- * la grandezza si cambia qui, il colore è quello della pagina.
+ * la grandezza si cambia qui, il colore è quello della pagina, salvo che una
+ * voce ne porti uno suo (terzo elemento).
  */
 export default function Segmentato<T extends string>({ voci, attiva, onChange, etichetta, accento }: {
-  voci: readonly (readonly [T, ReactNode])[];
+  voci: readonly (readonly [T, ReactNode, (keyof typeof ACCENTI)?])[];
   attiva: T;
   onChange: (v: T) => void;
   etichetta: string;
   accento: keyof typeof ACCENTI;
 }) {
-  const colore = ACCENTI[accento];
   return (
     <div role="group" aria-label={etichetta} className="flex bg-canvas p-1 rounded-xl gap-0.5 border border-hairline select-none shrink-0 max-w-full overflow-x-auto">
-      {voci.map(([v, testo]) => (
+      {voci.map(([v, testo, suo]) => {
+        const colore = ACCENTI[suo ?? accento];
+        return (
         <button key={v} type="button" onClick={() => onChange(v)} aria-pressed={attiva === v}
           className={`flex items-center justify-center gap-1 whitespace-nowrap text-3xs px-3 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer ${attiva === v
             ? `${colore.attivo} text-white shadow-sm`
             : `text-ink-soft ${colore.spento}`}`}>
           {testo}
         </button>
-      ))}
+        );
+      })}
     </div>
   );
 }

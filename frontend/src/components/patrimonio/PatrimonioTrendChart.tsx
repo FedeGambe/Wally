@@ -146,7 +146,7 @@ export default function PatrimonioTrendChart({
 
   return (
     <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md h-full flex flex-col">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6 border-b border-hairline pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:min-h-[4.5rem] border-b border-hairline pb-4 mb-4">
         <div className="flex items-center gap-2">
           <TrendingUp className="w-5 h-5 text-amber-500" />
           <div>
