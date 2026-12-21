@@ -125,7 +125,7 @@ export default function Conti({
       </div>
 
       {activeConto === 'resoconto' ? (
-        <InvestimentiResoconto scalableMensile={scalableMensile} tradeMensile={tradeMensile} anno={globalSelectedYear} />
+        <InvestimentiResoconto scalableMensile={scalableMensile} tradeMensile={tradeMensile} />
       ) : (<>
       {/* Accounts KPIs panels */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

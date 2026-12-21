@@ -1,120 +1,209 @@
+import { useMemo, type ReactNode } from 'react';
+import { Bar, CartesianGrid, Line, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import EuroAmount from '../EuroAmount';
+import SelettorePeriodo from '../SelettorePeriodo';
 import { formatEuro, formatPercent } from '../../utils/format';
 import { isMeseAnnoFuturo } from '../../utils/date';
+import { computeRealAssetAllocation } from '../../utils/cruscottoInvestimenti';
+import { useFinanceData } from '../../context/FinanceDataContext';
 import { parseMeseStringToMonthYear } from '../../hooks/useInvestimentiData';
+import { chiaveMese, etichettaMese, usePeriodoAnalisi } from '../../hooks/usePeriodoAnalisi';
+import { ASSE_X, ASSE_Y, GRIGLIA, Grafico, Legenda, Suggerimento, pallino } from '../grafici/struttura';
+import { euroAsse } from '../previsioni/comune';
 
 /**
  * Resoconto della scheda Conti (Investimenti): Scalable e Trade Republic a
- * confronto, dalle righe mensili dei due fogli broker. Saldo, investito e
- * plusvalenza sono quelli dell'ultimo mese con un saldo; le righe "nell'anno"
- * seguono l'anno scelto nella pagina. Gli interessi sulla liquidità sono in
- * Patrimonio.
+ * confronto, quasi tutto in grafici, dalle righe mensili dei due fogli broker.
+ * La composizione per tipo mostra quanto ciascun conto è azionario o
+ * obbligazionario. Gli interessi sulla liquidità sono in Patrimonio.
  */
+
+const BROKER = [
+  { id: 's', nome: 'Scalable', colore: '#0d9488' },
+  { id: 't', nome: 'Trade Republic', colore: '#7c3aed' },
+] as const;
+type Id = typeof BROKER[number]['id'];
+
+const TIPI = [
+  { tipo: 'Azioni', colore: '#2563eb' },
+  { tipo: 'Obbligazioni', colore: '#d97706' },
+  { tipo: 'Monetari', colore: '#059669' },
+];
 
 const somma = (righe: any[], campo: string) => righe.reduce((s, r) => s + Number(r[campo] || 0), 0);
 const dividendi = (righe: any[]) => somma(righe, 'dividendiIbonds') + somma(righe, 'dividendiAmundi') + somma(righe, 'dividendi');
 
-function riassunto(mensile: any[], anno: number) {
-  const righe = mensile
-    .map(r => ({ r, p: parseMeseStringToMonthYear(r.mese) }))
-    .filter(({ r, p }) => p && !isMeseAnnoFuturo(r.mese, p.year))
-    .sort((a, b) => a.p!.year - b.p!.year || a.p!.month - b.p!.month);
-  const tutte = righe.map(x => x.r);
-  const dellAnno = righe.filter(x => x.p!.year === anno).map(x => x.r);
-  const ultima = [...tutte].reverse().find(r => Number(r.saldoConto || 0) !== 0) ?? {};
-  return {
-    saldo: Number(ultima.saldoConto || 0),
-    investito: Number(ultima.totaleInvestito || 0),
-    plusvalenza: Number(ultima.rendimentoCumulativoEuro || 0),
-    rendimentoPerc: Number(ultima.rendimentoCumulativoPerc || 0),
-    investitoAnno: somma(dellAnno, 'importoMensileInvestitoe'),
-    rendimentoAnno: somma(dellAnno, 'rendimentoMensileEuro'),
-    dividendiAnno: dividendi(dellAnno),
-    dividendiTotali: dividendi(tutte),
-    commissioni: somma(tutte, 'commissioniMensili'),
-    saveback: somma(tutte, 'savebacks'),
-  };
+/** Righe mensili non future, ciascuna con la sua chiave mese. */
+const conChiave = (mensile: any[]) => mensile.flatMap(r => {
+  const p = parseMeseStringToMonthYear(r.mese);
+  return p && !isMeseAnnoFuturo(r.mese, p.year) ? [{ r, k: chiaveMese(p.year, p.month - 1) }] : [];
+}).sort((a, b) => a.k - b.k);
+
+const card = 'bg-white dark:bg-[#0c1425]/45 p-5 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm';
+
+function Riquadro({ titolo, nota, children }: { titolo: string; nota: string; children: ReactNode }) {
+  return (
+    <section className={card}>
+      <h2 className="font-bold text-ink font-display text-base">{titolo}</h2>
+      <p className="text-xs text-ink-soft mt-1 mb-3">{nota}</p>
+      {children}
+    </section>
+  );
+}
+
+/** Un grafico con le due serie dei broker per lo stesso dato. */
+function Confronto({ dati, campo, tipo, formato, asse, etichetta }: {
+  dati: any[]; campo: string; tipo: 'linee' | 'barre';
+  formato: (v: number) => string; asse: (v: number) => string; etichetta: (k: number) => string;
+}) {
+  return (
+    <>
+      <Legenda voci={BROKER.map(b => ({ nome: b.nome, colore: b.colore }))} className="mb-2" />
+      <Grafico className="h-56" data={dati} barGap={2}>
+        <CartesianGrid {...GRIGLIA} />
+        <XAxis dataKey="k" tickFormatter={etichetta} {...ASSE_X} minTickGap={16} />
+        <YAxis tickFormatter={asse} {...ASSE_Y} width={56} />
+        <ReferenceLine y={0} stroke="#cbd5e1" />
+        <Tooltip cursor={{ fill: 'rgba(148,163,184,0.12)', stroke: '#94a3b8', strokeOpacity: 0.4 }} content={({ active, payload }: any) => {
+          if (!active || !payload?.length) return null;
+          const d = payload[0].payload;
+          return <Suggerimento titolo={etichetta(d.k)} righe={BROKER.filter(b => d[`${campo}_${b.id}`] != null)
+            .map(b => ({ nome: b.nome, colore: b.colore, valore: formato(d[`${campo}_${b.id}`]) }))} />;
+        }} />
+        {BROKER.map(b => tipo === 'linee'
+          ? <Line key={b.id} dataKey={`${campo}_${b.id}`} stroke={b.colore} strokeWidth={2} dot={pallino(b.colore)} connectNulls />
+          : <Bar key={b.id} dataKey={`${campo}_${b.id}`} fill={b.colore} radius={[4, 4, 0, 0]} maxBarSize={18} />)}
+      </Grafico>
+    </>
+  );
 }
 
 interface Props {
   scalableMensile: any[];
   tradeMensile: any[];
-  anno: string;
 }
 
-export default function InvestimentiResoconto({ scalableMensile, tradeMensile, anno }: Props) {
-  const s = riassunto(scalableMensile, Number(anno));
-  const t = riassunto(tradeMensile, Number(anno));
-  const tot = (k: keyof typeof s) => s[k] + t[k];
-  const peso = (saldo: number) => (tot('saldo') > 0 ? formatPercent((saldo / tot('saldo')) * 100) : '—');
+export default function InvestimentiResoconto({ scalableMensile, tradeMensile }: Props) {
+  const { data } = useFinanceData();
+  const righe = useMemo(() => ({ s: conChiave(scalableMensile), t: conChiave(tradeMensile) }), [scalableMensile, tradeMensile]);
 
-  const card = 'bg-white dark:bg-[#0c1425]/45 p-5 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm';
+  const p = usePeriodoAnalisi(useMemo(
+    () => [...righe.s, ...righe.t].filter(x => Number(x.r.saldoConto || 0) || Number(x.r.totaleInvestito || 0)).map(x => x.k),
+    [righe]));
+  const { inizio, fine } = p;
+
+  // Un punto per mese del periodo. Senza saldo il conto non ha un valore: buco, non zero.
+  const serie = useMemo(() => {
+    const punti = new Map<number, any>();
+    for (let k = inizio; k <= fine; k++) punti.set(k, { k });
+    BROKER.forEach(({ id }) => righe[id].forEach(({ r, k }) => {
+      const q = punti.get(k);
+      if (!q) return;
+      const saldo = Number(r.saldoConto || 0);
+      q[`versato_${id}`] = Number(r.importoMensileInvestitoe || 0);
+      if (!saldo) return;
+      q[`saldo_${id}`] = saldo;
+      q[`perc_${id}`] = Number(r.rendimentoCumulativoPerc || 0);
+      q[`rend_${id}`] = Number(r.rendimentoMensileEuro || 0);
+    }));
+    return [...punti.values()];
+  }, [righe, inizio, fine]);
+
+  const perAnno = useMemo(() => {
+    const anni = new Map<number, any>();
+    BROKER.forEach(({ id }) => righe[id].forEach(({ r, k }) => {
+      const anno = Math.floor(k / 12);
+      const a = anni.get(anno) ?? { k: anno };
+      a[`div_${id}`] = (a[`div_${id}`] || 0) + dividendi([r]);
+      anni.set(anno, a);
+    }));
+    return [...anni.values()].sort((a, b) => a.k - b.k);
+  }, [righe]);
+
+  // Ultimo mese con un saldo, per le cifre in alto
+  const ultimo = (id: Id) => [...righe[id]].reverse().find(x => Number(x.r.saldoConto || 0) !== 0)?.r ?? {};
+  const tutte = [...righe.s, ...righe.t].map(x => x.r);
+  const oggi = BROKER.map(b => ({ ...b, saldo: Number(ultimo(b.id).saldoConto || 0) }));
+  const valore = oggi.reduce((s, b) => s + b.saldo, 0);
+  const totale = (campo: string) => Number(ultimo('s')[campo] || 0) + Number(ultimo('t')[campo] || 0);
+
+  // Versato netto per tipo di strumento, un broker alla volta
+  const composizione = BROKER.map(b => {
+    const solo = { ...data, scalable: b.id === 's' ? scalableMensile : [], tradeRepublic: b.id === 't' ? tradeMensile : [] };
+    const dettaglio = computeRealAssetAllocation(solo).detailData;
+    const tipi = TIPI.map(t => ({ ...t, valore: dettaglio.filter(d => d.tipo === t.tipo).reduce((s, d) => s + d.importoInvestito, 0) }));
+    return { ...b, tipi, totale: tipi.reduce((s, t) => s + t.valore, 0) };
+  });
+
   const cifre = [
-    { titolo: 'Valore dei due conti', valore: tot('saldo') },
-    { titolo: 'Capitale investito', valore: tot('investito') },
-    { titolo: 'Plusvalenza', valore: tot('plusvalenza') },
-    { titolo: 'Dividendi da sempre', valore: tot('dividendiTotali') },
-  ];
-  const voci: [string, keyof typeof s][] = [
-    ['Saldo conto', 'saldo'],
-    ['Totale investito', 'investito'],
-    ['Plusvalenza', 'plusvalenza'],
-    [`Investito nel ${anno}`, 'investitoAnno'],
-    [`Rendimento nel ${anno}`, 'rendimentoAnno'],
-    [`Dividendi nel ${anno}`, 'dividendiAnno'],
-    ['Dividendi da sempre', 'dividendiTotali'],
-    ['Commissioni da sempre', 'commissioni'],
-    ['Saveback da sempre', 'saveback'],
+    { titolo: 'Valore dei due conti', valore, nota: oggi.map(b => `${b.nome} ${valore > 0 ? Math.round((b.saldo / valore) * 100) : 0}%`).join(' · ') },
+    { titolo: 'Capitale investito', valore: totale('totaleInvestito'), nota: 'Versato netto' },
+    { titolo: 'Plusvalenza', valore: totale('rendimentoCumulativoEuro'), nota: `Commissioni da sempre ${formatEuro(somma(tutte, 'commissioniMensili'))}` },
+    { titolo: 'Dividendi da sempre', valore: dividendi(tutte), nota: `Saveback da sempre ${formatEuro(somma(tutte, 'savebacks'))}` },
   ];
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {cifre.map(c => (
           <div key={c.titolo} className={card}>
             <span className="text-3xs text-ink-soft font-bold uppercase tracking-wider block">{c.titolo}</span>
             <span className="text-2xl font-black font-display text-ink block mt-2"><EuroAmount value={c.valore} /></span>
+            <p className="text-3xs text-ink-soft mt-1.5">{c.nota}</p>
           </div>
         ))}
       </div>
 
-      <section className={`${card} p-6`}>
-        <h2 className="font-bold text-ink font-display text-base mb-4">Scalable e Trade Republic a confronto</h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left whitespace-nowrap border-collapse">
-            <thead>
-              <tr className="border-b border-hairline dark:border-slate-800/60 text-2xs font-bold text-ink-soft uppercase tracking-wider">
-                <th scope="col" className="py-3 px-3"><span className="sr-only">Voce</span></th>
-                <th scope="col" className="py-3 px-3 text-right">Scalable</th>
-                <th scope="col" className="py-3 px-3 text-right">Trade Republic</th>
-                <th scope="col" className="py-3 px-3 text-right">Totale</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-50 dark:divide-slate-800/50 text-xs font-mono">
-              {voci.map(([etichetta, k]) => (
-                <tr key={k}>
-                  <th scope="row" className="py-3 px-3 font-sans font-semibold text-ink">{etichetta}</th>
-                  <td className="py-3 px-3 text-right">{formatEuro(s[k])}</td>
-                  <td className="py-3 px-3 text-right">{formatEuro(t[k])}</td>
-                  <td className="py-3 px-3 text-right font-bold text-ink">{formatEuro(tot(k))}</td>
-                </tr>
-              ))}
-              <tr>
-                <th scope="row" className="py-3 px-3 font-sans font-semibold text-ink">Rendimento cumulativo %</th>
-                <td className="py-3 px-3 text-right">{formatPercent(s.rendimentoPerc)}</td>
-                <td className="py-3 px-3 text-right">{formatPercent(t.rendimentoPerc)}</td>
-                <td className="py-3 px-3 text-right">—</td>
-              </tr>
-              <tr>
-                <th scope="row" className="py-3 px-3 font-sans font-semibold text-ink">Peso sul valore totale</th>
-                <td className="py-3 px-3 text-right">{peso(s.saldo)}</td>
-                <td className="py-3 px-3 text-right">{peso(t.saldo)}</td>
-                <td className="py-3 px-3 text-right">—</td>
-              </tr>
-            </tbody>
-          </table>
+      {composizione.some(b => b.totale > 0) && (
+      <Riquadro titolo="Composizione per tipo" nota="Versato netto per tipo di strumento, da sempre">
+        <Legenda voci={TIPI.map(t => ({ nome: t.tipo, colore: t.colore }))} className="mb-3" />
+        <div className="space-y-3">
+          {composizione.map(b => (
+            <div key={b.id}>
+              <div className="flex justify-between text-xs font-semibold text-ink mb-1">
+                <span>{b.nome}</span><span className="font-mono">{formatEuro(b.totale)}</span>
+              </div>
+              <div className="flex gap-0.5 h-6 rounded-lg overflow-hidden bg-canvas">
+                {b.tipi.filter(t => t.valore > 0).map(t => {
+                  const quota = Math.round((t.valore / b.totale) * 100);
+                  return (
+                    <div key={t.tipo} title={`${t.tipo}: ${formatEuro(t.valore)} (${quota}%)`}
+                      className="flex items-center justify-center text-3xs font-bold text-white"
+                      style={{ width: `${(t.valore / b.totale) * 100}%`, backgroundColor: t.colore }}>
+                      {quota >= 8 && `${quota}%`}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
-      </section>
+      </Riquadro>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <SelettorePeriodo p={p} accent="sky" />
+        <span className="text-xs text-ink-soft font-medium ml-1">{p.etichettaPeriodo}</span>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Riquadro titolo="Valore dei conti" nota="Saldo a fine mese">
+          <Confronto dati={serie} campo="saldo" tipo="linee" formato={formatEuro} asse={euroAsse} etichetta={etichettaMese} />
+        </Riquadro>
+        <Riquadro titolo="Rendimento cumulativo" nota="In percentuale, a parità di capitale">
+          <Confronto dati={serie} campo="perc" tipo="linee" formato={v => formatPercent(v, { signed: true })} asse={v => `${v}%`} etichetta={etichettaMese} />
+        </Riquadro>
+        <Riquadro titolo="Versato mese per mese" nota="Sotto zero: vendite">
+          <Confronto dati={serie} campo="versato" tipo="barre" formato={formatEuro} asse={euroAsse} etichetta={etichettaMese} />
+        </Riquadro>
+        <Riquadro titolo="Rendimento mese per mese" nota="Guadagno o perdita del mese in euro">
+          <Confronto dati={serie} campo="rend" tipo="barre" formato={formatEuro} asse={euroAsse} etichetta={etichettaMese} />
+        </Riquadro>
+      </div>
+
+      <Riquadro titolo="Dividendi e cedole per anno" nota="Su tutti i dati">
+        <Confronto dati={perAnno} campo="div" tipo="barre" formato={formatEuro} asse={euroAsse} etichetta={String} />
+      </Riquadro>
     </div>
   );
 }
