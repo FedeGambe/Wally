@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Coins } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
-import { formatEuro } from '../../utils/format';
+import { formatEuro, formatPercent } from '../../utils/format';
 import BarreCategorie from '../BarreCategorie';
 
 // Estratto da Patrimonio.tsx: torta "Capitale Accantonato", suddivisione del
@@ -31,16 +31,17 @@ const renderPieTooltip = ({ active, payload }: any) => {
 };
 
 interface PatrimonioEngagedCapitalCardProps {
-  engagedCapitalData: { name: string; value: number }[];
-  colors: string[];
+  engagedCapitalData: { name: string; value: number; color: string }[];
   totalImpegnato: number;
 }
 
 export default function PatrimonioEngagedCapitalCard({
   engagedCapitalData,
-  colors,
   totalImpegnato
 }: PatrimonioEngagedCapitalCardProps) {
+  const [scelta, setScelta] = useState<string | null>(null);
+  const tocca = (nome: string) => setScelta(s => (s === nome ? null : nome));
+  const attenua = (nome: string) => (scelta === null || scelta === nome ? 1 : 0.35);
   return (
     <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md flex flex-col">
       <div className="flex items-center gap-2">
@@ -57,7 +58,7 @@ export default function PatrimonioEngagedCapitalCard({
             {/* Telefono: barre al posto della ciambella, nomi interi invece che troncati */}
             <BarreCategorie
               className="md:hidden w-full -mx-3"
-              voci={engagedCapitalData.map((item, idx) => ({ nome: item.name, valore: item.value, colore: colors[idx % colors.length] }))}
+              voci={engagedCapitalData.map(item => ({ nome: item.name, valore: item.value, colore: item.color }))}
             />
             <div className="hidden md:block h-56 relative">
               <ResponsiveContainer width="100%" height="100%">
@@ -73,8 +74,8 @@ export default function PatrimonioEngagedCapitalCard({
                     stroke="none"
                     dataKey="value"
                   >
-                    {engagedCapitalData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
+                    {engagedCapitalData.map(e => (
+                      <Cell key={e.name} fill={e.color} opacity={attenua(e.name)} style={{ cursor: 'pointer', outline: 'none' }} onClick={() => tocca(e.name)} />
                     ))}
                   </Pie>
                 </PieChart>
@@ -84,17 +85,20 @@ export default function PatrimonioEngagedCapitalCard({
                 <span className="text-sm font-black font-display text-amber-500">{formatEuro(totalImpegnato)}</span>
               </div>
             </div>
-            <div className="hidden md:flex flex-col gap-1.5">
-              {engagedCapitalData.map((item, idx) => (
-                <div key={idx} className="flex items-start gap-1.5">
-                  <span className="w-2 h-2 rounded-full mt-1 shrink-0" style={{ backgroundColor: colors[idx % colors.length] }} />
-                  <div className="min-w-0">
-                    <span className="text-ink-soft font-medium text-3xs block truncate" title={item.name}>{item.name}</span>
-                    <span className="font-bold text-ink text-2xs block">{formatEuro(item.value)}</span>
-                  </div>
-                </div>
+            {/* Stessa legenda della torta del capitale */}
+            <ul className="hidden md:block space-y-1">
+              {engagedCapitalData.map(v => (
+                <li key={v.name}>
+                  <button type="button" onClick={() => tocca(v.name)} aria-pressed={scelta === v.name}
+                    className={`w-full flex items-center gap-2 text-xs p-1.5 rounded-lg cursor-pointer ${scelta === v.name ? 'bg-amber-500/10' : 'hover:bg-canvas dark:hover:bg-[rgb(255_255_255/0.05)]'}`}>
+                    <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: v.color }} />
+                    <span className="font-semibold text-ink-soft truncate flex-1 text-left" title={v.name}>{v.name}</span>
+                    <span className="text-ink-soft">{formatPercent((v.value / totalImpegnato) * 100)}</span>
+                    <span className="font-bold text-ink">{formatEuro(v.value)}</span>
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
           </>
         ) : (
           <div className="w-full text-center text-xs text-ink-soft font-medium">

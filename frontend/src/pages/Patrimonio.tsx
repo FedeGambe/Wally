@@ -231,7 +231,6 @@ export default function Patrimonio({ schedaIniziale, onAperta }: { schedaInizial
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <PatrimonioEngagedCapitalCard
             engagedCapitalData={schedaAccantonato.torta}
-            colors={schedaAccantonato.torta.map(v => v.color)}
             totalImpegnato={schedaAccantonato.totale}
           />
           <div className="lg:col-span-2 min-w-0">

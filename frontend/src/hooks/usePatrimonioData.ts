@@ -44,8 +44,12 @@ export function usePatrimonioData() {
     const serie = Object.keys(ultimo?.categorie ?? {})
       .filter(n => storico.some(m => m.categorie[n]))
       .map((nome, i) => ({ chiave: nome, nome, colore: COLORS[i % COLORS.length] }));
+    // Nel grafico impilato va alla base chi oscilla meno: somma dei cambi mese su mese.
+    // I colori restano assegnati per categoria, prima del riordino.
+    const oscillazione = (k: string) =>
+      storico.slice(1).reduce((tot, m, i) => tot + Math.abs((m.categorie[k] ?? 0) - (storico[i].categorie[k] ?? 0)), 0);
     return {
-      serie,
+      serie: [...serie].sort((a, b) => oscillazione(a.chiave) - oscillazione(b.chiave)),
       dati: storico.map(m => ({ uniqueKey: `${m.mese} ${m.anno}`, ...m.categorie })),
       torta: serie.filter(s => ultimo!.categorie[s.chiave]).map(s => ({ name: s.nome, value: ultimo!.categorie[s.chiave], color: s.colore })),
       totale: Object.values(ultimo?.categorie ?? {}).reduce((sum: number, v: number) => sum + v, 0),
