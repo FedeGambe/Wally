@@ -78,14 +78,35 @@ export default function PatrimonioContoCard({ conto, isSelected, onToggle, filtr
       ? { classe: 'bg-warn/15 text-warn', Icona: ShieldAlert, testo: `Sotto soglia: mancano ${formatEuro(limitRemaining)}` }
       : null;
 
+  // Colori delle tipologie presenti nel conto, gli stessi della torta
+  const colori = [
+    conto.capitaleDisponibile > 0 && '#10b981',
+    conto.capitaleInvestito > 0 && '#0ea5e9',
+    conto.capitaleImpegnato > 0 && '#f59e0b',
+  ].filter(Boolean) as string[];
+
   return (
     <div
       id={`conto-row-${conto.id}`}
-      className={`rounded-2xl border transition-all duration-200 overflow-hidden ${isSelected
+      className={`relative rounded-2xl border transition-all duration-200 ${isSelected
         ? 'border-slate-400 dark:border-slate-500'
         : 'border-slate-50 dark:border-white/10 dark:hover:border-white/30'
         }`}
     >
+      {/* Bordo sottile e alone esterno col colore della tipologia, a destra: sfuma
+          dal bordo grigio della card; con più tipologie si divide l'altezza. Il
+          contenitore è 16px più largo, così la sfumatura non taglia l'alone. */}
+      <span aria-hidden className="absolute -inset-[17px] z-10 pointer-events-none"
+        style={{ maskImage: 'linear-gradient(to right, transparent 55%, black 90%)' }}>
+        {colori.map((colore, i) => (
+          <span key={colore} className="absolute inset-4 rounded-2xl border"
+            style={{
+              borderColor: `${colore}bf`,
+              boxShadow: `0 0 12px ${colore}59`,
+              clipPath: `inset(${i === 0 ? '-16px' : `${(i / colori.length) * 100}%`} -16px ${i === colori.length - 1 ? '-16px' : `${100 - ((i + 1) / colori.length) * 100}%`} 50%)`,
+            }} />
+        ))}
+      </span>
       <button
         type="button"
         onClick={onToggle}
@@ -173,7 +194,7 @@ export default function PatrimonioContoCard({ conto, isSelected, onToggle, filtr
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="overflow-hidden"
+            className="overflow-hidden rounded-b-2xl"
           >
             <div id={`conto-details-${conto.id}`} className="conto-panel-espanso px-5 pb-5 pt-4 border-t border-hairline dark:border-white/10 text-ink">
               <div className="flex justify-between items-center border-b border-hairline pb-3 mb-3">
