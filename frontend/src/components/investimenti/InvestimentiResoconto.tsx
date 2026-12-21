@@ -20,7 +20,7 @@ import { euroAsse } from '../previsioni/comune';
 
 const BROKER = [
   { id: 's', nome: 'Scalable', colore: '#38bdf8' },
-  { id: 't', nome: 'Trade Republic', colore: '#facc15' },
+  { id: 't', nome: 'Trade Republic', colore: '#d9a406' },
 ] as const;
 type Id = typeof BROKER[number]['id'];
 
@@ -251,7 +251,7 @@ export default function InvestimentiResoconto({ scalableMensile, tradeMensile }:
           <Confronto dati={serie} campo="versato" tipo="barre" formato={formatEuro} asse={euroAsse} etichetta={etichettaMese} />
         </Riquadro>
         <Riquadro titolo="Rendimento mese per mese" nota="Guadagno o perdita del mese in euro">
-          <Confronto dati={serie} campo="rend" tipo="barre" formato={formatEuro} asse={euroAsse} etichetta={etichettaMese} />
+          <Confronto dati={serie} campo="rend" tipo="linee" formato={formatEuro} asse={euroAsse} etichetta={etichettaMese} />
         </Riquadro>
       </div>
 
