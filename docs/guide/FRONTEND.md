@@ -210,7 +210,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | | `CruscottoAssetClassTable.tsx` | Tabella asset class per anno |
 | | `AggiungiInvestimentoModal.tsx` | Popup del "+" di Investimenti |
 | | `AggiungiInvestimentiRicorrentiForm.tsx` | Scrive i PAC del mese dai preset |
-| | `AggiungiInvestimentoUnaTantumForm.tsx` | Investimento singolo, anche su uno strumento nuovo |
+| | `AggiungiInvestimentoUnaTantumForm.tsx` | Investimento singolo (anche su uno strumento nuovo), vendita e ribilanciamento |
 | | `VerificaMensileForm.tsx` | Valori di fine mese da riportare dai broker; per il saveback chiede lo strumento in cui è investito (di default l'ultimo usato) |
 | `banca/` | `MovimentiBancaCard.tsx` | Card "Dalla banca" in Panoramica: registrati in automatico, da confermare, consensi in scadenza |
 | | `RegistraMovimentoModal.tsx` | Registra un movimento da confermare con i moduli di "Aggiungi Dato" già compilati |

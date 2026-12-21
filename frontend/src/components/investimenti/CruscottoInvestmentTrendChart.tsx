@@ -38,7 +38,7 @@ export default function CruscottoInvestmentTrendChart({
   // anche il mese corrente se il bonifico risulta già registrato, invece di
   // fermarci al penultimo mese come fa la vista "cumulato".
   const activeRendimentiMensili = localRendimenti.filter(
-    (r: any) => r && typeof r.importoMensileInvestito === 'number' && r.importoMensileInvestito > 0
+    (r: any) => r && typeof r.importoMensileInvestito === 'number' && r.importoMensileInvestito !== 0
   );
   const chartDataMensile = timeRange === '12mesi' ? activeRendimentiMensili.slice(-12) : activeRendimentiMensili;
   const activeChartData = chartView === 'mensile' ? chartDataMensile : chartData;

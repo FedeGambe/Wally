@@ -252,3 +252,8 @@ def test_contributo_ricorrente_su_altra_formula_resta_rifiutato():
         celle_investimenti("TR", "novembre 2026", 24, [{"strumento": "2028", "importo": 52}], [11],
                            ["novembre 2026"] + [0] * 10 + ["=40*2"], somma=False, colonna_saveback=SAVEBACK)
 
+
+def test_ribilanciamento_scrive_vendita_negativa_e_acquisto():
+    voci = [{"strumento": "A", "importo": -100}, {"strumento": "B", "importo": 100}]
+    celle = celle_investimenti("Scalable", "ottobre 2026", 23, voci, [1, 2], ["ott", 40, ""], somma=True)
+    assert [c["values"][0][0] for c in celle] == ["=40+-100", 100]
