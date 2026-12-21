@@ -530,10 +530,14 @@ export const saveToLocalStorage = (data: {
     RISPARMIO_HEADERS_STATE.length = 0;
     RISPARMIO_HEADERS_STATE.push(...data.risparmioHeaders);
   }
-  // Senza scheda nel foglio la lista si svuota: non restano dati di un altro foglio
-  STORICO_ACCANTONATO.length = 0;
-  STORICO_ACCANTONATO.push(...(data.storicoAccantonato ?? []));
-  safeSetItem('sf_storico_accantonato', JSON.stringify(STORICO_ACCANTONATO));
+  // Solo il pull del foglio principale (ha sempre risparmioHeaders) sostituisce lo storico:
+  // senza scheda si svuota, così non restano dati di un altro foglio. I salvataggi parziali
+  // (Dati Base, form "Aggiungi ...") non devono toccarlo.
+  if (data.risparmioHeaders) {
+    STORICO_ACCANTONATO.length = 0;
+    STORICO_ACCANTONATO.push(...(data.storicoAccantonato ?? []));
+    safeSetItem('sf_storico_accantonato', JSON.stringify(STORICO_ACCANTONATO));
+  }
   if (data.entrate) {
     safeSetItem('sf_entrate_list', JSON.stringify(data.entrate));
     ENTRATE_LIST.length = 0;
