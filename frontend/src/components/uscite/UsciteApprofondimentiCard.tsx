@@ -10,6 +10,7 @@ import { annoSuAnno } from '../../utils/analisiEntrate';
 import { FiltriUscite, filtraUscite } from '../../utils/filtriUscite';
 import { chiaveMeseTransazione, sopraAnnoPrima } from '../../utils/speseFuoriNorma';
 import { formatAxisCompact, formatEuro, formatPercent } from '../../utils/format';
+import Segmentato from '../Segmentato';
 
 type Scheda = 'fuori' | 'anno' | 'macro';
 const SCHEDE: Record<Scheda, string> = { fuori: 'Fuori dal normale', anno: 'Anno su anno', macro: 'Macro a confronto' };
@@ -136,14 +137,8 @@ export default function UsciteApprofondimentiCard({ d, onFiltra }: Props) {
           </h2>
           <p className="text-xs text-ink-soft mt-1">{intervallo(da, ultimo)} contro {intervallo(da - 12, ultimo - 12)}</p>
         </div>
-        <div role="group" aria-label="Approfondimento" className="flex bg-canvas p-1 rounded-xl gap-0.5 border border-hairline select-none max-w-full overflow-x-auto">
-          {(Object.keys(SCHEDE) as Scheda[]).map(s => (
-            <button key={s} type="button" onClick={() => setScheda(s)} aria-pressed={scheda === s}
-              className={`text-3xs px-3 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer whitespace-nowrap ${scheda === s ? 'bg-orange-600 text-white shadow-sm' : 'text-ink-soft hover:text-orange-600'}`}>
-              {SCHEDE[s]}
-            </button>
-          ))}
-        </div>
+        <Segmentato accento="orange" etichetta="Approfondimento" attiva={scheda} onChange={setScheda}
+          voci={(Object.keys(SCHEDE) as Scheda[]).map(s => [s, SCHEDE[s]] as const)} />
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-1">{corpo}</div>
     </section>

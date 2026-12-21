@@ -10,6 +10,7 @@ import { kpiColor, kpiColorAlpha, kpiColorTesto, median, type KpiRange } from '.
 import { parseMeseStringToMonthYear } from '../hooks/useInvestimentiData';
 import { toMeseCompatto } from '../utils/date';
 import { useIsMobile } from '../hooks/useIsMobile';
+import Segmentato from '../components/Segmentato';
 
 // Sotto-vista "Rendimenti" della pagina Investimenti: si concentra sull'andamento
 // del rendimento (plus/minusvalenza) del portafoglio nel tempo, in euro o in percentuale.
@@ -404,22 +405,8 @@ export default function Rendimenti({
             <TrendingUp className="w-5 h-5 text-sky-600 dark:text-sky-400" />
             Andamento Rendimenti
           </h2>
-          <div className="flex bg-canvas dark:bg-slate-800/60 p-1 rounded-xl gap-0.5 border border-hairline dark:border-slate-700/60 select-none">
-            <button
-              onClick={() => setValueMode('euro')}
-              className={`flex items-center gap-1 text-3xs px-3 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer ${valueMode === 'euro' ? 'bg-sky-700 text-white shadow-sm' : 'text-ink-soft dark:text-slate-400 hover:text-sky-700'
-                }`}
-            >
-              <Euro className="w-3 h-3" /> Euro
-            </button>
-            <button
-              onClick={() => setValueMode('percent')}
-              className={`flex items-center gap-1 text-3xs px-3 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer ${valueMode === 'percent' ? 'bg-sky-700 text-white shadow-sm' : 'text-ink-soft dark:text-slate-400 hover:text-sky-700'
-                }`}
-            >
-              <Percent className="w-3 h-3" /> Percentuale
-            </button>
-          </div>
+          <Segmentato accento="sky" etichetta="Unità" attiva={valueMode} onChange={setValueMode}
+            voci={[['euro', <><Euro className="w-3 h-3" /> Euro</>], ['percent', <><Percent className="w-3 h-3" /> Percentuale</>]]} />
         </div>
         <p className="text-xs text-ink-soft dark:text-slate-500 mb-4 font-medium">
           Progressione cumulativa e dettaglio mese per mese del rendimento del portafoglio, in {valueMode === 'euro' ? 'euro' : 'percentuale'}.
@@ -432,23 +419,8 @@ export default function Rendimenti({
                 <TrendingUp className="w-4 h-4 text-sky-600 dark:text-sky-400" />
                 Crescita Rendimento
               </h3>
-              <div className="flex bg-white dark:bg-slate-800/60 p-1 rounded-xl gap-0.5 border border-hairline dark:border-slate-700/60 select-none">
-                <button
-                  onClick={() => setCrescitaRange('storico')}
-                  className={`flex-1 text-center whitespace-nowrap text-3xs px-2.5 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer ${crescitaRange === 'storico' ? 'bg-sky-600 text-white shadow-xs' : 'text-ink-soft dark:text-slate-400 hover:text-sky-600'
-                    }`}
-                >
-                  Storico
-                </button>
-                <button
-                  onClick={() => setCrescitaRange('12mesi')}
-                  className={`flex-1 text-center whitespace-nowrap text-3xs px-2.5 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer ${crescitaRange === '12mesi' ? 'bg-sky-600 text-white shadow-xs' : 'text-ink-soft dark:text-slate-400 hover:text-sky-600'
-                    }`}
-                >
-                  <span className="sm:hidden">Ultimi 12 M.</span>
-                  <span className="hidden sm:inline">Ultimi 12 Mesi</span>
-                </button>
-              </div>
+              <Segmentato accento="sky" etichetta="Periodo" attiva={crescitaRange} onChange={setCrescitaRange}
+                voci={[['storico', 'Storico'], ['12mesi', <><span className="sm:hidden">Ultimi 12 M.</span><span className="hidden sm:inline">Ultimi 12 Mesi</span></>]]} />
             </div>
             <p className="text-2xs text-ink-soft dark:text-slate-500 mb-2 font-medium">
               Plusvalenza netta cumulata nel tempo (linea grigia: {valueMode === 'euro' ? 'percentuale' : 'euro'}).
@@ -532,23 +504,8 @@ export default function Rendimenti({
                 <BarChart3 className="w-4 h-4 text-sky-600 dark:text-sky-400" />
                 Rendimenti Mensili
               </h3>
-              <div className="flex bg-white dark:bg-slate-800/60 p-1 rounded-xl gap-0.5 border border-hairline dark:border-slate-700/60 select-none">
-                <button
-                  onClick={() => setMensileRange('storico')}
-                  className={`flex-1 text-center whitespace-nowrap text-3xs px-2.5 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer ${mensileRange === 'storico' ? 'bg-sky-600 text-white shadow-xs' : 'text-ink-soft dark:text-slate-400 hover:text-sky-600'
-                    }`}
-                >
-                  Storico
-                </button>
-                <button
-                  onClick={() => setMensileRange('12mesi')}
-                  className={`flex-1 text-center whitespace-nowrap text-3xs px-2.5 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer ${mensileRange === '12mesi' ? 'bg-sky-600 text-white shadow-xs' : 'text-ink-soft dark:text-slate-400 hover:text-sky-600'
-                    }`}
-                >
-                  <span className="sm:hidden">Ultimi 12 M.</span>
-                  <span className="hidden sm:inline">Ultimi 12 Mesi</span>
-                </button>
-              </div>
+              <Segmentato accento="sky" etichetta="Periodo" attiva={mensileRange} onChange={setMensileRange}
+                voci={[['storico', 'Storico'], ['12mesi', <><span className="sm:hidden">Ultimi 12 M.</span><span className="hidden sm:inline">Ultimi 12 Mesi</span></>]]} />
             </div>
             <p className="text-2xs text-ink-soft dark:text-slate-500 mb-2 font-medium">
               Plusvalenza o minusvalenza registrata in ogni singolo mese.

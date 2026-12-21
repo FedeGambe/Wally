@@ -29,7 +29,7 @@ export interface SheetsData {
   presetInvestimenti?: any[];
   quotaFondoPensione?: number;
   soglie?: any[];
-  capitaleImpegnato?: any[];
+  storicoAccantonato?: any[];
   risparmioHeaders?: string[];
   cruscottoInvestimenti?: any[];
   scalableInstruments?: any[];

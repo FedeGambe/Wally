@@ -5,6 +5,7 @@ import BarreCategorie from '../BarreCategorie';
 import { formatEuro, formatPercent } from '../../utils/format';
 import { shadeHex } from '../../utils/colori';
 import { iconPerMacroCategoria } from '../../data/mockData';
+import Segmentato from '../Segmentato';
 
 interface Props {
   transazioni: { macroCategoria?: string; categoria?: string; importo: number; icon?: string }[];
@@ -110,14 +111,8 @@ export default function UsciteCategorieCard({ transazioni, colors, selectedMacro
         ) : (
           <p className="text-xs text-ink-soft">{dentroMacro ? 'Dentro le macro, fuori le micro.' : 'Dentro le micro, fuori le macro.'}</p>
         )}
-        <div role="group" aria-label="Cosa mostrare dentro" className="flex bg-canvas p-0.5 rounded-lg gap-0.5 border border-hairline select-none shrink-0">
-          {(['macro', 'micro'] as Livello[]).map(l => (
-            <button key={l} type="button" onClick={() => scegliLivello(l)} aria-pressed={livello === l}
-              className={`text-3xs px-2.5 py-1 font-extrabold rounded-md capitalize transition-all cursor-pointer ${livello === l ? 'bg-orange-600 text-white shadow-sm' : 'text-ink-soft hover:text-orange-600'}`}>
-              {l}
-            </button>
-          ))}
-        </div>
+        <Segmentato accento="orange" etichetta="Cosa mostrare dentro" attiva={livello} onChange={scegliLivello}
+          voci={[['macro', 'Macro'], ['micro', 'Micro']]} />
       </div>
 
       {macro.length === 0 ? (

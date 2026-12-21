@@ -6,7 +6,7 @@ import { MESI_ITALIANI, getMonthIndex, isMeseAnnoFuturo } from '../utils/date';
 /**
  * Hook usato dalla pagina Patrimonio (src/pages/Patrimonio.tsx). Non riceve
  * filtri anno/mese come props: legge direttamente da useFinanceData() i fogli
- * Patrimonio, Risparmio, Rendimenti Investimenti e Capitale Impegnato.
+ * Patrimonio, Risparmio, Rendimenti Investimenti e Capitale Accantonato.
  * Restituisce i totali per le card (capitale totale/disponibile/investito/
  * impegnato) e le serie storiche mensili usate dal grafico di andamento
  * (risparmio cumulato, investito, netto), incluse due proiezioni stimate
@@ -27,25 +27,30 @@ export function usePatrimonioData() {
   const localConti = data.patrimonio;
   const localRisparmio = data.risparmio;
   const localRendimenti = data.rendimentiInvestimenti;
-  const localCapitaleImpegnato = data.capitaleImpegnato;
 
   // Sum aggregates based on localConti
   const totalWealth = useMemo(() => localConti.reduce((sum, item) => sum + item.capitaleTotale, 0), [localConti]);
   const totalDisponibile = useMemo(() => localConti.reduce((sum, item) => sum + item.capitaleDisponibile, 0), [localConti]);
   const totalInvestito = useMemo(() => localConti.reduce((sum, item) => sum + item.capitaleInvestito, 0), [localConti]);
-  const totalImpegnato = useMemo(() => {
-    return localCapitaleImpegnato.reduce((sum, item) => sum + (item.capitaleImpegnato || 0), 0);
-  }, [localCapitaleImpegnato]);
-
-  // Locked commitments pie dataset
-  const engagedCapitalData = useMemo(() => {
-    return localCapitaleImpegnato.map((item) => ({
-      name: item.categoria,
-      value: item.capitaleImpegnato
-    }));
-  }, [localCapitaleImpegnato]);
+  const totalImpegnato = useMemo(() => localConti.reduce((sum, item) => sum + (item.capitaleImpegnato || 0), 0), [localConti]);
 
   const COLORS = ['#ef4444', '#f59e0b', '#3b82f6', '#8b5cf6', '#06b6d4', '#10b981'];
+
+  // Scheda "Capitale accantonato": saldo per categoria dall'omonima scheda del
+  // foglio, mese per mese; la torta prende l'ultimo mese.
+  const schedaAccantonato = useMemo(() => {
+    const storico = data.storicoAccantonato.filter(m => !isMeseAnnoFuturo(m.mese, m.anno));
+    const ultimo = storico.at(-1);
+    const serie = Object.keys(ultimo?.categorie ?? {})
+      .filter(n => storico.some(m => m.categorie[n]))
+      .map((nome, i) => ({ chiave: nome, nome, colore: COLORS[i % COLORS.length] }));
+    return {
+      serie,
+      dati: storico.map(m => ({ uniqueKey: `${m.mese} ${m.anno}`, ...m.categorie })),
+      torta: serie.filter(s => ultimo!.categorie[s.chiave]).map(s => ({ name: s.nome, value: ultimo!.categorie[s.chiave], color: s.colore })),
+      totale: Object.values(ultimo?.categorie ?? {}).reduce((sum: number, v: number) => sum + v, 0),
+    };
+  }, [data.storicoAccantonato]);
 
   // Sort and process savings trend from localRisparmio
   const sortedRisparmio = useMemo(() => {
@@ -176,7 +181,7 @@ export function usePatrimonioData() {
     visibleLines, setVisibleLines,
     localConti,
     totalWealth, totalDisponibile, totalInvestito, totalImpegnato,
-    engagedCapitalData,
+    schedaAccantonato,
     COLORS,
     sortedRisparmio,
     cumulativeRisparmioData

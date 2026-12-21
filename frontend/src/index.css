@@ -387,6 +387,12 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
   box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3) !important;
 }
+/* solo i bottoni: bg-amber-500 colora anche i pallini delle legende */
+.glass-theme button.bg-amber-500 {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.75), rgba(217, 119, 6, 0.75)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3) !important;
+}
 .glass-theme .bg-rose-600 {
   background: linear-gradient(135deg, rgba(225, 29, 72, 0.75), rgba(190, 24, 74, 0.75)) !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;

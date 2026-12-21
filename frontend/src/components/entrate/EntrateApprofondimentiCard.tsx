@@ -4,6 +4,7 @@ import { Lightbulb } from 'lucide-react';
 import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../grafici/struttura';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { formatAxisCompact, formatEuro, formatPercent } from '../../utils/format';
+import Segmentato from '../Segmentato';
 
 type Scheda = 'spese' | 'stipendio' | 'anno' | 'fuori';
 const SCHEDE: Record<Scheda, string> = { spese: 'Entrate e spese', stipendio: 'Fonte principale', anno: 'Anno su anno', fuori: 'Fuori dal normale' };
@@ -188,14 +189,8 @@ export default function EntrateApprofondimentiCard({ d, onSelectCategoria }: Pro
           </h2>
           <p className="text-xs text-ink-soft mt-1">{d.etichettaPeriodo}</p>
         </div>
-        <div role="group" aria-label="Approfondimento" className="flex bg-canvas p-1 rounded-xl gap-0.5 border border-hairline select-none max-w-full overflow-x-auto">
-          {(Object.keys(SCHEDE) as Scheda[]).map(s => (
-            <button key={s} type="button" onClick={() => setScheda(s)} aria-pressed={scheda === s}
-              className={`text-3xs px-3 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer whitespace-nowrap ${scheda === s ? 'bg-emerald-600 text-white shadow-sm' : 'text-ink-soft hover:text-emerald-600'}`}>
-              {SCHEDE[s]}
-            </button>
-          ))}
-        </div>
+        <Segmentato accento="emerald" etichetta="Approfondimento" attiva={scheda} onChange={setScheda}
+          voci={(Object.keys(SCHEDE) as Scheda[]).map(s => [s, SCHEDE[s]] as const)} />
       </div>
       {corpo}
     </section>

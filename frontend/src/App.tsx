@@ -51,6 +51,7 @@ const Panoramica = lazy(() => import('./pages/Panoramica'));
 const Entrate = lazy(() => import('./pages/Entrate'));
 const Uscite = lazy(() => import('./pages/Uscite'));
 const Patrimonio = lazy(() => import('./pages/Patrimonio'));
+import type { SchedaPatrimonio } from './pages/Patrimonio';
 const Investimenti = lazy(() => import('./pages/Investimenti'));
 const AnalisiConsumi = lazy(() => import('./pages/AnalisiConsumi'));
 const Previsioni = lazy(() => import('./pages/Previsioni'));
@@ -467,6 +468,7 @@ function DashboardShell({
   const [isSheetsModalOpen, setIsSheetsModalOpen] = useState(false);
   const [riepilogoMese, setRiepilogoMese] = useState(() => computeRiepilogoPrecedente(data));
   const [investimentiTab, setInvestimentiTab] = useState<InvestimentiTab>('cruscotto');
+  const [schedaPatrimonio, setSchedaPatrimonio] = useState<SchedaPatrimonio>();
 
   const handleCloseRiepilogo = (visto: boolean) => {
     if (visto && riepilogoMese) {
@@ -546,7 +548,7 @@ function DashboardShell({
             setSelectedYear={setSelectedYear}
             selectedMonth={selectedMonth}
             setSelectedMonth={setSelectedMonth}
-            onApriInteressi={() => { setActiveView('patrimonio'); window.scrollTo({ top: 0 }); }}
+            onApriInteressi={() => { setSchedaPatrimonio('interessi'); setActiveView('patrimonio'); }}
           />
         );
       case 'uscite':
@@ -559,7 +561,7 @@ function DashboardShell({
           />
         );
       case 'patrimonio':
-        return <Patrimonio />;
+        return <Patrimonio schedaIniziale={schedaPatrimonio} onAperta={() => setSchedaPatrimonio(undefined)} />;
       case 'investimenti':
         return (
           <Investimenti

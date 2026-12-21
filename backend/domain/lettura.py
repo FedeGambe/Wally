@@ -14,6 +14,10 @@ from backend.domain.soglie import soglie_da_righe
 from backend.models.foglio import BROKER, SCHEDE, TITOLI_DATI_BASE, SchedaFoglio
 
 
+MESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
+        "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"]
+
+
 def valori_per_scheda(value_ranges: list[dict]):
     """Prepara una funzione per prendere le righe di una scheda dal suo titolo.
 
@@ -186,6 +190,31 @@ def preset_investimenti_da_matrice(righe: list[list]) -> list[dict]:
                 preset.append({"id": f"preset-i-{broker}-{colonna}", "broker": broker,
                                "strumento": strumenti[colonna], "importo": importo})
     return preset
+
+
+def storico_accantonato_da_matrice(righe: list[list]) -> list[dict]:
+    """La scheda "Capitale Accantonato": saldo di ogni categoria a fine mese.
+
+    Riceve: riga 1 = "Mese" + categorie + "Totale"; una riga per mese
+    (gg/mm/aaaa). I mesi futuri hanno le celle vuote e restano fuori.
+    Esempio: [["Mese", "Bollo", "Totale"], ["01/10/2025", "€ 20,00", "€ 20,00"]]
+      → [{"mese": "Ottobre", "anno": 2025, "categorie": {"Bollo": 20.0}}]
+    """
+    if len(righe) < 2:
+        return []
+    colonne = [(i, nome) for i, nome in enumerate(str(h or "").strip() for h in righe[0])
+               if i > 0 and nome and nome.lower() != "totale"]
+    storico = []
+    for riga in righe[1:]:
+        data = str(riga[0] if riga else "").strip().split("/")
+        categorie = {nome: numero_localizzato(riga[i]) for i, nome in colonne
+                     if i < len(riga) and str(riga[i]).strip()}
+        if len(data) != 3 or not categorie:
+            continue
+        mese, anno = intero_iniziale(data[1]), intero_iniziale(data[2])
+        if mese and 1 <= mese <= 12 and anno:
+            storico.append({"mese": MESI[mese - 1], "anno": anno, "categorie": categorie})
+    return storico
 
 
 def _preset_uscite(righe: list[dict]) -> list[dict]:
@@ -363,6 +392,15 @@ def dati_principali(value_ranges: list[dict], titoli_foglio: list[str], anno_cor
     soglie = soglie_da_righe(valori("Soglie"))
     if soglie:
         dati["soglie"] = soglie
+    dati.pop("storicoAccantonatoRows")
+    storico = storico_accantonato_da_matrice(valori("Capitale Accantonato"))
+    if storico:
+        dati["storicoAccantonato"] = storico
+        # La scheda è l'unica fonte dell'accantonato mese per mese: vale anche per i
+        # grafici che lo leggono dalle righe di Risparmio.
+        totali = {(m["mese"], m["anno"]): round(sum(m["categorie"].values()), 2) for m in storico}
+        for r in dati["risparmio"]:
+            r["andamentoAccantonato"] = totali.get((r.get("mese"), r.get("anno")), 0.0)
     # I preset arrivano solo dal foglio di configurazione (dati_base).
     for chiave in ("presetUsciteRows", "presetTrasferimentiRows", "presetInvestimentiRows", "presetFondoPensioneRows"):
         dati.pop(chiave)

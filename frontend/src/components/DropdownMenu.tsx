@@ -19,7 +19,7 @@ import { useIsMobile } from '../hooks/useIsMobile';
  * Su computer il pannello segue il bottone anche se il popup scorre, si apre
  * verso l'alto quando sotto non c'è spazio e non esce mai dallo schermo.
  */
-export type DropdownAccent = 'blue' | 'teal' | 'sky' | 'orange' | 'emerald' | 'rose';
+export type DropdownAccent = 'blue' | 'teal' | 'sky' | 'orange' | 'emerald' | 'rose' | 'amber';
 
 const ACCENT_STYLES: Record<DropdownAccent, { value: string; selected: string }> = {
   blue: {
@@ -41,6 +41,10 @@ const ACCENT_STYLES: Record<DropdownAccent, { value: string; selected: string }>
   emerald: {
     value: 'text-up',
     selected: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400'
+  },
+  amber: {
+    value: 'text-amber-600 dark:text-amber-400',
+    selected: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400'
   },
   rose: {
     value: 'text-down',

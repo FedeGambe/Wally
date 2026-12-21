@@ -156,12 +156,6 @@ SCHEDE: list[SchedaFoglio] = [
         chiave="patrimonio",
     ),
     SchedaFoglio(
-        titolo="Capitale Impegnato", intervallo="Capitale Impegnato!A:C",
-        campi=["categoria", "capitaleImpegnato"], intestazioni=["Categoria", "Capitale Impegnato"],
-        numerici=["capitaleImpegnato"],
-        chiave="capitaleImpegnato",
-    ),
-    SchedaFoglio(
         titolo="Rendimenti", intervallo="Rendimenti!A:H",
         campi=["mese", "rendimentoMensileEuro", "rendimentoMensilePerc", "importoMensileInvestito",
                "rendimentoCumulativoEuro", "rendimentoCumulativoPerc", "importoInvestitoCumulato",
@@ -242,6 +236,13 @@ SCHEDE: list[SchedaFoglio] = [
         date_mese=["mese"],
         chiave="trasferimenti",
     ),
+    # A MATRICE: "Mese" + una colonna per categoria + "Totale", tutte formule sui
+    # Trasferimenti. Solo lettura (domain/lettura.py, storico_accantonato_da_matrice).
+    SchedaFoglio(
+        titolo="Capitale Accantonato", intervallo="Capitale Accantonato!A:Z",
+        campi=["mese"], intestazioni=["Mese"],
+        chiave="storicoAccantonatoRows",
+    ),
     SchedaFoglio(
         titolo="Analisi consumi", intervallo="Analisi consumi!A:P",
         campi=["data", "costo", "quantitaLitri", "prezzoAlLitro", "kmFinali", "kmEffettuati", "litriPrecedenti",
@@ -272,6 +273,7 @@ TITOLI_DATI_BASE = [
 SCHEDE_NON_DA_CREARE = [
     "Conti", "Categorie Entrate", "Categorie Uscite", "Preset Uscite Ricorrenti",
     "Preset Trasferimenti Ricorrenti", "Preset Investimenti Ricorrenti", "Preset Fondo Pensione", "Fondo Pensione",
+    "Capitale Accantonato",
 ]
 SCHEDE_DA_CREARE = [s.titolo for s in SCHEDE if s.titolo not in SCHEDE_NON_DA_CREARE]
 

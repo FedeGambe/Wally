@@ -2,7 +2,7 @@ import type {
   Transaction,
   RisparmioMese,
   ContoPatrimonio,
-  CapitaleImpegnato,
+  MeseAccantonato,
   RendimentoInvestimenti,
   ConsumoAutoWeek,
   EntrataRecord,
@@ -177,6 +177,9 @@ for (let i = MESI_STORICO - 1; i >= 0; i--) {
   entrata(10, 'Stipendio', `Stipendio ${nome}`, mese === 11 ? stipendio * 2 : mese === 5 ? Math.round(stipendio * 1.8) : stipendio);
   if (mese % 3 === 2) entrata(15, 'Dividendi', 'Dividendi trimestrali', varia(32), 'Scalable');
   entrata(1, 'Interessi', 'Interessi sul conto', varia(9), 'Trade Republic');
+  // Senza rnd(), per non spostare le altre cifre della demo.
+  entrata(2, 'Interessi', 'Interessi sul conto', 4 + (mese % 4), 'Santander');
+  entrata(3, 'Interessi', 'Interessi sulla liquidità', 3 + (mese % 3), 'Scalable');
   if (mese === 11) entrata(13, 'Nonna Anna', 'Regalo di Natale', 100, 'Contanti');
   if (mese === 3) entrata(8, 'Nonno Ago', 'Regalo di compleanno', 150, 'Contanti');
 
@@ -282,11 +285,15 @@ export const DEMO_CONTI_PATRIMONIO: ContoPatrimonio[] = [
   { ...conto(7, 'Contanti', 250), sogliaAllarme: 100 },
 ];
 
-export const DEMO_CAPITALE_IMPEGNATO: CapitaleImpegnato[] = [
-  { categoria: 'Assicurazione auto', capitaleImpegnato: euro(accantonato * 0.55) },
-  { categoria: 'Bollo auto', capitaleImpegnato: euro(accantonato * 0.15) },
-  { categoria: 'Gomme e manutenzione', capitaleImpegnato: euro(accantonato * 0.3) },
-];
+// Saldo per categoria a fine mese, come la scheda "Capitale Accantonato".
+export const DEMO_STORICO_ACCANTONATO: MeseAccantonato[] = DEMO_RISPARMIO_DATA.map(r => ({
+  mese: r.mese, anno: r.anno,
+  categorie: {
+    'Assicurazione auto': euro((r.andamentoAccantonato ?? 0) * 0.55),
+    'Bollo auto': euro((r.andamentoAccantonato ?? 0) * 0.15),
+    'Gomme e manutenzione': euro((r.andamentoAccantonato ?? 0) * 0.3),
+  },
+}));
 
 // Strumenti: quote del valore di ogni broker. La resa è quella "relativa" di ogni strumento;
 // gli importi investiti sono poi riscalati perché la somma torni con il portafoglio.

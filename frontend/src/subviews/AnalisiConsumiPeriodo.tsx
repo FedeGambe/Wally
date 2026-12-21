@@ -6,6 +6,7 @@ import { useAnalisiConsumiPeriodo, Scomposizione } from '../hooks/useAnalisiCons
 import { useIsMobile } from '../hooks/useIsMobile';
 import { formatAxisCompact, formatEuro, formatPercent } from '../utils/format';
 import { fmtNum, TOOLTIP_BOX, TOOLTIP_LABEL } from '../components/consumi/ConsumiChartHelpers';
+import Segmentato from '../components/Segmentato';
 
 /**
  * Scheda "Analisi periodo" di Analisi Consumi: quanto costa l'auto in carburante
@@ -102,20 +103,8 @@ export default function AnalisiConsumiPeriodo() {
             </p>
           </div>
           {d.piuAnni && (
-            <div role="tablist" aria-label="Raggruppa per" className="flex p-1 rounded-xl bg-canvas border border-hairline gap-1 self-start">
-              {(['mese', 'anno'] as const).map(r => (
-                <button
-                  key={r}
-                  type="button"
-                  role="tab"
-                  aria-selected={d.raggruppa === r}
-                  onClick={() => d.setRaggruppa(r)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${d.raggruppa === r ? 'bg-rose-600 text-white' : 'text-ink-soft hover:text-ink dark:hover:text-white'}`}
-                >
-                  {r === 'mese' ? 'Mesi' : 'Anni'}
-                </button>
-              ))}
-            </div>
+            <Segmentato accento="rose" etichetta="Raggruppa per" attiva={d.raggruppa} onChange={d.setRaggruppa}
+              voci={[['mese', 'Mesi'], ['anno', 'Anni']]} />
           )}
         </div>
         <div className="h-72 mt-6">

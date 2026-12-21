@@ -3,6 +3,7 @@ import { TrendingUp, ChevronRight } from 'lucide-react';
 import { Area, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { ASSE_X, ASSE_Y, GRIGLIA , Grafico } from '../grafici/struttura';
 import { formatEuro } from '../../utils/format';
+import Segmentato from '../Segmentato';
 
 interface PanoramicaTrendChartProps {
   chartData: any[];
@@ -66,24 +67,8 @@ export default function PanoramicaTrendChart({
 
         {/* Toggle Mensile/Cumulato + legenda sotto: colore della pagina Panoramica (blue-600) */}
         <div className="flex flex-col items-end gap-2 shrink-0">
-          <div className="flex bg-canvas p-1 rounded-xl gap-0.5 border border-hairline select-none">
-            <button
-              onClick={() => setTrendChartMode('mensile')}
-              className={`text-3xs px-3 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer ${
-                trendChartMode === 'mensile' ? 'bg-blue-600 text-white shadow-sm' : 'text-ink-soft hover:text-blue-600'
-              }`}
-            >
-              Mensile
-            </button>
-            <button
-              onClick={() => setTrendChartMode('cumulato')}
-              className={`text-3xs px-3 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer ${
-                trendChartMode === 'cumulato' ? 'bg-blue-600 text-white shadow-sm' : 'text-ink-soft hover:text-blue-600'
-              }`}
-            >
-              Cumulato
-            </button>
-          </div>
+          <Segmentato accento="blue" etichetta="Vista del grafico" attiva={trendChartMode} onChange={setTrendChartMode}
+            voci={[['mensile', 'Mensile'], ['cumulato', 'Cumulato']]} />
 
           {/* Legenda: colori allineati esattamente allo stroke delle due Area sotto */}
           <div className="flex items-center gap-3 text-xs">

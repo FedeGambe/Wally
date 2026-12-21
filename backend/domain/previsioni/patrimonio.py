@@ -200,11 +200,11 @@ def storico(risparmio: list[dict], rendimenti: list[dict], fondo_pensione: list[
 
 # --- 2. Oggi ---------------------------------------------------------------------
 
-def situazione(patrimonio: list[dict], capitale_impegnato: list[dict], spese_medie: float,
+def situazione(patrimonio: list[dict], spese_medie: float,
               fondo_pensione: float = 0.0) -> dict:
     """Il patrimonio di oggi diviso in parti, e quanto è solido.
 
-    Riceve: i conti della scheda Patrimonio, il capitale impegnato, le spese
+    Riceve: i conti della scheda Patrimonio (con il capitale impegnato), le spese
     medie di un mese e il valore del fondo pensione (dalla scheda Fondo Pensione:
     nei conti di Patrimonio non c'è, "Fondo Unicredit" lì è un investimento).
     Il totale è i conti più il fondo pensione.
@@ -219,7 +219,7 @@ def situazione(patrimonio: list[dict], capitale_impegnato: list[dict], spese_med
     fondo = fondo_pensione
     totale = conti + fondo
     liquidita = conti - investimenti
-    impegnato = sum(numero(c.get("capitaleImpegnato")) for c in capitale_impegnato or [])
+    impegnato = sum(numero(c.get("capitaleImpegnato")) for c in patrimonio or [])
     libera = max(0.0, liquidita - impegnato)
     return {
         "totale": round(totale, 2), "liquidita": round(liquidita, 2), "investimenti": round(investimenti, 2),
@@ -413,7 +413,7 @@ def previsioni_patrimonio(dati: dict, oggi: date, ipotesi: Ipotesi, flussi: dict
     # "Fondo Unicredit": conto di Patrimonio con "fondo" nel nome, un investimento fuori da Rendimenti.
     fondo_unicredit = sum(numero(c.get("capitaleTotale")) for c in dati.get("patrimonio") or []
                           if "fondo" in str(c.get("categoria") or "").lower())
-    oggi_patrimonio = situazione(dati.get("patrimonio"), dati.get("capitaleImpegnato"), spese_medie,
+    oggi_patrimonio = situazione(dati.get("patrimonio"), spese_medie,
                                  sum(fondo_mesi.values()))
     pesi = allocazione(dati.get("cruscottoInvestimenti"), oggi)
 

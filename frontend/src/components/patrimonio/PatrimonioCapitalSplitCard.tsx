@@ -1,14 +1,23 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Wallet } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
-import { formatEuro } from '../../utils/format';
+import { formatEuro, formatPercent } from '../../utils/format';
 import BarreCategorie from '../BarreCategorie';
 import { shadeHex } from '../../utils/colori';
 import type { ContoPatrimonio } from '../../data/mockData';
+import Segmentato from '../Segmentato';
 
-// Estratto da Patrimonio.tsx: torta "Suddivisione Capitale" (Disponibile/
-// Investito/Accantonato) con anello esterno che mostra come ogni categoria
-// si ripartisce tra i singoli conti.
+// Torta doppia "Suddivisione Capitale", come quella delle Uscite: un
+// interruttore sceglie cosa sta dentro (anello spesso, con la lista), le
+// tipologie o i conti; fuori c'è l'altra suddivisione, negli stessi angoli.
+
+const TIPI = [
+  { nome: 'Disponibile', campo: 'capitaleDisponibile', colore: '#10b981' },
+  { nome: 'Investito', campo: 'capitaleInvestito', colore: '#0ea5e9' },
+  { nome: 'Accantonato', campo: 'capitaleImpegnato', colore: '#f59e0b' },
+] as const;
+
+type Livello = 'tipologia' | 'conto';
 
 const renderPieTooltip = ({ active, payload }: any) => {
   if (!active || !payload || payload.length === 0) return null;
@@ -46,126 +55,95 @@ export default function PatrimonioCapitalSplitCard({
   totalImpegnato,
   localConti
 }: PatrimonioCapitalSplitCardProps) {
-  // Si filtrano le voci a 0 per non disegnare fette vuote (es. se non ci sono capitali accantonati).
-  const splitCapitalData = [
-    { name: 'Disponibile', value: totalDisponibile, color: '#10b981' },
-    { name: 'Investito', value: totalInvestito, color: '#0ea5e9' },
-    { name: 'Accantonato', value: totalImpegnato, color: '#f59e0b' }
-  ].filter(item => item.value > 0);
+  const [livello, setLivello] = useState<Livello>('tipologia');
+  const [scelta, setScelta] = useState<string | null>(null);
+  const perTipo = livello === 'tipologia';
 
-  // Torta esterna sottile: per ogni fetta della torta interna mostra come quella
-  // stessa categoria si ripartisce tra i conti, nello stesso ordine e con lo
-  // stesso angolo totale della fetta interna corrispondente. Colore = colore
-  // della categoria, sfumato più chiaro per ogni conto successivo così i conti
-  // restano distinguibili al passaggio del mouse.
-  const CATEGORY_FIELD: Record<string, 'capitaleDisponibile' | 'capitaleInvestito' | 'capitaleImpegnato'> = {
-    Disponibile: 'capitaleDisponibile',
-    Investito: 'capitaleInvestito',
-    Accantonato: 'capitaleImpegnato'
-  };
-  const contoCapitalData = splitCapitalData.flatMap(cat => {
-    const field = CATEGORY_FIELD[cat.name];
-    const contiInCategoria = localConti.filter(c => c[field] > 0);
-    return contiInCategoria.map((c, idx) => ({
-      name: `${c.categoria} · ${cat.name}`,
-      value: c[field],
-      color: shadeHex(cat.color, idx / Math.max(contiInCategoria.length, 1))
-    }));
+  // Le voci a 0 si filtrano: niente fette vuote.
+  const totali = [totalDisponibile, totalInvestito, totalImpegnato];
+  const tipi = TIPI.map((t, i) => ({ name: t.nome, campo: t.campo, value: totali[i], color: t.colore }))
+    .filter(t => t.value > 0);
+  // Solo verde, azzurro e giallo: ogni conto prende il colore della sua
+  // tipologia più grossa, sempre più chiaro dal conto maggiore al minore.
+  const base = localConti
+    .map(c => ({
+      name: c.categoria,
+      conto: c,
+      value: TIPI.reduce((s, t) => s + Math.max(c[t.campo], 0), 0),
+      tipo: TIPI.reduce((a, b) => (c[b.campo] > c[a.campo] ? b : a)),
+    }))
+    .filter(c => c.value > 0)
+    .sort((a, b) => b.value - a.value);
+  const conti = base.map(c => {
+    const stessi = base.filter(x => x.tipo === c.tipo);
+    return { ...c, color: shadeHex(c.tipo.colore, stessi.indexOf(c) / stessi.length * 0.7) };
   });
+
+  const interno = perTipo ? tipi : conti;
+  // Anello esterno: ogni fetta interna divisa nell'altra dimensione, a tonalità più chiare.
+  const esterno = perTipo
+    ? tipi.flatMap(t => conti.filter(c => c.conto[t.campo] > 0).map((c, i, tutti) => (
+        { name: `${c.name} · ${t.name}`, di: t.name, value: c.conto[t.campo], color: shadeHex(t.color, i / tutti.length * 0.7) })))
+    : conti.flatMap(c => tipi.filter(t => c.conto[t.campo] > 0).map(t => (
+        { name: `${t.name} · ${c.name}`, di: c.name, value: c.conto[t.campo], color: t.color })));
+  const totale = interno.reduce((s, v) => s + v.value, 0);
+  const attenua = (nome: string) => (scelta === null || scelta === nome ? 1 : 0.35);
+  const tocca = (nome: string) => setScelta(s => (s === nome ? null : nome));
 
   return (
     <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md flex flex-col">
-      <div className="flex items-center gap-2">
-        <Wallet className="w-5 h-5 text-amber-500" />
-        <div>
-          <h2 className="font-bold text-ink font-display text-base leading-snug">Suddivisione Capitale</h2>
-          <p className="text-xs text-ink-soft mt-0.5">Ripartizione tra capitale disponibile, investito e accantonato</p>
-        </div>
+      <h2 className="font-bold text-ink font-display text-base flex items-center gap-2">
+        <Wallet className="w-5 h-5 text-amber-500 shrink-0" />
+        Suddivisione Capitale
+      </h2>
+      <div className="flex items-center justify-between gap-2 mt-1">
+        <p className="text-xs text-ink-soft">{perTipo ? 'Dentro le tipologie, fuori i conti.' : 'Dentro i conti, fuori le tipologie.'}</p>
+        <Segmentato accento="amber" etichetta="Cosa mostrare dentro" attiva={livello} onChange={l => { setLivello(l); setScelta(null); }}
+          voci={[['tipologia', 'Tipologia'], ['conto', 'Conto']]} />
       </div>
 
-      {/* Telefono: barre al posto della doppia ciambella (il dettaglio per conto resta da computer) */}
-      <BarreCategorie
-        className="md:hidden mt-4 -mx-3"
-        voci={splitCapitalData.map(item => ({ nome: item.name, valore: item.value, colore: item.color }))}
-      />
+      {interno.length === 0 ? (
+        <p className="text-xs text-ink-soft mt-6">Nessun capitale presente nel foglio Google Sheets</p>
+      ) : (
+        <>
+          <BarreCategorie className="md:hidden mt-4 -mx-3" voci={interno.map(v => ({ nome: v.name, valore: v.value, colore: v.color }))}
+            selezionata={scelta ?? undefined} onSelect={tocca} classeSelezionata="bg-amber-500/10" />
 
-      <div className="hidden md:flex h-64 mt-4 items-stretch gap-4">
-        {splitCapitalData.length > 0 ? (
-          <>
-            <div className="flex-1 min-w-0 h-full min-h-[120px] relative pointer-events-none md:pointer-events-auto">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Tooltip wrapperStyle={{ zIndex: 50 }} content={renderPieTooltip} />
-                  {/* Torta esterna sottile: suddivisione per conto (dove sono i capitali) */}
-                  {contoCapitalData.length > 0 && (
-                    <Pie
-                      data={contoCapitalData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius="88%"
-                      outerRadius="95%"
-                      paddingAngle={1}
-                      stroke="none"
-                      dataKey="value"
-                    >
-                      {contoCapitalData.map((entry, index) => (
-                        <Cell key={`conto-cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                  )}
-                  <Pie
-                    data={splitCapitalData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius="55%"
-                    outerRadius="85%"
-                    paddingAngle={0}
-                    stroke="none"
-                    dataKey="value"
-                  >
-                    {splitCapitalData.map((entry, index) => (
-                      <Cell key={`split-cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
-                <span className="text-3xs text-ink-soft font-bold block uppercase tracking-wider">Complessivo</span>
-                <span className="text-sm font-black font-display text-amber-500">{formatEuro(totalDisponibile + totalInvestito + totalImpegnato)}</span>
-              </div>
-            </div>
-            <div className="flex flex-col gap-2 shrink-0 max-w-[30%] h-full pr-1">
-              {splitCapitalData.map((item, idx) => (
-                <div key={idx} className="flex items-start gap-1.5">
-                  <span className="w-2 h-2 rounded-full mt-1 shrink-0" style={{ backgroundColor: item.color }} />
-                  <div className="min-w-0">
-                    <span className="text-ink-soft font-medium text-3xs block truncate">{item.name}</span>
-                    <span className="font-bold text-ink text-2xs block">{formatEuro(item.value)}</span>
-                  </div>
-                </div>
-              ))}
-              {contoCapitalData.length > 0 && (
-                <div className="mt-1 pt-2 border-t border-hairline space-y-2 flex-1 min-h-0 overflow-y-auto">
-                  <span className="text-3xs text-ink-soft font-bold uppercase tracking-wider block">Per conto</span>
-                  {contoCapitalData.map((item, idx) => (
-                    <div key={idx} className="flex items-start gap-1.5">
-                      <span className="w-2 h-2 rounded-full mt-1 shrink-0" style={{ backgroundColor: item.color }} />
-                      <div className="min-w-0">
-                        <span className="text-ink-soft font-medium text-3xs block truncate" title={item.name}>{item.name}</span>
-                        <span className="font-bold text-ink text-2xs block">{formatEuro(item.value)}</span>
-                      </div>
-                    </div>
+          <div className="hidden md:block h-56 mt-4 relative">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Tooltip wrapperStyle={{ zIndex: 50 }} content={renderPieTooltip} />
+                <Pie data={esterno} cx="50%" cy="50%" innerRadius="88%" outerRadius="95%" paddingAngle={1} stroke="none" dataKey="value" isAnimationActive={false}>
+                  {esterno.map(e => <Cell key={e.name} fill={e.color} opacity={attenua(e.di)} />)}
+                </Pie>
+                <Pie data={interno} cx="50%" cy="50%" innerRadius="55%" outerRadius="85%" paddingAngle={0} stroke="none" dataKey="value" isAnimationActive={false}>
+                  {interno.map(e => (
+                    <Cell key={e.name} fill={e.color} opacity={attenua(e.name)} style={{ cursor: 'pointer', outline: 'none' }} onClick={() => tocca(e.name)} />
                   ))}
-                </div>
-              )}
+                </Pie>
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
+              <span className="text-3xs text-ink-soft font-bold block uppercase tracking-wider">Complessivo</span>
+              <span className="text-sm font-black font-display text-amber-500">{formatEuro(totale)}</span>
             </div>
-          </>
-        ) : (
-          <div className="w-full text-center text-xs text-ink-soft font-medium">
-            Nessun capitale presente nel foglio Google Sheets
           </div>
-        )}
-      </div>
+
+          <ul className="hidden md:block mt-3 space-y-1 max-h-32 overflow-y-auto pr-1">
+            {interno.map(v => (
+              <li key={v.name}>
+                <button type="button" onClick={() => tocca(v.name)} aria-pressed={scelta === v.name}
+                  className={`w-full flex items-center gap-2 text-xs p-1.5 rounded-lg cursor-pointer ${scelta === v.name ? 'bg-amber-500/10' : 'hover:bg-canvas dark:hover:bg-[rgb(255_255_255/0.05)]'}`}>
+                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: v.color }} />
+                  <span className="font-semibold text-ink-soft truncate flex-1 text-left">{v.name}</span>
+                  <span className="text-ink-soft">{formatPercent((v.value / totale) * 100)}</span>
+                  <span className="font-bold text-ink">{formatEuro(v.value)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   );
 }

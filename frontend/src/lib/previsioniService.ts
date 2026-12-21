@@ -208,7 +208,7 @@ export const IPOTESI_PREDEFINITE: IpotesiPrevisioni = {
 /** Le sole parti dei dati che servono alle previsioni. */
 export const CHIAVI_DATI = [
   'risparmio', 'uscite', 'entrate', 'presetUscite', 'presetInvestimenti', 'soglie', 'patrimonio',
-  'capitaleImpegnato', 'rendimentiInvestimenti', 'fondoPensione', 'cruscottoInvestimenti', 'analisiConsumi',
+  'rendimentiInvestimenti', 'fondoPensione', 'cruscottoInvestimenti', 'analisiConsumi',
 ] as const;
 
 export const chiediPrevisioni = (accessToken: string, dati: Record<string, unknown>, ipotesi: IpotesiPrevisioni) =>

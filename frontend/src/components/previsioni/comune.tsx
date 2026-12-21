@@ -4,6 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import { formatEuro } from '../../utils/format';
 import type { Stima } from '../../lib/previsioniService';
 import EuroAmount from '../EuroAmount';
+import Segmentato from '../Segmentato';
 
 /**
  * Pezzi comuni della pagina Previsioni. Regola della pagina: una STIMA non si
@@ -117,18 +118,8 @@ export function Riquadro({ icona: Icona, titolo, sottotitolo, children, destra, 
 export function Segmenti<T extends string>({ voci, attiva, onChange, etichetta, arancio = false }: {
   voci: Record<T, string>; attiva: T; onChange: (v: T) => void; etichetta: string; arancio?: boolean;
 }) {
-  return (
-    <div role="group" aria-label={etichetta} className="flex bg-canvas p-1 rounded-xl gap-0.5 border border-hairline select-none">
-      {(Object.keys(voci) as T[]).map(v => (
-        <button key={v} type="button" onClick={() => onChange(v)} aria-pressed={attiva === v}
-          className={`text-3xs px-3 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer ${attiva === v
-            ? `${arancio ? 'bg-orange-600' : 'bg-violet-600'} text-white shadow-sm`
-            : `text-ink-soft ${arancio ? 'hover:text-orange-600 dark:hover:text-orange-300' : 'hover:text-violet-600 dark:hover:text-violet-300'}`}`}>
-          {voci[v]}
-        </button>
-      ))}
-    </div>
-  );
+  return <Segmentato accento={arancio ? 'orange' : 'violet'} etichetta={etichetta} attiva={attiva} onChange={onChange}
+    voci={(Object.keys(voci) as T[]).map(v => [v, voci[v]] as const)} />;
 }
 
 export function EtichettaStima() {

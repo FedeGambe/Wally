@@ -29,7 +29,7 @@ Nel grafico "Patrimonio costruito, per origine" la liquidità parte dai soldi ch
 
 ### L'accantonato mese per mese
 
-La colonna **Andamento Accantonato** (scheda Risparmio, colonna Q, dopo Andamento Netto) è la progressione dei soldi sui conti impegnati, **Santander Impegnato e BBVA Impegnato**: i trasferimenti verso quei conti meno quelli che ne escono, fino a fine mese. I trasferimenti su BBVA Impegnato partono da ottobre 2025.
+L'app legge l'accantonato dalla scheda **Capitale Accantonato** (una riga per mese, una colonna per categoria, più il totale): è l'unica fonte, e anche `Patrimonio!F7` prende da lì il totale del mese in corso. La vecchia colonna **Andamento Accantonato** (scheda Risparmio, colonna Q) non viene più letta se la scheda nuova c'è. Era la progressione dei soldi sui conti impegnati, **Santander Impegnato e BBVA Impegnato**: i trasferimenti verso quei conti meno quelli che ne escono, fino a fine mese. I trasferimenti su BBVA Impegnato partono da ottobre 2025.
 
 ```
 =SE(A62>OGGI();"";

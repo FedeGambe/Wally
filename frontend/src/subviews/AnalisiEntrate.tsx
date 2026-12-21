@@ -10,6 +10,7 @@ import SelettorePeriodo from '../components/SelettorePeriodo';
 import { FILTRI_ENTRATE_VUOTI, FiltriEntrate, filtraEntrate, useAnalisiEntrateData } from '../hooks/useAnalisiEntrateData';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { formatAxisCompact, formatEuro, formatPercent } from '../utils/format';
+import Segmentato from '../components/Segmentato';
 
 /**
  * Scheda "Analisi periodo" di Entrate: le entrate su un periodo intero invece
@@ -187,20 +188,8 @@ export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: 
             </p>
           </div>
           {d.piuAnni && (
-            <div role="tablist" aria-label="Raggruppa per" className="flex p-1 rounded-xl bg-canvas border border-hairline gap-1 self-start">
-              {(['mese', 'anno'] as const).map(r => (
-                <button
-                  key={r}
-                  type="button"
-                  role="tab"
-                  aria-selected={d.raggruppa === r}
-                  onClick={() => d.setRaggruppa(r)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${d.raggruppa === r ? 'bg-emerald-700 text-white' : 'text-ink-soft hover:text-ink dark:hover:text-white'}`}
-                >
-                  {r === 'mese' ? 'Mesi' : 'Anni'}
-                </button>
-              ))}
-            </div>
+            <Segmentato accento="emerald" etichetta="Raggruppa per" attiva={d.raggruppa} onChange={d.setRaggruppa}
+              voci={[['mese', 'Mesi'], ['anno', 'Anni']]} />
           )}
         </div>
         {serie.length > 0 && (

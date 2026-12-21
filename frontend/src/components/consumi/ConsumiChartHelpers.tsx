@@ -1,5 +1,6 @@
 import React from 'react';
 import type { TimeRange } from '../../hooks/useAnalisiConsumiData';
+import Segmentato from '../Segmentato';
 
 // Estratto da AnalisiConsumi.tsx: helper di formattazione/presentazione
 // condivisi dai grafici storici della pagina (toggle range, tooltip, tick).
@@ -39,21 +40,7 @@ export function SegmentedToggle<T extends string>({ value, onChange, options }: 
   onChange: (v: T) => void;
   options: { value: T; label: string }[];
 }) {
-  return (
-    <div className="flex bg-canvas dark:bg-slate-800/60 p-1 rounded-xl gap-0.5 border border-hairline dark:border-slate-700 select-none shrink-0">
-      {options.map(opt => (
-        <button
-          key={opt.value}
-          onClick={() => onChange(opt.value)}
-          className={`text-3xs px-2.5 py-1 font-extrabold rounded-lg transition-all cursor-pointer ${
-            value === opt.value ? 'bg-rose-600 text-white shadow-xs' : 'text-ink-soft hover:text-down'
-          }`}
-        >
-          {opt.label}
-        </button>
-      ))}
-    </div>
-  );
+  return <Segmentato accento="rose" etichetta="Vista" attiva={value} onChange={onChange} voci={options.map(o => [o.value, o.label] as const)} />;
 }
 
 export function TimeRangeToggle({ value, onChange }: { value: TimeRange; onChange: (range: TimeRange) => void }) {

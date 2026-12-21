@@ -244,10 +244,10 @@ def test_storico_accantonato_a_fine_mese_senza_sommarlo():
 
 def test_situazione_fondo_pensione_dalla_sua_scheda():
     # "Fondo Unicredit" in Patrimonio è un investimento; il fondo pensione si aggiunge dalla sua scheda.
-    conti = [{"categoria": "Conto", "capitaleTotale": 5000, "capitaleInvestito": 0},
+    conti = [{"categoria": "Conto", "capitaleTotale": 5000, "capitaleInvestito": 0, "capitaleImpegnato": 500},
              {"categoria": "Broker", "capitaleTotale": 3000, "capitaleInvestito": 2500},
              {"categoria": "Fondo Unicredit", "capitaleTotale": 1000, "capitaleInvestito": 1000}]
-    s = situazione(conti, [{"categoria": "Auto", "capitaleImpegnato": 500}], spese_medie=1000, fondo_pensione=800)
+    s = situazione(conti, spese_medie=1000, fondo_pensione=800)
     assert (s["totale"], s["liquidita"], s["investimenti"], s["fondoPensione"]) == (9800, 5500, 3500, 800)
     assert s["liquiditaLibera"] == 5000 and s["mesiAutonomia"] == 5.0 and s["anniDiSpese"] == 0.8
 

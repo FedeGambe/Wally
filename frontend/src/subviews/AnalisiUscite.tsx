@@ -12,6 +12,7 @@ import { useAnalisiUsciteData, type PuntoAndamento } from '../hooks/useAnalisiUs
 import { useIsMobile } from '../hooks/useIsMobile';
 import { formatAxisCompact, formatEuro, formatPercent } from '../utils/format';
 import { FILTRI_USCITE_VUOTI, FiltriUscite, filtraUscite } from '../utils/filtriUscite';
+import Segmentato from '../components/Segmentato';
 
 /**
  * Scheda "Analisi" di Uscite: le uscite su un periodo intero invece che sul
@@ -188,29 +189,11 @@ export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
             </p>
           </div>
           <div className="flex flex-wrap gap-2 self-start">
-          <div role="tablist" aria-label="Dividi per" className="flex p-1 rounded-xl bg-canvas border border-hairline gap-1">
-            {(['tipologia', 'categoria'] as const).map(x => (
-              <button key={x} type="button" role="tab" aria-selected={vista === x} onClick={() => setVista(x)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold capitalize transition cursor-pointer ${vista === x ? 'bg-orange-700 text-white' : 'text-ink-soft hover:text-ink dark:hover:text-white'}`}>
-                {x}
-              </button>
-            ))}
-          </div>
+          <Segmentato accento="orange" etichetta="Dividi per" attiva={vista} onChange={setVista}
+            voci={[['tipologia', 'Tipologia'], ['categoria', 'Categoria']]} />
           {d.piuAnni && (
-            <div role="tablist" aria-label="Raggruppa per" className="flex p-1 rounded-xl bg-canvas border border-hairline gap-1">
-              {(['mese', 'anno'] as const).map(r => (
-                <button
-                  key={r}
-                  type="button"
-                  role="tab"
-                  aria-selected={d.raggruppa === r}
-                  onClick={() => d.setRaggruppa(r)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${d.raggruppa === r ? 'bg-orange-700 text-white' : 'text-ink-soft hover:text-ink dark:hover:text-white'}`}
-                >
-                  {r === 'mese' ? 'Mesi' : 'Anni'}
-                </button>
-              ))}
-            </div>
+            <Segmentato accento="orange" etichetta="Raggruppa per" attiva={d.raggruppa} onChange={d.setRaggruppa}
+              voci={[['mese', 'Mesi'], ['anno', 'Anni']]} />
           )}
           </div>
         </div>

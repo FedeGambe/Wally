@@ -14,11 +14,8 @@
 //     (PatrimonioContoCard); pulsanti Totale/Disponibile/Investito/Accantonato
 //     mostrano solo i conti con quota in quel capitale e il loro importo; le 4
 //     card in alto sono cliccabili e fanno lo stesso
-//  3. Due grafici a torta: suddivisione capitale e capitale accantonato per conto
-//     (PatrimonioCapitalSplitCard, PatrimonioEngagedCapitalCard)
-//  4. Grafico ad area "Andamento Finanziario" con zoom, 3 linee attivabili e
-//     riepilogo mensile (PatrimonioTrendChart)
-//  5. Interessi sulla liquidità, con un periodo a scelta (PatrimonioInteressi)
+//  3. Tre schede: Capitale (torta della suddivisione e andamento del capitale),
+//     Capitale accantonato (per conto e nel tempo), Interessi liquidità
 // ============================================================================
 import {
   Coins,
@@ -27,12 +24,13 @@ import {
   BarChart3
 } from 'lucide-react';
 import FinanceKpiCard from '../components/FinanceKpiCard';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import PatrimonioContoCard, { NOMI_FILTRO, importoConto, type FiltroCapitale } from '../components/patrimonio/PatrimonioContoCard';
 import PatrimonioCapitalSplitCard from '../components/patrimonio/PatrimonioCapitalSplitCard';
 import PatrimonioEngagedCapitalCard from '../components/patrimonio/PatrimonioEngagedCapitalCard';
 import PatrimonioTrendChart from '../components/patrimonio/PatrimonioTrendChart';
 import PatrimonioInteressi from '../components/patrimonio/PatrimonioInteressi';
+import PatrimonioAccantonatoChart from '../components/patrimonio/PatrimonioAccantonatoChart';
 import { formatEuro, formatPercent } from '../utils/format';
 import { usePatrimonioData } from '../hooks/usePatrimonioData';
 
@@ -56,14 +54,30 @@ const COLORI_FILTRO: Record<FiltroCapitale, { spento: string; attivo: string }> 
   },
 };
 
-export default function Patrimonio() {
+export type SchedaPatrimonio = 'capitale' | 'accantonato' | 'interessi';
+
+const SCHEDE: [SchedaPatrimonio, string][] = [
+  ['capitale', 'Capitale'],
+  ['accantonato', 'Capitale accantonato'],
+  ['interessi', 'Interessi liquidità'],
+];
+
+/** `schedaIniziale`: apre quella scheda e ci scorre (link da Entrate); poi `onAperta` la azzera. */
+export default function Patrimonio({ schedaIniziale, onAperta }: { schedaIniziale?: SchedaPatrimonio; onAperta?: () => void } = {}) {
+  const [scheda, setScheda] = useState<SchedaPatrimonio>(schedaIniziale ?? 'capitale');
+  const schede = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!schedaIniziale) return;
+    schede.current?.scrollIntoView();
+    onAperta?.();
+  }, []);
+
   const {
     selectedConto, setSelectedConto,
     visibleLines, setVisibleLines,
     localConti,
     totalWealth, totalDisponibile, totalInvestito, totalImpegnato,
-    engagedCapitalData,
-    COLORS,
+    schedaAccantonato,
     sortedRisparmio,
     cumulativeRisparmioData
   } = usePatrimonioData();
@@ -204,28 +218,51 @@ export default function Patrimonio() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <PatrimonioCapitalSplitCard
-          totalDisponibile={totalDisponibile}
-          totalInvestito={totalInvestito}
-          totalImpegnato={totalImpegnato}
-          localConti={localConti}
-        />
-        <PatrimonioEngagedCapitalCard
-          engagedCapitalData={engagedCapitalData}
-          colors={COLORS}
-          totalImpegnato={totalImpegnato}
-        />
+      {/* Tre schede, come in Investimenti → Conti */}
+      <div ref={schede} className="flex border-b border-hairline dark:border-slate-800/60 gap-6 select-none overflow-x-auto scroll-mt-20">
+        {SCHEDE.map(([id, etichetta]) => (
+          <button key={id} type="button" onClick={() => setScheda(id)} aria-pressed={scheda === id}
+            className={`pb-3 text-sm font-bold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+              scheda === id
+                ? 'border-amber-500 text-amber-600 dark:text-amber-400 dark:border-amber-400'
+                : 'border-transparent text-ink-soft hover:text-ink dark:hover:text-slate-200'
+            }`}>
+            {etichetta}
+          </button>
+        ))}
       </div>
 
-      <PatrimonioTrendChart
-        cumulativeRisparmioData={cumulativeRisparmioData}
-        sortedRisparmio={sortedRisparmio}
-        visibleLines={visibleLines}
-        setVisibleLines={setVisibleLines}
-      />
-
-      <PatrimonioInteressi />
+      {scheda === 'capitale' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <PatrimonioCapitalSplitCard
+            totalDisponibile={totalDisponibile}
+            totalInvestito={totalInvestito}
+            totalImpegnato={totalImpegnato}
+            localConti={localConti}
+          />
+          <div className="lg:col-span-2 min-w-0">
+            <PatrimonioTrendChart
+              cumulativeRisparmioData={cumulativeRisparmioData}
+              sortedRisparmio={sortedRisparmio}
+              visibleLines={visibleLines}
+              setVisibleLines={setVisibleLines}
+            />
+          </div>
+        </div>
+      )}
+      {scheda === 'accantonato' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <PatrimonioEngagedCapitalCard
+            engagedCapitalData={schedaAccantonato.torta}
+            colors={schedaAccantonato.torta.map(v => v.color)}
+            totalImpegnato={schedaAccantonato.totale}
+          />
+          <div className="lg:col-span-2 min-w-0">
+            <PatrimonioAccantonatoChart dati={schedaAccantonato.dati} serie={schedaAccantonato.serie} />
+          </div>
+        </div>
+      )}
+      {scheda === 'interessi' && <PatrimonioInteressi />}
     </div>
   );
 }

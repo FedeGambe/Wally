@@ -20,7 +20,7 @@ import {
   DEMO_ENTRATE_LIST,
   DEMO_RISPARMIO_DATA,
   DEMO_CONTI_PATRIMONIO,
-  DEMO_CAPITALE_IMPEGNATO,
+  DEMO_STORICO_ACCANTONATO,
   DEMO_RENDIMENTI_MENSILI,
   DEMO_HISTORICAL_CAR_MEASUREMENTS,
   DEMO_CRUSCOTTO_DATA,
@@ -96,11 +96,6 @@ export interface ContoPatrimonio {
   rimanenteSoglia?: number;
 }
 
-export interface CapitaleImpegnato {
-  categoria: string;
-  capitaleImpegnato: number;
-}
-
 export interface RendimentoInvestimenti {
   mese: string;
   rendimentoMensileEuro: number;
@@ -134,10 +129,16 @@ export interface ConsumoAutoWeek {
 // auto-invocata) legge la chiave localStorage corrispondente UNA VOLTA al
 // caricamento del modulo. Se la chiave non esiste o il JSON è corrotto, si
 // ricade su un valore vuoto/di default invece di far crashare l'app.
-export const CAPITALE_IMPEGNATO: CapitaleImpegnato[] = (() => {
+/** Scheda "Capitale Accantonato": saldo di ogni categoria a fine mese. */
+export interface MeseAccantonato {
+  mese: string;
+  anno: number;
+  categorie: Record<string, number>;
+}
+
+export const STORICO_ACCANTONATO: MeseAccantonato[] = (() => {
   try {
-    const val = localStorage.getItem('sf_capitale_impegnato');
-    return val ? JSON.parse(val) : [];
+    return JSON.parse(localStorage.getItem('sf_storico_accantonato') || '[]');
   } catch {
     return [];
   }
@@ -505,7 +506,7 @@ export const saveToLocalStorage = (data: {
   presetInvestimenti?: PresetInvestimento[];
   quotaFondoPensione?: number;
   soglie?: Soglia[];
-  capitaleImpegnato?: CapitaleImpegnato[];
+  storicoAccantonato?: MeseAccantonato[];
   risparmioHeaders?: string[];
   cruscottoInvestimenti?: any[];
   scalable?: any[];
@@ -529,11 +530,10 @@ export const saveToLocalStorage = (data: {
     RISPARMIO_HEADERS_STATE.length = 0;
     RISPARMIO_HEADERS_STATE.push(...data.risparmioHeaders);
   }
-  if (data.capitaleImpegnato) {
-    safeSetItem('sf_capitale_impegnato', JSON.stringify(data.capitaleImpegnato));
-    CAPITALE_IMPEGNATO.length = 0;
-    CAPITALE_IMPEGNATO.push(...data.capitaleImpegnato);
-  }
+  // Senza scheda nel foglio la lista si svuota: non restano dati di un altro foglio
+  STORICO_ACCANTONATO.length = 0;
+  STORICO_ACCANTONATO.push(...(data.storicoAccantonato ?? []));
+  safeSetItem('sf_storico_accantonato', JSON.stringify(STORICO_ACCANTONATO));
   if (data.entrate) {
     safeSetItem('sf_entrate_list', JSON.stringify(data.entrate));
     ENTRATE_LIST.length = 0;
@@ -673,7 +673,7 @@ const getDemoExportableData = () => ({
   presetInvestimenti: DEMO_PRESET_INVESTIMENTI,
   quotaFondoPensione: DEMO_QUOTA_FONDO_PENSIONE,
   soglie: SOGLIE_SEED,
-  capitaleImpegnato: DEMO_CAPITALE_IMPEGNATO,
+  storicoAccantonato: DEMO_STORICO_ACCANTONATO,
   risparmioHeaders: DEMO_RISPARMIO_HEADERS,
   cruscottoInvestimenti: DEMO_CRUSCOTTO_DATA,
   cruscottoData: DEMO_CRUSCOTTO_DATA,
@@ -783,7 +783,7 @@ export const getExportableData = (incognito: boolean = false) => {
     presetInvestimenti: PRESET_INVESTIMENTI,
     quotaFondoPensione,
     soglie: SOGLIE,
-    capitaleImpegnato: CAPITALE_IMPEGNATO,
+    storicoAccantonato: STORICO_ACCANTONATO,
     risparmioHeaders: RISPARMIO_HEADERS_STATE,
     cruscottoInvestimenti: CRUSCOTTO_DATA,
     cruscottoData: CRUSCOTTO_DATA,

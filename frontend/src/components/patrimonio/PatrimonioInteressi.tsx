@@ -12,6 +12,8 @@ const etichettaMese = (k: number) => etichettaMeseConApostrofo(k).replace("'", '
 import { eInteresse, nomeConto } from '../../utils/interessi';
 import { ASSE_X, ASSE_Y, GRIGLIA, Grafico, Legenda, Suggerimento } from '../grafici/struttura';
 import { euroAsse } from '../previsioni/comune';
+import { ALTRI_COLORI, COLORI_CONTO } from '../../utils/colori';
+import Segmentato from '../Segmentato';
 
 /**
  * Patrimonio → Interessi sulla liquidità: quanto hanno reso i soldi fermi sui
@@ -22,15 +24,6 @@ import { euroAsse } from '../previsioni/comune';
  * sono dividendi, in Investimenti → Conti. Lì sta anche il saveback.
  * Periodo come nell'analisi di Entrate/Uscite: di base gli ultimi 12 mesi.
  */
-
-const COLORI_CONTO: Record<string, string> = {
-  'Trade Republic': '#0ea5e9',
-  BBVA: '#1d4ed8',
-  Scalable: '#14b8a6',
-  Santander: '#6366f1',
-  Unicredit: '#64748b',
-};
-const ALTRI_COLORI = ['#8b5cf6', '#0891b2', '#84cc16', '#a16207', '#94a3b8'];
 
 type Movimento = { k: number; voce: string; importo: number };
 
@@ -107,10 +100,9 @@ export default function PatrimonioInteressi() {
 
   return (
     <div className="space-y-6">
-      <h2 className="font-bold text-ink font-display text-base">Interessi sulla liquidità</h2>
       <div className="bg-white dark:bg-[#0c1425]/45 p-3 md:p-4 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
-          <SelettorePeriodo p={p} accent="sky" />
+          <SelettorePeriodo p={p} accent="amber" />
           <span className="text-xs text-ink-soft font-medium ml-1">{p.etichettaPeriodo}</span>
         </div>
       </div>
@@ -122,9 +114,9 @@ export default function PatrimonioInteressi() {
       ) : (<>
         {/* Cifre in alto */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div className={`${card} border-sky-500/30 dark:border-sky-500/25`}>
+          <div className={`${card} border-amber-500/30 dark:border-amber-500/25`}>
             <span className="text-3xs text-ink-soft font-bold uppercase tracking-wider block">Totale fruttato</span>
-            <span className="text-2xl font-black font-display text-sky-600 dark:text-sky-400 block mt-2">
+            <span className="text-2xl font-black font-display text-amber-600 dark:text-amber-400 block mt-2">
               <EuroAmount value={totale} />
             </span>
             <p className="text-3xs text-ink-soft mt-1.5">
@@ -154,23 +146,15 @@ export default function PatrimonioInteressi() {
             <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
               <div>
                 <h2 className="font-bold text-ink font-display text-base flex items-center gap-2">
-                  <BarChart3 className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
+                  <BarChart3 className="w-5 h-5 text-amber-500 dark:text-amber-400 shrink-0" />
                   Mese per mese
                 </h2>
                 <p className="text-xs text-ink-soft mt-1">
                   {vista === 'mensile' ? 'Quanto è arrivato ogni mese' : 'Quanto si è accumulato dall\'inizio del periodo'}
                 </p>
               </div>
-              <div role="group" aria-label="Vista del grafico" className="flex bg-canvas p-1 rounded-xl gap-0.5 border border-hairline select-none">
-                {(['mensile', 'cumulato'] as const).map(v => (
-                  <button key={v} type="button" onClick={() => setVista(v)} aria-pressed={vista === v}
-                    className={`text-3xs px-3 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer ${vista === v
-                      ? 'bg-sky-500 text-white shadow-sm'
-                      : 'text-ink-soft hover:text-sky-600 dark:hover:text-sky-300'}`}>
-                    {v === 'mensile' ? 'Mensile' : 'Cumulato'}
-                  </button>
-                ))}
-              </div>
+              <Segmentato accento="amber" etichetta="Vista del grafico" attiva={vista} onChange={setVista}
+                voci={[['mensile', 'Mensile'], ['cumulato', 'Cumulato']]} />
             </div>
             <Legenda voci={voci.map(v => ({ nome: v.nome, colore: v.colore }))} className="mb-3" />
             {vista === 'mensile' ? (
@@ -213,7 +197,7 @@ export default function PatrimonioInteressi() {
           {/* Per conto */}
           <section className={`${card} p-6`}>
             <h2 className="font-bold text-ink font-display text-base flex items-center gap-2 mb-4">
-              <Landmark className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
+              <Landmark className="w-5 h-5 text-amber-500 dark:text-amber-400 shrink-0" />
               Per conto
             </h2>
             {voci.length === 0 ? (
@@ -247,7 +231,7 @@ export default function PatrimonioInteressi() {
         <section className={`${card} p-6`}>
           <div className="mb-4">
             <h2 className="font-bold text-ink font-display text-base flex items-center gap-2">
-              <CalendarRange className="w-5 h-5 text-sky-500 dark:text-sky-400 shrink-0" />
+              <CalendarRange className="w-5 h-5 text-amber-500 dark:text-amber-400 shrink-0" />
               Anno per anno
             </h2>
             <p className="text-xs text-ink-soft mt-1">Su tutti i dati; clicca un anno per vederlo nel periodo.</p>
@@ -270,7 +254,7 @@ export default function PatrimonioInteressi() {
                   const mesi = Math.max(1, ultimo - primo + 1);
                   return (
                     <tr key={a.anno} onClick={() => p.setPeriodo(`anno-${a.anno}`)}
-                      className={`cursor-pointer transition-colors ${a.anno === annoScelto ? 'bg-sky-50/60 dark:bg-sky-950/25' : 'hover:bg-canvas/60 dark:hover:bg-slate-800/20'}`}>
+                      className={`cursor-pointer transition-colors ${a.anno === annoScelto ? 'bg-amber-50/60 dark:bg-amber-950/25' : 'hover:bg-canvas/60 dark:hover:bg-slate-800/20'}`}>
                       <td className="py-3 px-3 font-sans font-semibold text-ink">
                         {a.anno}{a.anno * 12 + 11 > meseCorrente && <span className="ml-1.5 text-3xs font-medium text-ink-soft">in corso</span>}
                       </td>
@@ -278,7 +262,7 @@ export default function PatrimonioInteressi() {
                       <td className="py-3 px-3 text-right text-ink-soft hidden sm:table-cell">{formatEuro(a.totale / mesi)}</td>
                       <td className="py-3 px-3 hidden md:table-cell">
                         <div className="h-1.5 rounded-full bg-canvas overflow-hidden flex">
-                          <div className="h-full bg-sky-500" style={{ width: `${maxAnno ? (a.totale / maxAnno) * 100 : 0}%` }} />
+                          <div className="h-full bg-amber-500" style={{ width: `${maxAnno ? (a.totale / maxAnno) * 100 : 0}%` }} />
                         </div>
                       </td>
                     </tr>
@@ -286,7 +270,7 @@ export default function PatrimonioInteressi() {
                 })}
                 <tr className="border-t-2 border-hairline dark:border-slate-700">
                   <td className="py-3 px-3 font-sans font-bold text-ink">Da sempre</td>
-                  <td className="py-3 px-3 text-right font-black text-sky-600 dark:text-sky-400">{formatEuro(daSempre)}</td>
+                  <td className="py-3 px-3 text-right font-black text-amber-600 dark:text-amber-400">{formatEuro(daSempre)}</td>
                   <td className="hidden sm:table-cell" />
                   <td className="hidden md:table-cell" />
                 </tr>

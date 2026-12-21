@@ -5,6 +5,7 @@ import { ASSE_X, ASSE_Y, GRIGLIA , Grafico } from '../grafici/struttura';
 import { toMeseCompatto } from '../../utils/date';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { formatAxisCompact } from '../../utils/format';
+import Segmentato from '../Segmentato';
 
 // Estratto da CruscottoGenerale.tsx: la card "Andamento Investimenti", con
 // switch Cumulato/Mensile e Storico/Ultimi 12 mesi. Layout ricalcato 1:1 da
@@ -56,22 +57,8 @@ export default function CruscottoInvestmentTrendChart({
           <Activity className="w-5 h-5 text-sky-600 dark:text-sky-400" />
           Andamento Investimenti
         </h2>
-        <div className="flex bg-canvas dark:bg-slate-800/60 p-1 rounded-xl gap-0.5 border border-hairline dark:border-slate-700/60 select-none">
-          <button
-            onClick={() => { setChartView('cumulato'); setTimeRange('storico'); }}
-            className={`flex items-center gap-1 text-3xs px-3 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer ${chartView === 'cumulato' ? 'bg-sky-700 text-white shadow-sm' : 'text-ink-soft dark:text-slate-400 hover:text-sky-700'
-              }`}
-          >
-            Cumulato
-          </button>
-          <button
-            onClick={() => { setChartView('mensile'); setTimeRange('12mesi'); }}
-            className={`flex items-center gap-1 text-3xs px-3 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer ${chartView === 'mensile' ? 'bg-sky-700 text-white shadow-sm' : 'text-ink-soft dark:text-slate-400 hover:text-sky-700'
-              }`}
-          >
-            Mensile
-          </button>
-        </div>
+        <Segmentato accento="sky" etichetta="Vista del grafico" attiva={chartView} onChange={v => { setChartView(v); setTimeRange(v === 'cumulato' ? 'storico' : '12mesi'); }}
+          voci={[['cumulato', 'Cumulato'], ['mensile', 'Mensile']]} />
       </div>
       <p className="text-xs text-ink-soft dark:text-slate-500 mb-4 font-medium">
         Andamento del portafoglio nel tempo, {chartView === 'mensile' ? 'importo versato ogni mese' : 'capitale investito confrontato con il valore di mercato'}.
@@ -83,23 +70,8 @@ export default function CruscottoInvestmentTrendChart({
             {chartView === 'mensile' ? <BarChart3 className="w-4 h-4 text-sky-600 dark:text-sky-400" /> : <TrendingUp className="w-4 h-4 text-sky-600 dark:text-sky-400" />}
             {chartView === 'mensile' ? 'Investimento Mensile' : 'Investimento Cumulato'}
           </h3>
-          <div className="flex bg-white dark:bg-slate-800/60 p-1 rounded-xl gap-0.5 border border-hairline dark:border-slate-700/60 select-none">
-            <button
-              onClick={() => setTimeRange('storico')}
-              className={`flex-1 text-center whitespace-nowrap text-3xs px-2.5 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer ${timeRange === 'storico' ? 'bg-sky-600 text-white shadow-xs' : 'text-ink-soft dark:text-slate-400 hover:text-sky-600'
-                }`}
-            >
-              Storico
-            </button>
-            <button
-              onClick={() => setTimeRange('12mesi')}
-              className={`flex-1 text-center whitespace-nowrap text-3xs px-2.5 py-1.5 font-extrabold rounded-lg transition-all cursor-pointer ${timeRange === '12mesi' ? 'bg-sky-600 text-white shadow-xs' : 'text-ink-soft dark:text-slate-400 hover:text-sky-600'
-                }`}
-            >
-              <span className="sm:hidden">Ultimi 12 M.</span>
-              <span className="hidden sm:inline">Ultimi 12 Mesi</span>
-            </button>
-          </div>
+          <Segmentato accento="sky" etichetta="Periodo" attiva={timeRange} onChange={setTimeRange}
+            voci={[['storico', 'Storico'], ['12mesi', <><span className="sm:hidden">Ultimi 12 M.</span><span className="hidden sm:inline">Ultimi 12 Mesi</span></>]]} />
         </div>
         <p className="text-2xs text-ink-soft dark:text-slate-500 mb-2 font-medium">
           {chartView === 'mensile'

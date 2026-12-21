@@ -47,11 +47,11 @@ export default function PatrimonioEngagedCapitalCard({
         <Coins className="w-5 h-5 text-amber-500" />
         <div>
           <h2 className="font-bold text-ink font-display text-base leading-snug">Capitale Accantonato</h2>
-          <p className="text-xs text-ink-soft mt-0.5">Suddivisione del capitale vincolato e dei debiti attivi per conto</p>
+          <p className="text-xs text-ink-soft mt-0.5">Suddivisione del capitale accantonato per categoria, ultimo mese</p>
         </div>
       </div>
 
-      <div className="md:h-64 mt-4 flex items-stretch gap-4">
+      <div className="mt-4 flex md:flex-col gap-4">
         {engagedCapitalData.length > 0 ? (
           <>
             {/* Telefono: barre al posto della ciambella, nomi interi invece che troncati */}
@@ -59,7 +59,7 @@ export default function PatrimonioEngagedCapitalCard({
               className="md:hidden w-full -mx-3"
               voci={engagedCapitalData.map((item, idx) => ({ nome: item.name, valore: item.value, colore: colors[idx % colors.length] }))}
             />
-            <div className="hidden md:block flex-1 min-w-0 h-full min-h-[120px] relative">
+            <div className="hidden md:block h-56 relative">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Tooltip wrapperStyle={{ zIndex: 50 }} content={renderPieTooltip} />
@@ -84,7 +84,7 @@ export default function PatrimonioEngagedCapitalCard({
                 <span className="text-sm font-black font-display text-amber-500">{formatEuro(totalImpegnato)}</span>
               </div>
             </div>
-            <div className="hidden md:flex flex-col gap-1.5 shrink-0 max-w-[30%] h-full overflow-y-auto pr-1">
+            <div className="hidden md:flex flex-col gap-1.5">
               {engagedCapitalData.map((item, idx) => (
                 <div key={idx} className="flex items-start gap-1.5">
                   <span className="w-2 h-2 rounded-full mt-1 shrink-0" style={{ backgroundColor: colors[idx % colors.length] }} />

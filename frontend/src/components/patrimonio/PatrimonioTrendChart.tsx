@@ -2,9 +2,10 @@ import React, { useMemo, useState } from 'react';
 import { TrendingUp } from 'lucide-react';
 import { Area, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceArea } from 'recharts';
 import { toMeseCompatto, getMonthIndex } from '../../utils/date';
-import { ASSE_X, ASSE_Y, GRIGLIA , Grafico } from '../grafici/struttura';
+import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../grafici/struttura';
 import { formatEuro } from '../../utils/format';
 import type { RisparmioMese } from '../../data/mockData';
+import Segmentato from '../Segmentato';
 
 // Estratto da Patrimonio.tsx: la card "Andamento Finanziario" (grafico ad area
 // con zoom via drag del mouse, 3 linee attivabili Netto/Risparmio/Investito
@@ -33,6 +34,14 @@ interface VisibleLines {
   accantonato: boolean;
 }
 
+/** Serie del grafico: la legenda le accende e spegne. */
+const SERIE = [
+  { id: 'netto', nome: 'Netto', colore: '#94a3b8' },
+  { id: 'risparmio', nome: 'Risparmio', colore: '#10b981' },
+  { id: 'investito', nome: 'Investito', colore: '#0284c7' },
+  { id: 'accantonato', nome: 'Accantonato', colore: '#f59e0b' },
+] as const;
+
 interface PatrimonioTrendChartProps {
   cumulativeRisparmioData: CumulativeDatum[];
   sortedRisparmio: RisparmioMese[];
@@ -53,6 +62,7 @@ export default function PatrimonioTrendChart({
   );
   const [zoomDomain, setZoomDomain] = useState<{ left: string; right: string } | null>(null);
   const [zoomSelection, setZoomSelection] = useState<{ left?: string; right?: string }>({});
+  const [tabella, setTabella] = useState(false);
 
   // Dati effettivamente disegnati nel grafico: se non c'è uno zoom attivo
   // (zoomDomain null) si usa tutta la serie storica; altrimenti si ritaglia
@@ -135,75 +145,72 @@ export default function PatrimonioTrendChart({
   };
 
   return (
-    <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
+    <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md h-full flex flex-col">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6 border-b border-hairline pb-4">
         <div className="flex items-center gap-2">
           <TrendingUp className="w-5 h-5 text-amber-500" />
           <div>
-            <h2 className="font-bold text-ink font-display text-base leading-snug">Andamento Finanziario</h2>
+            <h2 className="font-bold text-ink font-display text-base leading-snug">Andamento del capitale</h2>
             <p className="text-xs text-ink-soft mt-0.5">
               Analisi storica e cumulativa del patrimonio netto
               {isPointerFine && <span className="hidden sm:inline"> · trascina sul grafico per zoomare</span>}
             </p>
           </div>
         </div>
-        {/* Legend indicator */}
         <div className="flex flex-wrap items-center gap-2">
-          {zoomDomain && (
+          {zoomDomain && !tabella && (
             <button
               onClick={() => setZoomDomain(null)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 dark:bg-amber-400/10 dark:text-amber-300 dark:border-amber-400/30 dark:hover:bg-amber-400/20 transition-all"
+              className="px-3 py-1.5 rounded-xl border text-xs font-semibold bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 dark:bg-amber-400/10 dark:text-amber-300 dark:border-amber-400/30 transition-all cursor-pointer"
             >
               Reset zoom
             </button>
           )}
-          <button
-            onClick={() => setVisibleLines(prev => ({ ...prev, netto: !prev.netto }))}
-            className={`flex items-center gap-2 transition-all duration-200 cursor-pointer select-none px-3 py-1.5 rounded-xl border text-xs font-semibold ${visibleLines.netto
-              ? 'bg-canvas text-ink border-hairline shadow-2xs dark:bg-white/10 dark:text-slate-100 dark:border-white/20'
-              : 'bg-transparent text-ink-soft border-hairline hover:bg-canvas dark:hover:bg-white/5 dark:border-white/10 opacity-60'
-              }`}
-          >
-            <span className={`w-2 h-2 rounded-full transition-all ${visibleLines.netto ? 'bg-slate-500' : 'bg-slate-300'}`}></span>
-            <span>Netto</span>
-          </button>
-          <button
-            onClick={() => setVisibleLines(prev => ({ ...prev, risparmio: !prev.risparmio }))}
-            className={`flex items-center gap-2 transition-all duration-200 cursor-pointer select-none px-3 py-1.5 rounded-xl border text-xs font-semibold ${visibleLines.risparmio
-              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 shadow-2xs dark:bg-emerald-400/10 dark:text-emerald-300 dark:border-emerald-400/30'
-              : 'bg-transparent text-ink-soft border-hairline hover:bg-emerald-50/20 dark:hover:bg-emerald-400/10 dark:border-white/10 opacity-60'
-              }`}
-          >
-            <span className={`w-2 h-2 rounded-full transition-all ${visibleLines.risparmio ? 'bg-emerald-500' : 'bg-slate-300'}`}></span>
-            <span>Risparmio</span>
-          </button>
-          <button
-            onClick={() => setVisibleLines(prev => ({ ...prev, investito: !prev.investito }))}
-            className={`flex items-center gap-2 transition-all duration-200 cursor-pointer select-none px-3 py-1.5 rounded-xl border text-xs font-semibold ${visibleLines.investito
-              ? 'bg-sky-50 text-sky-700 border-sky-200 shadow-2xs dark:bg-sky-400/10 dark:text-sky-300 dark:border-sky-400/30'
-              : 'bg-transparent text-ink-soft border-hairline hover:bg-sky-50/20 dark:hover:bg-sky-400/10 dark:border-white/10 opacity-60'
-              }`}
-          >
-            <span className={`w-2 h-2 rounded-full transition-all ${visibleLines.investito ? 'bg-sky-500' : 'bg-slate-300'}`}></span>
-            <span>Investito</span>
-          </button>
-          <button
-            onClick={() => setVisibleLines(prev => ({ ...prev, accantonato: !prev.accantonato }))}
-            className={`flex items-center gap-2 transition-all duration-200 cursor-pointer select-none px-3 py-1.5 rounded-xl border text-xs font-semibold ${visibleLines.accantonato
-              ? 'bg-amber-50 text-amber-700 border-amber-200 shadow-2xs dark:bg-amber-400/10 dark:text-amber-300 dark:border-amber-400/30'
-              : 'bg-transparent text-ink-soft border-hairline hover:bg-amber-50/20 dark:hover:bg-amber-400/10 dark:border-white/10 opacity-60'
-              }`}
-          >
-            <span className={`w-2 h-2 rounded-full transition-all ${visibleLines.accantonato ? 'bg-amber-500' : 'bg-slate-300'}`}></span>
-            <span>Accantonato</span>
-          </button>
+          <Segmentato accento="amber" etichetta="Vista della card" attiva={tabella ? 'tabella' : 'grafico'} onChange={v => setTabella(v === 'tabella')}
+            voci={[['grafico', 'Grafico'], ['tabella', 'Riepilogo mensile']]} />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left 2/3 - Integrated Chart */}
-        <div className="lg:col-span-2">
-          <Grafico className="h-72 pointer-events-none md:pointer-events-auto" data={chartData}
+      {tabella ? (
+        <div className="flex-1 min-h-80 relative">
+        <div className="absolute inset-0 overflow-y-auto">
+          <table className="w-full text-xs text-left border-collapse">
+            <thead className="sticky top-0 bg-white dark:bg-slate-900">
+              <tr className="border-b border-hairline text-2xs font-bold text-ink-soft uppercase tracking-wider">
+                <th scope="col" className="py-2.5 px-3">Mese</th>
+                <th scope="col" className="py-2.5 px-3 text-right">Risparmio</th>
+                <th scope="col" className="py-2.5 px-3 text-right">Investito</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-50 dark:divide-slate-800/50">
+              {[...sortedRisparmio].reverse().map(r => {
+                // Le righe più vecchie del foglio usano i nomi "risparmio" e "investiti".
+                const risp = r.risparmioNetto ?? r.risparmio ?? 0;
+                return (
+                  <tr key={`${r.mese} ${r.anno}`}>
+                    <td className="py-2.5 px-3 font-semibold text-ink">{r.mese} {r.anno}</td>
+                    <td className={`py-2.5 px-3 text-right font-mono font-bold ${risp >= 0 ? 'text-up' : 'text-down'}`}>{formatEuro(risp)}</td>
+                    <td className="py-2.5 px-3 text-right font-mono text-sky-600 dark:text-sky-400">{formatEuro(r.investito ?? r.investiti ?? 0)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        </div>
+      ) : (
+        <div className="min-w-0 flex-1 flex flex-col">
+          <div role="group" aria-label="Serie da mostrare" className="flex flex-wrap items-center justify-center gap-1 mb-3">
+            {SERIE.map(v => (
+              <button key={v.id} type="button" aria-pressed={visibleLines[v.id]}
+                onClick={() => setVisibleLines(prima => ({ ...prima, [v.id]: !prima[v.id] }))}
+                className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-2xs font-semibold text-ink-soft hover:bg-canvas dark:hover:bg-[rgb(255_255_255/0.05)] cursor-pointer ${visibleLines[v.id] ? '' : 'opacity-40 line-through'}`}>
+                <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: v.colore }} />
+                {v.nome}
+              </button>
+            ))}
+          </div>
+          <Grafico className="flex-1 min-h-72 pointer-events-none md:pointer-events-auto" data={chartData}
                 margin={{ top: 10, right: 0, left: 0, bottom: 0 }}
                 onMouseDown={handleChartMouseDown}
                 onMouseMove={handleChartMouseMove}
@@ -383,45 +390,7 @@ export default function PatrimonioTrendChart({
           
           </Grafico>
         </div>
-
-        {/* Right 1/3 - Monthly Detail List */}
-        <div className="lg:col-span-1 border-t lg:border-t-0 lg:border-l border-hairline lg:pl-6 pt-4 lg:pt-0 flex flex-col h-full justify-between">
-          <div className="mb-2">
-            <span className="text-3xs text-ink-soft font-bold uppercase tracking-wider block">Riepilogo Mensile</span>
-          </div>
-          <div className="h-72 overflow-y-auto pr-1 space-y-2 scrollbar-thin scrollbar-thumb-slate-200">
-            {[...sortedRisparmio].reverse().map((r, idx) => {
-              // Fallback su nomi di campo alternativi: righe più vecchie del
-              // foglio Google Sheets possono usare "risparmio"/"investiti"
-              // invece di "risparmioNetto"/"investito" (rinominati in seguito).
-              const rispVal = r.risparmioNetto ?? r.risparmio ?? 0;
-              const invVal = r.investito ?? r.investiti ?? 0;
-              return (
-                <div key={idx} className="p-2.5 rounded-xl bg-canvas border border-hairline flex items-center justify-between text-xs transition-all hover:bg-canvas/70 dark:hover:bg-white/5">
-                  <div>
-                    <span className="font-bold text-ink block">{r.mese}</span>
-                    <span className="text-3xs text-ink-soft font-medium block">{r.anno}</span>
-                  </div>
-                  <div className="text-right space-y-0.5">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <span className="text-3xs text-ink-soft font-medium">Risp:</span>
-                      <span className={`font-bold ${rispVal >= 0 ? 'text-up' : 'text-down'}`}>
-                        {formatEuro(rispVal)}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-end gap-1.5">
-                      <span className="text-3xs text-ink-soft font-medium">Inv:</span>
-                      <span className="font-bold text-sky-600">
-                        {formatEuro(invVal)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+      )}
     </div>
   );
 }
