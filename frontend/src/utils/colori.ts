@@ -9,7 +9,7 @@ export function shadeHex(hex: string, amount: number): string {
 export const COLORI_CONTO: Record<string, string> = {
   'Trade Republic': '#3b82f6',
   BBVA: '#38bdf8',
-  Scalable: '#14b8a6',
+  Scalable: '#f59e0b',
   Santander: '#ef4444',
   Unicredit: '#8b5cf6',
 };
