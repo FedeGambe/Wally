@@ -101,8 +101,8 @@ export default function PatrimonioContoCard({ conto, isSelected, onToggle, filtr
         {colori.map((colore, i) => (
           <span key={colore} className="absolute inset-4 rounded-2xl border"
             style={{
-              borderColor: `${colore}bf`,
-              boxShadow: `0 0 12px ${colore}59`,
+              borderColor: `${colore}99`,
+              boxShadow: `0 0 12px ${colore}40`,
               clipPath: `inset(${i === 0 ? '-16px' : `${(i / colori.length) * 100}%`} -16px ${i === colori.length - 1 ? '-16px' : `${100 - ((i + 1) / colori.length) * 100}%`} 50%)`,
             }} />
         ))}
