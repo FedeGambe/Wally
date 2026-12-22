@@ -15,6 +15,7 @@ import {
   ChevronRight,
   Sparkles
 } from 'lucide-react';
+import LogoWally from './LogoWally';
 
 /**
  * Barra di navigazione laterale (usata in App.tsx, visibile solo da tablet in su:
@@ -110,25 +111,14 @@ export default function Sidebar({
       )}
       <aside className={`hidden md:flex ${isCollapsed ? 'w-20' : 'w-68'} bg-white border-r border-hairline flex-col h-screen select-none transition-all duration-300 ${isOverlay ? 'fixed top-0 left-0 z-50 shadow-2xl' : 'sticky top-0 shrink-0'
         }`}>
-        {/* Brand Header */}
-        <div className={`h-16 flex items-center border-b border-hairline ${isCollapsed ? 'justify-center px-2' : 'justify-between px-5'} gap-2`}>
-          <div className="flex items-center gap-3 min-w-0">
-            <img
-              src="/icon/app-icon-wordmark.png"
-              alt="Logo"
-              width={36}
-              height={36}
-              className="w-9 h-9 aspect-square rounded-xl object-cover shadow-sm shrink-0"
-            />
+        {/* Brand Header: simbolo centrato sulla colonna delle icone del menu, WALLY a filo con le voci */}
+        <div className={`h-16 flex items-center border-b border-hairline ${isCollapsed ? 'justify-center px-2' : 'justify-between pl-[26px] pr-5'} gap-2`}>
+          <div className="flex items-center gap-[9px] min-w-0">
+            <LogoWally className="h-8 w-auto shrink-0 text-ink" />
             {!isCollapsed && (
-              <div className="flex flex-col min-w-0">
-                <span className="font-semibold font-display text-ink text-base leading-tight tracking-tight truncate">
-                  Wally
-                </span>
-                <span className="text-3xs text-ink-soft font-mono tracking-wider uppercase truncate">
-                  Dashboard Finanze
-                </span>
-              </div>
+              <span className="font-semibold font-logo text-ink text-xl leading-none tracking-[0.12em]">
+                WALLY
+              </span>
             )}
           </div>
           <button

@@ -11,28 +11,15 @@
  * googleAuth.ts per i dettagli e il perché).
  */
 import React, { useState } from 'react';
-import { motion, MotionConfig } from 'motion/react';
+import { MotionConfig } from 'motion/react';
 import { ShieldCheck } from 'lucide-react';
+import LogoWally from '../components/LogoWally';
 import { googleSignIn } from '../lib/googleAuth';
 
 interface LoginProps {
   onLogin: (email: string, token: string, photo?: string | null, name?: string | null) => void;
   onDemo: () => void;
 }
-
-// Le cinque barre del logo (stesse coordinate di public/icon/app-icon-solo.png), bianche.
-// `y` = bordo in alto, `taglio` = dove finisce la parte chiara, `fondo` = bordo in basso.
-const BARRE = [
-  { x: 268, y: 320, taglio: 423, fondo: 625 },
-  { x: 423, y: 383, taglio: 567, fondo: 895 },
-  { x: 586, y: 228, taglio: 403, fondo: 989 },
-  { x: 748, y: 320, taglio: 567, fondo: 895 },
-  { x: 910, y: 253, taglio: 360, fondo: 692 },
-];
-
-// Parallelogramma largo 102 col lato destro più basso di 63, come nel logo.
-const barra = (x: number, alto: number, basso: number) =>
-  `${x},${alto} ${x + 102},${alto + 63} ${x + 102},${basso + 63} ${x},${basso}`;
 
 export default function Login({ onLogin, onDemo }: LoginProps) {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
@@ -75,23 +62,7 @@ export default function Login({ onLogin, onDemo }: LoginProps) {
           <ShieldCheck className="w-4 h-4" aria-hidden="true" />
           Accesso Riservato Privato
         </p>
-        <svg
-          viewBox="268 228 744 824"
-          aria-hidden="true"
-          className="h-[22dvh] md:h-[29dvh] w-auto shrink-0"
-        >
-          {BARRE.map((b, i) => (
-            <motion.g
-              key={b.x}
-              initial={{ opacity: 0, y: i % 2 ? -120 : 120 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <polygon points={barra(b.x, b.y, b.fondo)} fill="#fff" fillOpacity={0.7} />
-              <polygon points={barra(b.x, b.taglio, b.fondo)} fill="#fff" />
-            </motion.g>
-          ))}
-        </svg>
+        <LogoWally animato className="h-[22dvh] md:h-[29dvh] w-auto shrink-0" />
 
         <div className="w-full max-w-sm text-center">
           {/* pl = tracking: compensa lo spazio dopo l'ultima lettera, così la scritta è centrata davvero */}

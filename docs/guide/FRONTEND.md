@@ -150,6 +150,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | File | A cosa serve |
 |---|---|
 | `Sidebar.tsx` | Menu laterale (da tablet in su), con profilo, logout e aggiornamento dati |
+| `LogoWally.tsx` | Simbolo di Wally in SVG, nel colore del testo: usato in login e menu laterale |
 | `MobileBottomNav.tsx` | Barra in basso su telefono, con i menu a pallini di Transazioni e Investimenti |
 | `Header.tsx` | Barra in alto: saluto, modalità incognito, scelta di anno e mese |
 | `ErrorBoundary.tsx` | Se una pagina va in errore mostra un messaggio invece della pagina bianca |
