@@ -12,7 +12,6 @@ import {
   Wallet2,
   Settings,
   ChevronLeft,
-  ChevronRight,
   Sparkles
 } from 'lucide-react';
 import LogoWally from './LogoWally';
@@ -59,6 +58,13 @@ export default function Sidebar({
   const handleNavigate = (viewId: string) => {
     setActiveView(viewId);
     if (isTablet) setIsCollapsed(true);
+  };
+
+  // Da compressa non c'è freccia: la barra si espande cliccando il logo o una
+  // zona vuota. I pulsanti (voci di menu, aggiorna, logout) fanno solo il loro lavoro.
+  const handleEmptyAreaClick = (e: React.MouseEvent<HTMLElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    setIsCollapsed(false);
   };
 
   const menuItems = [
@@ -109,26 +115,39 @@ export default function Sidebar({
           onClick={() => setIsCollapsed(true)}
         />
       )}
-      <aside className={`hidden md:flex ${isCollapsed ? 'w-20' : 'w-68'} bg-white border-r border-hairline flex-col h-screen select-none transition-all duration-300 ${isOverlay ? 'fixed top-0 left-0 z-50 shadow-2xl' : 'sticky top-0 shrink-0'
+      <aside onClick={isCollapsed ? handleEmptyAreaClick : undefined} className={`hidden md:flex ${isCollapsed ? 'w-20 cursor-pointer' : 'w-68'} bg-white border-r border-hairline flex-col h-screen select-none transition-all duration-300 ${isOverlay ? 'fixed top-0 left-0 z-50 shadow-2xl' : 'sticky top-0 shrink-0'
         }`}>
         {/* Brand Header: simbolo centrato sulla colonna delle icone del menu, WALLY a filo con le voci */}
         <div className={`h-16 flex items-center border-b border-hairline ${isCollapsed ? 'justify-center px-2' : 'justify-between pl-[26px] pr-5'} gap-2`}>
-          <div className="flex items-center gap-[9px] min-w-0">
-            <LogoWally className="h-8 w-auto shrink-0 text-ink" />
-            {!isCollapsed && (
-              <span className="font-semibold font-logo text-ink text-xl leading-none tracking-[0.12em]">
-                WALLY
-              </span>
-            )}
-          </div>
-          <button
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            title={isCollapsed ? "Espandi barra" : "Comprimi barra"}
-            aria-label={isCollapsed ? "Espandi barra" : "Comprimi barra"}
-            className="p-1.5 rounded-lg hover:bg-canvas text-ink-soft hover:text-ink-soft transition-colors cursor-pointer shrink-0"
-          >
-            {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-          </button>
+          {isCollapsed ? (
+            <button
+              onClick={() => setIsCollapsed(false)}
+              title="Espandi barra"
+              aria-label="Espandi barra"
+              aria-expanded={false}
+              className="p-1.5 rounded-lg cursor-pointer"
+            >
+              <LogoWally className="h-8 w-auto shrink-0 text-ink" />
+            </button>
+          ) : (
+            <>
+              <div className="flex items-center gap-[9px] min-w-0">
+                <LogoWally className="h-8 w-auto shrink-0 text-ink" />
+                <span className="font-semibold font-logo text-ink text-xl leading-none tracking-[0.12em]">
+                  WALLY
+                </span>
+              </div>
+              <button
+                onClick={() => setIsCollapsed(true)}
+                title="Comprimi barra"
+                aria-label="Comprimi barra"
+                aria-expanded={true}
+                className="p-1.5 rounded-lg hover:bg-canvas text-ink-soft hover:text-ink-soft transition-colors cursor-pointer shrink-0"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+            </>
+          )}
         </div>
 
         {/* Navigation Links */}
