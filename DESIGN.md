@@ -251,6 +251,11 @@ Forme morbide e piene. Card principali e popup a 24px, card interne e pannelli a
 - **Focus:** anello da 2px nel colore della sezione del form.
 - **Label:** sopra il campo, 11px maiuscolo spaziato in inchiostro tenue.
 
+### Menu a tendina
+- **Bottone:** come i campi (bianco 5% in scuro, 12px di raggio); aperto o a fuoco prende l'anello da 2px nel colore della sezione e la freccia si gira.
+- **Pannello:** vetro notte all'82% con sfocatura 30px e filo bianco 12% in scuro, bianco con hairline in chiaro; 16px di raggio.
+- **Voce scelta:** piena nel colore della sezione con testo bianco, come la voce attiva della barra laterale.
+
 ### Navigation
 - **Barra laterale (computer):** voci a 12px di raggio, 14px medium; la voce attiva è piena nel colore della sezione con un puntino pulsante; le altre in inchiostro tenue e si scuriscono al passaggio.
 - **Barra in basso (telefono):** vetro chiaro/scuro con sfocatura, cinque voci icona + etichetta da 10px; la voce attiva è in grassetto pieno.

@@ -97,7 +97,7 @@ export default function UsciteTransazioniTable({ transazioni, filtri, onFiltriCh
             onClick={() => onSelect(scelto && v ? '' : v)}
             className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs transition cursor-pointer ${
               scelto
-                ? 'font-bold bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300'
+                ? 'font-bold shadow-sm bg-orange-700 text-white'
                 : 'font-medium text-ink-soft dark:text-slate-300 hover:bg-canvas dark:hover:bg-white/10'
             }`}
           >

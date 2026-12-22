@@ -22,42 +22,53 @@ import { useIndietroChiude } from '../hooks/useCronologia';
  */
 export type DropdownAccent = 'blue' | 'teal' | 'sky' | 'orange' | 'emerald' | 'rose' | 'amber' | 'violet' | 'slate';
 
-const ACCENT_STYLES: Record<DropdownAccent, { value: string; selected: string }> = {
+// `selected`: voce scelta piena nel colore della sezione, come nella barra laterale e in
+// Segmentato; i toni 700 servono al contrasto col testo bianco. `ring`: focus e menu aperto.
+const ACCENT_STYLES: Record<DropdownAccent, { value: string; selected: string; ring: string }> = {
   blue: {
     value: 'text-blue-600 dark:text-blue-400',
-    selected: 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400'
+    selected: 'bg-blue-600 text-white',
+    ring: 'ring-blue-500/60 focus-visible:ring-blue-500/60'
   },
   teal: {
     value: 'text-accent',
-    selected: 'bg-accent/15 text-accent'
+    selected: 'bg-accent-strong text-white',
+    ring: 'ring-accent/60 focus-visible:ring-accent/60'
   },
   sky: {
     value: 'text-sky-600 dark:text-sky-400',
-    selected: 'bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-400'
+    selected: 'bg-sky-700 text-white',
+    ring: 'ring-sky-500/60 focus-visible:ring-sky-500/60'
   },
   orange: {
     value: 'text-orange-600 dark:text-orange-400',
-    selected: 'bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-400'
+    selected: 'bg-orange-700 text-white',
+    ring: 'ring-orange-500/60 focus-visible:ring-orange-500/60'
   },
   emerald: {
     value: 'text-up',
-    selected: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400'
+    selected: 'bg-emerald-700 text-white',
+    ring: 'ring-emerald-500/60 focus-visible:ring-emerald-500/60'
   },
   amber: {
     value: 'text-amber-600 dark:text-amber-400',
-    selected: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400'
+    selected: 'bg-amber-700 text-white',
+    ring: 'ring-amber-500/60 focus-visible:ring-amber-500/60'
   },
   violet: {
     value: 'text-violet-600 dark:text-violet-300',
-    selected: 'bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300'
+    selected: 'bg-violet-600 text-white',
+    ring: 'ring-violet-500/60 focus-visible:ring-violet-500/60'
   },
   slate: {
     value: 'text-ink dark:text-slate-100',
-    selected: 'bg-canvas dark:bg-white/10 text-ink dark:text-slate-100'
+    selected: 'bg-slate-600 text-white',
+    ring: 'ring-slate-400/60 focus-visible:ring-slate-400/60'
   },
   rose: {
     value: 'text-down',
-    selected: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400'
+    selected: 'bg-rose-600 text-white',
+    ring: 'ring-rose-500/60 focus-visible:ring-rose-500/60'
   }
 };
 
@@ -92,8 +103,7 @@ interface DropdownMenuProps {
    * è true e la label visiva del campo è resa come <label> separato non collegato via
    * htmlFor (il DropdownMenu è un <button>, non un <input>, quindi <label> da solo non basta). */
   ariaLabel?: string;
-  /** Toglie il bordo dal bottone e dal pannello, lasciando solo lo sfondo/ombra
-   * a delimitarli. Default false: non tocca l'aspetto degli usi esistenti
+  /** Toglie il bordo dal bottone, lasciando solo lo sfondo a delimitarlo. Default false: non tocca l'aspetto degli usi esistenti
    * (Header, barre filtri). */
   borderless?: boolean;
   /** Pillola bassa per i titoli delle card su telefono (vedi Segmentato): l'area
@@ -238,11 +248,11 @@ export default function DropdownMenu({
           onSelect(opt);
           setOpen(false);
         }}
-        className={`appearance-none border-0 text-left rounded-lg transition-all flex items-center justify-between gap-2 ${grande ? 'px-4 py-3.5 text-sm rounded-xl' : 'px-3 py-2 text-xs'} ${isDisabled
+        className={`appearance-none border-0 text-left rounded-lg transition-colors flex items-center justify-between gap-2 ${grande ? 'px-4 py-3.5 text-sm rounded-xl' : 'px-3 py-2 text-xs'} ${isDisabled
           ? 'text-ink-soft dark:text-slate-600 opacity-40 pointer-events-none cursor-not-allowed'
           : isSelected
-            ? `font-bold cursor-pointer ${accentCls.selected}`
-            : 'font-medium text-ink-soft dark:text-slate-200 hover:bg-canvas dark:hover:bg-white/10 cursor-pointer'
+            ? `font-bold shadow-sm cursor-pointer ${accentCls.selected}`
+            : 'font-medium text-ink-soft dark:text-slate-200 hover:bg-canvas hover:text-ink dark:hover:bg-white/10 dark:hover:text-white cursor-pointer'
           }`}
       >
         <span className={`min-w-0 ${compatto ? 'flex items-center gap-1.5' : ''}`}>{getOptionLabel(opt)}</span>
@@ -260,9 +270,9 @@ export default function DropdownMenu({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={ariaLabel ?? (hideLabel || hideLabelOnMobile ? `${label}: ${typeof displayValue === 'string' && displayValue ? displayValue : value || placeholder}` : undefined)}
-        className={`flex items-center gap-1 sm:gap-1.5 bg-canvas dark:bg-slate-800/60 hover:bg-canvas dark:hover:bg-slate-800 rounded-xl text-xs font-bold text-ink-soft dark:text-slate-300 transition-all cursor-pointer ${
-          borderless ? '' : 'border border-hairline dark:border-slate-700/60 hover:border-hairline dark:hover:border-slate-600'
-        } ${fullWidth ? 'w-full justify-between px-3 py-2.5' : compatto ? "tocco-libero relative px-2.5 py-1.5 whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']" : 'px-2 py-1'}`}
+        className={`flex items-center gap-1 sm:gap-1.5 bg-canvas dark:bg-slate-400/10 hover:bg-hairline/60 dark:hover:bg-slate-400/20 rounded-xl text-xs font-bold text-ink-soft dark:text-slate-300 transition-all cursor-pointer outline-none focus-visible:ring-2 ${accentCls.ring} ${open ? 'ring-2' : ''} ${
+          borderless ? '' : 'border border-hairline dark:border-white/10 dark:hover:border-white/20'
+        } ${fullWidth ? 'w-full justify-between px-3 py-2.5' : compatto ? "tocco-libero relative px-2.5 py-1.5 whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']" : 'px-2.5 py-1.5'}`}
       >
         {Icon && <Icon className={`w-3.5 h-3.5 text-ink-soft shrink-0 ${hideLabelOnMobile ? 'max-md:hidden' : ''}`} />}
         <span className={`truncate ${fullWidth ? 'flex-1 text-left' : 'max-w-[10rem]'}`}>
@@ -272,7 +282,7 @@ export default function DropdownMenu({
             <><span className={hideLabelOnMobile ? 'hidden md:inline' : ''}>{label}: </span><strong className={accentCls.value}>{displayValue}</strong></>
           )}
         </span>
-        <ChevronDown className="w-3.5 h-3.5 text-ink-soft shrink-0" />
+        <ChevronDown className={`w-3.5 h-3.5 text-ink-soft shrink-0 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {/* createPortal disegna questo <div> come figlio diretto di document.body invece
@@ -289,7 +299,7 @@ export default function DropdownMenu({
               ref={panelRef}
               role="listbox"
               aria-label={label}
-              className="dropdown-menu-panel dropdown-menu-foglio relative rounded-t-3xl shadow-2xl max-h-[70vh] flex flex-col animate-fadeIn pb-[env(safe-area-inset-bottom)]"
+              className="dropdown-menu-panel dropdown-menu-foglio relative rounded-t-3xl shadow-2xl max-h-[70vh] flex flex-col pb-[env(safe-area-inset-bottom)]"
             >
               <div className="flex items-center justify-between px-5 pt-3 pb-2 shrink-0">
                 <span className="text-2xs font-bold uppercase tracking-wider text-ink-soft">{label}</span>
@@ -313,8 +323,8 @@ export default function DropdownMenu({
             role="listbox"
             aria-label={label}
             style={{ top: position!.top, bottom: position!.bottom, left: position!.left, right: position!.right, width: position!.width, maxHeight: position!.maxHeight }}
-            className={`dropdown-menu-panel fixed ${widthClass} ${borderless ? '' : 'border'} rounded-2xl shadow-xl z-[80] p-1.5 ${layout !== 'list' ? `${griglia} gap-1` : 'flex flex-col gap-0.5'
-              } overflow-y-auto overscroll-contain animate-fadeIn`}
+            className={`dropdown-menu-panel fixed ${widthClass} border rounded-2xl shadow-xl z-[80] p-1.5 ${layout !== 'list' ? `${griglia} gap-1` : 'flex flex-col gap-0.5'
+              } overflow-y-auto overscroll-contain`}
           >
             {intestazione && <div className="col-span-full">{intestazione}</div>}
             {options.map(opt => voce(opt, false))}
