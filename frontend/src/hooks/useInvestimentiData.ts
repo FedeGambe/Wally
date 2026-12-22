@@ -594,18 +594,9 @@ export function useInvestimentiData(globalSelectedMonth: string, globalSelectedY
   const localScalableInstruments = data.scalableInstruments;
   const localTradeRepublicInstruments = data.tradeRepublicInstruments;
 
-  // Serie mensili dei broker: solo dal foglio. Le serie di esempio stanno nei dati
-  // demo (DEMO_SCALABLE_MONTHLY / DEMO_TRADE_REPUBLIC_MONTHLY), usati da incognito e
-  // demo: prima erano qui come ripiego e comparivano anche nell'app vera a foglio vuoto.
-  const localScalableMonthly = useMemo(
-    () => (data.scalable?.length ? data.scalable : (data as any).scalableMensileDemo || []),
-    [data]
-  );
-
-  const localTradeRepublicMonthly = useMemo(
-    () => (data.tradeRepublic?.length ? data.tradeRepublic : (data as any).tradeRepublicMensileDemo || []),
-    [data]
-  );
+  // Serie mensili dei broker: solo dal foglio (in demo e incognito, dai dati demo).
+  const localScalableMonthly = data.scalable;
+  const localTradeRepublicMonthly = data.tradeRepublic;
 
   const localFondoPensione = data.fondoPensione;
 

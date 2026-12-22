@@ -4,6 +4,9 @@
  * per generare le metriche aggregate anno per anno.
  */
 
+/** Colore di ogni asset class, uguale in tutti i grafici. */
+export const COLORI_ASSET = { Azioni: '#3b82f6', Obbligazioni: '#ea580c', Monetari: '#10b981' } as const;
+
 interface MonthYear {
   month: number;
   year: number;

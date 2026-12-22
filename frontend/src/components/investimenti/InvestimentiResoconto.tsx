@@ -1,10 +1,10 @@
 import { useMemo, type ReactNode } from 'react';
-import { Bar, CartesianGrid, Cell, Line, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, Bar, CartesianGrid, Cell, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import EuroAmount from '../EuroAmount';
 import SelettorePeriodo from '../SelettorePeriodo';
 import { formatEuro, formatPercent } from '../../utils/format';
 import { isMeseAnnoFuturo } from '../../utils/date';
-import { computeRealAssetAllocation } from '../../utils/cruscottoInvestimenti';
+import { COLORI_ASSET, computeRealAssetAllocation } from '../../utils/cruscottoInvestimenti';
 import { useFinanceData } from '../../context/FinanceDataContext';
 import { parseMeseStringToMonthYear } from '../../hooks/useInvestimentiData';
 import { chiaveMese, etichettaMese, usePeriodoAnalisi } from '../../hooks/usePeriodoAnalisi';
@@ -18,16 +18,19 @@ import { euroAsse } from '../previsioni/comune';
  * obbligazionario. Gli interessi sulla liquidità sono in Patrimonio.
  */
 
+// Il colore di ogni conto è quello dell'asset class che pesa di più nel suo portafoglio;
+// `colore` qui vale solo finché mancano le righe per strumento.
 const BROKER = [
-  { id: 's', nome: 'Scalable', colore: '#38bdf8' },
-  { id: 't', nome: 'Trade Republic', colore: '#d9a406' },
+  { id: 's', nome: 'Scalable', colore: COLORI_ASSET.Azioni },
+  { id: 't', nome: 'Trade Republic', colore: COLORI_ASSET.Obbligazioni },
 ] as const;
 type Id = typeof BROKER[number]['id'];
+type Broker = { id: Id; nome: string; colore: string };
 
 const TIPI = [
-  { tipo: 'Azioni', colore: '#2563eb' },
-  { tipo: 'Obbligazioni', colore: '#d97706' },
-  { tipo: 'Monetari', colore: '#059669' },
+  { tipo: 'Azioni', colore: COLORI_ASSET.Azioni },
+  { tipo: 'Obbligazioni', colore: COLORI_ASSET.Obbligazioni },
+  { tipo: 'Monetari', colore: COLORI_ASSET.Monetari },
 ];
 
 export const somma = (righe: any[], campo: string) => righe.reduce((s, r) => s + Number(r[campo] || 0), 0);
@@ -93,14 +96,58 @@ function Torta({ fette }: { fette: { nome: string; colore: string; valore: numbe
   );
 }
 
+// Sotto zero il rosso tiene la tinta del conto, così i due restano distinguibili.
+const ROSSI: Record<string, string> = {
+  [COLORI_ASSET.Azioni]: '#a3249a',       // rosso tendente al blu
+  [COLORI_ASSET.Obbligazioni]: '#e5340f', // rosso tendente all'arancio
+  [COLORI_ASSET.Monetari]: '#9f4a1c',     // rosso tendente al verde
+};
+
+/**
+ * Linea con sfumatura fino allo zero: del colore del conto sopra, rossa sotto.
+ * Funzione e non componente: Recharts cerca <Area> tra i figli diretti del grafico.
+ */
+function lineaSfumata(dati: any[], chiave: string, colore: string) {
+  const rosso = ROSSI[colore];
+  const valori: number[] = dati.map(d => d[chiave]).filter(v => v != null);
+  const min = Math.min(...valori), max = Math.max(...valori);
+  // Punto dello zero nel gradiente (0 = cima, 1 = fondo) di un disegno alto da `basso` ad `alto`.
+  const zero = (basso: number, alto: number) => (alto <= 0 ? 0 : basso >= 0 ? 1 : alto / (alto - basso));
+  const riempi = zero(Math.min(0, min), Math.max(0, max));
+  // La linea cambia colore solo se attraversa lo zero: un gradiente su una linea piatta sparirebbe.
+  const attraversa = min < 0 && max > 0;
+  return [
+    <defs key={`defs-${chiave}`}>
+      <linearGradient id={`area-${chiave}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset={0} stopColor={colore} stopOpacity={0.3} />
+        <stop offset={riempi} stopColor={colore} stopOpacity={0.02} />
+        <stop offset={riempi} stopColor={rosso} stopOpacity={0.02} />
+        <stop offset={1} stopColor={rosso} stopOpacity={0.3} />
+      </linearGradient>
+      {attraversa && (
+        <linearGradient id={`linea-${chiave}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset={zero(min, max)} stopColor={colore} />
+          <stop offset={zero(min, max)} stopColor={rosso} />
+        </linearGradient>
+      )}
+    </defs>,
+    <Area key={chiave} type="monotone" dataKey={chiave} strokeWidth={2} connectNulls fillOpacity={1} fill={`url(#area-${chiave})`}
+      stroke={attraversa ? `url(#linea-${chiave})` : max <= 0 && min < 0 ? rosso : colore}
+      activeDot={{ r: 5, fill: colore }}
+      // Pallini solo con meno di 12 mesi: oltre affollano la linea.
+      dot={dati.length < 12 ? ({ key, cx, cy, value }: any) => cy == null ? <g key={key} />
+        : <circle key={key} cx={cx} cy={cy} {...pallino((Array.isArray(value) ? value[1] : value) < 0 ? rosso : colore)} /> : false} />,
+  ];
+}
+
 /** Un grafico con le due serie dei broker per lo stesso dato. */
-function Confronto({ dati, campo, tipo, formato, asse, etichetta }: {
-  dati: any[]; campo: string; tipo: 'linee' | 'barre';
+function Confronto({ broker, dati, campo, tipo, formato, asse, etichetta }: {
+  broker: Broker[]; dati: any[]; campo: string; tipo: 'linee' | 'barre';
   formato: (v: number) => string; asse: (v: number) => string; etichetta: (k: number) => string;
 }) {
   return (
     <>
-      <Legenda voci={BROKER.map(b => ({ nome: b.nome, colore: b.colore }))} className="mb-2" />
+      <Legenda voci={broker.map(b => ({ nome: b.nome, colore: b.colore }))} className="mb-2" />
       <Grafico className="h-56" data={dati} barGap={2}>
         <CartesianGrid {...GRIGLIA} />
         <XAxis dataKey="k" tickFormatter={etichetta} {...ASSE_X} minTickGap={16} />
@@ -109,11 +156,11 @@ function Confronto({ dati, campo, tipo, formato, asse, etichetta }: {
         <Tooltip cursor={{ fill: 'rgba(148,163,184,0.12)', stroke: '#94a3b8', strokeOpacity: 0.4 }} content={({ active, payload }: any) => {
           if (!active || !payload?.length) return null;
           const d = payload[0].payload;
-          return <Suggerimento titolo={etichetta(d.k)} righe={BROKER.filter(b => d[`${campo}_${b.id}`] != null)
+          return <Suggerimento titolo={etichetta(d.k)} righe={broker.filter(b => d[`${campo}_${b.id}`] != null)
             .map(b => ({ nome: b.nome, colore: b.colore, valore: formato(d[`${campo}_${b.id}`]) }))} />;
         }} />
-        {BROKER.map(b => tipo === 'linee'
-          ? <Line key={b.id} type="monotone" dataKey={`${campo}_${b.id}`} stroke={b.colore} strokeWidth={2} dot={pallino(b.colore)} connectNulls />
+        {broker.map(b => tipo === 'linee'
+          ? lineaSfumata(dati, `${campo}_${b.id}`, b.colore)
           : <Bar key={b.id} dataKey={`${campo}_${b.id}`} fill={b.colore} radius={[8, 8, 0, 0]} maxBarSize={18} />)}
       </Grafico>
     </>
@@ -162,13 +209,6 @@ export default function InvestimentiResoconto({ scalableMensile, tradeMensile }:
     return [...anni.values()].sort((a, b) => a.k - b.k);
   }, [righe]);
 
-  // Ultimo mese con un saldo, per le cifre in alto
-  const ultimo = (id: Id) => [...righe[id]].reverse().find(x => Number(x.r.saldoConto || 0) !== 0)?.r ?? {};
-  const tutte = [...righe.s, ...righe.t].map(x => x.r);
-  const oggi = BROKER.map(b => ({ ...b, saldo: Number(ultimo(b.id).saldoConto || 0) }));
-  const valore = oggi.reduce((s, b) => s + b.saldo, 0);
-  const totale = (campo: string) => Number(ultimo('s')[campo] || 0) + Number(ultimo('t')[campo] || 0);
-
   // Versato netto per tipo di strumento, un broker alla volta
   const composizione = BROKER.map(b => {
     const solo = { ...data, scalable: b.id === 's' ? scalableMensile : [], tradeRepublic: b.id === 't' ? tradeMensile : [] };
@@ -176,8 +216,20 @@ export default function InvestimentiResoconto({ scalableMensile, tradeMensile }:
     const tipi = TIPI.map(t => ({ ...t, valore: dettaglio.filter(d => d.tipo === t.tipo).reduce((s, d) => s + d.importoInvestito, 0) }));
     return { ...b, tipi, totale: tipi.reduce((s, t) => s + t.valore, 0) };
   });
+  const broker: Broker[] = composizione.map(b => ({
+    id: b.id,
+    nome: b.nome,
+    colore: b.totale > 0 ? b.tipi.reduce((max, t) => (t.valore > max.valore ? t : max)).colore : b.colore,
+  }));
 
-  const fette = (campo: string) => BROKER.map(b => ({ nome: b.nome, colore: b.colore, valore: Number(ultimo(b.id)[campo] || 0) }));
+  // Ultimo mese con un saldo, per le cifre in alto
+  const ultimo = (id: Id) => [...righe[id]].reverse().find(x => Number(x.r.saldoConto || 0) !== 0)?.r ?? {};
+  const tutte = [...righe.s, ...righe.t].map(x => x.r);
+  const oggi = broker.map(b => ({ ...b, saldo: Number(ultimo(b.id).saldoConto || 0) }));
+  const valore = oggi.reduce((s, b) => s + b.saldo, 0);
+  const totale = (campo: string) => Number(ultimo('s')[campo] || 0) + Number(ultimo('t')[campo] || 0);
+
+  const fette = (campo: string) => broker.map(b => ({ nome: b.nome, colore: b.colore, valore: Number(ultimo(b.id)[campo] || 0) }));
   const conTipi = composizione.some(b => b.totale > 0);
   const lato = conTipi ? '' : 'lg:col-span-2';
 
@@ -242,21 +294,21 @@ export default function InvestimentiResoconto({ scalableMensile, tradeMensile }:
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Riquadro titolo="Valore dei conti" nota="Saldo a fine mese">
-          <Confronto dati={serie} campo="saldo" tipo="linee" formato={formatEuro} asse={euroAsse} etichetta={etichettaMese} />
+          <Confronto broker={broker} dati={serie} campo="saldo" tipo="linee" formato={formatEuro} asse={euroAsse} etichetta={etichettaMese} />
         </Riquadro>
         <Riquadro titolo="Rendimento cumulativo" nota="In percentuale, a parità di capitale">
-          <Confronto dati={serie} campo="perc" tipo="linee" formato={v => formatPercent(v, { signed: true })} asse={v => `${v}%`} etichetta={etichettaMese} />
+          <Confronto broker={broker} dati={serie} campo="perc" tipo="linee" formato={v => formatPercent(v, { signed: true })} asse={v => `${v}%`} etichetta={etichettaMese} />
         </Riquadro>
         <Riquadro titolo="Versato mese per mese" nota="Sotto zero: vendite">
-          <Confronto dati={serie} campo="versato" tipo="barre" formato={formatEuro} asse={euroAsse} etichetta={etichettaMese} />
+          <Confronto broker={broker} dati={serie} campo="versato" tipo="barre" formato={formatEuro} asse={euroAsse} etichetta={etichettaMese} />
         </Riquadro>
         <Riquadro titolo="Rendimento mese per mese" nota="Guadagno o perdita del mese in euro">
-          <Confronto dati={serie} campo="rend" tipo="linee" formato={formatEuro} asse={euroAsse} etichetta={etichettaMese} />
+          <Confronto broker={broker} dati={serie} campo="rend" tipo="linee" formato={formatEuro} asse={euroAsse} etichetta={etichettaMese} />
         </Riquadro>
       </div>
 
       <Riquadro titolo="Dividendi e cedole per anno" nota="Su tutti i dati">
-        <Confronto dati={perAnno} campo="div" tipo="barre" formato={formatEuro} asse={euroAsse} etichetta={String} />
+        <Confronto broker={broker} dati={perAnno} campo="div" tipo="barre" formato={formatEuro} asse={euroAsse} etichetta={String} />
       </Riquadro>
     </div>
   );

@@ -316,11 +316,23 @@ export const DEMO_SCALABLE_INSTRUMENTS = strumenti(scalable, [
   ['Liquidità Broker Alpha Demo', 'Liquidita', 0.04, 2, 0.2],
 ]);
 export const DEMO_TRADE_REPUBLIC_INSTRUMENTS = strumenti(tradeRepublic, [
-  ['Indice Mondiale Sostenibile Demo', 'ETF', 0.38, 24, 2],
-  ['Indice Tecnologico USA Demo', 'ETF', 0.44, 28, 2.3],
-  ['Obbligazionario Governativo Demo', 'ETF', 0.12, 4, 0.7],
+  ['Indice Mondiale Sostenibile Demo', 'ETF', 0.2, 24, 2],
+  ['Indice Tecnologico USA Demo', 'ETF', 0.18, 28, 2.3],
+  ['Obbligazionario Governativo Demo', 'ETF', 0.56, 4, 0.7],
   ['Interessi Conto Broker Beta Demo', 'Liquidita', 0.06, 3.5, 0.3],
 ]);
+
+// Versato di ogni mese per strumento, come le colonne dei fogli broker: serve alla
+// ripartizione per asset class (andamento e Conti > Resoconto).
+const colonnePerStrumento = (righe: any[], lista: InstrumentDetail[]): Record<string, string> => {
+  const totale = lista.reduce((s, x) => s + x.importoInvestito, 0);
+  // Il primo mese porta anche il capitale di partenza, così le somme tornano con l'investito.
+  righe.forEach((r, i) => { for (const x of lista) r[x.nome] = euro((i ? r.importoMensileInvestitoe : r.totaleInvestito) * x.importoInvestito / totale); });
+  return Object.fromEntries(lista.map(x => [x.nome,
+    x.tipo === 'Liquidita' ? 'monetari' : x.nome.startsWith('Obbligazion') ? 'obbligazioni' : 'azioni']));
+};
+export const DEMO_SCALABLE_CATEGORIE = colonnePerStrumento(DEMO_SCALABLE_MONTHLY, DEMO_SCALABLE_INSTRUMENTS);
+export const DEMO_TRADE_REPUBLIC_CATEGORIE = colonnePerStrumento(DEMO_TRADE_REPUBLIC_MONTHLY, DEMO_TRADE_REPUBLIC_INSTRUMENTS);
 
 export const DEMO_RISPARMIO_HEADERS: string[] = [
   'Mese', 'Entrate', 'Spese Totali', 'Spese Primarie', '35%', 'Spese Secondarie', '15%',
