@@ -356,11 +356,14 @@ export default function App() {
     return () => document.removeEventListener('click', onUserGesture, true);
   }, [isLoggedIn]);
 
+  // Il login usa sempre lo sfondo scuro dell'app (logo bianco), anche col tema chiaro.
+  const sfondoScuro = theme === 'dark' || !isLoggedIn;
+
   return (
     <ErrorBoundary>
-    <div className={`min-h-screen ${theme === 'dark' ? 'bg-[#060a13] text-slate-100' : 'bg-canvas text-ink'} antialiased font-sans relative overflow-hidden transition-colors duration-300`}>
+    <div className={`min-h-screen ${sfondoScuro ? 'bg-[#060a13] text-slate-100' : 'bg-canvas text-ink'} antialiased font-sans relative overflow-hidden transition-colors duration-300`}>
       {/* Colorful Floating Blurry Blobs for Glassmorphism depth in Dark theme only */}
-      {theme === 'dark' && (
+      {sfondoScuro && (
         <>
           <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-accent/20 blur-[120px] pointer-events-none animate-pulse" style={{ animationDuration: '8s' }} />
           <div className="absolute bottom-[5%] right-[-10%] w-[55vw] h-[55vw] rounded-full bg-emerald-500/15 blur-[130px] pointer-events-none animate-pulse" style={{ animationDuration: '12s' }} />
