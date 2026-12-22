@@ -1,10 +1,10 @@
 import { useState, useMemo, useEffect } from 'react';
-import { TrendingUp, BarChart3, Euro, Percent, Wallet, Award, ChevronUp, Database, ChevronDown, Calendar } from 'lucide-react';
+import { TrendingUp, BarChart3, Euro, Percent, Wallet, Database, Coins } from 'lucide-react';
 import { Area, Line, Bar, CartesianGrid, XAxis, YAxis, Tooltip, Cell } from 'recharts';
 import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../components/grafici/struttura';
-import EuroAmount from '../components/EuroAmount';
+import KpiInvestimenti from '../components/investimenti/KpiInvestimenti';
 import DropdownMenu from '../components/DropdownMenu';
-import { rendColor, rendColorAlpha, rendColorTesto, formatAxisCompact } from '../utils/format';
+import { formatAxisCompact } from '../utils/format';
 import RigheTelefono from '../components/RigheTelefono';
 import { kpiColor, kpiColorAlpha, kpiColorTesto, median, type KpiRange } from '../utils/kpiColorScale';
 import { parseMeseStringToMonthYear } from '../hooks/useInvestimentiData';
@@ -14,26 +14,21 @@ import Segmentato from '../components/Segmentato';
 
 // Sotto-vista "Rendimenti" della pagina Investimenti: si concentra sull'andamento
 // del rendimento (plus/minusvalenza) del portafoglio nel tempo, in euro o in percentuale.
-// Dati usati: localRendimenti/activeRendimenti (righe mensili di rendimento), CRUSCOTTO_GENERALE
-// (totali cumulati di sempre), cruscottoRows (storico annuale) e globalInspectorRecord (il mese
+// Dati usati: localRendimenti/activeRendimenti (righe mensili di rendimento)
+// e globalInspectorRecord (il mese
 // selezionato nel filtro globale dell'header).
 // Contenuti principali:
-//  - 4 KPI (Portafoglio Attuale, Plusvalenza Cumulata, Rendimento Anno, Ultimo Mese)
+//  - 4 KPI del mese scelto, ciascuno rapportato allo storico
 //  - 2 grafici affiancati: "Crescita Rendimento" (cumulato, area+linea) e "Rendimenti Mensili" (barre)
 //  - tabella "Registro Rendimenti" filtrabile per anno con colori in base a quanto un valore
 //    si discosta dalla mediana storica (vedi kpiColorScale)
 interface RendimentiProps {
   localRendimenti: any[];
   activeRendimenti: any[];
-  CRUSCOTTO_GENERALE: any;
   globalSelectedYear: string;
-  lastValidRendimento: any;
   globalInspectorRecord: any;
-  cruscottoRows: any[];
   formatEuro: (val: any) => string;
   formatPercent: (val: any) => string;
-  investitoMeseCorrente: number;
-  portafoglioStimatoAttuale: number;
 }
 
 type TimeRange = 'storico' | '12mesi';
@@ -42,15 +37,10 @@ type ValueMode = 'euro' | 'percent';
 export default function Rendimenti({
   localRendimenti,
   activeRendimenti,
-  CRUSCOTTO_GENERALE,
   globalSelectedYear,
-  lastValidRendimento,
   globalInspectorRecord,
-  cruscottoRows,
   formatEuro,
   formatPercent,
-  investitoMeseCorrente,
-  portafoglioStimatoAttuale,
 }: RendimentiProps) {
   const [crescitaRange, setCrescitaRange] = useState<TimeRange>('storico');
   const [mensileRange, setMensileRange] = useState<TimeRange>('12mesi');
@@ -155,42 +145,6 @@ export default function Rendimenti({
       });
   }, [localRendimenti, tableYear]);
 
-  // Riga cruscotto dell'anno mostrato nel Registro Rendimenti (tableYear): guida anche titolo e box
-  // "Performance Anno"/"Rendimento", cosi il dropdown "Esercizio" e' l'unica fonte di verita per l'anno
-  // (prima title e box restavano sull'anno globale della pagina, ignorando questo dropdown locale).
-  const tableYearRow = useMemo(
-    () => cruscottoRows.find((r: any) => Number(r.anno) === Number(tableYear)) || cruscottoRows[0] || {},
-    [cruscottoRows, tableYear]
-  );
-
-  const previousYearRow = useMemo(
-    () => cruscottoRows.find((r: any) => Number(r.anno) === Number(tableYear) - 1),
-    [cruscottoRows, tableYear]
-  );
-  const annualUp = !previousYearRow || Number(tableYearRow.rendimentoAnnualeEuro || 0) >= Number(previousYearRow.rendimentoAnnualeEuro || 0);
-  const annualDelta = Number(tableYearRow.rendimentoAnnualeEuro || 0) - Number(previousYearRow?.rendimentoAnnualeEuro || 0);
-
-  // Ultimo mese valido DENTRO l'anno mostrato: serve solo per stimare quanti mesi dell'anno sono
-  // trascorsi (proiezione % annua sotto). Il widget "Ultimo Mese" a video usa invece globalInspectorRecord,
-  // che segue il mese/anno selezionati globalmente (con fallback al mese precedente se quello corrente
-  // non ha ancora dati, esattamente come nel Cruscotto).
-  const lastValidForTableYear = useMemo(() => {
-    for (const r of tableRows) {
-      if (r && r.mese && r.rendimentoMensileEuro !== null && r.rendimentoMensileEuro !== undefined && r.rendimentoMensileEuro !== 0) {
-        return r;
-      }
-    }
-    return tableRows[0] || null;
-  }, [tableRows]);
-
-  const previousMonthRecord = useMemo(() => {
-    if (!globalInspectorRecord) return null;
-    const idx = localRendimenti.findIndex((r: any) => r.mese === globalInspectorRecord.mese);
-    return idx > 0 ? localRendimenti[idx - 1] : null;
-  }, [localRendimenti, globalInspectorRecord]);
-  const monthlyUp = !previousMonthRecord || Number(globalInspectorRecord?.rendimentoMensileEuro || 0) >= Number(previousMonthRecord.rendimentoMensileEuro || 0);
-  const monthlyDelta = Number(globalInspectorRecord?.rendimentoMensileEuro || 0) - Number(previousMonthRecord?.rendimentoMensileEuro || 0);
-
   // Range (min/mediana/max) del rendimento mensile % nell'anno mostrato in tabella: usato da
   // kpiColor per colorare ogni valore in base a quanto è buono/cattivo rispetto agli altri mesi.
   const mensilePercRange: KpiRange = useMemo(() => {
@@ -207,196 +161,36 @@ export default function Rendimenti({
     return { min: Math.min(...values), median: median(values), max: Math.max(...values) };
   }, [localRendimenti]);
 
-  // Rendimento annuo: scala dedicata segno+intensità (verde positivo/rosso negativo/giallo zero),
-  // non la scala kpiColorScale condivisa. Confronta sulla stessa metrica mostrata a video
-  // (rendimentoAnnualeEuro, non la %): confrontare basi diverse (es. % annualizzata sempre a 12 mesi
-  // contro un valore mostrato diverso) falsava il ranking tra anni con capitale investito differente.
-  const annualEuroPositiveMax = useMemo(() => {
-    const values = cruscottoRows.map((r: any) => Number(r.rendimentoAnnualeEuro || 0)).filter(v => !isNaN(v) && v > 0);
-    return values.length > 0 ? Math.max(...values) : 1;
-  }, [cruscottoRows]);
-
-  const annualEuroNegativeMin = useMemo(() => {
-    const values = cruscottoRows.map((r: any) => Number(r.rendimentoAnnualeEuro || 0)).filter(v => !isNaN(v) && v < 0);
-    return values.length > 0 ? Math.min(...values) : -1;
-  }, [cruscottoRows]);
-
-  const normalizeAnnual = (value: number): number => {
-    if (value >= 0) return annualEuroPositiveMax > 0 ? Math.min(1, value / annualEuroPositiveMax) : 0;
-    return annualEuroNegativeMin < 0 ? Math.max(-1, value / Math.abs(annualEuroNegativeMin)) : 0;
-  };
-
-  // Il badge "Variazione annuale" mostra una %, non un importo: va confrontato contro le percentuali
-  // annuali degli altri anni (rendimentoAnnuoStimatoPerc), non contro la stessa scala € del valore sopra.
-  const annualPercPositiveMax = useMemo(() => {
-    const values = cruscottoRows.map((r: any) => Number(r.rendimentoAnnuoStimatoPerc || 0)).filter(v => !isNaN(v) && v > 0);
-    return values.length > 0 ? Math.max(...values) : 1;
-  }, [cruscottoRows]);
-
-  const annualPercNegativeMin = useMemo(() => {
-    const values = cruscottoRows.map((r: any) => Number(r.rendimentoAnnuoStimatoPerc || 0)).filter(v => !isNaN(v) && v < 0);
-    return values.length > 0 ? Math.min(...values) : -1;
-  }, [cruscottoRows]);
-
-  const normalizeAnnualPerc = (value: number): number => {
-    if (value >= 0) return annualPercPositiveMax > 0 ? Math.min(1, value / annualPercPositiveMax) : 0;
-    return annualPercNegativeMin < 0 ? Math.max(-1, value / Math.abs(annualPercNegativeMin)) : 0;
-  };
-
-  // Testo mostrato nel badge "Variazione annuale": per l'anno reale in corso, media mensile * mesi
-  // realmente trascorsi (non ancora un anno intero); per un anno chiuso, mediaMensile*12 (=rendimentoAnnuoStimatoPerc).
-  // Il COLORE resta sempre su rendimentoAnnuoStimatoPerc (sopra) per un confronto equo tra anni.
-  const annualDisplayPerc = useMemo(() => {
-    const isRealCurrentYear = Number(tableYear) === new Date().getFullYear();
-    if (!isRealCurrentYear) return Number(tableYearRow.rendimentoAnnuoStimatoPerc || 0);
-    const mediaMensile = Number(tableYearRow.rendimentoMedioMensilePerc || 0);
-    const elapsedMonths = lastValidForTableYear ? (parseMeseStringToMonthYear(lastValidForTableYear.mese)?.month ?? 12) : 12;
-    return mediaMensile * elapsedMonths;
-  }, [tableYear, tableYearRow, lastValidForTableYear]);
+  // Le 4 card: il mese scelto in alto (globalInspectorRecord) rispetto allo storico.
+  const mese = globalInspectorRecord;
+  const indice = activeRendimenti.findIndex((r: any) => r.mese === mese?.mese);
+  const mesePrima = indice > 0 ? activeRendimenti[indice - 1] : null;
+  const massimo = (campo: string) => Math.max(0, ...activeRendimenti.map((r: any) => Number(r[campo]) || 0));
+  const media = (righe: any[], campo: string) => righe.length ? righe.reduce((t: number, r: any) => t + (Number(r[campo]) || 0), 0) / righe.length : 0;
+  const scarto = (valore: any, base: number) => (base > 0 ? (Number(valore || 0) / base - 1) * 100 : undefined);
+  const massimoValore = massimo('valoreAttualePortafoglio');
+  const massimoPlus = massimo('rendimentoCumulativoEuro');
+  const mediaRendimento = media(activeRendimenti, 'rendimentoMensileEuro');
+  const mediaVersato = media(activeRendimenti.filter((r: any) => Number(r.importoMensileInvestito)), 'importoMensileInvestito');
 
   return (
     <div className="space-y-6 text-left animate-fadeIn">
-      {/* Riepilogo Rendimenti: dati storici (sempre aggiornati) + performance anno/mese corrente (dinamici) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* GRUPPO 1: DATI CUMULATI STORICI (copiato identico dal Cruscotto) */}
-        <div className="bg-canvas/55 dark:bg-[#0c1425]/40 p-4 rounded-3xl border border-hairline/75 dark:border-slate-800/80 shadow-xs flex flex-col gap-3 text-left">
-          <div className="flex items-center justify-between px-1">
-            <span className="text-2xs font-black uppercase text-ink-soft dark:text-slate-300 tracking-wider flex items-center gap-1.5">
-              <Database className="w-4 h-4 text-ink-soft dark:text-slate-300" />
-              Dati Cumulati Storici
-            </span>
-            <span className="text-3xs bg-accent/15 text-accent px-2 py-0.5 rounded-full font-bold">
-              Sempre Aggiornato
-            </span>
-          </div>
-          <div className="grid grid-cols-2 auto-rows-fr gap-2 sm:gap-4 flex-1">
-            {/* Portafoglio Attuale Box */}
-            <div className="bg-gradient-to-br from-sky-50 to-white dark:from-sky-950 dark:via-slate-900 dark:to-sky-900 text-ink dark:text-white p-3 sm:p-5 rounded-2xl border border-sky-200 dark:border-sky-900 shadow-xs dark:shadow-[0_0_15px_rgba(14,165,233,0.12)] flex flex-col justify-between transition-all duration-300 hover:border-sky-300 dark:hover:shadow-[0_0_25px_rgba(14,165,233,0.3)] dark:hover:border-sky-800/25 hover:scale-[1.01]">
-              <div className="flex justify-between items-start">
-                <span className="text-3xs text-sky-700 dark:text-sky-300 font-extrabold uppercase tracking-wider block">Portafoglio Attuale</span>
-                <div className="bg-sky-100 dark:bg-sky-950/50 p-1 rounded-lg">
-                  <Wallet className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-                </div>
-              </div>
-              <div className="mt-2">
-                <span className="text-lg sm:text-2xl font-black font-display text-ink dark:text-white block">
-                  <EuroAmount value={portafoglioStimatoAttuale} />
-                </span>
-              </div>
-              <div className="border-t border-sky-100 dark:border-sky-800/60 pt-2 mt-2">
-                <p className="text-3xs text-sky-600 dark:text-sky-300 font-medium">Investito:   <span className="text-xs font-bold text-ink dark:text-white">{formatEuro(investitoMeseCorrente)}</span></p>
-              </div>
-            </div>
-
-            {/* Plusvalenza Cumulata Box */}
-            <div className={`p-3 sm:p-5 rounded-2xl border flex flex-col justify-between transition-all duration-300 ${CRUSCOTTO_GENERALE.rendimentoCumulativoEuro >= 0
-              ? 'bg-emerald-50/10 dark:bg-emerald-950/10 border-emerald-500/30 dark:border-emerald-500/25 shadow-[0_0_15px_rgba(16,185,129,0.12)] hover:shadow-[0_0_25px_rgba(16,185,129,0.32)] hover:border-emerald-500/15 dark:hover:border-emerald-500/10'
-              : 'bg-white dark:bg-slate-900/40 border-hairline/80 dark:border-slate-800/60 shadow-xs hover:shadow-md'
-              }`}>
-              <div className="flex justify-between items-start">
-                <span className="text-3xs text-ink-soft dark:text-slate-300 font-extrabold uppercase tracking-wider block">Plusvalenza Cumulata</span>
-                <div className="bg-emerald-50 dark:bg-emerald-950/50 p-1 rounded-lg">
-                  <TrendingUp className="w-4 h-4 text-up" />
-                </div>
-              </div>
-              <div className="mt-2">
-                <span className="text-lg sm:text-2xl font-extrabold font-display text-up block flex items-center gap-0.5">
-                  <ChevronUp className="w-5 h-5 shrink-0" />
-                  <EuroAmount value={CRUSCOTTO_GENERALE.rendimentoCumulativoEuro} />
-                </span>
-              </div>
-              <div className="border-t border-hairline dark:border-slate-800 pt-2 mt-2 flex justify-between items-center text-3xs">
-                <span className="text-3xs text-ink-soft dark:text-slate-400 font-medium">Rendimento Totale</span>
-                <span className="text-xs bg-up/15 text-up border border-up/30 px-1.5 py-0.5 rounded-lg font-extrabold font-mono">
-                  {formatPercent(lastValidRendimento?.rendimentoCumulativoPerc)}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* GRUPPO 2: PERFORMANCE DINAMICA (anno/mese selezionato) */}
-        <div className="bg-canvas/55 dark:bg-[#0c1425]/40 p-4 rounded-3xl border border-hairline/75 dark:border-slate-800/80 shadow-xs space-y-3 text-left">
-          <div className="flex items-center justify-between px-1">
-            <span className="text-2xs font-black uppercase text-ink-soft dark:text-slate-300 tracking-wider flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-ink-soft dark:text-slate-300" />
-              Performance Anno {tableYear}
-            </span>
-            <span className="text-3xs bg-warn/15 text-warn px-2 py-0.5 rounded-full font-bold">
-              Anno Selezionato
-            </span>
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:gap-4">
-            <div className="fondo-sidebar bg-white dark:bg-[#0c1425]/90 p-3 sm:p-5 pb-2 sm:pb-3 rounded-2xl border border-sky-200 dark:border-sky-900/60 shadow-xs flex flex-col">
-              <div className="flex justify-between items-start">
-                <span className="text-3xs text-ink-soft dark:text-slate-300 font-extrabold uppercase tracking-wider">Rendimento {tableYear}</span>
-                <div className="bg-sky-100 dark:bg-sky-950/50 p-1 rounded-lg">
-                  <Award className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-                </div>
-              </div>
-              <div className="mt-2">
-                <span className="text-lg sm:text-2xl font-extrabold font-display flex items-center gap-1" style={{ color: rendColorTesto(normalizeAnnual(Number(tableYearRow.rendimentoAnnualeEuro || 0)), 1) }}>
-                  {annualUp ? <ChevronUp className="w-5 h-5 shrink-0" /> : <ChevronDown className="w-5 h-5 shrink-0" />}
-                  <EuroAmount value={tableYearRow.rendimentoAnnualeEuro} />
-                </span>
-                {previousYearRow && (
-                  <span className={`text-3xs font-bold block mt-2 ${annualDelta >= 0 ? 'text-up' : 'text-down'}`}>
-                    {annualDelta >= 0 ? '+' : ''}{formatEuro(annualDelta)} <span className="text-ink-soft font-medium">vs {previousYearRow.anno}</span>
-                  </span>
-                )}
-              </div>
-              <div className="border-t border-sky-100 dark:border-sky-900/60 pt-2 mt-2 flex items-center justify-between gap-2">
-                <span className="text-3xs font-semibold text-ink-soft tracking-wide">Variazione annuale</span>
-                <span
-                  className="inline-block px-2.5 py-1 rounded-lg text-2xs font-black border"
-                  style={{
-                    backgroundColor: rendColorAlpha(normalizeAnnualPerc(Number(tableYearRow.rendimentoAnnuoStimatoPerc || 0)), 0.15, 1),
-                    borderColor: rendColor(normalizeAnnualPerc(Number(tableYearRow.rendimentoAnnuoStimatoPerc || 0)), 1),
-                    color: rendColorTesto(normalizeAnnualPerc(Number(tableYearRow.rendimentoAnnuoStimatoPerc || 0)), 1),
-                    boxShadow: `0 0 10px ${rendColorAlpha(normalizeAnnualPerc(Number(tableYearRow.rendimentoAnnuoStimatoPerc || 0)), 0.45, 1)}`,
-                  }}
-                >
-                  {formatPercent(annualDisplayPerc)}
-                </span>
-              </div>
-            </div>
-
-            <div className="fondo-sidebar bg-white dark:bg-[#0c1425]/90 p-3 sm:p-5 pb-2 sm:pb-3 rounded-2xl border border-sky-200 dark:border-sky-900/60 shadow-xs flex flex-col">
-              <div className="flex justify-between items-start gap-2">
-                <span className="text-3xs text-ink-soft dark:text-slate-300 font-extrabold uppercase tracking-wider truncate">Ultimo Mese {globalInspectorRecord?.mese || 'N/D'}</span>
-                <div className="bg-sky-100 dark:bg-sky-950/50 p-1 rounded-lg shrink-0">
-                  <BarChart3 className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-                </div>
-              </div>
-              <div className="mt-2">
-                <span className="text-lg sm:text-2xl font-extrabold font-display flex items-center gap-1" style={{ color: kpiColorTesto(Number(globalInspectorRecord?.rendimentoMensilePerc || 0), mensilePercRange) }}>
-                  {monthlyUp ? <ChevronUp className="w-5 h-5 shrink-0" /> : <ChevronDown className="w-5 h-5 shrink-0" />}
-                  <EuroAmount value={globalInspectorRecord?.rendimentoMensileEuro} />
-                </span>
-                {previousMonthRecord && (
-                  <span className={`text-3xs font-bold block mt-2 ${monthlyDelta >= 0 ? 'text-up' : 'text-down'}`}>
-                    {monthlyDelta >= 0 ? '+' : ''}{formatEuro(monthlyDelta)} <span className="text-ink-soft font-medium">vs {previousMonthRecord.mese}</span>
-                  </span>
-                )}
-              </div>
-              <div className="border-t border-sky-100 dark:border-sky-900/60 pt-2 mt-auto flex items-center justify-between gap-2">
-                <span className="text-3xs font-semibold text-ink-soft tracking-wide">Variazione mensile</span>
-                <span
-                  className="inline-block px-2.5 py-1 rounded-lg text-2xs font-black border"
-                  style={{
-                    backgroundColor: kpiColorAlpha(Number(globalInspectorRecord?.rendimentoMensilePerc || 0), mensilePercRange, 0.15),
-                    borderColor: kpiColor(Number(globalInspectorRecord?.rendimentoMensilePerc || 0), mensilePercRange),
-                    color: kpiColorTesto(Number(globalInspectorRecord?.rendimentoMensilePerc || 0), mensilePercRange),
-                    boxShadow: `0 0 10px ${kpiColorAlpha(Number(globalInspectorRecord?.rendimentoMensilePerc || 0), mensilePercRange, 0.45)}`,
-                  }}
-                >
-                  {formatPercent(globalInspectorRecord?.rendimentoMensilePerc)}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <KpiInvestimenti voci={[
+        // Riquadrino: variazione sul mese prima.
+        { titolo: `Portafoglio a ${mese?.mese || 'N/D'}`, icona: Wallet, valore: mese?.valoreAttualePortafoglio,
+          percentuale: scarto(mese?.valoreAttualePortafoglio, Number(mesePrima?.valoreAttualePortafoglio || 0)), sotto: 'Massimo storico', sottoValore: formatEuro(massimoValore) },
+        // Riquadrino: distanza dal massimo.
+        { titolo: `Plusvalenza a ${mese?.mese || 'N/D'}`, icona: TrendingUp, valore: mese?.rendimentoCumulativoEuro, conSegno: true,
+          esito: [mese?.rendimentoCumulativoPerc, 15],
+          percentuale: scarto(mese?.rendimentoCumulativoEuro, massimoPlus), sotto: 'Massimo storico', sottoValore: formatEuro(massimoPlus) },
+        { titolo: `Rendimento ${mese?.mese || 'N/D'}`, icona: BarChart3, valore: mese?.rendimentoMensileEuro, conSegno: true,
+          esito: [mese?.rendimentoMensilePerc, 3],
+          percentuale: mese?.rendimentoMensilePerc, sotto: 'Media storica', sottoValore: formatEuro(mediaRendimento) },
+        // Riquadrino: scarto dal versato medio.
+        { titolo: `Versato a ${mese?.mese || 'N/D'}`, icona: Coins, valore: mese?.importoMensileInvestito,
+          esito: [scarto(mese?.importoMensileInvestito, mediaVersato), 20],
+          percentuale: scarto(mese?.importoMensileInvestito, mediaVersato), sotto: 'Media storica', sottoValore: formatEuro(mediaVersato) },
+      ]} />
 
       {/* Widget unico: Andamento Rendimenti, con i due grafici affiancati dentro */}
       <div className="bg-white dark:bg-[#0c1425]/45 p-6 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm">

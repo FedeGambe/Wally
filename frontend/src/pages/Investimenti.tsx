@@ -145,15 +145,10 @@ export default function Investimenti({
         <Rendimenti
           localRendimenti={localRendimenti}
           activeRendimenti={activeRendimenti}
-          CRUSCOTTO_GENERALE={CRUSCOTTO_GENERALE}
           globalSelectedYear={globalSelectedYear}
-          lastValidRendimento={lastValidRendimento}
           globalInspectorRecord={globalInspectorRecord}
-          cruscottoRows={cruscottoRows}
           formatEuro={formatEuro}
           formatPercent={formatPercent}
-          investitoMeseCorrente={investitoMeseCorrente}
-          portafoglioStimatoAttuale={portafoglioStimatoAttuale}
         />
       )}
 
