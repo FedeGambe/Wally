@@ -16,7 +16,7 @@ from urllib.parse import urlencode
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, RedirectResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from backend.config import env
 from backend.domain.classificazione import classifica, conto_nella_causale, data_probabile, descrizione_breve, tutte_le_regole
@@ -99,15 +99,12 @@ def collega(request: Request, richiesta: RichiestaCollega):
     return {"url": risposta["url"]}
 
 
-def _torna_a_wally(request: Request, parametri: dict[str, str]) -> RedirectResponse:
-    # Dietro Vercel l'indirizzo pubblico è nelle intestazioni x-forwarded-*.
+def _torna_a_wally(parametri: dict[str, str]) -> RedirectResponse:
     """Rimanda il browser alla pagina di Wally con dei parametri
-    (es. /?banca=collegata&nome=UniCredit). Dietro Vercel l'indirizzo pubblico
-    è nelle intestazioni x-forwarded-*.
+    (es. /?banca=collegata&nome=UniCredit). Indirizzo relativo: resta sul sito da
+    cui è arrivata la richiesta, senza fidarsi delle intestazioni host.
     """
-    protocollo = request.headers.get("x-forwarded-proto", request.url.scheme)
-    host = request.headers.get("x-forwarded-host") or request.headers.get("host", request.url.netloc)
-    return RedirectResponse(f"{protocollo}://{host}/?{urlencode(parametri)}", status_code=302)
+    return RedirectResponse(f"/?{urlencode(parametri)}", status_code=302)
 
 
 def _conto_wally_predefinito(banca: str) -> str:
@@ -123,18 +120,19 @@ def callback(request: Request):
     parametri = request.query_params
     state = leggi_state(parametri.get("state", ""))
     if state is None:
-        return _torna_a_wally(request, {"banca": "errore", "motivo": "Collegamento scaduto o non partito da Wally"})
+        return _torna_a_wally({"banca": "errore", "motivo": "Collegamento scaduto o non partito da Wally"})
     code = parametri.get("code")
     if not code:
         motivo = parametri.get("error_description") or parametri.get("error") or "Autorizzazione annullata"
-        return _torna_a_wally(request, {"banca": "errore", "motivo": motivo})
+        return _torna_a_wally({"banca": "errore", "motivo": motivo[:200]})
 
     try:
         salva_collegamento(state["banca"], state["paese"], chiama_eb("POST", "/sessions", {"code": code}))
-        return _torna_a_wally(request, {"banca": "collegata", "nome": state["banca"]})
-    except Exception as e:
+        return _torna_a_wally({"banca": "collegata", "nome": state["banca"]})
+    except Exception:
+        # Il dettaglio resta nei log: nell'indirizzo finirebbe nella cronologia.
         log.exception("Collegamento banca non riuscito")
-        return _torna_a_wally(request, {"banca": "errore", "motivo": str(e)[:200]})
+        return _torna_a_wally({"banca": "errore", "motivo": "errore interno durante il salvataggio"})
 
 
 def salva_collegamento(banca: str, paese: str, sessione: dict) -> None:
@@ -312,7 +310,7 @@ def collegamenti(request: Request, foglio: str):
 
 class AggiornamentoStato(BaseModel):
     """Una riga di "Movimenti Banca" e lo Stato da scriverci ("Registrato", "Scartato")."""
-    riga: int
+    riga: int = Field(ge=2)  # la 1 sono le intestazioni
     stato: str
 
 

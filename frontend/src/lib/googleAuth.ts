@@ -23,11 +23,13 @@
  */
 import { initializeApp } from 'firebase/app';
 import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, User, UserCredential, signOut } from 'firebase/auth';
+import { cambiaAccount, dispositivoRicordato } from './datiLocali';
 
 // Stessi scope richiesti dal provider Firebase qui sotto: servono identici
 // anche al token client GIS, altrimenti il rinnovo silenzioso otterrebbe un
 // token con permessi insufficienti per Sheets/Drive.
-const OAUTH_SCOPES = 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.readonly';
+// `openid email`: il backend riconosce il proprietario dall'email del token.
+const OAUTH_SCOPES = 'openid email https://www.googleapis.com/auth/spreadsheets';
 
 declare global {
   interface Window {
@@ -63,9 +65,8 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
 const provider = new GoogleAuthProvider();
-// Add required Google Sheets and Drive scopes
+// Solo Sheets: nessuna funzione dell'app legge gli altri file di Drive.
 provider.addScope('https://www.googleapis.com/auth/spreadsheets');
-provider.addScope('https://www.googleapis.com/auth/drive.readonly');
 
 let isSigningIn = false;
 let cachedAccessToken: string | null = null;
@@ -86,12 +87,18 @@ const storeSignInResult = (result: UserCredential): string => {
     throw new Error('Failed to get access token from Firebase Auth');
   }
 
+  // Prima di salvare la sessione nuova: via i dati di un eventuale altro account.
+  const accountDiverso = cambiaAccount(result.user.email || '');
   cachedAccessToken = credential.accessToken;
+  localStorage.setItem('sf_device_remember_time', String(Date.now()));
+  // I dati vecchi sono anche in memoria (mockData.ts li legge all'avvio).
+  if (accountDiverso) window.location.reload();
+  // Dispositivo non ricordato: il token resta solo in memoria e sparisce al reload.
+  if (!dispositivoRicordato()) return cachedAccessToken;
 
   localStorage.setItem('sf_device_remembered', 'true');
   localStorage.setItem('sf_device_remembered_email', result.user.email || '');
   localStorage.setItem('sf_device_remembered_token', cachedAccessToken);
-  localStorage.setItem('sf_device_remember_time', String(Date.now()));
   if (result.user.photoURL) {
     localStorage.setItem('sf_device_remembered_photo', result.user.photoURL);
   } else {
@@ -161,7 +168,7 @@ export const silentTokenRefresh = async (): Promise<string | null> => {
         pendingRefreshResolvers = [];
         if (resp.access_token) {
           cachedAccessToken = resp.access_token;
-          localStorage.setItem('sf_device_remembered_token', resp.access_token);
+          if (dispositivoRicordato()) localStorage.setItem('sf_device_remembered_token', resp.access_token);
           localStorage.setItem('sf_device_remember_time', String(Date.now()));
           resolvers.forEach(r => r(resp.access_token!));
         } else {

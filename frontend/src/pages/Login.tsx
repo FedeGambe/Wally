@@ -15,6 +15,7 @@ import { MotionConfig } from 'motion/react';
 import { ShieldCheck } from 'lucide-react';
 import LogoWally from '../components/LogoWally';
 import { googleSignIn } from '../lib/googleAuth';
+import { dispositivoRicordato, ricordaDispositivo } from '../lib/datiLocali';
 
 interface LoginProps {
   onLogin: (email: string, token: string, photo?: string | null, name?: string | null) => void;
@@ -110,22 +111,13 @@ export default function Login({ onLogin, onDemo }: LoginProps) {
               Entra in demo (dati fittizi)
             </button>
 
-            {/* Attiva/disattiva subito il flag "sf_device_remembered" in localStorage (spuntata di
-                default): se deselezionata, ripulisce anche email/token/timestamp del dispositivo. */}
+            {/* Se deselezionata il token non viene mai scritto in localStorage: la sessione
+                finisce al primo reload (vedi storeSignInResult in googleAuth.ts). */}
             <label className="flex items-center justify-center gap-2.5 min-h-9 pt-2 text-sm text-slate-300 cursor-pointer select-none">
               <input
                 type="checkbox"
-                defaultChecked
-                onChange={(e) => {
-                  if (e.target.checked) {
-                    localStorage.setItem('sf_device_remembered', 'true');
-                  } else {
-                    localStorage.removeItem('sf_device_remembered');
-                    localStorage.removeItem('sf_device_remembered_email');
-                    localStorage.removeItem('sf_device_remembered_token');
-                    localStorage.removeItem('sf_device_remember_time');
-                  }
-                }}
+                defaultChecked={dispositivoRicordato()}
+                onChange={(e) => ricordaDispositivo(e.target.checked)}
                 className="w-4.5 h-4.5 shrink-0 accent-accent-strong cursor-pointer"
               />
               Ricorda questo dispositivo

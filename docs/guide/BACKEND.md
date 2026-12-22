@@ -14,7 +14,7 @@ Per il flusso dei dati da un capo all'altro leggi [ARCHITETTURA.md](./ARCHITETTU
 
 Serve [uv](https://docs.astral.sh/uv/): installa da solo Python e le librerie di `requirements-dev.txt` alla prima esecuzione.
 
-Con il backend acceso, `http://localhost:8000/api/docs` mostra tutte le rotte e permette di provarle dal browser.
+Con il backend acceso e `WALLY_DOCS=1` in `.env.local`, `http://localhost:8000/api/docs` mostra tutte le rotte e permette di provarle dal browser.
 
 ## Come viaggia una richiesta
 
@@ -53,7 +53,8 @@ browser ──/api/fogli/dati──> api/index.py ──> backend/app.py ──>
 
 | Variabile | A cosa serve |
 |---|---|
-| `VITE_DEFAULT_SPREADSHEET_ID` | ID del foglio principale ("Finanza"). Usato dalla banca e per capire se chi chiama è il proprietario |
+| `VITE_DEFAULT_SPREADSHEET_ID` | ID del foglio principale ("Finanza"). Usato dalla banca |
+| `WALLY_EMAIL_PROPRIETARI` | Email Google (separate da virgola) che possono collegare le banche, sincronizzare e usare le Previsioni. Obbligatoria |
 | `VITE_DEFAULT_CONFIG_SPREADSHEET_ID` | ID del foglio di configurazione (Dati Base, "Banca Collegamenti") |
 | `EB_APP_ID`, `EB_PRIVATE_KEY` | Credenziali di Enable Banking (ID applicazione e chiave privata `.pem`) |
 | `EB_REDIRECT_URL` | Dove la banca rimanda l'utente dopo il consenso (`.../api/banca/callback`) |
@@ -188,7 +189,7 @@ I fatti che i numeri non dicono (inizio del tirocinio, assunzione, mensilità ex
 
 | File | A cosa serve |
 |---|---|
-| `accesso.py` | `token_bearer`: legge il token dalla richiesta. `da_proprietario`: è autorizzato chi riesce ad aprire il foglio principale con il suo token (niente elenco di email). `da_cron`: controlla `CRON_SECRET`. `crea_state` / `leggi_state`: firmano il collegamento con la banca, valido un'ora, così il ritorno dalla banca accetta solo collegamenti partiti da Wally |
+| `accesso.py` | `token_bearer`: legge il token dalla richiesta. `da_proprietario`: è autorizzato chi ha un token Google emesso per Wally con un'email elencata in `WALLY_EMAIL_PROPRIETARI`. `da_cron`: controlla `CRON_SECRET`. `crea_state` / `leggi_state`: firmano il collegamento con la banca, valido un'ora, così il ritorno dalla banca accetta solo collegamenti partiti da Wally |
 
 ## `backend/tests/` — test
 

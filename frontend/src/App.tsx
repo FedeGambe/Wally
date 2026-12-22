@@ -62,6 +62,7 @@ import { useIsMobile } from './hooks/useIsMobile';
 import AggiungiDatoBubbles from './components/AggiungiDatoBubbles';
 import AggiungiDatoModal, { type TipoDato } from './components/AggiungiDatoModal';
 import { initAuth, logout, silentTokenRefresh } from './lib/googleAuth';
+import { cancellaDatiSincronizzati } from './lib/datiLocali';
 import { getExportableData, isIncognitoModeEnabled } from './data/mockData';
 import { FinanceDataProvider, useFinanceData } from './context/FinanceDataContext';
 import { MESI_ITALIANI, getMonthIndex } from './utils/date';
@@ -321,6 +322,16 @@ export default function App() {
     dimenticaVista();
   };
 
+  // Uscita scelta dall'utente (non la scadenza del token): sul dispositivo non
+  // restano i dati finanziari. Il reload svuota anche le copie in memoria.
+  const handleEsci = async () => {
+    const eraDemo = isDemo;
+    await handleLogout();
+    if (eraDemo) return;
+    cancellaDatiSincronizzati();
+    window.location.reload();
+  };
+
   // Chiamata da FinanceDataProvider quando una richiesta a Sheets torna 401
   // (token OAuth scaduto a metà sessione): prima di sloggare davvero
   // l'utente tentiamo un rinnovo silenzioso (nessun popup) — se funziona la
@@ -343,7 +354,7 @@ export default function App() {
   // al primo click dopo ~40 minuti dall'ultimo rinnovo, la richiesta eredita
   // l'activation del click e il rinnovo può riuscire davvero in silenzio.
   useEffect(() => {
-    if (!isLoggedIn) return;
+    if (!isLoggedIn || isDemo) return; // demo: nessun account Google da rinnovare
     let refreshInFlight = false;
     const REFRESH_AFTER_MS = 40 * 60 * 1000;
     const onUserGesture = () => {
@@ -359,7 +370,7 @@ export default function App() {
     };
     document.addEventListener('click', onUserGesture, true);
     return () => document.removeEventListener('click', onUserGesture, true);
-  }, [isLoggedIn]);
+  }, [isLoggedIn, isDemo]);
 
   // Il login usa sempre lo sfondo scuro dell'app (logo bianco), anche col tema chiaro.
   const sfondoScuro = theme === 'dark' || !isLoggedIn;
@@ -416,7 +427,7 @@ export default function App() {
                 userPhoto={userPhoto}
                 userDisplayName={userDisplayName}
                 accessToken={accessToken}
-                onLogout={handleLogout}
+                onLogout={handleEsci}
               />
             </FinanceDataProvider>
           </motion.div>

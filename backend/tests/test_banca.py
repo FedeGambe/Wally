@@ -125,7 +125,7 @@ def test_callback_rinnovo_tiene_le_correzioni_a_mano(fogli, monkeypatch):
     res = client.get("/api/banca/callback", params={"state": state, "code": "c"},
                      headers={"x-forwarded-proto": "https", "x-forwarded-host": "wally.example"}, follow_redirects=False)
 
-    assert res.headers["location"].startswith("https://wally.example/?")
+    assert res.headers["location"].startswith("/?")
     assert _ritorno(res) == {"banca": "collegata", "nome": "UniCredit"}
     assert fogli.schede[("config", COLLEGAMENTI_TITOLO)][1:] == [
         ["Trade Republic", "IT", "s-tr", "2027-01-01", "acc-tr", "DE00T", "Trade Republic", "2026-09-15"],

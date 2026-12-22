@@ -48,6 +48,20 @@ def normalizza_intestazione(testo) -> str:
 
 # --- Formule ----------------------------------------------------------------
 
+def solo_testo(valore):
+    """Un testo che Sheets prenderebbe per una formula, reso solo testo.
+
+    Le celle si scrivono come se le digitasse l'utente (USER_ENTERED), e i testi
+    possono venire da fuori: la causale di un bonifico la decide chi lo manda.
+    L'apostrofo davanti è quello di Sheets: non si vede e non torna in lettura.
+    Esempi: '=IMPORTDATA("http://...")' → "'=IMPORTDATA(...)" · "-12,50" → resta com'è
+    """
+    if isinstance(valore, str) and valore.lstrip()[:1] in ("=", "+", "-", "@") \
+            and not re.fullmatch(r"\s*[+-]?\d[\d.,]*\s*", valore):
+        return f"'{valore}"
+    return valore
+
+
 _RIFERIMENTO_CELLA = re.compile(r"(\$?)([A-Z]{1,3})(\$?)(\d+)")
 
 
@@ -179,8 +193,8 @@ def _valore_cella(scheda: SchedaFoglio, campo: str, record: dict):
     if isinstance(valore, bool):
         return "Si" if valore else "No"
     if campo in scheda.date:
-        return data_italiana(valore)
-    return valore
+        return solo_testo(data_italiana(valore))
+    return solo_testo(valore)
 
 
 def celle_riga_nuova(scheda: SchedaFoglio, record: dict, riga: int, formule_sopra: list) -> list[dict]:
@@ -494,8 +508,8 @@ def _valore_per_foglio(scheda: SchedaFoglio, campo: str, oggetto: dict):
     if isinstance(valore, bool):
         return "Si" if valore else "No"
     if campo in scheda.date:
-        return data_iso(valore)
-    return valore
+        return solo_testo(data_iso(valore))
+    return solo_testo(valore)
 
 
 def righe_scheda(scheda: SchedaFoglio, oggetti: list[dict]) -> list[list]:
@@ -554,6 +568,7 @@ def matrice_preset_investimenti(preset: list[dict]) -> list[list]:
     def importo(b, s):
         """L'importo del broker `b` per lo strumento `s`, "" se non c'è."""
         trovato = next((p for p in preset if p["broker"] == b and p["strumento"] == s), None)
-        return trovato["importo"] if trovato and trovato.get("importo") is not None else ""
+        return solo_testo(trovato["importo"]) if trovato and trovato.get("importo") is not None else ""
 
-    return [["Conto", *strumenti]] + [[b, *(importo(b, s) for s in strumenti)] for b in broker]
+    return [["Conto", *map(solo_testo, strumenti)]] + \
+        [[solo_testo(b), *(importo(b, s) for s in strumenti)] for b in broker]

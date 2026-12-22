@@ -1,8 +1,9 @@
 """
 Chi può chiamare le rotte /api/banca/*:
- - Wally, con il token Google dell'utente loggato: è autorizzato chi riesce
-   ad aprire il foglio Finanza con quel token (cioè il suo proprietario),
-   senza dover tenere da qualche parte un elenco di email ammesse;
+ - Wally, con il token Google dell'utente loggato: Google dice di chi è il
+   token e per quale app è stato emesso, e l'email deve essere in
+   WALLY_EMAIL_PROPRIETARI. Non basta saper leggere il foglio Finanza: queste
+   rotte lavorano con il service account, che può anche scriverci;
  - il cron di Vercel, che manda "Authorization: Bearer <CRON_SECRET>".
 CRON_SECRET firma anche lo `state` del collegamento banca, così il ritorno
 dalla banca (/api/banca/callback) accetta solo collegamenti partiti da Wally.
@@ -44,20 +45,23 @@ def da_cron(request: Request) -> bool:
 def da_proprietario(request: Request) -> bool:
     """True se la richiesta arriva dal proprietario di Wally.
 
-    Controllo: con il token Google della richiesta si prova ad aprire il foglio
-    Finanza. Ci riesce solo chi ha accesso a quel foglio, quindi non serve
-    tenere un elenco di email ammesse. Costa una chiamata a Google.
+    Controllo: il token deve essere stato emesso per Wally (aud = il nostro
+    client OAuth, non un'altra app) e appartenere a un'email verificata elencata
+    in WALLY_EMAIL_PROPRIETARI (separate da virgola). Costa una chiamata a Google.
     """
     token = token_bearer(request)
     if not token:
         return False
-    res = requests.get(
-        f"https://sheets.googleapis.com/v4/spreadsheets/{env('VITE_DEFAULT_SPREADSHEET_ID')}",
-        params={"fields": "spreadsheetId"},
-        headers={"Authorization": f"Bearer {token}"},
-        timeout=15,
-    )
-    return res.ok
+    ammesse = {e.strip().lower() for e in env("WALLY_EMAIL_PROPRIETARI").split(",") if e.strip()}
+    client_id = env("VITE_GOOGLE_OAUTH_CLIENT_ID")
+    # POST: il token sta nel corpo e non finisce nei log come parte dell'indirizzo.
+    res = requests.post("https://oauth2.googleapis.com/tokeninfo", data={"access_token": token}, timeout=15)
+    if not res.ok:
+        return False
+    info = res.json()
+    return (info.get("aud") == client_id
+            and str(info.get("email_verified")).lower() == "true"
+            and str(info.get("email", "")).lower() in ammesse)
 
 
 def non_autorizzato() -> JSONResponse:

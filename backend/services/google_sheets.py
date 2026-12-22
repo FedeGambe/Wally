@@ -9,6 +9,7 @@ Lavora con un token di accesso:
    I due fogli sono condivisi con la sua email come Editor.
 """
 import json
+import re
 from urllib.parse import quote
 
 import requests
@@ -92,6 +93,9 @@ class GoogleSheets:
         Restituisce: la risposta di Google come dizionario.
         Errore (ErroreSheets, con lo stato HTTP) se Google rifiuta.
         """
+        # L'id arriva dal browser e finisce nell'indirizzo: niente "/", "?" o "..".
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", foglio):
+            raise ErroreSheets("ID del foglio Google non valido", 404)
         res = requests.request(
             metodo,
             f"{API}/{foglio}{percorso}",

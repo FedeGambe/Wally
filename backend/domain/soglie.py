@@ -11,6 +11,7 @@ import re
 
 from backend.domain.conversioni import numero_localizzato
 from backend.domain.cruscotto import leggi_mese
+from backend.domain.scrittura import solo_testo
 
 _DATA_GMA = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{2,4})$")
 _DATA_AMG = re.compile(r"^(\d{4})-(\d{1,2})-(\d{1,2})")
@@ -162,7 +163,7 @@ def matrice_soglie(soglie: list[dict] | None) -> list[list]:
     soglie = [s for s in soglie or [] if str(s.get("categoria") or "").strip()]
     categorie = list(dict.fromkeys(str(s["categoria"]).strip() for s in soglie))
     date = sorted({str(s.get("dal") or "") for s in soglie})
-    righe = [["Dal", *categorie]]
+    righe = [["Dal", *map(solo_testo, categorie)]]
     for dal in date:
         anno, mese = (int(x) for x in dal.split("-")) if dal else (0, 1)
         valide = {str(s["categoria"]).strip(): s for s in soglie_del_mese(soglie, anno, mese)}

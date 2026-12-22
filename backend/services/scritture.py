@@ -31,6 +31,7 @@ from backend.domain.scrittura import (
     richieste_preparazione_riga,
     riga_del_mese,
     righe_scheda,
+    solo_testo,
     ultimo_prodotto_saveback,
 )
 from backend.models.foglio import SCHEDE, SCHEDE_DA_CREARE, TITOLI_DATI_BASE, scheda
@@ -145,8 +146,8 @@ def aggiungi_strumento(sheets: GoogleSheets, foglio: str, titolo: str, nome: str
     lettera = lettera_colonna(colonna)
     try:
         sheets.scrivi_celle(foglio, [
-            {"range": f"{titolo}!{lettera}1", "values": [[nome.strip()]]},
-            {"range": f"{titolo}!{lettera}2", "values": [[asset_class]]},
+            {"range": f"{titolo}!{lettera}1", "values": [[solo_testo(nome.strip())]]},
+            {"range": f"{titolo}!{lettera}2", "values": [[solo_testo(asset_class)]]},
             {"range": f"{titolo}!{lettera}{riga}", "values": [[importo if importo is not None else ""]]},
         ])
     except ErroreSheets as e:
