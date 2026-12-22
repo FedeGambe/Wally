@@ -57,6 +57,10 @@ const AnalisiConsumi = lazy(() => import('./pages/AnalisiConsumi'));
 const Previsioni = lazy(() => import('./pages/Previsioni'));
 const Impostazioni = lazy(() => import('./pages/Impostazioni'));
 
+import { dimenticaVista, useVistaInCronologia, vistaDaCronologia } from './hooks/useCronologia';
+import { useIsMobile } from './hooks/useIsMobile';
+import AggiungiDatoBubbles from './components/AggiungiDatoBubbles';
+import AggiungiDatoModal, { type TipoDato } from './components/AggiungiDatoModal';
 import { initAuth, logout, silentTokenRefresh } from './lib/googleAuth';
 import { getExportableData, isIncognitoModeEnabled } from './data/mockData';
 import { FinanceDataProvider, useFinanceData } from './context/FinanceDataContext';
@@ -171,7 +175,7 @@ export default function App() {
   const [isDemo, setIsDemo] = useState(false);
 
   // Layout View & Filters State
-  const [activeView, setActiveView] = useState('panoramica');
+  const [activeView, setActiveView] = useState(() => vistaDaCronologia()?.split(':')[0] ?? 'panoramica');
   // Incrementato dal pulsante "data odierna" dell'Header: AnalisiConsumi lo usa per saltare all'ultima settimana nei dati
   const [goToTodaySignal, setGoToTodaySignal] = useState(0);
   const [selectedYear, setSelectedYear] = useState(() => {
@@ -314,6 +318,7 @@ export default function App() {
     setUserDisplayName(null);
     setAccessToken(null);
     setActiveView('panoramica');
+    dimenticaVista();
   };
 
   // Chiamata da FinanceDataProvider quando una richiesta a Sheets torna 401
@@ -361,7 +366,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-    <div className={`min-h-screen ${sfondoScuro ? 'bg-[#060a13] text-slate-100' : 'bg-canvas text-ink'} antialiased font-sans relative overflow-hidden transition-colors duration-300`}>
+    <div className={`min-h-screen ${sfondoScuro ? 'bg-[#060a13] text-slate-100' : 'bg-canvas text-ink'} antialiased font-sans relative overflow-hidden max-md:overflow-clip transition-colors duration-300`}>
       {/* Colorful Floating Blurry Blobs for Glassmorphism depth in Dark theme only */}
       {sfondoScuro && (
         <>
@@ -390,7 +395,7 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className={`flex h-screen overflow-hidden ${theme === 'dark' ? 'glass-theme' : 'bg-transparent'} relative z-10 w-full`}
+            className={`flex h-screen overflow-hidden max-md:overflow-clip ${theme === 'dark' ? 'glass-theme' : 'bg-transparent'} relative z-10 w-full`}
           >
             <FinanceDataProvider accessToken={accessToken} onAuthError={handleAuthError} forceIncognito={isDemo}>
               <DashboardShell
@@ -470,8 +475,22 @@ function DashboardShell({
   const [showRefreshToast, setShowRefreshToast] = useState(false);
   const [isSheetsModalOpen, setIsSheetsModalOpen] = useState(false);
   const [riepilogoMese, setRiepilogoMese] = useState(() => computeRiepilogoPrecedente(data));
-  const [investimentiTab, setInvestimentiTab] = useState<InvestimentiTab>('cruscotto');
+  const [investimentiTab, setInvestimentiTab] = useState<InvestimentiTab>(() => (vistaDaCronologia()?.split(':')[1] as InvestimentiTab | undefined) ?? 'cruscotto');
   const [schedaPatrimonio, setSchedaPatrimonio] = useState<SchedaPatrimonio>();
+
+  // Su telefono "indietro" torna alla pagina precedente (vedi useCronologia).
+  useVistaInCronologia(activeView === 'investimenti' ? `investimenti:${investimentiTab}` : activeView, v => {
+    const [view, tab] = v.split(':');
+    if (tab) setInvestimentiTab(tab as InvestimentiTab);
+    setActiveView(view);
+  });
+
+  // Il "+" sta nella barra in basso: su telefono ci dev'essere anche nelle pagine
+  // che non ne hanno uno loro.
+  const isPhone = useIsMobile(768);
+  const conAggiuntaGenerica = isPhone && (activeView === 'patrimonio' || activeView === 'impostazioni');
+  const [tipoAggiunta, setTipoAggiunta] = useState<TipoDato>(null);
+  const [aggiuntaAperta, setAggiuntaAperta] = useState(false);
 
   const handleCloseRiepilogo = (visto: boolean) => {
     if (visto && riepilogoMese) {
@@ -641,6 +660,9 @@ function DashboardShell({
           setSelectedMonth={setSelectedMonth}
           onOpenConsumi={() => setActiveView('consumi')}
           isConsumiActive={activeView === 'consumi'}
+          onOpenImpostazioni={() => setActiveView('impostazioni')}
+          isImpostazioniActive={activeView === 'impostazioni'}
+          periodoSuTelefono={!['patrimonio', 'consumi', 'impostazioni'].includes(activeView) && !(activeView === 'investimenti' && investimentiTab === 'conti')}
           onGoToToday={() => setGoToTodaySignal(s => s + 1)}
         />
 
@@ -671,7 +693,7 @@ function DashboardShell({
           {isRefreshing && <span className="sr-only" role="status">Sincronizzazione dei fogli in corso</span>}
         </div>
 
-        <main ref={mainRef} id="main-content" className="flex-1 overflow-y-auto overscroll-y-contain p-4 md:p-8 max-w-7xl w-full mx-auto pb-[calc(10rem+env(safe-area-inset-bottom))] md:pb-8">
+        <main ref={mainRef} id="main-content" className="flex-1 overflow-y-auto overscroll-y-contain p-4 md:p-8 max-w-7xl w-full mx-auto pb-[calc(7rem+env(safe-area-inset-bottom))] md:pb-8">
           {/* Su telefono il contenuto scende col dito durante il "tira giù per aggiornare" */}
           {/* Margine e non transform: un transform sposterebbe anche i pannelli "fixed"
               aperti mentre la sync è in corso. */}
@@ -726,6 +748,13 @@ function DashboardShell({
         setInvestimentiTab={setInvestimentiTab}
       />
 
+      {conAggiuntaGenerica && (
+        <>
+          <AggiungiDatoBubbles theme={theme} onScegli={tipo => { setTipoAggiunta(tipo); setAggiuntaAperta(true); }} />
+          <AggiungiDatoModal isOpen={aggiuntaAperta} onClose={() => setAggiuntaAperta(false)} tipoIniziale={tipoAggiunta} />
+        </>
+      )}
+
       {/* Refreshing Sync success Toast notification */}
       <AnimatePresence>
         {showRefreshToast && (
@@ -735,7 +764,7 @@ function DashboardShell({
             initial={{ opacity: 0, y: 50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 50, scale: 0.9 }}
-            className="fixed bottom-6 right-6 z-50 bg-slate-900 border border-slate-800 text-white p-4 rounded-xl shadow-2xl flex items-center gap-3.5 max-w-sm"
+            className="fixed bottom-6 right-6 max-md:inset-x-4 max-md:bottom-[calc(6rem+env(safe-area-inset-bottom))] max-md:max-w-none z-50 bg-slate-900 border border-slate-800 text-white p-4 rounded-xl shadow-2xl flex items-center gap-3.5 max-w-sm"
           >
             <div className="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-5 h-5" />
@@ -757,7 +786,7 @@ function DashboardShell({
             initial={{ opacity: 0, y: 50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 50, scale: 0.9 }}
-            className="fixed bottom-6 right-6 z-50 bg-rose-950/90 border border-rose-500/30 backdrop-blur-sm text-white p-4 rounded-xl shadow-2xl flex items-center gap-3.5 max-w-sm"
+            className="fixed bottom-6 right-6 max-md:inset-x-4 max-md:bottom-[calc(6rem+env(safe-area-inset-bottom))] max-md:max-w-none z-50 bg-rose-950/90 border border-rose-500/30 backdrop-blur-sm text-white p-4 rounded-xl shadow-2xl flex items-center gap-3.5 max-w-sm"
           >
             <div className="w-9 h-9 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

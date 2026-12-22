@@ -34,6 +34,7 @@ import UsciteKpiCards from '../components/uscite/UsciteKpiCards';
 import UsciteCategorieCard from '../components/uscite/UsciteCategorieCard';
 import UsciteChiusuraMese from '../components/uscite/UsciteChiusuraMese';
 import UsciteAndamentoMese from '../components/uscite/UsciteAndamentoMese';
+import { useIsMobile } from '../hooks/useIsMobile';
 import { getMonthIndex } from '../utils/date';
 import UsciteTrendChart, { scalaAsseUscite } from '../components/uscite/UsciteTrendChart';
 import AggiungiUscitaForm from '../components/uscite/AggiungiUscitaForm';
@@ -78,6 +79,7 @@ export default function Uscite({
     handleChartClick, handleOpenMonthDetail
   } = useUsciteData(selectedYear, setSelectedYear, selectedMonth, setSelectedMonth);
 
+  const isPhone = useIsMobile(768);
   const [showAddModal, setShowAddModal] = useState(false);
   const [zoomedOut, setZoomedOut] = useState(false);
   const { hasOutliers } = scalaAsseUscite(rolling12MonthsData, activeChartFilter);
@@ -99,7 +101,8 @@ export default function Uscite({
   };
 
   return (
-    <div className="space-y-6">
+    // Telefono: i movimenti (order-1) vengono subito dopo i totali, prima dei grafici (order-2).
+    <div className="space-y-6 max-md:space-y-0 max-md:flex max-md:flex-col max-md:gap-6">
       <h1 className="sr-only">Uscite</h1>
       <FloatingAddButton label="Aggiungi Uscita" colorClass="bg-orange-700 hover:bg-orange-800" onClick={() => setShowAddModal(true)} />
 
@@ -146,7 +149,7 @@ export default function Uscite({
       />
 
       {/* Come sta andando il mese: grafico guidato dalle card sopra + torta per categoria */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <div className="max-md:order-2 grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2 min-w-0">
           {meseInCorso
             ? <UsciteChiusuraMese tipo={tipoGrafico} />
@@ -172,7 +175,7 @@ export default function Uscite({
       </div>
 
       {/* Andamento largo come il grafico del mese, con accanto il resoconto dell'anno */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <div className="max-md:order-2 grid grid-cols-1 xl:grid-cols-3 gap-6">
       <div className="xl:col-span-2 min-w-0 bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between flex-wrap gap-4 mb-6">
           <div>
@@ -237,13 +240,13 @@ export default function Uscite({
 
       {/* Archivio del mese: ordinamento e filtri per colonna (macro e categoria
           sono gli stessi delle torte sopra, il testo è la ricerca qui accanto) */}
-      <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
+      <div className="max-md:order-1 min-w-0 bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5 intense-search-bar">
           <div>
             <h2 className="font-bold text-ink font-display text-base">Archivio Transazioni Uscite</h2>
             <p className="text-xs text-ink-soft mt-1">
               Movimenti di {localSelectedMonth} {selectedRecord.anno}, dal più recente. Per un periodo più lungo usa{' '}
-              <button type="button" onClick={() => setScheda('analisi')} className="font-bold text-orange-700 dark:text-orange-300 hover:underline cursor-pointer">Analisi</button>.
+              <button type="button" onClick={() => setScheda('analisi')} className="tocco-libero font-bold text-orange-700 dark:text-orange-300 hover:underline cursor-pointer">Analisi</button>.
             </p>
           </div>
 
@@ -271,6 +274,7 @@ export default function Uscite({
             setActiveChartFilter(f.tipo || 'all');
           }}
           soglie={dynamicThresholds}
+          pagina={isPhone ? 10 : undefined}
         />
       </div>
 

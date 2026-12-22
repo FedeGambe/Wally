@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 export interface CifraRiga {
   etichetta: string;
@@ -15,17 +15,21 @@ export interface RigaTelefono {
   cifre: CifraRiga[];
 }
 
+const RIGHE_INIZIALI = 6;
+
 /**
  * Versione da telefono delle tabelle larghe (Investimenti: Conti, Rendimenti,
  * Fondo pensione, Asset Class): una riga per mese o anno, a righe alternate,
  * con le cifre principali in una griglia a 3 colonne ed etichetta sopra ogni
  * cifra. Le tabelle a 7-14 colonne andavano scorse di lato e si perdeva quale
- * cifra fosse quale; le colonne secondarie restano nella tabella da computer.
+ * cifra fosse quale. Si aprono sulle prime 6 righe, le altre con "Mostra tutti"; le colonne secondarie restano nella tabella da computer.
  */
 export default function RigheTelefono({ righe, className = '' }: { righe: RigaTelefono[]; className?: string }) {
+  const [tutte, setTutte] = useState(false);
   return (
-    <ul className={`md:hidden -mx-2 space-y-1 ${className}`}>
-      {righe.map(r => (
+    <div className={`md:hidden ${className}`}>
+    <ul className="-mx-2 space-y-1">
+      {(tutte ? righe : righe.slice(0, RIGHE_INIZIALI)).map(r => (
         <li key={r.chiave} className="px-3 py-3.5 rounded-2xl odd:bg-canvas dark:odd:bg-white/[0.03]">
           <span className="flex items-baseline justify-between gap-3">
             <span className="text-sm font-bold text-ink dark:text-slate-100 capitalize">{r.titolo}</span>
@@ -49,5 +53,12 @@ export default function RigheTelefono({ righe, className = '' }: { righe: RigaTe
         </li>
       ))}
     </ul>
+    {righe.length > RIGHE_INIZIALI && (
+      <button type="button" onClick={() => setTutte(t => !t)} aria-expanded={tutte}
+        className="w-full mt-3 rounded-xl border border-hairline dark:border-white/10 text-sm font-bold text-ink dark:text-slate-100 cursor-pointer">
+        {tutte ? 'Mostra meno' : `Mostra tutti (${righe.length})`}
+      </button>
+    )}
+    </div>
   );
 }

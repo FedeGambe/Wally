@@ -144,15 +144,15 @@ export default function UsciteKpiCards({
               : 'bg-white border-hairline hover:border-hairline'
           }`}
         >
-          <div className={`absolute right-4 top-4 w-12 h-12 rounded-xl flex items-center justify-center transition-colors border ${
+          <div className={`absolute right-4 top-4 w-12 h-12 max-md:right-3 max-md:top-3 max-md:w-8 max-md:h-8 max-md:[&>svg]:w-4 max-md:[&>svg]:h-4 rounded-xl flex items-center justify-center transition-colors border ${
             activeChartFilter === 'primarie'
               ? 'bg-orange-700 border-orange-700 text-white'
               : 'bg-orange-50 border-orange-100 text-orange-700'
           }`}>
             <CheckCircle className="w-6 h-6" />
           </div>
-          <div className="z-10 text-left pr-14 md:pr-0">
-            <span className="text-xs text-ink-soft font-bold uppercase tracking-wider block">
+          <div className="z-10 text-left">
+            <span className="text-xs text-ink-soft font-bold uppercase tracking-wider block max-md:pr-8 max-md:min-h-8">
               <span className="md:hidden">Spese Prim.</span>
               <span className="hidden md:inline">Spese Primarie</span>
             </span>
@@ -214,15 +214,15 @@ export default function UsciteKpiCards({
               : 'bg-white border-hairline hover:border-hairline'
           }`}
         >
-          <div className={`absolute right-4 top-4 w-12 h-12 rounded-xl flex items-center justify-center transition-colors border ${
+          <div className={`absolute right-4 top-4 w-12 h-12 max-md:right-3 max-md:top-3 max-md:w-8 max-md:h-8 max-md:[&>svg]:w-4 max-md:[&>svg]:h-4 rounded-xl flex items-center justify-center transition-colors border ${
             activeChartFilter === 'secondarie'
               ? 'bg-orange-400 border-orange-400 text-white'
               : 'bg-orange-50 border-orange-100 text-orange-400'
           }`}>
             <XCircle className="w-6 h-6" />
           </div>
-          <div className="z-10 text-left pr-14 md:pr-0">
-            <span className="text-xs text-ink-soft font-bold uppercase tracking-wider block">
+          <div className="z-10 text-left">
+            <span className="text-xs text-ink-soft font-bold uppercase tracking-wider block max-md:pr-8 max-md:min-h-8">
               <span className="md:hidden">Spese Sec.</span>
               <span className="hidden md:inline">Spese Secondarie</span>
             </span>

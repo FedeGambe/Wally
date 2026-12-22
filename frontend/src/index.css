@@ -1,4 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@600&display=swap');
+/* Solo telefono: il peso bold vero di JetBrains Mono (senza, il browser lo finge e le cifre si impastano). */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&display=swap') (max-width: 767px);
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -21,6 +23,17 @@
   --color-ink-soft: #6E6E6C; /* testo secondario, tema chiaro */
   --color-canvas: #F7F7F6;   /* sfondo pagina, tema chiaro */
   --color-hairline: #E7E7E5; /* bordi/divisori, tema chiaro */
+}
+
+/* Telefono: niente testo sotto gli 11px (etichette) e i 12px (testo secondario). */
+@media (max-width: 767px) {
+  :root {
+    --text-3xs: 0.6875rem;
+    --text-2xs: 0.75rem;
+  }
+}
+@media (max-width: 359px) {
+  :root { --text-3xs: 0.625rem; }
 }
 
 /* Token colori semantici: un solo valore per chiamante (es. text-up), il tema
@@ -445,14 +458,14 @@ input[type="date"]::-webkit-date-and-time-value {
 
 /* Area minima di tocco su telefono: molti chip/filtri (Mensile/Cumulato, Storico,
    Anno/Mese, frecce delle legende) erano alti 22-30px, troppo poco per un dito.
-   Solo sotto md e solo per i pulsanti delle pagine e dell'header: i form nei
-   popup hanno già misure adatte. I radio a segmenti stanno in contenitori ad
+   Solo sotto md. .tocco-libero: link dentro una frase, che non devono allargare la riga. I radio a segmenti stanno in contenitori ad
    altezza fissa, quindi restano esclusi. */
 @media (max-width: 767px) {
-  main button:not([role="radio"]),
-  header button {
-    min-height: 2.25rem;
-    min-width: 2.25rem;
+  main button:not([role="radio"], .tocco-libero),
+  header button,
+  [role="dialog"] button:not([role="radio"], .tocco-libero) {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
   }
 }
 

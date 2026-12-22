@@ -135,7 +135,7 @@ export default function Login({ onLogin, onDemo }: LoginProps) {
 
         <footer className="mt-auto text-center text-xs text-slate-400 space-y-1">
           <p>© {new Date().getFullYear()} Federico Gamberini</p>
-          <p>Vercel Host Prerendered · Google Sheets TLS 1.3</p>
+          <p className="max-md:hidden">Vercel Host Prerendered · Google Sheets TLS 1.3</p>
         </footer>
       </main>
     </MotionConfig>

@@ -1,9 +1,10 @@
-import React, { useId, useRef } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronLeft, X } from 'lucide-react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { useIndietroChiude } from '../hooks/useCronologia';
 
 /**
  * Popup centrato (o a tutto schermo, vedi fullScreen/fullScreenOnMobile) — usato dai form di
@@ -42,7 +43,34 @@ export default function Modal({ isOpen, onClose, title, children, fullScreen: fu
   const fullScreen = fullScreenProp || mobileFull;
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  useFocusTrap(isOpen, onClose, panelRef);
+
+  // Form a tutto schermo su telefono: se dopo il primo tocco qualcosa è cambiato,
+  // chiudere (X, indietro, Esc) chiede prima conferma. Il salvataggio non passa da
+  // qui: i form chiamano direttamente l'onClose della pagina.
+  const [conferma, setConferma] = useState(false);
+  const inizio = useRef<string | null>(null);
+  const ultimo = useRef({ onClose, conferma });
+  ultimo.current = { onClose, conferma };
+  const valori = () => Array.from(
+    panelRef.current?.querySelectorAll<HTMLElement>('input, textarea, select, [aria-haspopup="listbox"], [aria-checked]') ?? []
+  ).map(el => {
+    if (el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio')) return el.checked;
+    return 'value' in el && el.tagName !== 'BUTTON' ? el.value : el.getAttribute('aria-checked') ?? el.textContent;
+  }).join('|');
+  const segnaInizio = () => { if (mobileFull && inizio.current === null) inizio.current = valori(); };
+  const chiudiConControllo = useCallback(() => {
+    if (ultimo.current.conferma) setConferma(false);
+    else if (inizio.current !== null && inizio.current !== valori()) setConferma(true);
+    else ultimo.current.onClose();
+  }, []);
+  const chiudi = mobileFull ? chiudiConControllo : onClose;
+  useEffect(() => {
+    inizio.current = null;
+    setConferma(false);
+  }, [isOpen]);
+
+  useFocusTrap(isOpen, chiudi, panelRef);
+  useIndietroChiude(isOpen, chiudi);
 
   // Reso in portal su document.body (come DropdownMenu): se non lo facessimo,
   // aprendo il popup da dentro una card "bg-white" (es. Impostazioni) il tema
@@ -76,6 +104,8 @@ export default function Modal({ isOpen, onClose, title, children, fullScreen: fu
           >
             <motion.div
               ref={panelRef}
+              onPointerDownCapture={segnaInizio}
+              onKeyDownCapture={segnaInizio}
               role="dialog"
               aria-modal="true"
               aria-labelledby={titleId}
@@ -103,7 +133,7 @@ export default function Modal({ isOpen, onClose, title, children, fullScreen: fu
                 )}
                 <h3 id={titleId} className="text-base font-bold text-ink dark:text-slate-100 font-display flex-1">{title}</h3>
                 <button
-                  onClick={onClose}
+                  onClick={chiudi}
                   aria-label="Chiudi"
                   className={`w-9 h-9 rounded-xl bg-down/15 hover:bg-down/25 flex items-center justify-center text-rose-600 dark:text-rose-400 transition-colors cursor-pointer shrink-0 ${borderless ? '' : 'border border-down/30'}`}
                 >
@@ -111,6 +141,21 @@ export default function Modal({ isOpen, onClose, title, children, fullScreen: fu
                 </button>
               </div>
               <div className={`p-5 ${fullScreen ? 'flex-1 overflow-y-auto' : ''} ${mobileFull ? 'pb-[max(1.25rem,env(safe-area-inset-bottom))]' : ''}`}>{children}</div>
+              {conferma && (
+                <div className="fixed inset-0 z-20 flex flex-col justify-end bg-slate-950/60 animate-fadeIn">
+                  <div role="alertdialog" aria-label="Dati non salvati" className="dropdown-menu-panel dropdown-menu-foglio rounded-t-3xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3">
+                    <p className="text-sm font-bold text-ink dark:text-slate-100">Hai dati non salvati. Vuoi scartarli?</p>
+                    <button type="button" autoFocus onClick={() => setConferma(false)}
+                      className="w-full py-3 rounded-xl bg-accent-strong text-white text-sm font-bold cursor-pointer">
+                      Continua a compilare
+                    </button>
+                    <button type="button" onClick={onClose}
+                      className="w-full py-3 rounded-xl border border-down/40 text-down text-sm font-bold cursor-pointer">
+                      Scarta
+                    </button>
+                  </div>
+                </div>
+              )}
             </motion.div>
           </div>
         </>

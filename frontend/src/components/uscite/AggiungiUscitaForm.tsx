@@ -8,6 +8,7 @@ import { iconPerMacroCategoria } from '../../data/datiBase';
 import { MESI_ITALIANI } from '../../utils/date';
 import { formatEuro } from '../../utils/format';
 import { creaSuggeritore } from '../../utils/suggerisciCategoria';
+import CampiMancanti from '../CampiMancanti';
 import DropdownMenu from '../DropdownMenu';
 import AmountHero from '../AmountHero';
 import ContantiBreakdown, { EMPTY_CONTANTI_COUNTS, contantiTotal, type ContantiCounts } from '../ContantiBreakdown';
@@ -403,6 +404,7 @@ export default function AggiungiUscitaForm({ onSaved, iniziale }: AggiungiUscita
 
       {error && <p className="text-xs text-down font-semibold">{error}</p>}
 
+      <CampiMancanti campi={[[Number(importo) > 0, 'importo'], [dataStr, 'data'], [descrizione.trim(), 'descrizione'], [macroCategoria, 'macro categoria'], [categoria, 'categoria'], [conto, 'conto']]} />
       <button
         type="submit"
         disabled={!isValid || isSaving}

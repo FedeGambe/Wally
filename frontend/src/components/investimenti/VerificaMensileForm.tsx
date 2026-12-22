@@ -1,3 +1,4 @@
+import CampiMancanti from '../CampiMancanti';
 import React, { useEffect, useState } from 'react';
 import { Calendar, LineChart } from 'lucide-react';
 import { useFinanceData } from '../../context/FinanceDataContext';
@@ -195,6 +196,7 @@ export default function VerificaMensileForm({ onSaved }: VerificaMensileFormProp
 
       {error && <p className="text-xs text-down font-semibold">{error}</p>}
 
+      <CampiMancanti campi={[[daScrivere.length > 0, 'almeno un valore'], [!mancaProdotto, 'strumento del saveback'], [daScrivere.every(v => v.ammetteNegativi || Number(valori[v.id]) >= 0), 'valori non negativi']]} />
       <button
         type="submit"
         disabled={!isValid || isSaving}

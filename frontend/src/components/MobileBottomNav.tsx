@@ -7,7 +7,6 @@ import {
   ArrowDownLeft,
   Coins,
   TrendingUp,
-  Settings,
   Gauge,
   Percent,
   Landmark,
@@ -15,10 +14,12 @@ import {
 } from 'lucide-react';
 import type { InvestimentiTab } from '../pages/Investimenti';
 import { useBolleAperte, setBolleAperte } from '../hooks/useBolleAperte';
+import { useIndietroChiude } from '../hooks/useCronologia';
 
 /**
- * Barra di navigazione in basso, solo su telefono (sotto md). Cinque voci:
- * Home, Transazioni, Patrimonio, Investimenti, Impostazioni.
+ * Barra di navigazione in basso, solo su telefono (sotto md). Quattro voci:
+ * Home, Transazioni, Patrimonio, Investimenti, con al centro il posto per il "+"
+ * (FloatingAddButton / AggiungiDatoBubbles, in portal). Impostazioni è nell'Header.
  * "Transazioni" e "Investimenti" non aprono subito una pagina: fanno uscire con
  * un'animazione dei pallini sopra la barra (Entrate/Uscite; Cruscotto, Rendimenti,
  * Conti, Fondo pensione), che si chiudono toccando fuori o con Esc. Per questo su
@@ -51,13 +52,13 @@ const PALLINI: Record<Gruppo, Pallino[]> = {
     { id: 'entrate', label: 'Entrate', icon: ArrowUpRight, colorClass: 'bg-emerald-600', x: -40, y: -100 },
     { id: 'uscite', label: 'Uscite', icon: ArrowDownLeft, colorClass: 'bg-orange-600', x: 40, y: -100 }
   ],
-  // Investimenti è la 4ª voce, vicino al bordo destro: l'arco è spostato a sinistra
+  // Investimenti è l'ultima voce, al bordo destro: l'arco è spostato a sinistra
   // per non far uscire dallo schermo il pallino più a destra.
   investimenti: [
-    { id: 'cruscotto', label: 'Cruscotto', icon: Gauge, colorClass: 'bg-sky-500', x: -122, y: -112 },
-    { id: 'rendimenti', label: 'Rendimenti', icon: Percent, colorClass: 'bg-sky-500', x: -62, y: -172 },
-    { id: 'conti', label: 'Conti', icon: Landmark, colorClass: 'bg-sky-500', x: 6, y: -172 },
-    { id: 'pensione', label: 'Fondo pensione', icon: PiggyBank, colorClass: 'bg-sky-500', x: 66, y: -112 }
+    { id: 'cruscotto', label: 'Cruscotto', icon: Gauge, colorClass: 'bg-sky-500', x: -150, y: -112 },
+    { id: 'rendimenti', label: 'Rendimenti', icon: Percent, colorClass: 'bg-sky-500', x: -112, y: -190 },
+    { id: 'conti', label: 'Conti', icon: Landmark, colorClass: 'bg-sky-500', x: -34, y: -190 },
+    { id: 'pensione', label: 'Fondo pensione', icon: PiggyBank, colorClass: 'bg-sky-500', x: 0, y: -106 }
   ]
 };
 
@@ -65,8 +66,7 @@ const VOCI: { id: string; label: string; icon: React.ElementType; gruppo?: Grupp
   { id: 'panoramica', label: 'Home', icon: LayoutDashboard },
   { id: 'transazioni', label: 'Transazioni', icon: ArrowLeftRight, gruppo: 'transazioni' },
   { id: 'patrimonio', label: 'Patrimonio', icon: Coins },
-  { id: 'investimenti', label: 'Investimenti', icon: TrendingUp, gruppo: 'investimenti' },
-  { id: 'impostazioni', label: 'Impostazioni', icon: Settings }
+  { id: 'investimenti', label: 'Investimenti', icon: TrendingUp, gruppo: 'investimenti' }
 ];
 
 // Colore dell'icona della voce attiva, per pagina.
@@ -75,8 +75,7 @@ const COLORE_ATTIVO: Record<string, string> = {
   entrate: 'text-up',
   uscite: 'text-orange-600',
   patrimonio: 'text-amber-500',
-  investimenti: 'text-sky-500',
-  impostazioni: 'text-accent'
+  investimenti: 'text-sky-500'
 };
 
 export default function MobileBottomNav({ activeView, setActiveView, investimentiTab, setInvestimentiTab }: MobileBottomNavProps) {
@@ -91,6 +90,8 @@ export default function MobileBottomNav({ activeView, setActiveView, investiment
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [aperto]);
+
+  useIndietroChiude(aperto !== null, () => setAperto(null));
 
   const vai = (view: string) => {
     setAperto(null);
@@ -136,7 +137,7 @@ export default function MobileBottomNav({ activeView, setActiveView, investiment
         aria-label="Navigazione principale"
         className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-hairline flex justify-around items-center pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] px-2 select-none shadow-lg"
       >
-        {VOCI.map((item) => {
+        {VOCI.map((item, i) => {
           const Icon = item.icon;
           const gruppo = item.gruppo;
           const isOpen = gruppo !== undefined && aperto === gruppo;
@@ -145,7 +146,10 @@ export default function MobileBottomNav({ activeView, setActiveView, investiment
           const iconClass = isOpen ? 'text-ink' : isActive ? COLORE_ATTIVO[pagina] : 'text-ink-soft';
 
           return (
-            <div key={item.id} className="relative flex-1 flex justify-center">
+            <React.Fragment key={item.id}>
+            {/* Posto del "+" */}
+            {i === 2 && <div className="flex-1" aria-hidden="true" />}
+            <div className="relative flex-1 flex justify-center">
               {gruppo && (
                 <AnimatePresence>
                   {isOpen && PALLINI[gruppo].map((p, i) => {
@@ -193,6 +197,7 @@ export default function MobileBottomNav({ activeView, setActiveView, investiment
                 </span>
               </button>
             </div>
+            </React.Fragment>
           );
         })}
       </nav>

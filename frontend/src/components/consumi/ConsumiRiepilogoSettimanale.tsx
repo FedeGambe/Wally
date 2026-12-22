@@ -91,6 +91,7 @@ export default function ConsumiRiepilogoSettimanale({
           <DropdownMenu
             icon={Calendar}
             label="Sett."
+            hideLabelOnMobile
             accent="rose"
             widthClass="w-36"
             align="right"

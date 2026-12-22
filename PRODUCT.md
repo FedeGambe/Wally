@@ -22,7 +22,7 @@ Non è un'app di budgeting generica: è costruita sui conti, i broker e le abitu
 
 ## Operating Context
 
-- **Telefono, quotidiano:** barra in basso (Home, Transazioni, Patrimonio, Investimenti, Impostazioni), "+" della Home per aggiungere un dato manuale (Entrate, Uscite una tantum/ricorrenti, Trasferimenti, Investimenti, Consumi), form a tutto schermo; conferma dei movimenti arrivati dalla banca.
+- **Telefono, quotidiano:** barra in basso (Home, Transazioni, "+", Patrimonio, Investimenti), Impostazioni in alto, "+" presente in ogni pagina per aggiungere un dato manuale (Entrate, Uscite una tantum/ricorrenti, Trasferimenti, Investimenti, Consumi), form a tutto schermo; conferma dei movimenti arrivati dalla banca.
 - **Computer, analisi:** Panoramica con andamenti e rendiconto, Entrate/Uscite con grafici e tabelle, Patrimonio per conto, Investimenti (Cruscotto, Rendimenti, Conti, Fondo pensione), Analisi consumi, Previsioni (solo computer: chiusura del mese, prossimi 12 mesi, crescita e proiezione del patrimonio).
 - **Dati:** Google Sheet dell'utente come fonte definitiva, cache in `localStorage`; il salvataggio locale non spinge automaticamente sul foglio. Login Google via Firebase; il token Google dura circa un'ora.
 - **Banca:** sincronizzazione movimenti via Enable Banking (UniCredit, Trade Republic), con un cron notturno e "Sincronizza ora"; i movimenti non riconosciuti dalle regole restano da confermare a mano.

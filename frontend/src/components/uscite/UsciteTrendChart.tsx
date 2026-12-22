@@ -3,7 +3,7 @@ import { XAxis, YAxis, CartesianGrid, Tooltip, Legend, Area } from 'recharts';
 import { ASSE_X, ASSE_Y, GRIGLIA , Grafico } from '../grafici/struttura';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { formatAxisCompact, formatEuro } from '../../utils/format';
-import { minimoAsseConScarto } from '../../utils/chartScale';
+import { minimoAsseConScarto, taccheRegolari } from '../../utils/chartScale';
 
 // Estratto da Uscite.tsx: il grafico ad area con lo storico spese ultimi 12
 // mesi (primarie/secondarie), filtrabile e cliccabile per cambiare il mese
@@ -70,6 +70,7 @@ export default function UsciteTrendChart({
   zoomedOut
 }: UsciteTrendChartProps) {
   const isMobile = useIsMobile();
+  const isPhone = useIsMobile(768);
 
   const { visibleKeys, yAxisMaxAbs, zoomedMax, hasOutliers } = scalaAsseUscite(rolling12MonthsData, activeChartFilter);
   const clipY = hasOutliers && !zoomedOut;
@@ -77,6 +78,9 @@ export default function UsciteTrendChart({
     visibleKeys.flatMap(k => rolling12MonthsData.map(r => Number(r[k]) || 0)),
     clipY ? zoomedMax : undefined
   );
+
+  // Telefono: tacche tutte alla stessa distanza (prima 250/500/750/900).
+  const tacche = isPhone && clipY ? taccheRegolari(zoomedMax) : undefined;
 
   // Tooltip custom: Recharts passa "label" = valore dell'asse X (il mese), qui
   // lo cerchiamo in rolling12MonthsData per recuperare anche l'anno da mostrare.
@@ -131,8 +135,9 @@ export default function UsciteTrendChart({
           }}
         />
         <YAxis {...ASSE_Y}
-          width={isMobile ? 44 : 60}
-          domain={clipY ? [yMin, zoomedMax] : [yMin, 'auto']}
+          width={tacche ? 52 : isMobile ? 44 : 60}
+          ticks={tacche}
+          domain={tacche ? [0, tacche[tacche.length - 1]] : clipY ? [yMin, zoomedMax] : [yMin, 'auto']}
           allowDataOverflow={clipY}
           tickFormatter={(val) => isMobile
             ? formatAxisCompact(val, yAxisMaxAbs)

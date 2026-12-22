@@ -1,3 +1,4 @@
+import CampiMancanti from '../CampiMancanti';
 import React, { useId, useState } from 'react';
 import { CreditCard } from 'lucide-react';
 import { useFinanceData } from '../../context/FinanceDataContext';
@@ -293,6 +294,7 @@ export default function AggiungiConsumoForm({ onSaved, daUscita }: AggiungiConsu
 
       {error && <p className="text-xs text-down font-semibold">{error}</p>}
 
+<CampiMancanti campi={[[Number(costo) > 0, 'costo'], [dataStr, 'data'], [num(quantitaLitri) > 0, 'litri'], [num(prezzoAlLitro) > 0, 'prezzo al litro'], [num(kmFinali) > 0, 'km finali'], [!kmAlLitroAuto || kmAlLitroNum > 0, 'km/litro valido']]} />
       <div className={daUscita ? 'grid grid-cols-2 gap-3' : ''}>
         {daUscita && (
           <button

@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { useIndietroChiude } from '../hooks/useCronologia';
 
 /**
  * Menu a tendina generico riutilizzabile (usato ad es. in Header.tsx per i
@@ -115,6 +116,7 @@ export default function DropdownMenu({
   // quando è aperto. `null` finché non è ancora stato calcolato (prima apertura).
   const [position, setPosition] = useState<{ top?: number; bottom?: number; left?: number; right?: number; width?: number; maxHeight: number } | null>(null);
   const isPhone = useIsMobile(768);
+  useIndietroChiude(open && isPhone, () => setOpen(false));
   // Riferimento al bottone che apre il menu: serve per calcolarne la posizione
   // sullo schermo (getBoundingClientRect) e per riconoscere i click "dentro" il trigger.
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -250,7 +252,7 @@ export default function DropdownMenu({
           borderless ? '' : 'border border-hairline dark:border-slate-700/60 hover:border-hairline dark:hover:border-slate-600'
         } ${fullWidth ? 'w-full justify-between px-3 py-2.5' : 'px-2 py-1'}`}
       >
-        <Icon className="w-3.5 h-3.5 text-ink-soft shrink-0" />
+        <Icon className={`w-3.5 h-3.5 text-ink-soft shrink-0 ${hideLabelOnMobile ? 'max-md:hidden' : ''}`} />
         <span className={`truncate ${fullWidth ? 'flex-1 text-left' : 'max-w-[10rem]'}`}>
           {hideLabel ? (
             <strong className={accentCls.value}>{displayValue || placeholder}</strong>

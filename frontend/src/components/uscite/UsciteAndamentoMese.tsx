@@ -1,3 +1,5 @@
+import { useIsMobile } from '../../hooks/useIsMobile';
+import { taccheRegolari } from '../../utils/chartScale';
 import React, { useMemo } from 'react';
 import { Area, CartesianGrid, Line, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import { CalendarClock } from 'lucide-react';
@@ -50,6 +52,11 @@ export default function UsciteAndamentoMese({ transazioni, precedenti, mese, ann
 
   const limite = entrate > 0 && soglie[tipo] > 0 ? (entrate * soglie[tipo]) / 100 : undefined;
   const nomePrec = meseprec && dati.some(d => d.precedente !== undefined) ? meseprec : null;
+  // Telefono: tacche dell'asse Y tonde e alla stessa distanza.
+  const isPhone = useIsMobile(768);
+  const tacche = isPhone
+    ? taccheRegolari(Math.max((limite ?? 0) * 1.05, ...dati.map(d => Math.max(d.speso ?? 0, d.precedente ?? 0))))
+    : undefined;
   const ticks = [1, 5, 10, 15, 20, 25, giorni];
 
   return (
@@ -74,7 +81,8 @@ export default function UsciteAndamentoMese({ transazioni, precedenti, mese, ann
         <CartesianGrid {...GRIGLIA} />
         <XAxis dataKey="giorno" {...ASSE_X} ticks={ticks} interval={0} />
         <YAxis {...ASSE_Y} width={60} tickFormatter={euroAsse}
-          domain={[0, (max: number) => Math.max(max, (limite ?? 0) * 1.05)]} />
+          ticks={tacche}
+          domain={[0, tacche ? tacche[tacche.length - 1] : (max: number) => Math.max(max, (limite ?? 0) * 1.05)]} />
         {limite !== undefined && (
           <ReferenceLine y={limite} stroke={COLORI.soglia} strokeWidth={2} strokeDasharray="3 3" ifOverflow="extendDomain"
             label={<EtichettaSoglia testo={`soglia ${euroIntero(limite)}`} />} />

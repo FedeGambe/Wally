@@ -3,11 +3,13 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus, ArrowUpRight, ArrowDownLeft, ArrowLeftRight, TrendingUp, Sparkles, Repeat, Fuel } from 'lucide-react';
 import type { TipoDato } from './AggiungiDatoModal';
-import { useBolleAperte, setBolleAperte, useNascondiAggiunta, useScorreGiu } from '../hooks/useBolleAperte';
+import { useBolleAperte, setBolleAperte, useNascondiAggiunta } from '../hooks/useBolleAperte';
+import { useIndietroChiude } from '../hooks/useCronologia';
 
 /**
  * Bottone "+" della Home e di Investimenti (che passa `voci` e testi suoi): al posto del popup con la griglia dei tipi,
- * fa uscire su un quarto di cerchio attorno a sé (stessi pallini vetro della barra
+ * fa uscire su un quarto di cerchio attorno a sé (a ventaglio sopra la barra su telefono,
+ * dove il "+" sta al centro della barra in basso; stessi pallini vetro della barra
  * in basso) cinque pallini: Entrate, Uscite, Trasferimenti, Investimenti, Consumi.
  * L'etichetta di ogni pallino sta all'esterno dell'arco, sulla retta che va dal "+"
  * al pallino: messa sotto finiva sotto il pallino successivo.
@@ -38,28 +40,42 @@ interface AggiungiDatoBubblesProps<T extends string> {
 // Cinque posti sull'arco, da dritto in su (90°) a dritto a sinistra (180°), a
 // `raggio` px dal centro del "+": fra due posti vicini ci sono 0,39 × raggio, quindi
 // con pallini da 56px (telefono, raggio 170) restano ~10px fra uno e l'altro, con
-// quelli da 80px (desktop, raggio 270) ~25px.
+// quelli da 80px (desktop, raggio 270) ~25px. Vale per il desktop; su telefono vedi VENTAGLIO.
 const ANGOLI = [90, 112.5, 135, 157.5, 180];
 
+// Telefono: il "+" è al centro della barra in basso, i cinque posti stanno a ventaglio
+// sopra la barra, simmetrici, con l'etichetta sotto il pallino. Larghezza totale 304px:
+// ci sta anche su schermi da 320px.
+const VENTAGLIO = [
+  { x: -124, y: -108 },
+  { x: -84, y: -190 },
+  { x: 0, y: -240 },
+  { x: 84, y: -190 },
+  { x: 124, y: -108 }
+];
+
 interface Geometria {
+  /** Posti espliciti al posto dell'arco; l'etichetta va sotto il pallino. */
+  posti?: { x: number; y: number }[];
   raggio: number;
   /** Raggio del cerchio del pallino in px, per agganciarci l'etichetta. */
   raggioPallino: number;
   cerchio: string;
   icona: string;
   etichetta: string;
-  /** Distanza del titolo dal centro del "+", su ciascun asse, dentro l'arco. */
-  titolo: number;
+  /** Distanza del titolo dal centro del "+" (a sinistra, in alto), dentro l'arco. */
+  titolo: { x: number; y: number };
   classeTitolo: string;
 }
 
 const PICCOLA: Geometria = {
-  raggio: 170,
+  posti: VENTAGLIO,
+  raggio: 0,
   raggioPallino: 28,
   cerchio: '-left-7 -top-7 w-14 h-14',
   icona: 'w-6 h-6',
   etichetta: 'px-3 py-1 text-xs',
-  titolo: 57,
+  titolo: { x: 0, y: 112 },
   classeTitolo: 'w-28 text-sm'
 };
 
@@ -69,7 +85,7 @@ const GRANDE: Geometria = {
   cerchio: '-left-10 -top-10 w-20 h-20',
   icona: 'w-8 h-8',
   etichetta: 'px-4 py-1.5 text-sm',
-  titolo: 95,
+  titolo: { x: 95, y: 95 },
   classeTitolo: 'w-40 text-lg'
 };
 
@@ -135,11 +151,13 @@ function Pallino({ g, label, icon: Icon, colorClass, posto, delay = 0, attivo = 
   delay?: number; attivo?: boolean; onClick: () => void;
 }) {
   const gradi = ANGOLI[posto];
-  const { x, y } = polare(gradi, g.raggio);
+  const { x, y } = g.posti?.[posto] ?? polare(gradi, g.raggio);
   // Nel secondo passaggio il cerchio del pallino scelto si rimpicciolisce per lasciare
   // la scena alle due sotto-azioni; l'etichetta resta a grandezza normale e lo segue.
   const scala = attivo ? 0.55 : 1;
-  const etichetta = agganciaEtichetta(gradi, g.raggioPallino, scala);
+  const etichetta = g.posti
+    ? { left: 0, top: g.raggioPallino * scala + 6, translate: '-50% 0%' }
+    : agganciaEtichetta(gradi, g.raggioPallino, scala);
   return (
     // Bottone a dimensione zero centrato sul "+": pallino ed etichetta sono
     // posizionati rispetto al suo centro, così tutto parte e rientra dal "+".
@@ -148,7 +166,7 @@ function Pallino({ g, label, icon: Icon, colorClass, posto, delay = 0, attivo = 
       onClick={onClick}
       aria-label={label}
       aria-expanded={attivo || undefined}
-      className="pallino-nav absolute left-1/2 top-1/2 w-0 h-0 cursor-pointer"
+      className="pallino-nav absolute left-1/2 top-1/2 w-0 h-0 cursor-pointer pointer-events-auto"
       initial={{ x: 0, y: 0, scale: 0.3, opacity: 0 }}
       animate={{ x, y, scale: 1, opacity: 1 }}
       exit={{ x: 0, y: 0, scale: 0.3, opacity: 0 }}
@@ -183,17 +201,17 @@ export default function AggiungiDatoBubbles<T extends string = Exclude<TipoDato,
 }: AggiungiDatoBubblesProps<T>) {
   const g = grande ? GRANDE : PICCOLA;
   // Stato condiviso con la barra in basso: aprire Transazioni/Investimenti chiude
-  // questi pallini, e mentre quelli sono aperti il "+" sparisce.
+  // questi pallini.
   const aperto = useBolleAperte() === 'aggiungi';
   const nascosto = useNascondiAggiunta();
-  // Su telefono si fa da parte mentre si scorre in giù (copriva le cifre a destra delle card), non a menu aperto.
-  const nascondiScorrendo = useScorreGiu() && !aperto && !nascosto;
   const [scelta, setScelta] = useState<string | null>(null);
 
   const chiudi = () => {
     if (aperto) setBolleAperte(null);
     setScelta(null);
   };
+
+  useIndietroChiude(aperto, () => (scelta ? setScelta(null) : chiudi()));
 
   // Chiuso da fuori (altro menu aperto): riparte dal primo passaggio.
   useEffect(() => {
@@ -245,7 +263,7 @@ export default function AggiungiDatoBubbles<T extends string = Exclude<TipoDato,
 
       {/* Su desktop il contenitore prende la misura della pillola con l'etichetta:
           l'arco parte dal suo centro. */}
-      <div className={`fixed z-[60] ${grande ? 'right-8 bottom-8' : 'right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] w-14 h-14'}`}>
+      <div className={`fixed z-[60] ${grande ? 'right-8 bottom-8' : 'left-1/2 -translate-x-1/2 bottom-[max(1.25rem,env(safe-area-inset-bottom))] w-12 h-12 pointer-events-none'}`}>
         <AnimatePresence>
           {/* Titolo dentro l'arco, fra il "+" e i pallini: quello spazio resta libero. */}
           {aperto && (
@@ -253,7 +271,7 @@ export default function AggiungiDatoBubbles<T extends string = Exclude<TipoDato,
               key="titolo"
               aria-hidden="true"
               className={`absolute -translate-x-1/2 -translate-y-1/2 ${g.classeTitolo} text-center font-bold leading-tight text-white drop-shadow pointer-events-none`}
-              style={{ left: `calc(50% - ${g.titolo}px)`, top: `calc(50% - ${g.titolo}px)` }}
+              style={{ left: `calc(50% - ${g.titolo.x}px)`, top: `calc(50% - ${g.titolo.y}px)` }}
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
@@ -309,7 +327,7 @@ export default function AggiungiDatoBubbles<T extends string = Exclude<TipoDato,
           aria-expanded={aperto}
           tabIndex={nascosto ? -1 : undefined}
           aria-hidden={nascosto || undefined}
-          className={`relative rounded-full ${coloreBottone} text-white flex items-center justify-center gap-2 shadow-lg ${grande ? 'px-5 py-3.5 text-sm font-bold' : 'w-14 h-14'} hover:shadow-xl transition-all duration-200 cursor-pointer ${nascosto ? 'scale-0 opacity-0 pointer-events-none' : ''} ${nascondiScorrendo ? 'max-md:translate-y-28 max-md:opacity-0 max-md:pointer-events-none' : ''}`}
+          className={`relative rounded-full ${coloreBottone} text-white flex items-center justify-center gap-2 shadow-lg ${grande ? 'px-5 py-3.5 text-sm font-bold' : 'w-12 h-12'} hover:shadow-xl transition-all duration-200 cursor-pointer ${nascosto ? 'scale-0 opacity-0 pointer-events-none' : 'pointer-events-auto'}`}
         >
           <motion.span animate={{ rotate: aperto ? 45 : 0 }} transition={MOLLA} className="flex">
             <Plus className={grande ? 'w-4 h-4' : 'w-6 h-6'} />

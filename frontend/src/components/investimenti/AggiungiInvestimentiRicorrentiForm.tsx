@@ -1,3 +1,4 @@
+import CampiMancanti from '../CampiMancanti';
 import React, { useState } from 'react';
 import { CheckCircle2, Circle, PartyPopper, TrendingUp } from 'lucide-react';
 import { useFinanceData } from '../../context/FinanceDataContext';
@@ -194,6 +195,7 @@ export default function AggiungiInvestimentiRicorrentiForm({ onSaved }: Aggiungi
             <span className="font-bold text-ink dark:text-slate-200 tabular-nums">{formatEuro(totaleSelezionato)}</span>
           </div>
 
+          <CampiMancanti campi={[[presetSelezionati.length > 0, 'almeno un investimento']]} />
           <button
             type="submit"
             disabled={presetSelezionati.length === 0 || isSaving}

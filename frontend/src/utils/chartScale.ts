@@ -28,3 +28,9 @@ export function minimoAsseConScarto(valori: number[], maxVisibile?: number): num
   const passo = passoTondo(max);
   return Math.max(0, Math.floor((min - scarto) / passo) * passo);
 }
+
+/** Tacche da 0 a poco sopra `max`, tutte alla stessa distanza e tonde (al massimo 5 intervalli). */
+export function taccheRegolari(max: number): number[] {
+  const passo = [50, 100, 250, 500, 1000, 2500, 5000, 10000].find(p => max / p <= 5) ?? Math.ceil(max / 5);
+  return Array.from({ length: Math.ceil(max / passo) + 1 }, (_, i) => i * passo);
+}

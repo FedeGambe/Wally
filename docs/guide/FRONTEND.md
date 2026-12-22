@@ -118,6 +118,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | `useIsMobile.ts` | Dice se lo schermo è da telefono, per le cose che il CSS non può fare (es. etichette dei grafici) |
 | `useFocusTrap.ts` | Nei popup tiene il tasto Tab dentro il popup, chiude con Esc e riporta il cursore dov'era |
 | `useBolleAperte.ts` | Quale menu a pallini è aperto (barra in basso o "+" della Home): uno solo per volta. Nasconde il "+" mentre è aperto un pannello |
+| `useCronologia.ts` | Solo telefono: "indietro" chiude il popup aperto o torna alla pagina precedente, e la ricarica riapre la pagina in cui si era |
 | `usePullToRefresh.ts` | "Tira giù per aggiornare" su telefono |
 
 ## `src/pages/` — una pagina per voce di menu
@@ -165,7 +166,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | `EuroAmount.tsx` | Cifra in euro con i decimali più piccoli |
 | `AmountHero.tsx` | Campo importo grande in cima ai moduli di inserimento |
 | `ContantiBreakdown.tsx` | Scelta di quante banconote per taglio quando il conto è Contanti |
-| `FloatingAddButton.tsx` | Bottone "+" fisso in basso a destra |
+| `FloatingAddButton.tsx` | Bottone "+" fisso: in basso a destra, su telefono al centro della barra in basso |
 | `AggiungiDatoBubbles.tsx` | Il "+" a pallini della Home e di Investimenti: si sceglie il tipo di dato da aggiungere |
 | `AggiungiDatoModal.tsx` | Popup "Aggiungi Dato": apre il modulo giusto per il tipo scelto |
 | `SheetsModal.tsx` | Collegamento del foglio Google (crea foglio, imposta ID, sincronizza). Delicato: tocca la sincronizzazione |

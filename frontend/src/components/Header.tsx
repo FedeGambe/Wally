@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Calendar, Database, Fuel, Sun, CloudSun, Moon, Eye, EyeOff } from 'lucide-react';
+import { Calendar, Database, Fuel, Sun, CloudSun, Moon, Eye, EyeOff, Settings } from 'lucide-react';
 import { useFinanceData } from '../context/FinanceDataContext';
 import { MESI_ITALIANI } from '../utils/date';
 import DropdownMenu from './DropdownMenu';
@@ -23,6 +23,10 @@ interface HeaderProps {
   onOpenConsumi?: () => void;
   isConsumiActive?: boolean;
   onGoToToday?: () => void;
+  onOpenImpostazioni?: () => void;
+  isImpostazioniActive?: boolean;
+  /** Su telefono anno e mese spariscono nelle pagine in cui non hanno effetto. */
+  periodoSuTelefono?: boolean;
 }
 
 export default function Header({
@@ -32,7 +36,10 @@ export default function Header({
   setSelectedMonth,
   onOpenConsumi,
   isConsumiActive,
-  onGoToToday
+  onGoToToday,
+  onOpenImpostazioni,
+  isImpostazioniActive,
+  periodoSuTelefono = true
 }: HeaderProps) {
   const { data, isIncognito, toggleIncognito } = useFinanceData();
 
@@ -132,6 +139,19 @@ export default function Header({
         </button>
       )}
 
+      {/* Impostazioni - solo mobile (nella barra in basso il centro è del "+") */}
+      {onOpenImpostazioni && (
+        <button
+          type="button"
+          onClick={onOpenImpostazioni}
+          aria-label="Impostazioni"
+          aria-current={isImpostazioniActive ? 'page' : undefined}
+          className={`md:hidden flex items-center justify-center w-10 h-10 rounded-lg cursor-pointer shrink-0 ${isImpostazioniActive ? 'bg-accent/10' : 'hover:bg-canvas'}`}
+        >
+          <Settings className={`w-4.5 h-4.5 shrink-0 ${isImpostazioniActive ? 'text-accent' : 'text-ink-soft'}`} />
+        </button>
+      )}
+
       {/* Action controls */}
       <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 ml-auto">
         {/* Incognito Mode Toggle - shows fictional demo data instead of real data */}
@@ -140,7 +160,7 @@ export default function Header({
           title={isIncognito ? 'Disattiva modalità incognito (torna ai dati reali)' : 'Attiva modalità incognito (mostra dati fittizi)'}
           aria-label={isIncognito ? 'Disattiva modalità incognito (torna ai dati reali)' : 'Attiva modalità incognito (mostra dati fittizi)'}
           aria-pressed={isIncognito}
-          className={`flex items-center gap-1 sm:gap-1.5 rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 text-xs font-bold transition-all cursor-pointer border ${
+          className={`flex items-center max-md:justify-center gap-1 sm:gap-1.5 rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 text-xs font-bold transition-all cursor-pointer border ${
             isIncognito
               ? 'bg-purple-600 border-purple-600 text-white hover:bg-purple-700'
               : 'bg-canvas border-hairline hover:border-hairline hover:bg-canvas text-ink-soft'
@@ -150,6 +170,7 @@ export default function Header({
           <span className="hidden md:inline">{isIncognito ? 'Demo' : 'Incognito'}</span>
         </button>
 
+        <div className={`flex items-center gap-1.5 sm:gap-3 ${periodoSuTelefono ? '' : 'max-md:hidden'}`}>
         {/* Year Selector Dropdown */}
         <DropdownMenu
           icon={Database}
@@ -179,6 +200,8 @@ export default function Header({
           widthClass="w-48"
           layout="grid-2"
         />
+
+        </div>
 
         {/* Real Date Indicator - Click to set current Month/Year */}
         <button

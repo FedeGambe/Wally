@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { X } from 'lucide-react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useIndietroChiude } from '../hooks/useCronologia';
 import { usePannelloAperto } from '../hooks/useBolleAperte';
 
 /**
@@ -28,6 +29,7 @@ export default function SlideOverPanel({ isOpen, onClose, title, subtitle, child
   useFocusTrap(isOpen, onClose, panelRef);
   // Il "+" in basso a destra starebbe sopra il pannello: sparisce finché è aperto.
   usePannelloAperto(isOpen);
+  useIndietroChiude(isOpen, onClose);
 
   // In portal su <body> come Modal.tsx: le pagine entrano con un'animazione a
   // transform (e molte card hanno backdrop-filter), che renderebbe il `fixed`

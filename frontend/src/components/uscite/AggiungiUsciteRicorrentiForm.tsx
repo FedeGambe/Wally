@@ -1,3 +1,4 @@
+import CampiMancanti from '../CampiMancanti';
 import React, { useState } from 'react';
 import { CheckCircle2, Circle, ArrowLeftRight, PartyPopper, Repeat } from 'lucide-react';
 import { useFinanceData } from '../../context/FinanceDataContext';
@@ -213,6 +214,7 @@ export default function AggiungiUsciteRicorrentiForm({ onSaved }: AggiungiUscite
             <span className="font-bold text-ink dark:text-slate-200 tabular-nums">{formatEuro(totaleSelezionato)}</span>
           </div>
 
+          <CampiMancanti campi={[[isValid, 'almeno un\'uscita']]} />
           <button
             type="submit"
             disabled={!isValid || isSaving}

@@ -346,7 +346,7 @@ export default function FondoPensione({
       {/* Visual Charts: 1/3 Pie composition + 2/3 Line accumulated trend */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* 1/3 Pie Chart for Historical Contribution composition */}
-        <div className="lg:col-span-1 bg-white dark:bg-[#0c1425]/45 p-6 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm flex flex-col justify-between transition-all duration-300 hover:shadow-md min-h-[380px]">
+        <div className="lg:col-span-1 bg-white dark:bg-[#0c1425]/45 p-6 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm flex flex-col justify-between transition-all duration-300 hover:shadow-md md:min-h-[380px]">
           <div>
             <h2 className="font-bold text-ink dark:text-slate-100 font-display text-base flex items-center gap-2 mb-1">
               <Shield className="w-5 h-5 text-sky-600 dark:text-sky-400" />

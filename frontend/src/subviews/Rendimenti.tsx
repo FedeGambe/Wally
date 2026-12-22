@@ -207,8 +207,8 @@ export default function Rendimenti({
         </p>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="flex flex-col h-[440px] p-4 rounded-2xl bg-canvas/60 dark:bg-slate-900/20 border border-hairline/70 dark:border-slate-800/60">
-            <div className="flex items-center justify-between gap-3 mb-2">
+          <div className="flex flex-col h-[440px] max-md:h-[480px] p-4 rounded-2xl bg-canvas/60 dark:bg-slate-900/20 border border-hairline/70 dark:border-slate-800/60">
+            <div className="flex max-md:flex-wrap items-center justify-between gap-3 max-md:gap-y-2 mb-2">
               <h3 className="font-bold text-ink dark:text-slate-200 text-sm flex items-center gap-1.5">
                 <TrendingUp className="w-4 h-4 text-sky-600 dark:text-sky-400" />
                 Crescita Rendimento
@@ -292,8 +292,8 @@ export default function Rendimenti({
             </div>
           </div>
 
-          <div className="flex flex-col h-[440px] p-4 rounded-2xl bg-canvas/60 dark:bg-slate-900/20 border border-hairline/70 dark:border-slate-800/60">
-            <div className="flex items-center justify-between gap-3 mb-2">
+          <div className="flex flex-col h-[440px] max-md:h-[480px] p-4 rounded-2xl bg-canvas/60 dark:bg-slate-900/20 border border-hairline/70 dark:border-slate-800/60">
+            <div className="flex max-md:flex-wrap items-center justify-between gap-3 max-md:gap-y-2 mb-2">
               <h3 className="font-bold text-ink dark:text-slate-200 text-sm flex items-center gap-1.5">
                 <BarChart3 className="w-4 h-4 text-sky-600 dark:text-sky-400" />
                 Rendimenti Mensili

@@ -299,7 +299,7 @@ export default function CruscottoAssetAllocationCard({
 
             {/* Micro Data Legend Column - collapses to a narrow rail on the right, title stays visible */}
             <div className={`h-auto md:h-full flex flex-col md:min-h-0 overflow-visible md:overflow-hidden pb-1 transition-all duration-300 ${isLegendCollapsed ? 'md:max-w-[150px]' : 'w-full'}`}>
-              <div className="flex items-center justify-between mb-1.5 shrink-0 gap-2 w-full">
+              <div className="max-md:hidden flex items-center justify-between mb-1.5 shrink-0 gap-2 w-full">
                 <span className="text-3xs uppercase font-bold text-ink-soft tracking-wider truncate">
                   Dettaglio Strumenti {selectedMacroCategories.length < 3 && `(${selectedMacroCategories.join(', ')})`}
                 </span>

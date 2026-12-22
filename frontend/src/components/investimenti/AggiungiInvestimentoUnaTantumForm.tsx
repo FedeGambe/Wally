@@ -1,3 +1,4 @@
+import CampiMancanti from '../CampiMancanti';
 import React, { useState } from 'react';
 import { Landmark, LineChart, Layers } from 'lucide-react';
 import { useFinanceData } from '../../context/FinanceDataContext';
@@ -262,6 +263,7 @@ export default function AggiungiInvestimentoUnaTantumForm({ onSaved }: AggiungiI
         )
       )}
       {error && <p className="text-xs text-down font-semibold">{error}</p>}
+      <CampiMancanti campi={[[broker, 'broker'], [strumento.trim(), 'strumento'], [!nomeGiaEsistente, 'un nome non già usato'], [incasso > 0, 'importo'], [!ribilancia || (daComprare && daComprare !== strumento), 'strumento da comprare'], [!ribilancia || acquisto > 0, 'importo da comprare'], [!trasferisci || (contoA && contoA !== ordinante), 'conto di arrivo']]} />
       <button
         type="submit"
         disabled={!isValid || isSaving}

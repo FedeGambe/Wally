@@ -196,10 +196,10 @@ export default function Patrimonio({ schedaIniziale, onAperta }: { schedaInizial
       </div>
 
       {/* Tre schede, come in Investimenti → Conti */}
-      <div ref={schede} className="flex border-b border-hairline dark:border-slate-800/60 gap-6 select-none overflow-x-auto scroll-mt-20">
+      <div ref={schede} className="flex border-b border-hairline dark:border-slate-800/60 gap-6 max-md:gap-4 select-none overflow-x-auto scroll-mt-20">
         {SCHEDE.map(([id, etichetta]) => (
           <button key={id} type="button" onClick={() => setScheda(id)} aria-pressed={scheda === id}
-            className={`pb-3 text-sm font-bold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+            className={`pb-3 text-sm max-md:text-xs font-bold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
               scheda === id
                 ? 'border-amber-500 text-amber-600 dark:text-amber-400 dark:border-amber-400'
                 : 'border-transparent text-ink-soft hover:text-ink dark:hover:text-slate-200'

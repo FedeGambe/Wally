@@ -5,6 +5,7 @@ import { useDatiBase } from '../../hooks/useDatiBase';
 import { useSaveAndPush } from '../../hooks/useSaveAndPush';
 import { saveToLocalStorage, EntrataRecord } from '../../data/mockData';
 import { MESI_ITALIANI } from '../../utils/date';
+import CampiMancanti from '../CampiMancanti';
 import DropdownMenu from '../DropdownMenu';
 import AmountHero from '../AmountHero';
 import ContantiBreakdown, { EMPTY_CONTANTI_COUNTS, contantiTotal, type ContantiCounts } from '../ContantiBreakdown';
@@ -230,6 +231,7 @@ export default function AggiungiEntrataForm({ onSaved, iniziale }: AggiungiEntra
 
       {error && <p className="text-xs text-down font-semibold">{error}</p>}
 
+      <CampiMancanti campi={[[Number(importo) > 0, 'importo'], [categoria, 'categoria'], [conto, 'conto']]} />
       <button
         type="submit"
         disabled={!isValid || isSaving}

@@ -18,6 +18,8 @@ import { createSpreadsheet, fetchSpreadsheetData, pushSpreadsheetData } from '..
 import { getExportableData, saveToLocalStorage } from '../data/mockData';
 import { useFinanceData } from '../context/FinanceDataContext';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useIndietroChiude } from '../hooks/useCronologia';
+import { usePannelloAperto } from '../hooks/useBolleAperte';
 
 /**
  * Modale "Integrazione Google Sheets" (apribile dalla Sidebar/Impostazioni).
@@ -50,6 +52,9 @@ export default function SheetsModal({
   const panelRef = useRef<HTMLDivElement>(null);
   const titoloId = useId();
   useFocusTrap(isOpen, onClose, panelRef);
+  useIndietroChiude(isOpen, onClose);
+  // Su telefono il "+" della barra in basso starebbe sopra questo popup.
+  usePannelloAperto(isOpen && window.innerWidth < 768);
   const [sheetId, setSheetId] = useState<string>('');
   const [inputUrl, setInputUrl] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
