@@ -461,8 +461,14 @@ input[type="date"]::-webkit-date-and-time-value {
    Solo sotto md. .tocco-libero: link dentro una frase, che non devono allargare la riga. I radio a segmenti stanno in contenitori ad
    altezza fissa, quindi restano esclusi. */
 @media (max-width: 767px) {
-  main button:not([role="radio"], .tocco-libero),
-  header button,
+  main button:not([role="radio"], .tocco-libero) {
+    min-height: 2.25rem;
+    min-width: 2.25rem;
+  }
+  header button {
+    min-height: 2.5rem;
+    min-width: 2.5rem;
+  }
   [role="dialog"] button:not([role="radio"], .tocco-libero) {
     min-height: 2.75rem;
     min-width: 2.75rem;

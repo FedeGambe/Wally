@@ -20,12 +20,13 @@
 //     e accanto UsciteResocontoAnno (totali, primarie, secondarie dell'anno)
 //  3. UsciteTransazioniTable: archivio del mese, dal più recente, con
 //     ordinamento per colonna e un filtro per ogni colonna
+//     (su telefono 1b e 3 sono bottoni che aprono un popup)
 //  4. Drawer laterale con il dettaglio movimenti quando si apre un mese
 // La scheda "Analisi periodo" (subviews/AnalisiUscite.tsx) mostra invece le
 // uscite su un periodo intero (anno, ultimi 12 mesi, tutto, da/a).
 // ============================================================================
 import React, { useState } from 'react';
-import { Search, ZoomIn, ZoomOut, CalendarDays, ChartColumn } from 'lucide-react';
+import { Search, ZoomIn, ZoomOut, CalendarDays, ChartColumn, ChevronRight, Receipt, TriangleAlert } from 'lucide-react';
 import Drawer from '../components/Drawer';
 import BarraSchede from '../components/BarraSchede';
 import Modal from '../components/Modal';
@@ -42,6 +43,7 @@ import UsciteResocontoAnno from '../components/uscite/UsciteResocontoAnno';
 import SpeseFuoriNormaCard from '../components/uscite/SpeseFuoriNormaCard';
 import UsciteTransazioniTable from '../components/uscite/UsciteTransazioniTable';
 import AnalisiUscite from '../subviews/AnalisiUscite';
+import type { SpesaFuoriNorma } from '../utils/speseFuoriNorma';
 import { useUsciteData } from '../hooks/useUsciteData';
 import { FILTRI_USCITE_VUOTI, FiltriUscite } from '../utils/filtriUscite';
 
@@ -53,6 +55,20 @@ interface UsciteProps {
   setSelectedYear: (year: string) => void;
   selectedMonth: string;
   setSelectedMonth: (month: string) => void;
+}
+
+const temaPopup = () => (document.documentElement.classList.contains('dark') ? 'glass-theme' : undefined);
+
+/** Bottone compatto che apre un popup: su telefono sta al posto di un'intera sezione. */
+function PulsantePopup({ icona: Icona, onClick, children }: { icona: typeof Receipt; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} aria-haspopup="dialog"
+      className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-hairline dark:border-white/10 bg-canvas dark:bg-white/5 text-xs font-bold text-ink dark:text-slate-100 cursor-pointer">
+      <Icona className="w-4 h-4 text-orange-600 dark:text-orange-400 shrink-0" />
+      {children}
+      <ChevronRight className="w-3.5 h-3.5 text-ink-soft shrink-0" />
+    </button>
+  );
 }
 
 export default function Uscite({
@@ -100,9 +116,56 @@ export default function Uscite({
     tipo: activeChartFilter === 'all' ? '' : activeChartFilter
   };
 
+  const periodo = `${localSelectedMonth.toLowerCase()} ${selectedRecord.anno}`;
+  const scegliFuoriNorma = (s: SpesaFuoriNorma) => {
+    // Ritoccare la categoria già scelta toglie il filtro, come nelle torte.
+    const gia = selectedMicroCat === s.categoria && selectedMacroCat === s.macroCategoria;
+    setActiveChartFilter('all');
+    setSelectedMacroCat(gia ? 'Tutte' : s.macroCategoria);
+    setSelectedMicroCat(gia ? 'Tutte' : s.categoria);
+  };
+
+  // Telefono: "Fuori dal normale" e archivio sono due bottoni che aprono un popup.
+  const [popup, setPopup] = useState<'fuoriNorma' | 'archivio' | null>(null);
+  // Chiudendo l'archivio i suoi filtri si azzerano: resterebbero attivi sui grafici senza vedersi.
+  const chiudiArchivio = () => {
+    setPopup(null);
+    setFiltriColonne(FILTRI_USCITE_VUOTI);
+    setSelectedMacroCat('Tutte');
+    setSelectedMicroCat('Tutte');
+    setSearchTerm('');
+  };
+  const ricerca = (
+    <div className="flex items-center gap-2.5 relative w-full md:w-80">
+      <Search className="w-4 h-4 text-ink-soft absolute left-3.5" />
+      <input
+        type="search"
+        aria-label="Cerca nelle transazioni del mese"
+        placeholder="Cerca transazione, desc, cat..."
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        className="w-full bg-canvas border border-hairline rounded-xl py-2 pl-10 pr-4 text-xs font-medium focus:outline-hidden focus:ring-1 focus:ring-orange-500"
+      />
+    </div>
+  );
+  const tabella = (
+    <UsciteTransazioniTable
+      transazioni={activeMonthAllTransactions}
+      filtri={filtriTabella}
+      onFiltriChange={(f) => {
+        setFiltriColonne(f);
+        setSelectedMacroCat(f.macro || 'Tutte');
+        setSelectedMicroCat(f.categoria || 'Tutte');
+        setSearchTerm(f.testo);
+        setActiveChartFilter(f.tipo || 'all');
+      }}
+      soglie={dynamicThresholds}
+      pagina={isPhone ? 10 : undefined}
+    />
+  );
+
   return (
-    // Telefono: i movimenti (order-1) vengono subito dopo i totali, prima dei grafici (order-2).
-    <div className="space-y-6 max-md:space-y-0 max-md:flex max-md:flex-col max-md:gap-6">
+    <div className="space-y-6">
       <h1 className="sr-only">Uscite</h1>
       <FloatingAddButton label="Aggiungi Uscita" colorClass="bg-orange-700 hover:bg-orange-800" onClick={() => setShowAddModal(true)} />
 
@@ -135,21 +198,16 @@ export default function Uscite({
         dynamicThresholds={dynamicThresholds}
       />
 
-      <SpeseFuoriNormaCard
-        spese={fuoriNorma}
-        periodo={`${localSelectedMonth.toLowerCase()} ${selectedRecord.anno}`}
-        categoriaScelta={selectedMicroCat}
-        onScegli={(s) => {
-          // Ritoccare la categoria già scelta toglie il filtro, come nelle torte.
-          const gia = selectedMicroCat === s.categoria && selectedMacroCat === s.macroCategoria;
-          setActiveChartFilter('all');
-          setSelectedMacroCat(gia ? 'Tutte' : s.macroCategoria);
-          setSelectedMicroCat(gia ? 'Tutte' : s.categoria);
-        }}
-      />
+      {isPhone && fuoriNorma.length > 0 ? (
+        <PulsantePopup icona={TriangleAlert} onClick={() => setPopup('fuoriNorma')}>
+          Fuori dal normale ({fuoriNorma.length})
+        </PulsantePopup>
+      ) : (
+        <SpeseFuoriNormaCard spese={fuoriNorma} periodo={periodo} categoriaScelta={selectedMicroCat} onScegli={scegliFuoriNorma} />
+      )}
 
       {/* Come sta andando il mese: grafico guidato dalle card sopra + torta per categoria */}
-      <div className="max-md:order-2 grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2 min-w-0">
           {meseInCorso
             ? <UsciteChiusuraMese tipo={tipoGrafico} />
@@ -175,7 +233,7 @@ export default function Uscite({
       </div>
 
       {/* Andamento largo come il grafico del mese, con accanto il resoconto dell'anno */}
-      <div className="max-md:order-2 grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
       <div className="xl:col-span-2 min-w-0 bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between flex-wrap gap-4 mb-6">
           <div>
@@ -211,14 +269,14 @@ export default function Uscite({
             </span>
             <button
               onClick={() => handleOpenMonthDetail(localSelectedMonth, selectedRecord.anno)}
-              className="bg-orange-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition hover:bg-orange-800 cursor-pointer text-center"
+              className="bg-orange-700 text-white font-bold text-xs max-md:text-2xs px-4 py-2 max-md:px-3 max-md:py-1.5 rounded-xl transition hover:bg-orange-800 cursor-pointer text-center"
             >
               Vedi Transazioni
             </button>
             {hasOutliers && (
               <button
                 onClick={() => setZoomedOut(z => !z)}
-                className="ml-auto inline-flex items-center gap-1.5 bg-orange-50 hover:bg-orange-100 text-orange-700 font-bold text-xs px-3 py-2 rounded-xl transition cursor-pointer"
+                className="ml-auto inline-flex items-center gap-1.5 bg-orange-50 hover:bg-orange-100 text-orange-700 font-bold text-xs max-md:text-2xs px-3 py-2 max-md:py-1.5 rounded-xl transition cursor-pointer"
                 title={zoomedOut ? 'Torna alla scala sulla media' : 'Mostra anche i valori molto alti'}
               >
                 {zoomedOut ? <ZoomIn className="w-3.5 h-3.5" /> : <ZoomOut className="w-3.5 h-3.5" />}
@@ -240,7 +298,12 @@ export default function Uscite({
 
       {/* Archivio del mese: ordinamento e filtri per colonna (macro e categoria
           sono gli stessi delle torte sopra, il testo è la ricerca qui accanto) */}
-      <div className="max-md:order-1 min-w-0 bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
+      {isPhone ? (
+        <PulsantePopup icona={Receipt} onClick={() => setPopup('archivio')}>
+          Archivio transazioni ({activeMonthAllTransactions.length})
+        </PulsantePopup>
+      ) : (
+      <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5 intense-search-bar">
           <div>
             <h2 className="font-bold text-ink font-display text-base">Archivio Transazioni Uscite</h2>
@@ -250,33 +313,12 @@ export default function Uscite({
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 relative w-full md:w-80">
-            <Search className="w-4 h-4 text-ink-soft absolute left-3.5" />
-            <input
-              type="search"
-              aria-label="Cerca nelle transazioni del mese"
-              placeholder="Cerca transazione, desc, cat..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-canvas border border-hairline rounded-xl py-2 pl-10 pr-4 text-xs font-medium focus:outline-hidden focus:ring-1 focus:ring-orange-500"
-            />
-          </div>
+          {ricerca}
         </div>
 
-        <UsciteTransazioniTable
-          transazioni={activeMonthAllTransactions}
-          filtri={filtriTabella}
-          onFiltriChange={(f) => {
-            setFiltriColonne(f);
-            setSelectedMacroCat(f.macro || 'Tutte');
-            setSelectedMicroCat(f.categoria || 'Tutte');
-            setSearchTerm(f.testo);
-            setActiveChartFilter(f.tipo || 'all');
-          }}
-          soglie={dynamicThresholds}
-          pagina={isPhone ? 10 : undefined}
-        />
+        {tabella}
       </div>
+      )}
 
       </>
       )}
@@ -289,6 +331,24 @@ export default function Uscite({
         transactions={drawerTransactions}
         stats={drawerStats}
       />
+
+      {/* I popup stanno in un portal fuori dal contenitore dell'app: glass-theme va rimesso (vedi Panoramica). */}
+      <Modal isOpen={isPhone && popup === 'fuoriNorma'} onClose={() => setPopup(null)} title="Fuori dal normale" fullScreenOnMobile consultazione>
+        <div className={temaPopup()}>
+          <p className="text-xs text-ink-soft mb-4">
+            Categorie di {periodo} con una spesa molto sopra i 12 mesi prima. Toccane una per vedere i suoi movimenti.
+          </p>
+          <SpeseFuoriNormaCard incorporata spese={fuoriNorma} periodo={periodo} categoriaScelta=""
+            onScegli={s => { setActiveChartFilter('all'); setSelectedMacroCat(s.macroCategoria); setSelectedMicroCat(s.categoria); setPopup('archivio'); }} />
+        </div>
+      </Modal>
+
+      <Modal isOpen={isPhone && popup === 'archivio'} onClose={chiudiArchivio} title={`Transazioni di ${periodo}`} fullScreenOnMobile consultazione>
+        <div className={temaPopup()}>
+          <div className="intense-search-bar mb-4">{ricerca}</div>
+          {tabella}
+        </div>
+      </Modal>
 
       <Modal isOpen={showAddModal} onClose={() => setShowAddModal(false)} title="Aggiungi Uscita" fullScreenOnMobile>
         <AggiungiUscitaForm onSaved={() => setShowAddModal(false)} />

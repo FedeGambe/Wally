@@ -85,35 +85,42 @@ export default function CruscottoInvestmentTrendChart({
     return keys.reduce((m, k) => Math.max(m, Math.abs(Number(row[k]) || 0)), max);
   }, 0);
 
+  // Telefono: niente riquadro dentro la card, le due scelte stanno su una riga sola.
+  const isPhone = useIsMobile(768);
+  const sceltaVista = (
+    <Segmentato accento="sky" etichetta="Vista del grafico" attiva={chartView} onChange={v => { setChartView(v); setTimeRange(v === 'cumulato' ? 'storico' : '12mesi'); }}
+      voci={[['cumulato', 'Cumulato'], ['mensile', 'Mensile']]} />
+  );
+
   return (
     <div className="bg-white dark:bg-[#0c1425]/45 p-6 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-1">
+      <div className="flex flex-col max-md:flex-row max-md:items-start sm:flex-row sm:items-center justify-between gap-3 mb-1">
         <h2 className="font-bold text-ink dark:text-slate-100 font-display text-base flex items-center gap-1.5">
           <Activity className="w-5 h-5 text-sky-600 dark:text-sky-400" />
           Andamento Investimenti
         </h2>
-        <Segmentato accento="sky" etichetta="Vista del grafico" attiva={chartView} onChange={v => { setChartView(v); setTimeRange(v === 'cumulato' ? 'storico' : '12mesi'); }}
-          voci={[['cumulato', 'Cumulato'], ['mensile', 'Mensile']]} />
+        {!isPhone && sceltaVista}
       </div>
       <p className="text-xs text-ink-soft dark:text-slate-500 mb-4 font-medium">
         Andamento del portafoglio nel tempo, {chartView === 'mensile' ? 'versamenti per asset e rendimento di ogni mese' : 'capitale investito per asset e rendimento'}.
       </p>
 
-      <div className="flex flex-col h-[440px] max-md:h-[480px] p-4 rounded-2xl bg-canvas/60 dark:bg-slate-900/20 border border-hairline/70 dark:border-slate-800/60">
-        <div className="flex max-md:flex-wrap items-center justify-between gap-3 max-md:gap-y-2 mb-2">
-          <h3 className="font-bold text-ink dark:text-slate-200 text-sm flex items-center gap-1.5">
+      <div className={isPhone ? 'flex flex-col h-[380px]' : 'flex flex-col h-[440px] p-4 rounded-2xl bg-canvas/60 dark:bg-slate-900/20 border border-hairline/70 dark:border-slate-800/60'}>
+        <div className="flex items-center justify-between max-md:justify-start gap-3 max-md:gap-2 mb-2 max-md:mb-4">
+          {isPhone && sceltaVista}
+          <h3 className="max-md:hidden font-bold text-ink dark:text-slate-200 text-sm flex items-center gap-1.5">
             {chartView === 'mensile' ? <BarChart3 className="w-4 h-4 text-sky-600 dark:text-sky-400" /> : <TrendingUp className="w-4 h-4 text-sky-600 dark:text-sky-400" />}
             {chartView === 'mensile' ? 'Investimento Mensile' : 'Investimento Cumulato'}
           </h3>
           <Segmentato accento="sky" etichetta="Periodo" attiva={timeRange} onChange={setTimeRange}
             voci={[['storico', 'Storico'], ['12mesi', <><span className="sm:hidden">Ultimi 12 M.</span><span className="hidden sm:inline">Ultimi 12 Mesi</span></>]]} />
         </div>
-        <p className="text-2xs text-ink-soft dark:text-slate-500 mb-2 font-medium">
+        <p className="max-md:hidden text-2xs text-ink-soft dark:text-slate-500 mb-2 font-medium">
           {chartView === 'mensile'
             ? 'Versato nel mese in azionario, obbligazionario e monetario, più il rendimento del mese.'
             : 'Capitale azionario, obbligazionario e monetario, con sopra il rendimento: in cima il valore di mercato.'}
         </p>
-        <div className="flex justify-between items-center mb-3">
+        <div className="max-md:hidden flex justify-between items-center mb-3">
           <span className="text-3xs uppercase font-extrabold text-ink-soft tracking-wider">
             {timeRange === '12mesi' ? 'Focus Periodo (Ultimi 12 Mesi)' : 'Storico Completo'}
           </span>
@@ -125,7 +132,7 @@ export default function CruscottoInvestmentTrendChart({
           <CartesianGrid {...GRIGLIA} />
           <XAxis {...ASSE_X} dataKey="mese" tickFormatter={toMeseCompatto} />
           <YAxis {...ASSE_Y}
-            width={isMobile ? 42 : 60}
+            width={isMobile ? 50 : 60}
             tickFormatter={(val) => isMobile
               ? formatAxisCompact(val, yAxisMaxAbs)
               : `${Number(val).toLocaleString('it-IT')}\u00A0€`}

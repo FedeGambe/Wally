@@ -20,7 +20,7 @@ import { useIndietroChiude } from '../hooks/useCronologia';
  * Su computer il pannello segue il bottone anche se il popup scorre, si apre
  * verso l'alto quando sotto non c'è spazio e non esce mai dallo schermo.
  */
-export type DropdownAccent = 'blue' | 'teal' | 'sky' | 'orange' | 'emerald' | 'rose' | 'amber';
+export type DropdownAccent = 'blue' | 'teal' | 'sky' | 'orange' | 'emerald' | 'rose' | 'amber' | 'violet' | 'slate';
 
 const ACCENT_STYLES: Record<DropdownAccent, { value: string; selected: string }> = {
   blue: {
@@ -47,6 +47,14 @@ const ACCENT_STYLES: Record<DropdownAccent, { value: string; selected: string }>
     value: 'text-amber-600 dark:text-amber-400',
     selected: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400'
   },
+  violet: {
+    value: 'text-violet-600 dark:text-violet-300',
+    selected: 'bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300'
+  },
+  slate: {
+    value: 'text-ink dark:text-slate-100',
+    selected: 'bg-canvas dark:bg-white/10 text-ink dark:text-slate-100'
+  },
   rose: {
     value: 'text-down',
     selected: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400'
@@ -54,14 +62,14 @@ const ACCENT_STYLES: Record<DropdownAccent, { value: string; selected: string }>
 };
 
 interface DropdownMenuProps {
-  icon: React.ComponentType<{ className?: string }>;
+  icon?: React.ComponentType<{ className?: string }>;
   label: string;
   accent: DropdownAccent;
   value: string;
-  displayValue: string;
+  displayValue: React.ReactNode;
   options: string[];
   onSelect: (value: string) => void;
-  getOptionLabel?: (value: string) => string;
+  getOptionLabel?: (value: string) => React.ReactNode;
   disabledOptions?: string[];
   widthClass?: string;
   align?: 'left' | 'right';
@@ -88,6 +96,9 @@ interface DropdownMenuProps {
    * a delimitarli. Default false: non tocca l'aspetto degli usi esistenti
    * (Header, barre filtri). */
   borderless?: boolean;
+  /** Pillola bassa per i titoli delle card su telefono (vedi Segmentato): l'area
+   * di tocco resta più alta del bottone che si vede. */
+  compatto?: boolean;
 }
 
 export default function DropdownMenu({
@@ -109,7 +120,8 @@ export default function DropdownMenu({
   hideLabelOnMobile = false,
   placeholder = 'Scegli...',
   ariaLabel,
-  borderless = false
+  borderless = false,
+  compatto = false
 }: DropdownMenuProps) {
   const [open, setOpen] = useState(false);
   // Coordinate (in pixel, relative alla viewport) a cui posizionare il pannello
@@ -233,7 +245,7 @@ export default function DropdownMenu({
             : 'font-medium text-ink-soft dark:text-slate-200 hover:bg-canvas dark:hover:bg-white/10 cursor-pointer'
           }`}
       >
-        <span className="min-w-0">{getOptionLabel(opt)}</span>
+        <span className={`min-w-0 ${compatto ? 'flex items-center gap-1.5' : ''}`}>{getOptionLabel(opt)}</span>
         {grande && isSelected && <Check className="w-4 h-4 shrink-0" />}
       </button>
     );
@@ -247,15 +259,15 @@ export default function DropdownMenu({
         onClick={() => setOpen(o => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={ariaLabel ?? (hideLabel || hideLabelOnMobile ? `${label}: ${displayValue || placeholder}` : undefined)}
+        aria-label={ariaLabel ?? (hideLabel || hideLabelOnMobile ? `${label}: ${typeof displayValue === 'string' && displayValue ? displayValue : value || placeholder}` : undefined)}
         className={`flex items-center gap-1 sm:gap-1.5 bg-canvas dark:bg-slate-800/60 hover:bg-canvas dark:hover:bg-slate-800 rounded-xl text-xs font-bold text-ink-soft dark:text-slate-300 transition-all cursor-pointer ${
           borderless ? '' : 'border border-hairline dark:border-slate-700/60 hover:border-hairline dark:hover:border-slate-600'
-        } ${fullWidth ? 'w-full justify-between px-3 py-2.5' : 'px-2 py-1'}`}
+        } ${fullWidth ? 'w-full justify-between px-3 py-2.5' : compatto ? "tocco-libero relative px-2.5 py-1.5 whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']" : 'px-2 py-1'}`}
       >
-        <Icon className={`w-3.5 h-3.5 text-ink-soft shrink-0 ${hideLabelOnMobile ? 'max-md:hidden' : ''}`} />
+        {Icon && <Icon className={`w-3.5 h-3.5 text-ink-soft shrink-0 ${hideLabelOnMobile ? 'max-md:hidden' : ''}`} />}
         <span className={`truncate ${fullWidth ? 'flex-1 text-left' : 'max-w-[10rem]'}`}>
           {hideLabel ? (
-            <strong className={accentCls.value}>{displayValue || placeholder}</strong>
+            <strong className={`${accentCls.value} ${compatto ? 'flex items-center gap-1' : ''}`}>{displayValue || placeholder}</strong>
           ) : (
             <><span className={hideLabelOnMobile ? 'hidden md:inline' : ''}>{label}: </span><strong className={accentCls.value}>{displayValue}</strong></>
           )}

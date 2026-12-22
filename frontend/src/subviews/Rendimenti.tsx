@@ -194,7 +194,7 @@ export default function Rendimenti({
 
       {/* Widget unico: Andamento Rendimenti, con i due grafici affiancati dentro */}
       <div className="bg-white dark:bg-[#0c1425]/45 p-6 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-1">
+        <div className="flex flex-col max-md:flex-row max-md:items-start sm:flex-row sm:items-center justify-between gap-3 mb-1">
           <h2 className="font-bold text-ink dark:text-slate-100 font-display text-base flex items-center gap-1.5">
             <TrendingUp className="w-5 h-5 text-sky-600 dark:text-sky-400" />
             Andamento Rendimenti

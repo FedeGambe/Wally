@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import DropdownMenu from './DropdownMenu';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 // Classi scritte per intero (Tailwind). Sono quelle che index.css veste di
 // sfumatura, bordo e ombra nel tema scuro.
@@ -17,6 +19,7 @@ const ACCENTI = {
  * L'unico interruttore a segmenti dell'app (Mensile/Cumulato, Mesi/Anni, ...):
  * la grandezza si cambia qui, il colore è quello della pagina, salvo che una
  * voce ne porti uno suo (terzo elemento).
+ * Su telefono è compresso: si vede solo la voce scelta, toccandola si aprono le altre.
  */
 export default function Segmentato<T extends string>({ voci, attiva, onChange, etichetta, accento }: {
   voci: readonly (readonly [T, ReactNode, (keyof typeof ACCENTI)?])[];
@@ -25,6 +28,15 @@ export default function Segmentato<T extends string>({ voci, attiva, onChange, e
   etichetta: string;
   accento: keyof typeof ACCENTI;
 }) {
+  const isPhone = useIsMobile(768);
+  if (isPhone) {
+    const scelta = voci.find(([v]) => v === attiva);
+    return (
+      <DropdownMenu compatto hideLabel label={etichetta} accent={scelta?.[2] ?? accento} value={attiva}
+        displayValue={scelta?.[1]} options={voci.map(([v]) => v)} onSelect={v => onChange(v as T)}
+        getOptionLabel={v => voci.find(([k]) => k === v)?.[1]} />
+    );
+  }
   return (
     <div role="group" aria-label={etichetta} className="flex bg-canvas p-1 rounded-xl gap-0.5 border border-hairline select-none shrink-0 max-w-full overflow-x-auto">
       {voci.map(([v, testo, suo]) => {

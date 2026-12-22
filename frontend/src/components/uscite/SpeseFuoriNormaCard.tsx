@@ -55,17 +55,17 @@ export default function SpeseFuoriNormaCard({ spese, periodo, categoriaScelta, o
                   scelta ? 'bg-orange-500/10 border-orange-500/30' : 'bg-canvas border-transparent hover:border-orange-500/25'
                 }`}
               >
-                <div className="flex items-baseline justify-between gap-3">
-                  <div className="min-w-0">
+                <div className="flex max-md:flex-wrap items-baseline justify-between gap-3 max-md:gap-y-1">
+                  <div className="min-w-0 max-md:w-full">
                     <span className="font-bold text-sm text-ink">{s.categoria}</span>
                     <span className="text-3xs text-ink-soft ml-1.5 uppercase tracking-wider">{s.macroCategoria}</span>
                   </div>
-                  <div className="flex items-baseline gap-2 shrink-0">
+                  <div className="flex items-baseline gap-2 shrink-0 max-md:w-full">
                     <span className="font-bold text-sm text-ink tabular-nums">{formatEuro(s.importo)}</span>
                     <span className="text-3xs font-extrabold text-down bg-rose-500/10 px-1.5 py-0.5 rounded-md tabular-nums">
                       +{formatEuro(s.differenza)}
                     </span>
-                    <ChevronRight className="w-3.5 h-3.5 text-ink-soft self-center" aria-hidden />
+                    <ChevronRight className="w-3.5 h-3.5 text-ink-soft self-center max-md:ml-auto" aria-hidden />
                   </div>
                 </div>
                 <p className="text-xs text-ink-soft mt-0.5">{spiegazione(s)}</p>

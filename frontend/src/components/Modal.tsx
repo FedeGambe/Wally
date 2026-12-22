@@ -35,9 +35,12 @@ interface ModalProps {
    * di inserimento, che in una card piccola su telefono restano stretti. Su
    * telefono il pannello sale dal basso e rispetta le aree sicure (notch, barra home). */
   fullScreenOnMobile?: boolean;
+  /** Popup di sola consultazione: filtri e ricerca non sono dati da salvare, si
+   * chiude senza chiedere conferma. */
+  consultazione?: boolean;
 }
 
-export default function Modal({ isOpen, onClose, title, children, fullScreen: fullScreenProp = false, maxWidthClass = 'max-w-md', blurBackdrop = false, onBack, borderless = false, fullScreenOnMobile = false }: ModalProps) {
+export default function Modal({ isOpen, onClose, title, children, fullScreen: fullScreenProp = false, maxWidthClass = 'max-w-md', blurBackdrop = false, onBack, borderless = false, fullScreenOnMobile = false, consultazione = false }: ModalProps) {
   const isPhone = useIsMobile(768);
   const mobileFull = fullScreenOnMobile && isPhone && !fullScreenProp;
   const fullScreen = fullScreenProp || mobileFull;
@@ -57,7 +60,7 @@ export default function Modal({ isOpen, onClose, title, children, fullScreen: fu
     if (el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio')) return el.checked;
     return 'value' in el && el.tagName !== 'BUTTON' ? el.value : el.getAttribute('aria-checked') ?? el.textContent;
   }).join('|');
-  const segnaInizio = () => { if (mobileFull && inizio.current === null) inizio.current = valori(); };
+  const segnaInizio = () => { if (mobileFull && !consultazione && inizio.current === null) inizio.current = valori(); };
   const chiudiConControllo = useCallback(() => {
     if (ultimo.current.conferma) setConferma(false);
     else if (inizio.current !== null && inizio.current !== valori()) setConferma(true);

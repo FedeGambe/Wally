@@ -40,7 +40,7 @@ export default function EntrateTrendChart({ chartData, isMobile, localSelectedMo
           </span>
           <button
             onClick={() => handlePointClick(selectedRecord?.meseDisplay || localSelectedMonth, selectedRecord?.anno || new Date().getFullYear(), selectedRecord?.entrate || 0)}
-            className="bg-emerald-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition hover:bg-emerald-800 cursor-pointer text-center"
+            className="bg-emerald-700 text-white font-bold text-xs max-md:text-2xs px-4 py-2 max-md:px-3 max-md:py-1.5 rounded-xl transition hover:bg-emerald-800 cursor-pointer text-center"
           >
             Vedi Transazioni
           </button>

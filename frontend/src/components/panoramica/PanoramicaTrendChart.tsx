@@ -66,7 +66,7 @@ export default function PanoramicaTrendChart({
         </div>
 
         {/* Toggle Mensile/Cumulato + legenda sotto: colore della pagina Panoramica (blue-600) */}
-        <div className="flex flex-col items-end gap-2 shrink-0">
+        <div className="flex flex-col max-md:flex-row max-md:items-center max-md:justify-between items-end gap-2 shrink-0">
           <Segmentato accento="blue" etichetta="Vista del grafico" attiva={trendChartMode} onChange={setTrendChartMode}
             voci={[['mensile', 'Mensile'], ['cumulato', 'Cumulato']]} />
 

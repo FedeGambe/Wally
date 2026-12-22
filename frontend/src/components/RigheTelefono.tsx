@@ -55,7 +55,7 @@ export default function RigheTelefono({ righe, className = '' }: { righe: RigaTe
     </ul>
     {righe.length > RIGHE_INIZIALI && (
       <button type="button" onClick={() => setTutte(t => !t)} aria-expanded={tutte}
-        className="w-full mt-3 rounded-xl border border-hairline dark:border-white/10 text-sm font-bold text-ink dark:text-slate-100 cursor-pointer">
+        className="block mx-auto mt-3 px-4 rounded-xl border border-hairline dark:border-white/10 text-xs font-bold text-ink dark:text-slate-100 cursor-pointer">
         {tutte ? 'Mostra meno' : `Mostra tutti (${righe.length})`}
       </button>
     )}

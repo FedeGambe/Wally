@@ -346,7 +346,7 @@ export default function CruscottoAssetAllocationCard({
               {/* Sempre visibile, anche a legenda collassata (su mobile parte collassata di default) */}
               <button
                 onClick={() => setShowDetailDrawer(true)}
-                className="mt-2 shrink-0 text-3xs font-bold text-white uppercase tracking-wider py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 dark:bg-sky-600 dark:hover:bg-sky-500 transition-all cursor-pointer md:hover:scale-[1.03]"
+                className="mt-2 shrink-0 max-md:self-center max-md:px-4 text-3xs font-bold text-white uppercase tracking-wider py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 dark:bg-sky-600 dark:hover:bg-sky-500 transition-all cursor-pointer md:hover:scale-[1.03]"
               >
                 Dettaglio strumenti
               </button>

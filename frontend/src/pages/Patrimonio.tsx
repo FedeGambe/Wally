@@ -161,7 +161,7 @@ export default function Patrimonio({ schedaIniziale, onAperta }: { schedaInizial
 
       {/* Accounts Summary Cards List - full width, 2 columns (primi 4 a sx, restanti a dx) */}
       <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div className="flex flex-col max-md:flex-row max-md:items-start sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <h2 className="font-bold text-ink font-display text-base">Sintesi Situazione Conti</h2>
             <p className="text-xs text-ink-soft mt-1">
