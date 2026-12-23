@@ -11,6 +11,7 @@ import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../index.css';
 import Header from '../components/Header';
+import { CaricamentoWally } from '../components/LogoWally';
 import { FinanceDataProvider } from '../context/FinanceDataContext';
 
 const Panoramica = lazy(() => import('../pages/Panoramica'));
@@ -62,7 +63,7 @@ function Demo() {
         <FinanceDataProvider accessToken={null} onAuthError={() => {}} forceIncognito>
           <Header {...mese} />
           <main className="p-4 md:p-8 max-w-7xl w-full mx-auto">
-            <Suspense fallback={<div className="p-10 text-center text-slate-400">Caricamento…</div>}>
+            <Suspense fallback={<CaricamentoWally />}>
               {pagina()}
             </Suspense>
           </main>

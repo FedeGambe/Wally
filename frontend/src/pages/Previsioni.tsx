@@ -13,6 +13,7 @@
  *  - Auto: PrevisioniAuto, km e costi dell'auto nei prossimi 12 mesi
  * Su telefono mostra solo un avviso: i grafici sono pensati per lo schermo largo.
  */
+import { CaricamentoWally } from '../components/LogoWally';
 import React, { useState } from 'react';
 import { Car, CalendarClock, CalendarRange, Monitor, Sparkles, TrendingUp } from 'lucide-react';
 import { usePrevisioni } from '../hooks/usePrevisioni';
@@ -68,11 +69,7 @@ export default function Previsioni() {
         <Riquadro icona={Sparkles} titolo="Previsioni non disponibili"><NonDisponibile motivo={errore} /></Riquadro>
       )}
 
-      {!risposta && !errore && (
-        <div className="flex items-center justify-center py-24">
-          <div className="w-8 h-8 border-2 border-hairline border-t-violet-600 rounded-full animate-spin" />
-        </div>
-      )}
+      {!risposta && !errore && <CaricamentoWally />}
 
       {risposta && (
         <>

@@ -39,7 +39,7 @@ Anno e mese selezionati **non** stanno nel contesto dei dati: li tiene `App.tsx`
 | `vite.config.ts` | Configurazione di Vite per l'app: plugin React e Tailwind, legge `.env.local` dalla cartella principale (`envDir: '..'`), inoltra `/api` al backend sulla porta 8000, toglie i `console.log` dalla build |
 | `vite.demo.config.ts` | Configurazione della build della demo: un solo file che si apre anche da disco, uscita in `docs/demo/`. Non legge le variabili `VITE_` così nessuna chiave finisce online |
 | `tsconfig.json` | Regole di TypeScript (modalità `strict`, alias `@/` per la cartella `frontend/`) |
-| `public/icon/` | Icone dell'app (`app-icon-solo.png` per il browser, `app-icon-wordmark.png` per la schermata Home del telefono) |
+| `public/icon/` | Icone dell'app (`favicon.svg`/`favicon-32.png` per il browser, `app-192.png` e `apple-touch-icon.png` per la schermata Home del telefono) e SVG animati: `caricamento.svg` (avvio, prima di React), `intro.svg` e `sfondo.svg` (login). Li copia `docs/brand/genera.py`: non si modificano qui |
 | `dist/` | Build generata da `npm run build`. Non è su git |
 | `node_modules/` | Librerie installate. Non è su git |
 
@@ -151,7 +151,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | File | A cosa serve |
 |---|---|
 | `Sidebar.tsx` | Menu laterale (da tablet in su), con profilo, logout e aggiornamento dati |
-| `LogoWally.tsx` | Simbolo di Wally in SVG, nel colore del testo: usato in login e menu laterale |
+| `LogoWally.tsx` | Simbolo di Wally in SVG, nel colore del testo o a colori, con le animazioni `caricamento`, `risparmio` (conferma di salvataggio) e `onda` (mouse sul logo). `CaricamentoWally` è l'attesa di pagine e riquadri |
 | `MobileBottomNav.tsx` | Barra in basso su telefono, con i menu a pallini di Transazioni e Investimenti |
 | `Header.tsx` | Barra in alto: saluto, modalità incognito, scelta di anno e mese |
 | `ErrorBoundary.tsx` | Se una pagina va in errore mostra un messaggio invece della pagina bianca |

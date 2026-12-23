@@ -127,14 +127,14 @@ export default function Sidebar({
               aria-expanded={false}
               className="p-1.5 rounded-lg cursor-pointer"
             >
-              <LogoWally className="h-8 w-auto shrink-0 text-ink" />
+              <LogoWally animazione="onda" className="h-8 w-auto shrink-0 text-ink" />
             </button>
           ) : (
             <>
               <div className="flex items-center gap-[9px] min-w-0">
-                <LogoWally className="h-8 w-auto shrink-0 text-ink" />
-                <span className="font-semibold font-logo text-ink text-xl leading-none tracking-[0.12em]">
-                  WALLY
+                <LogoWally animazione="onda" className="h-8 w-auto shrink-0 text-ink" />
+                <span role="img" aria-label="Wally" className="wally-nome font-semibold font-logo text-ink text-xl leading-none tracking-[0.12em]">
+                  {[...'WALLY'].map((l, i) => <span key={i} style={{ '--i': i } as React.CSSProperties}>{l}</span>)}
                 </span>
               </div>
               <button

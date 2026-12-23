@@ -1,3 +1,4 @@
+import LogoWally from './LogoWally';
 import React, { useState, useEffect, useRef, useId } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -11,7 +12,6 @@ import {
   DownloadCloud,
   CheckCircle2,
   ExternalLink,
-  Loader2,
   AlertCircle
 } from 'lucide-react';
 import { createSpreadsheet, fetchSpreadsheetData, pushSpreadsheetData } from '../lib/sheetsService';
@@ -401,7 +401,7 @@ export default function SheetsModal({
                       }}
                       className="px-3 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1"
                     >
-                      {isLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                      {isLoading && <LogoWally animazione="caricamento" className="h-3.5 w-auto" />}
                       Sì, Sovrascrivi
                     </button>
                   </div>
@@ -450,7 +450,7 @@ export default function SheetsModal({
                       className="p-4 bg-white hover:bg-accent/10 hover:border-accent/20 border border-hairline rounded-2xl transition-all font-semibold text-xs flex flex-col items-center justify-center text-accent cursor-pointer shadow-xs"
                     >
                       {isLoading ? (
-                        <Loader2 className="w-5 h-5 animate-spin mb-2" />
+                        <LogoWally animazione="caricamento" className="h-5 w-auto mb-2" />
                       ) : (
                         <DownloadCloud className="w-5 h-5 mb-2" />
                       )}
@@ -464,7 +464,7 @@ export default function SheetsModal({
                       className="p-4 bg-white hover:bg-emerald-50 hover:border-emerald-200 border border-hairline rounded-2xl transition-all font-semibold text-xs flex flex-col items-center justify-center text-up cursor-pointer shadow-xs"
                     >
                       {isLoading ? (
-                        <Loader2 className="w-5 h-5 animate-spin mb-2" />
+                        <LogoWally animazione="caricamento" className="h-5 w-auto mb-2" />
                       ) : (
                         <UploadCloud className="w-5 h-5 mb-2" />
                       )}
@@ -501,7 +501,7 @@ export default function SheetsModal({
                   className="mt-4 px-4 py-2.5 bg-accent-strong hover:opacity-90 text-white rounded-xl text-xs font-semibold transition-all active:scale-98 flex items-center justify-center gap-2 cursor-pointer shadow-sm shadow-accent/10"
                 >
                   {isLoading ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <LogoWally animazione="caricamento" className="h-4 w-auto" />
                   ) : (
                     <Plus className="w-4 h-4" />
                   )}
@@ -546,7 +546,7 @@ export default function SheetsModal({
                   className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold transition-all active:scale-98 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {isLoading ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <LogoWally animazione="caricamento" className="h-4 w-auto" />
                   ) : (
                     <FileSpreadsheet className="w-4.5 h-4.5" />
                   )}

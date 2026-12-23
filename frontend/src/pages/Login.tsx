@@ -53,24 +53,24 @@ export default function Login({ onLogin, onDemo }: LoginProps) {
     }
   };
 
-  // Sempre in versione scura, sullo sfondo dell'app (disegnato da App.tsx): la classe `dark` qui fa valere i token del tema scuro
+  // Sempre in versione scura, sul motivo animato di marca: la classe `dark` qui fa valere i token del tema scuro
   // anche se l'utente ha scelto quello chiaro per l'app.
   return (
     <MotionConfig reducedMotion="user">
-      <main className="dark min-h-dvh text-slate-50 flex flex-col items-center gap-6 md:gap-10 px-6 py-6">
+      <main className="dark relative min-h-dvh text-slate-50 flex flex-col items-center gap-6 md:gap-10 px-6 py-6">
+        <img src="/icon/sfondo.svg" alt="" className="fixed inset-0 -z-10 w-full h-full object-cover object-bottom" />
         {/* mt-auto qui e nel footer: contenuto centrato, footer in fondo alla pagina */}
         <p className="mt-auto inline-flex items-center gap-2 bg-accent/10 border border-accent/20 px-3.5 py-1.5 rounded-full text-accent text-sm font-semibold">
           <ShieldCheck className="w-4 h-4" aria-hidden="true" />
           Accesso Riservato Privato
         </p>
-        <LogoWally animato className="h-[22dvh] md:h-[29dvh] w-auto shrink-0" />
+        {/* Logo verticale completo: le barre entrano, si riempiono, poi sale il nome (docs/brand) */}
+        <h1 className="shrink-0">
+          <img src="/icon/intro.svg" alt="Wally" className="h-[30dvh] md:h-[38dvh] w-auto" />
+        </h1>
 
         <div className="w-full max-w-sm text-center">
-          {/* pl = tracking: compensa lo spazio dopo l'ultima lettera, così la scritta è centrata davvero */}
-          <h1 className="text-6xl md:text-7xl font-semibold font-logo tracking-[0.12em] pl-[0.12em] leading-none">
-            WALLY
-          </h1>
-          <p className="mt-3 text-lg md:text-xl font-display text-slate-300 text-balance">Sai sempre dove sono i tuoi soldi.</p>
+          <p className="text-lg md:text-xl font-display text-slate-300 text-balance">Sai sempre dove sono i tuoi soldi.</p>
 
           <div className="mt-8 space-y-3">
             {errMessage && (
@@ -87,7 +87,7 @@ export default function Login({ onLogin, onDemo }: LoginProps) {
             >
               {isLoggingIn ? (
                 <>
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <LogoWally animazione="caricamento" className="h-5 w-auto" />
                   <span>Accesso in corso...</span>
                 </>
               ) : (

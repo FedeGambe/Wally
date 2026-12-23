@@ -1,6 +1,10 @@
 import { useCallback, useState } from 'react';
 import { useFinanceData } from '../context/FinanceDataContext';
 
+/** Evento mandato quando una riga nuova è arrivata davvero sul foglio: App.tsx mostra la conferma. */
+export const EVENTO_SALVATO = 'wally:salvato';
+export const annunciaSalvato = () => window.dispatchEvent(new Event(EVENTO_SALVATO));
+
 /**
  * Hook condiviso da tutti i form "Aggiungi ..." (Uscita, Entrata, Consumi,
  * Trasferimento): esegue il salvataggio locale (una funzione che chiama
@@ -69,6 +73,7 @@ export function useSaveAndPush() {
       if (contantiDelta) {
         await updatePortafoglioRawCounts(accessToken, spreadsheetId, contantiDelta);
       }
+      annunciaSalvato();
     } catch (err: any) {
       const message = `Salvato in locale, ma la sincronizzazione con Google Sheets non è riuscita: ${err?.message || 'errore sconosciuto'}. Riprova da Impostazioni.`;
       setError(message);

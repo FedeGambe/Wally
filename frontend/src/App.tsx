@@ -31,19 +31,12 @@ import Header from './components/Header';
 import MobileBottomNav from './components/MobileBottomNav';
 import type { InvestimentiTab } from './pages/Investimenti';
 import Login from './pages/Login';
+import LogoWally, { CaricamentoWally } from './components/LogoWally';
+import { EVENTO_SALVATO } from './hooks/useSaveAndPush';
 import SheetsModal from './components/SheetsModal';
 import RiepilogoMesePopup from './components/panoramica/RiepilogoMesePopup';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { usePullToRefresh, PULL_THRESHOLD } from './hooks/usePullToRefresh';
-
-// ponytail: spinner minimale, non serve altro per il breve gap del lazy-load pagina
-function PageLoadingFallback() {
-  return (
-    <div className="flex items-center justify-center h-full w-full py-24">
-      <div className="w-8 h-8 border-2 border-hairline border-t-blue-600 rounded-full animate-spin" />
-    </div>
-  );
-}
 
 // Pagine caricate on-demand (React.lazy): l'utente vede solo una vista alla volta
 // tramite activeView, non serve scaricarle tutte nel bundle iniziale.
@@ -378,8 +371,8 @@ export default function App() {
   return (
     <ErrorBoundary>
     <div className={`min-h-screen ${sfondoScuro ? 'bg-[#060a13] text-slate-100' : 'bg-canvas text-ink'} antialiased font-sans relative overflow-hidden max-md:overflow-clip transition-colors duration-300`}>
-      {/* Colorful Floating Blurry Blobs for Glassmorphism depth in Dark theme only */}
-      {sfondoScuro && (
+      {/* Colorful Floating Blurry Blobs for Glassmorphism depth in Dark theme only (il login ha il suo sfondo) */}
+      {isLoggedIn && theme === 'dark' && (
         <>
           <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-accent/20 blur-[120px] pointer-events-none animate-pulse" style={{ animationDuration: '8s' }} />
           <div className="absolute bottom-[5%] right-[-10%] w-[55vw] h-[55vw] rounded-full bg-emerald-500/15 blur-[130px] pointer-events-none animate-pulse" style={{ animationDuration: '12s' }} />
@@ -484,6 +477,18 @@ function DashboardShell({
 }: DashboardShellProps) {
   const { data, isRefreshing, syncError, refreshData } = useFinanceData();
   const [showRefreshToast, setShowRefreshToast] = useState(false);
+  // Conferma "Salvato": arriva dai form solo quando la riga è davvero sul foglio.
+  const [salvato, setSalvato] = useState(false);
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout>;
+    const mostra = () => {
+      setSalvato(true);
+      clearTimeout(t);
+      t = setTimeout(() => setSalvato(false), 2800);
+    };
+    window.addEventListener(EVENTO_SALVATO, mostra);
+    return () => { window.removeEventListener(EVENTO_SALVATO, mostra); clearTimeout(t); };
+  }, []);
   const [isSheetsModalOpen, setIsSheetsModalOpen] = useState(false);
   const [riepilogoMese, setRiepilogoMese] = useState(() => computeRiepilogoPrecedente(data));
   const [investimentiTab, setInvestimentiTab] = useState<InvestimentiTab>(() => (vistaDaCronologia()?.split(':')[1] as InvestimentiTab | undefined) ?? 'cruscotto');
@@ -692,10 +697,12 @@ function DashboardShell({
         >
           {pullDone ? (
             <CheckCircle2 className="w-5 h-5 text-up" />
+          ) : isRefreshing ? (
+            <LogoWally aColori animazione="caricamento" className="h-6 w-auto" />
           ) : (
             <RefreshCw
-              className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`}
-              style={isRefreshing ? undefined : {
+              className="w-5 h-5"
+              style={{
                 transform: `rotate(${(pull / PULL_THRESHOLD) * 270}deg)`,
                 opacity: pull >= PULL_THRESHOLD ? 1 : 0.5,
               }}
@@ -719,7 +726,7 @@ function DashboardShell({
               exit={{ opacity: 0, y: -15 }}
               transition={{ duration: 0.25 }}
             >
-              <Suspense fallback={<PageLoadingFallback />}>
+              <Suspense fallback={<CaricamentoWally />}>
                 {renderActiveView()}
               </Suspense>
             </motion.div>
@@ -783,6 +790,26 @@ function DashboardShell({
             <div className="text-left">
               <h4 className="text-sm font-semibold">Sheets Sincronizzato!</h4>
               <p className="text-xs text-ink-soft mt-0.5">Dati scaricati dal foglio 'Finanza' ed elaborati correttamente.</p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Conferma di un dato salvato: le banconote cadono nel portafoglio del logo */}
+      <AnimatePresence>
+        {salvato && (
+          <motion.div
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 50, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 50, scale: 0.9 }}
+            className="fixed bottom-24 right-6 max-md:inset-x-4 max-md:bottom-[calc(6rem+env(safe-area-inset-bottom))] max-md:max-w-none z-50 bg-slate-900 border border-slate-800 text-white p-4 rounded-xl shadow-2xl flex items-center gap-3.5 max-w-sm"
+          >
+            <LogoWally aColori animazione="risparmio" className="h-9 w-auto shrink-0" />
+            <div className="text-left">
+              <h4 className="text-sm font-semibold">Salvato</h4>
+              <p className="text-xs text-slate-300 mt-0.5">Aggiunto al foglio Google.</p>
             </div>
           </motion.div>
         )}

@@ -1,4 +1,5 @@
 import CampiMancanti from '../CampiMancanti';
+import { annunciaSalvato } from '../../hooks/useSaveAndPush';
 import React, { useState } from 'react';
 import { CheckCircle2, Circle, PartyPopper, TrendingUp } from 'lucide-react';
 import { useFinanceData } from '../../context/FinanceDataContext';
@@ -90,6 +91,7 @@ export default function AggiungiInvestimentiRicorrentiForm({ onSaved }: Aggiungi
     }
     await refreshData();
     setIsSaving(false);
+    annunciaSalvato();
     onSaved();
   };
 

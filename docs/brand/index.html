@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guida di marca Wally</title>
+<meta name="claude:search" content="Guida di marca (brand book) di Wally, app di finanza personale. Mostra il sistema del logo, monogramma e lettering, costruzione, colori da copiare, caratteri, motivo grafico, animazioni da rivedere e applicazioni. Campi pieni azzurri e verdi con barre inclinate.">
+<link rel="icon" href="icone/favicon.svg">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="animazioni/transizione.css">
+<style>
+@font-face{font-family:Montserrat;src:url(font/Montserrat.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--wally-inchiostro);font:400 16px/1.6 Montserrat,Verdana,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+h1,h2,h3,p,figure,ul{margin:0}
+h2{font-weight:800;font-size:clamp(30px,4.4vw,50px);line-height:1.06;letter-spacing:-.02em;text-wrap:balance}
+h3{font-weight:700;font-size:18px;line-height:1.3}
+code{font:500 13px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.fascia{padding:clamp(56px,8vw,120px) max(5vw,20px)}
+.fascia>*{max-width:1240px;margin-inline:auto}
+.testa{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 6vw;align-items:end;margin-bottom:clamp(32px,4vw,56px)}
+.testa p{max-width:60ch}
+.notte{background:var(--wally-notte);color:#f8fafc}
+.carta{background:var(--wally-carta)}
+.teal{background:var(--wally-teal-pieno);color:#fff}
+:focus-visible{outline:3px solid var(--wally-azzurro);outline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* Copertina */
+.cop{position:relative;min-height:min(100svh,900px);overflow:hidden;background:#15b4b6;color:var(--wally-notte);display:flex;flex-direction:column}
+.cop .fondo{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 100%}
+.cop nav{position:relative;display:flex;gap:4px 26px;overflow-x:auto;padding:20px max(5vw,20px);font-weight:600;font-size:15px}
+.cop nav a{flex:none;color:inherit;text-decoration:none;padding:8px 0}
+.cop nav a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.cop .logo{position:relative;height:clamp(170px,31svh,280px);width:auto;margin:clamp(12px,4svh,48px) auto 0}
+.cop h1{position:relative;margin:auto max(5vw,20px) clamp(24px,5vw,56px);font-weight:800;font-size:clamp(32px,5vw,60px);line-height:1.03;letter-spacing:-.025em;color:#fff;max-width:12ch}
+
+/* Idea */
+.idea{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr);gap:32px 5vw;align-items:end}
+.idea svg,.idea img{height:clamp(110px,13vw,170px);width:auto;margin-bottom:22px}
+.idea p{min-height:4.8em;font-size:15px;color:var(--wally-ardesia)}
+
+/* Sistema */
+.sis{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:44px 28px}
+.sis figure{grid-column:span 4}
+.sis .l{grid-column:span 8}.sis .m{grid-column:span 6}
+.q,.palco,.vers figure{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.sis .q{display:grid;place-items:center;height:clamp(220px,27vw,350px);padding:28px;margin-bottom:16px;background:var(--wally-carta)}
+.sis .q img{max-height:100%}
+.sis .q.n{background:var(--wally-notte)}.sis .q.t{background:var(--wally-teal)}.sis .q.g{background:var(--wally-foglia)}
+.sis p{font-size:15px;color:var(--wally-ardesia);margin:4px 0 6px;max-width:52ch}
+
+/* Costruzione */
+.due{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px 6vw;align-items:center}
+.due .foglio{background:#fff;padding:clamp(16px,3vw,40px)}
+.due .foglio img{margin:auto;max-height:640px}
+.misure{list-style:none;padding:0;display:grid;gap:18px}
+.misure b{display:block;font-weight:800;font-size:clamp(24px,2.6vw,34px);line-height:1.15;letter-spacing:-.01em}
+.minimi{display:flex;flex-wrap:wrap;gap:28px 48px;align-items:end;margin-top:48px}
+.minimi img{margin-bottom:12px}
+.minimi span{font-size:14px}
+
+/* Versioni */
+.vers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:none!important}
+.vers figure{position:relative;display:grid;place-items:center;aspect-ratio:1;padding:13% 18% 23%}
+.vers img{max-height:100%}
+.vers figcaption{position:absolute;left:20px;right:20px;bottom:14px;font-size:14px;font-weight:600}
+
+/* Colori */
+.barre{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,2.4vw,34px);--d:clamp(28px,9vw,118px);align-items:start}
+.barre button{border:0;padding:0;background:none;text-align:left;display:block;position:relative;height:var(--h);margin-top:var(--t);clip-path:polygon(0 0,100% var(--d),100% 100%,0 calc(100% - var(--d)));background:var(--c);color:var(--wally-notte);transition:transform .5s var(--wally-curva)}
+.barre button::before{content:"";position:absolute;inset:0 0 auto;height:var(--l);background:var(--k);clip-path:polygon(0 0,100% var(--d),100% 100%,0 calc(100% - var(--d)))}
+.barre button:hover{transform:translateY(-10px)}
+.barre button:focus-visible{outline:0;transform:translateY(-10px)}
+.barre span{position:absolute;right:clamp(6px,1.2vw,16px);text-align:right;top:calc(var(--l) + 10px);font-size:clamp(13px,1.3vw,16px);line-height:1.4;font-weight:700}
+.barre small{display:block;font-size:13px;font-weight:500}
+.nomi{display:none}
+.neutri{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:56px;border:1px solid #d8dcdb}
+.neutri button{border:0;padding:64px 16px 16px;text-align:left;background:var(--c);color:var(--x);font-size:14px;line-height:1.4}
+.neutri b{display:block}
+.contr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 6vw;margin-top:48px}
+.contr p{max-width:62ch}
+#avviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--wally-notte);color:#fff;padding:12px 20px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#avviso.on{opacity:1}
+
+/* Caratteri */
+.car{display:grid;gap:0}
+.car div{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:8px 40px;align-items:baseline;padding:22px 0;border-top:1px solid #c9d0cf}
+.car p{font-size:15px;color:var(--wally-ardesia)}
+.c1{font-weight:800;font-size:clamp(40px,7vw,88px);line-height:1;letter-spacing:-.03em}
+.c2{font-weight:700;font-size:clamp(24px,3.2vw,40px);line-height:1.1;letter-spacing:-.015em}
+.c3{font-size:18px;max-width:52ch}
+.c4{font-weight:700;font-size:18px;letter-spacing:.05em;text-transform:uppercase;transform:scaleY(.9);transform-origin:0 80%}
+
+/* Animazioni */
+.scelta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.scelta button,.prova{min-height:44px;padding:10px 18px;border:2px solid currentColor;background:none;font-weight:700;font-size:15px}
+.scelta button[aria-pressed=true]{background:#fff;color:var(--wally-notte);border-color:#fff}
+.ani{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 24px}
+.ani .palco{display:grid;place-items:center;width:100%;aspect-ratio:4/3;padding:12%;border:0;overflow:hidden;background:#101826;transition:background .3s}
+.ani .palco img{max-height:100%;height:100%;width:100%;object-fit:contain}
+.ani .palco.pieno{padding:0}.ani .palco.pieno img{object-fit:cover}
+.ani[data-f=chiaro] .palco{background:#fff}.ani[data-f=colore] .palco{background:var(--wally-teal)}
+.ani h3{margin:16px 0 4px}
+.ani p{font-size:15px;color:#cbd5e1}
+.ani code{color:#8bcdce;display:block;margin-top:6px}
+.uso{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 5vw;margin-top:72px}
+.uso h3{margin-bottom:10px}
+.uso pre{margin:0;overflow-x:auto;background:#101826;padding:20px;color:#e2e8f0}
+.uso pre code{overflow-wrap:normal;white-space:pre}
+
+/* Applicazioni */
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:28px}
+.tel{aspect-ratio:9/18.5;max-width:350px;width:100%;margin:auto;border-radius:44px;border:9px solid #0b0f19;background:var(--wally-notte);overflow:hidden;position:relative}
+.tel .f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tel .s{position:absolute;left:28%;width:44%;top:11%}
+.tel p{position:absolute;left:8%;right:8%;bottom:16%;text-align:center;color:#fff;font-weight:600;font-size:16px;line-height:1.35}
+.app .col{display:grid;gap:28px;align-content:center}
+.app .ic{display:flex;flex-wrap:wrap;gap:24px 32px;align-items:end}
+.scheda{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px 12px 0 0;padding:11px 44px 11px 14px;font-size:14px}
+.no{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px;margin-top:0}
+.no .q{display:grid;place-items:center;aspect-ratio:1;background:#fff;padding:20%;margin-bottom:12px;overflow:hidden}
+.no .q img{max-height:100%}
+.no p{font-size:14px;line-height:1.45}
+.file{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 5vw}
+.file p{font-size:15px;margin-top:6px}
+.file code{color:#c9f0ee}
+@media(min-width:861px){.ani>div:last-child{grid-column:span 2}.ani>div:last-child .palco{aspect-ratio:auto;height:calc((min(1240px,90vw) - 48px)/4)}}
+@media(max-width:860px){
+ .testa,.due,.contr,.uso,.app{grid-template-columns:minmax(0,1fr)}
+ .idea,.ani,.file{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vers{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .no{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sis figure,.sis .l,.sis .m{grid-column:span 12}
+ .neutri{grid-template-columns:minmax(0,1fr)}.neutri button{padding:16px}
+}
+@media(max-width:560px){
+ .ani,.file{grid-template-columns:minmax(0,1fr)}.no{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .car div{grid-template-columns:minmax(0,1fr)}
+ .barre span{display:none}.nomi{display:grid;gap:8px;margin-top:28px;padding:0;list-style:none;font-size:15px}.nomi li{display:flex;gap:10px;align-items:center}.nomi i{width:18px;height:18px;background:var(--c)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.barre button{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="cop">
+  <img class="fondo" src="animazioni/sfondo-colore.svg" alt="">
+  <nav aria-label="Sezioni">
+    <a href="#logo">Logo</a><a href="#costruzione">Costruzione</a><a href="#colori">Colori</a><a href="#caratteri">Caratteri</a><a href="#animazioni">Animazioni</a><a href="#applicazioni">Applicazioni</a><a href="#file">File</a>
+  </nav>
+  <img class="logo" src="animazioni/intro-bianco.svg" alt="Wally">
+  <h1>Guida di marca</h1>
+</header>
+
+<main>
+<section class="fascia">
+  <div class="testa">
+    <h2>Un portafoglio, un grafico, una W</h2>
+    <p>Wally nasce da <em>wallet</em> e <em>buddy</em>: il compagno che tiene d’occhio i risparmi. Il simbolo unisce tre immagini in cinque barre. Tutto il resto della marca, dal monogramma alle animazioni, riusa quelle barre e la loro inclinazione.</p>
+  </div>
+  <div class="idea">
+    <div>
+      <svg viewBox="0 0 160 150" role="img" aria-label="Banconote in un portafoglio"><g fill="#83bf96"><path d="M12 0l38 23.500v80H12zM61 0l38 23.500v80H61zM110 0l38 23.500v80h-38z"/></g><path d="M0 74h160v76H0z" fill="#00a063"/></svg>
+      <h3>Portafoglio</h3><p>La parte chiara è la banconota che spunta, quella piena la tasca.</p>
+    </div>
+    <div>
+      <svg viewBox="0 0 160 150" role="img" aria-label="Grafico a barre"><g fill="#00a19a"><path d="M0 100h42v50H0zM59 56h42v94H59zM118 6h42v144h-42z"/></g></svg>
+      <h3>Grafico</h3><p>Barre di altezza diversa: l’andamento, sempre in movimento.</p>
+    </div>
+    <div>
+      <img src="logo/monogramma-colore.svg" alt="Lettera W">
+      <h3>Lettera W</h3><p>La sagoma scende, risale al centro e scende ancora.</p>
+    </div>
+    <div>
+      <img src="logo/simbolo-colore.svg" alt="Simbolo di Wally" style="height:clamp(190px,24vw,310px)">
+      <h3>Il simbolo</h3><p>Cinque barre, dall’azzurro della banca al verde del denaro.</p>
+    </div>
+  </div>
+</section>
+
+<section class="fascia" id="logo" style="padding-top:0">
+  <div class="testa">
+    <h2>Sei forme, ognuna col suo posto</h2>
+    <p>Si parte sempre dalla prima che entra nello spazio disponibile: verticale, orizzontale, simbolo, ridotto. Monogramma e lettering sono voci espressive e non sostituiscono il logo alla prima apparizione.</p>
+  </div>
+  <div class="sis">
+    <figure><div class="q"><img src="logo/verticale-colore.svg" alt="Logo verticale"></div><h3>Verticale</h3><p>Il logo principale. Schermate di accesso, copertine, stampa.</p><code>logo/verticale-*</code></figure>
+    <figure class="l"><div class="q n"><img src="logo/orizzontale-negativo.svg" alt="Logo orizzontale" style="width:76%"></div><h3>Orizzontale</h3><p>Barra laterale, intestazioni, firme: dove l’altezza è poca.</p><code>logo/orizzontale-*</code></figure>
+    <figure class="l"><div class="q"><img src="logo/lettering-colore.svg" alt="Lettering Wally" style="width:80%"></div><h3>Lettering</h3><p>Cinque lettere, cinque colori, lo stesso taglio inclinato delle barre. Per titoli grandi, post e campagne; mai sotto i 160 px di larghezza.</p><code>logo/lettering-*</code></figure>
+    <figure><div class="q n"><img src="logo/monogramma-colore.svg" alt="Monogramma W" style="width:62%"></div><h3>Monogramma</h3><p>La W del logotipo con un taglio per ogni tratto. Sigilli, filigrane, chiusura di un documento.</p><code>logo/monogramma-*</code></figure>
+    <figure class="m"><div class="q t"><img src="logo/logotipo-bianco.svg" alt="Logotipo Wally" style="width:66%"></div><h3>Logotipo</h3><p>Montserrat SemiBold spaziato, altezza al 90%. Da solo quando il simbolo è già in pagina.</p><code>logo/logotipo-*</code></figure>
+    <figure class="m"><div class="q g"><img src="logo/simbolo-bianco.svg" alt="Simbolo Wally" style="height:78%"></div><h3>Simbolo</h3><p>Icona dell’app, avatar, caricamento. Funziona da solo quando il nome è vicino.</p><code>logo/simbolo-*</code></figure>
+  </div>
+</section>
+
+<section class="fascia carta" id="costruzione">
+  <div class="testa">
+    <h2>Una sola pendenza regge tutto</h2>
+    <p>Ogni taglio del simbolo segue la stessa retta: 63 unità di discesa ogni 102 di larghezza, cioè 31,7°. Chi disegna un elemento nuovo parte da qui.</p>
+  </div>
+  <div class="due">
+    <div class="foglio"><img src="guida/costruzione.svg" alt="Griglia di costruzione del logo con verticali e diagonali a 31,7 gradi"></div>
+    <div>
+      <ul class="misure">
+        <li><b>31,7°</b>Inclinazione di tagli, motivo e transizioni.</li>
+        <li><b>1 X = una barra</b>La larghezza della barra è l’unità di misura.</li>
+        <li><b>1,5 X liberi intorno</b>Area di rispetto: niente testo, bordi o altri marchi.</li>
+      </ul>
+      <div class="foglio" style="margin-top:36px"><img src="guida/rispetto.svg" alt="Area di rispetto del logo orizzontale"></div>
+    </div>
+  </div>
+  <div class="minimi">
+    <div><img src="logo/verticale-colore.svg" alt="" style="height:64px"><span>Verticale: 64 px, 17 mm</span></div>
+    <div><img src="logo/orizzontale-colore.svg" alt="" style="height:24px"><span>Orizzontale: 24 px, 7 mm</span></div>
+    <div><img src="logo/simbolo-colore.svg" alt="" style="height:24px"><span>Simbolo: 24 px, 6 mm</span></div>
+    <div><img src="logo/ridotto-colore.svg" alt="" style="height:16px"><span>Ridotto, senza taglio: 16 px</span></div>
+    <div><img src="logo/timbro-simbolo-nero.svg" alt="" style="height:64px"><span>Timbro: un inchiostro, per incisione e ricamo</span></div>
+  </div>
+</section>
+
+<section aria-label="Versioni di colore">
+  <div class="vers">
+    <figure style="background:#fff"><img src="logo/verticale-colore.svg" alt=""><figcaption>Colore, su chiaro</figcaption></figure>
+    <figure style="background:#060a13;color:#fff"><img src="logo/verticale-negativo.svg" alt=""><figcaption>Negativo, su notte</figcaption></figure>
+    <figure style="background:var(--wally-sfumatura);color:#060a13"><img src="logo/verticale-bianco.svg" alt=""><figcaption>Bianco, su sfumatura</figcaption></figure>
+    <figure style="background:#f7f7f6"><img src="logo/verticale-nero.svg" alt=""><figcaption>Nero, per la stampa</figcaption></figure>
+  </div>
+</section>
+
+<section class="fascia" id="colori">
+  <div class="testa">
+    <h2>Dalla banca al denaro</h2>
+    <p>Cinque colori in ordine fisso, dall’azzurro al verde, ognuno con la sua parte chiara. La sfumatura sale sempre verso destra, come un risparmio che cresce. Tocca un colore per copiarlo.</p>
+  </div>
+  <div class="barre" id="barre"></div>
+  <ul class="nomi" id="nomi"></ul>
+  <div class="neutri" id="neutri"></div>
+  <div class="contr">
+    <p><b>Testo sui colori.</b> Il bianco sui cinque colori va bene solo per logo e titoli grandi: il contrasto sta tra 2,5 e 4 a 1. Per pulsanti e testo piccolo in bianco si usa il teal pieno <code>#00796f</code>, che arriva a 5,3 a 1.</p>
+    <p><b>Marca e app.</b> Questi colori parlano di Wally. Blu Panoramica, arancio Uscite e gli altri colori di sezione restano dentro la dashboard e non entrano mai nel logo.</p>
+  </div>
+</section>
+
+<section class="fascia carta" id="caratteri">
+  <div class="testa">
+    <h2>Montserrat parla, l’app conta</h2>
+    <p>La comunicazione usa solo Montserrat, lo stesso carattere del logotipo. Dentro l’app restano Space Grotesk per le cifre e Inter per i testi. Il progetto originale prevedeva Gordita per i titoli: con la licenza si può rimettere al posto di ExtraBold e Bold.</p>
+  </div>
+  <div class="car">
+    <div><span class="c1">Titolo</span><p>ExtraBold 800, spaziatura -3%, interlinea 1</p></div>
+    <div><span class="c2">Sai sempre dove sono i tuoi soldi</span><p>Bold 700, spaziatura -1,5%</p></div>
+    <div><span class="c3">Entrate, spese e consumi sempre sotto controllo. Una parola importante passa a <b style="font-weight:600">SemiBold</b>, non al corsivo.</span><p>Regular 400 e SemiBold 600, interlinea 1,6</p></div>
+    <div><span class="c4">Etichetta</span><p>Bold 700, spaziatura +5%, altezza 90% come il logotipo</p></div>
+  </div>
+</section>
+
+<section class="fascia notte" id="animazioni">
+  <div class="testa">
+    <h2>Le barre non stanno mai ferme</h2>
+    <p>Si muovono solo in verticale, sfalsate di 60 millisecondi da sinistra a destra, e si fermano sempre sul logo esatto. Tocca un riquadro per rivedere l’animazione. Chi ha chiesto meno movimento al suo dispositivo vede il logo fermo.</p>
+  </div>
+  <div class="scelta" role="group" aria-label="Fondo delle animazioni">
+    <button aria-pressed="true" data-f="notte">Su notte</button><button aria-pressed="false" data-f="chiaro">Su bianco</button><button aria-pressed="false" data-f="colore">Su teal</button>
+  </div>
+  <div class="ani" id="ani" data-f="notte"></div>
+  <div class="uso">
+    <div><h3>Come immagine</h3><p style="margin-bottom:14px">Ogni SVG porta con sé il suo movimento: niente librerie, niente script.</p>
+<pre><code>&lt;img src="/brand/caricamento-colore.svg"
+     alt="Caricamento" height="48"&gt;</code></pre></div>
+    <div><h3>Che risponde al mouse</h3><p style="margin-bottom:14px">Con l’SVG di <code>onda</code> incollato dentro un link o un pulsante, l’onda riparte a ogni passaggio.</p>
+<pre><code>&lt;a href="/" aria-label="Home"&gt;
+  &lt;svg class="wally-onda" …&gt;…&lt;/svg&gt;
+&lt;/a&gt;</code></pre></div>
+    <div><h3>Transizione tra schermate</h3><p style="margin-bottom:14px">Le barre coprono lo schermo a 0,62 secondi: lì si cambia pagina. Per l’ingresso dopo il login.</p>
+      <button class="prova" id="passa">Prova la transizione</button><p style="margin-top:12px"><code>animazioni/transizione.css</code></p></div>
+    <div><h3>Tempi</h3><p>Entrate da 0,7 a 1 secondo, curva <code>cubic-bezier(.16, 1, .3, 1)</code>. Caricamento: un ciclo ogni 1,6 secondi. Sfondi da 9 a 14 secondi. I valori sono in <code>tokens.css</code>.</p></div>
+  </div>
+</section>
+
+<section class="fascia carta" id="applicazioni">
+  <div class="testa">
+    <h2>Dallo schermo di casa al post</h2>
+    <p>Il motivo è il simbolo ingrandito fino a diventare paesaggio. Le barre stanno in basso e lasciano un campo pulito in alto per il logo.</p>
+  </div>
+  <div class="app">
+    <div class="tel"><img class="f" src="animazioni/sfondo-notte.svg" alt=""><img class="s" src="logo/verticale-negativo.svg" alt="Schermata di apertura"><p>Sai sempre dove sono i tuoi soldi.</p></div>
+    <div class="col">
+      <div class="ic">
+        <img src="icone/app.svg" alt="Icona dell’app" width="150"><img src="icone/app.svg" alt="" width="76"><img src="icone/app.svg" alt="" width="44">
+        <div class="scheda"><img src="icone/favicon.svg" alt="" width="16">Wally</div>
+      </div>
+      <img src="social/testata.svg" alt="Testata per profilo social" style="width:100%">
+      <div style="display:grid;grid-template-columns:1.9fr 1fr;gap:28px"><img src="social/anteprima-link.svg" alt="Anteprima dei link"><img src="social/post-quadrato.svg" alt="Post quadrato"></div>
+    </div>
+  </div>
+</section>
+
+<section class="fascia carta" style="padding-top:0">
+  <div class="testa"><h2>Da non fare</h2><p>Sei errori che rompono il disegno o la leggibilità.</p></div>
+  <div class="no">
+    <div><div class="q"><img src="logo/verticale-colore.svg" alt="" style="transform:scaleX(1.5)"></div><p>Deformare le proporzioni</p></div>
+    <div><div class="q"><img src="logo/verticale-colore.svg" alt="" style="transform:rotate(-18deg)"></div><p>Ruotare: le barre restano verticali</p></div>
+    <div><div class="q"><img src="logo/simbolo-colore.svg" alt="" style="transform:scaleX(-1)"></div><p>Specchiare: i tagli scendono verso destra</p></div>
+    <div><div class="q"><img src="logo/verticale-colore.svg" alt="" style="filter:hue-rotate(190deg)"></div><p>Cambiare i colori o il loro ordine</p></div>
+    <div><div class="q" style="background:#00a063"><img src="logo/verticale-colore.svg" alt=""></div><p>Usare la versione a colori su un verde o un teal</p></div>
+    <div><div class="q"><img src="logo/verticale-colore.svg" alt="" style="filter:drop-shadow(5px 7px 4px #0009)"></div><p>Aggiungere ombre, contorni o riflessi</p></div>
+  </div>
+</section>
+
+<section class="fascia teal" id="file">
+  <div class="testa"><h2>I file</h2><p>Tutto sta in <code>docs/brand/</code> e nasce da <code>genera.py</code>: si cambia una misura o un colore lì e si rigenera l’intero kit.</p></div>
+  <div class="file">
+    <div><h3>logo</h3><p>SVG con testi in tracciati, più i PNG trasparenti in <code>logo/png</code>.</p></div>
+    <div><h3>icone</h3><p>App 1024, 512 e 192, versione maskable per Android, 180 per iPhone, favicon SVG, 32 e 16.</p></div>
+    <div><h3>animazioni</h3><p>SVG animati per fondi chiari, scuri e colorati, più la transizione in CSS.</p></div>
+    <div><h3>motivo</h3><p>Sfondo 1920 × 1080 a colori, notte e chiaro.</p></div>
+    <div><h3>social</h3><p>Anteprima link, post, storia, testata e avatar, in SVG e PNG.</p></div>
+    <div><h3>tokens.css</h3><p>Colori, sfumatura, inclinazione e tempi come variabili CSS.</p></div>
+  </div>
+</section>
+</main>
+
+<div class="wally-transizione" id="tr" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="avviso" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+// Altezze in percentuale dell'altezza del simbolo: la tavolozza è il logo.
+const col=[['Azzurro','#15b4b6','#8bcdce',92,103,368],['Teal','#00a19a','#7fbfbb',155,184,575],['Smeraldo','#00a063','#83bf96',0,175,824],['Verde','#009340','#83b975',92,247,638],['Foglia','#209a38','#83b873',25,107,502]];
+const k=v=>`calc(${v} * clamp(.5px,.075vw,.92px))`;
+$('barre').innerHTML=col.map(([n,c,l,t,s,h])=>`<button data-c="${c}" aria-label="Copia ${n} ${c}" style="--c:${c};--k:${l};--t:${k(t)};--h:${k(h)};--l:calc(${k(s)} + var(--d))"><span>${n}<small>${c}</small><small>${l}</small></span></button>`).join('');
+$('nomi').innerHTML=col.map(([n,c,l])=>`<li><i style="--c:${c}"></i><b>${n}</b> ${c}, chiaro ${l}</li>`).join('');
+$('neutri').innerHTML=[['Teal pieno','#00796f','#fff'],['Inchiostro','#1d1d1b','#fff'],['Ardesia','#33454a','#fff'],['Notte','#060a13','#fff'],['Carta','#f7f7f6','#1d1d1b']].map(([n,c,x])=>`<button data-c="${c}" style="--c:${c};--x:${x}"><b>${n}</b>${c}</button>`).join('');
+let tm;
+const dico=t=>{$('avviso').textContent=t;$('avviso').classList.add('on');clearTimeout(tm);tm=setTimeout(()=>$('avviso').classList.remove('on'),1600)};
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(b.dataset.c).then(()=>dico(b.dataset.c+' copiato'),()=>dico(b.dataset.c)));
+
+const ani=[['intro','Intro','Le barre entrano, si riempiono, poi sale il nome. Apertura e login.'],
+['caricamento','Caricamento','I livelli salgono e scendono come un grafico dal vivo. Attese sopra il mezzo secondo.'],
+['risparmio','Risparmio','Le banconote cadono nel portafoglio. Movimento salvato.'],
+['crescita','Crescita','Le barre crescono dal basso. Ingresso di una sezione o di un grafico.'],
+['apertura','Apertura','Il nome esce da dietro il simbolo. Barra laterale che si espande.'],
+['onda','Onda','Un’onda breve, per il passaggio del mouse sul logo.'],
+['lettering','Lettering','Le lettere salgono e si riempiono. Titolo di una pagina di presentazione.'],
+['sfondo','Sfondo','Il motivo che respira piano, dietro login e copertine.']];
+const conTesto=['intro','apertura'];
+const src=n=>{const f=$('ani').dataset.f;
+  const v=n==='sfondo'?f:f==='colore'?'bianco':f==='notte'&&conTesto.includes(n)?'negativo':'colore';
+  return `animazioni/${n}-${v}.svg`};
+$('ani').innerHTML=ani.map(([n,t,d])=>`<div><button class="palco${n==='sfondo'?' pieno':''}" data-n="${n}" aria-label="Rivedi ${t}"><img src="${src(n)}" alt=""></button><h3>${t}</h3><p>${d}</p><code>${n}-*.svg</code></div>`).join('');
+let giro=0;
+const rivedi=b=>{b.firstChild.src=src(b.dataset.n)+'?r='+(++giro)};
+const palchi=[...document.querySelectorAll('.palco')];
+palchi.forEach(b=>b.onclick=()=>rivedi(b));
+const oss=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){rivedi(e.target);oss.unobserve(e.target)}}),{threshold:.5});
+palchi.forEach(b=>oss.observe(b));
+document.querySelectorAll('.scelta button').forEach(b=>b.onclick=()=>{$('ani').dataset.f=b.dataset.f;
+  document.querySelectorAll('.scelta button').forEach(x=>x.setAttribute('aria-pressed',x===b));palchi.forEach(rivedi)});
+$('passa').onclick=()=>$('tr').classList.add('via');
+$('tr').lastElementChild.addEventListener('animationend',()=>$('tr').classList.remove('via'));
+}
+</script>
+</body>
+</html>

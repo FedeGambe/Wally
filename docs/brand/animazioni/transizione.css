@@ -1,0 +1,21 @@
+/* Passaggio tra due schermate: le cinque barre salgono, coprono tutto e proseguono.
+   HTML:  <div class="wally-transizione" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+   Avvio: el.classList.add('via')  ·  da .62s a .70s lo schermo è tutto coperto: cambiare lì la schermata
+   Fine:  sull'animationend dell'ultima barra, el.classList.remove('via')                      */
+.wally-transizione { position: fixed; inset: 0; z-index: 9999; overflow: hidden; pointer-events: none; visibility: hidden; }
+.wally-transizione.via { visibility: visible; }
+.wally-transizione i {
+  --calo: 12.4vw; /* 20vw x 0,618: la pendenza del simbolo */
+  position: absolute; top: calc(var(--calo) * -1); width: 20.2vw; height: calc(100% + var(--calo) * 2);
+  clip-path: polygon(0 0, 100% var(--calo), 100% 100%, 0 calc(100% - var(--calo)));
+  transform: translateY(101%);
+}
+.wally-transizione i:nth-child(1) { left: 0; background: #15b4b6; }
+.wally-transizione i:nth-child(2) { left: 20%; background: #00a19a; animation-delay: .06s; }
+.wally-transizione i:nth-child(3) { left: 40%; background: #00a063; animation-delay: .12s; }
+.wally-transizione i:nth-child(4) { left: 60%; background: #009340; animation-delay: .18s; }
+.wally-transizione i:nth-child(5) { left: 80%; background: #209a38; animation-delay: .24s; }
+.wally-transizione.via i { animation-name: wally-passa; animation-duration: 1s; animation-timing-function: cubic-bezier(.7, 0, .2, 1); animation-fill-mode: both; }
+@keyframes wally-passa { 0% { transform: translateY(101%); } 38%, 70% { transform: none; } 100% { transform: translateY(-101%); } }
+@media (prefers-reduced-motion: reduce) { .wally-transizione.via i { animation-name: wally-passa-ferma; } }
+@keyframes wally-passa-ferma { 0%, 100% { transform: none; opacity: 0; } 38%, 62% { transform: none; opacity: 1; } }

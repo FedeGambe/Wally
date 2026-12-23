@@ -1,0 +1,23 @@
+/* Marca Wally: colori, sfumatura e tempi delle animazioni. */
+:root {
+  /* I cinque colori del simbolo, da sinistra a destra, e le loro parti chiare */
+  --wally-azzurro: #15b4b6;   --wally-azzurro-chiaro: #8bcdce;
+  --wally-teal: #00a19a;      --wally-teal-chiaro: #7fbfbb;
+  --wally-smeraldo: #00a063;  --wally-smeraldo-chiaro: #83bf96;
+  --wally-verde: #009340;     --wally-verde-chiaro: #83b975;
+  --wally-foglia: #209a38;    --wally-foglia-chiaro: #83b873;
+  --wally-sfumatura: linear-gradient(45deg, #15b4b6, #00a19a 50%, #209a38);
+
+  /* Unico teal su cui il testo piccolo bianco è leggibile */
+  --wally-teal-pieno: #00796f;
+
+  --wally-inchiostro: #1d1d1b;
+  --wally-ardesia: #33454a;
+  --wally-carta: #f7f7f6;
+  --wally-notte: #060a13;
+
+  --wally-inclinazione: 31.7deg;
+  --wally-curva: cubic-bezier(.16, 1, .3, 1);
+  --wally-durata: .8s;
+  --wally-sfalsamento: .06s;
+}
