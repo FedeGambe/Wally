@@ -2,7 +2,7 @@
  * Il simbolo di Wally (le cinque barre) in SVG, senza il fondo dell'icona.
  * Prende il colore del testo (`currentColor`), oppure i cinque colori di marca con `aColori`.
  * Le animazioni sono in index.css (sezione "Logo animato") e muovono solo le barre in verticale;
- * il disegno e i tempi vengono dalla guida di marca, docs/brand/.
+ * il disegno e i tempi vengono dalla guida di marca, brand/.
  */
 import { useId, type CSSProperties } from 'react';
 

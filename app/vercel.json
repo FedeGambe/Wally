@@ -22,7 +22,7 @@
   "functions": {
     "api/index.py": {
       "includeFiles": "backend/**",
-      "excludeFiles": "{frontend/**,docs/**,scripts/**,backend/tests/**,.impeccable/**}"
+      "excludeFiles": "{frontend/**,scripts/**,backend/tests/**}"
     }
   },
   "crons": [

@@ -14,6 +14,9 @@ coverage/
 # Cache locale del controllo di design di Impeccable
 .impeccable
 
+# Schermate di prova di Playwright
+.playwright-mcp/
+
 # Python
 __pycache__/
 .pytest_cache/
@@ -23,7 +26,7 @@ __pycache__/
 .vercel
 
 # Script locali (npm run dev)
-/scripts/
+/app/scripts/
 
 # Cache di TypeScript (tsc), si rigenera da sola
 *.tsbuildinfo

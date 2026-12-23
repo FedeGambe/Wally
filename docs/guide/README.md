@@ -35,6 +35,8 @@ Una dashboard di finanza personale, per un solo utente, tutta in italiano. I dat
 
 ## Comandi utili
 
+Da dentro `app/`:
+
 ```bash
 npm run dev      # app in locale (http://localhost:3000), backend compreso
 npm run build    # build di produzione (la usa Vercel)

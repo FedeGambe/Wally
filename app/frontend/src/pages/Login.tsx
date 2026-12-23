@@ -64,7 +64,7 @@ export default function Login({ onLogin, onDemo }: LoginProps) {
           <ShieldCheck className="w-4 h-4" aria-hidden="true" />
           Accesso Riservato Privato
         </p>
-        {/* Logo verticale completo: le barre entrano, si riempiono, poi sale il nome (docs/brand) */}
+        {/* Logo verticale completo: le barre entrano, si riempiono, poi sale il nome (brand) */}
         <h1 className="shrink-0">
           <img src="/icon/intro.svg" alt="Wally" className="h-[30dvh] md:h-[38dvh] w-auto" />
         </h1>

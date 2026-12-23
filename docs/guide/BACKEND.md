@@ -1,18 +1,18 @@
 # Guida al backend
 
-Il backend è un'app **Python + FastAPI** nella cartella `backend/`. Fa tutto il lavoro con il foglio Google e con le banche: il browser non parla mai direttamente con Google Sheets, chiama le rotte `/api/...` del backend.
+Il backend è un'app **Python + FastAPI** nella cartella `app/backend/`. Fa tutto il lavoro con il foglio Google e con le banche: il browser non parla mai direttamente con Google Sheets, chiama le rotte `/api/...` del backend.
 
 Per il flusso dei dati da un capo all'altro leggi [ARCHITETTURA.md](./ARCHITETTURA.md). Per il frontend c'è [FRONTEND.md](./FRONTEND.md). Se una riga di Python non si capisce (liste compresse, `x or []`, numpy…) parti da [GUIDA-PYTHON.md](./GUIDA-PYTHON.md).
 
 ## Come si avvia
 
-| Comando (dalla cartella principale) | Cosa fa |
+| Comando (da dentro `app/`) | Cosa fa |
 |---|---|
 | `npm run dev` | backend (porta 8000) e frontend (porta 3000) insieme |
 | `npm run api` | solo il backend, con ricarica automatica quando salvi un file. Legge le variabili da `.env.local` |
 | `npm run test:py` | tutti i test del backend (pytest) |
 
-Serve [uv](https://docs.astral.sh/uv/): installa da solo Python e le librerie di `requirements-dev.txt` alla prima esecuzione.
+Serve [uv](https://docs.astral.sh/uv/): installa da solo Python e le librerie di `app/requirements-dev.txt` alla prima esecuzione.
 
 Con il backend acceso e `WALLY_DOCS=1` in `.env.local`, `http://localhost:8000/api/docs` mostra tutte le rotte e permette di provarle dal browser.
 
@@ -26,7 +26,7 @@ browser ──/api/fogli/dati──> api/index.py ──> backend/app.py ──>
 ```
 
 1. Il browser chiama `/api/...` mandando il token Google dell'utente (`Authorization: Bearer ...`).
-2. Su Vercel, `vercel.json` manda ogni `/api/...` a `api/index.py`. In locale lo fa Vite (`frontend/vite.config.ts`, voce `proxy`).
+2. Su Vercel, `app/vercel.json` manda ogni `/api/...` a `app/api/index.py`. In locale lo fa Vite (`app/frontend/vite.config.ts`, voce `proxy`).
 3. `routes/` riceve la richiesta, controlla chi chiama e passa il lavoro.
 4. `services/` parla con l'esterno (Google Sheets, Enable Banking).
 5. `domain/` fa i calcoli e decide cosa scrivere, senza rete.
@@ -36,14 +36,14 @@ browser ──/api/fogli/dati──> api/index.py ──> backend/app.py ──>
 
 ---
 
-## File nella cartella principale
+## File in `app/`
 
 | File / cartella | A cosa serve |
 |---|---|
-| `api/index.py` | **Necessario.** È l'unica funzione Vercel: carica l'app di `backend/app.py`. Vercel cerca le funzioni Python nella cartella `api/` in cima al progetto, quindi deve stare lì. Sono 10 righe e non va quasi mai toccato |
-| `vercel.json` | Configurazione di Vercel: come costruire il frontend, `/api/*` → `api/index.py`, inoltro del login Firebase (`/__/auth`), quali file includere nella funzione (`backend/**`, senza i test) e il cron notturno della banca (`/api/banca/sincronizza` alle 4:00 UTC) |
-| `requirements.txt` | Librerie Python usate in produzione: `fastapi`, `requests`, `google-auth`, `PyJWT`. Vercel le installa da qui |
-| `requirements-dev.txt` | In più, solo in locale: `pytest`, `uvicorn` (server di sviluppo), `python-dotenv`, `httpx` (per i test delle rotte) |
+| `app/api/index.py` | **Necessario.** È l'unica funzione Vercel: carica l'app di `app/backend/app.py`. Vercel cerca le funzioni Python nella cartella `api/` in cima alla *Root Directory* del progetto (`app`), quindi deve stare lì. Sono 10 righe e non va quasi mai toccato |
+| `app/vercel.json` | Configurazione di Vercel: come costruire il frontend, `/api/*` → `app/api/index.py`, inoltro del login Firebase (`/__/auth`), quali file includere nella funzione (`backend/**`, senza i test) e il cron notturno della banca (`/api/banca/sincronizza` alle 4:00 UTC) |
+| `app/requirements.txt` | Librerie Python usate in produzione: `fastapi`, `requests`, `google-auth`, `PyJWT`. Vercel le installa da qui |
+| `app/requirements-dev.txt` | In più, solo in locale: `pytest`, `uvicorn` (server di sviluppo), `python-dotenv`, `httpx` (per i test delle rotte) |
 | `pytest.ini` | Dice a pytest dove sono i test (`backend/tests`) e da dove importare (`backend`) |
 | `.env.example` | Elenco di tutte le variabili d'ambiente, con spiegazione. Va copiato in `.env.local` e compilato |
 | `.env.local` | Variabili vere, condivise da frontend e backend. **Mai su git** |
@@ -65,7 +65,7 @@ Il prefisso `VITE_` serve solo a Vite per passarle anche al browser. Su Vercel i
 
 ---
 
-## `backend/` — file principali
+## `app/backend/` — file principali
 
 | File | A cosa serve |
 |---|---|
@@ -73,7 +73,7 @@ Il prefisso `VITE_` serve solo a Vite per passarle anche al browser. Su Vercel i
 | `app.py` | Crea l'app FastAPI e registra i quattro gruppi di rotte (`banca`, `fogli`, `scritture`, `previsioni`). Imposta la pagina di prova su `/api/docs` |
 | `config.py` | `env(nome)`: legge una variabile d'ambiente e si ferma con un errore chiaro se manca. `chiave_pem`: ripristina gli a capo di una chiave incollata su Vercel |
 
-## `backend/routes/` — gli indirizzi `/api/...`
+## `app/backend/routes/` — gli indirizzi `/api/...`
 
 Ogni file è un gruppo di rotte. Controllano chi chiama, leggono i parametri e passano il lavoro a `services/` e `domain/`.
 
@@ -134,7 +134,7 @@ Il controllo del proprietario (`da_proprietario`) costa una chiamata a Google: u
 | 400 | Scrittura rifiutata prima di toccare il foglio |
 | 502 | Errore di Google (foglio non condiviso, ID sbagliato, ...) |
 
-## `backend/services/` — chiamate all'esterno
+## `app/backend/services/` — chiamate all'esterno
 
 | File | A cosa serve |
 |---|---|
@@ -142,7 +142,7 @@ Il controllo del proprietario (`da_proprietario`) costa una chiamata a Google: u
 | `scritture.py` | Le procedure di scrittura: leggono dal foglio quello che serve, chiedono a `domain/scrittura.py` quali celle scrivere e scrivono solo quelle. Le usano le rotte di `routes/scritture.py` e la registrazione automatica della banca |
 | `enable_banking.py` | Client di Enable Banking (open banking PSD2): firma ogni chiamata con un JWT, scarica i movimenti seguendo le pagine, passa alla banca le intestazioni "utente presente" (`intestazioni_psu`) per evitare il limite di 4 letture al giorno |
 
-## `backend/domain/` — logica pura
+## `app/backend/domain/` — logica pura
 
 Niente rete e niente foglio: ricevono dati, restituiscono dati. Sono la parte più testata. **Un bug qui può corrompere le cifre in silenzio**, quindi dopo ogni modifica lancia `npm run test:py`.
 
@@ -159,7 +159,7 @@ Niente rete e niente foglio: ricevono dati, restituiscono dati. Sono la parte pi
 | `regole_banca.py` | Regole fisse (stipendio, PAC Scalable, bonifici a sé stessi). Si aggiungono a quelle generate dai preset. L'ordine conta: vince la prima che combacia |
 | `registrazione.py` | Dai movimenti "automatico" ai record da scrivere (uscita da preset con il suo trasferimento, giro tra conti, PAC). Controlla anche se la spesa era già stata inserita a mano, per non duplicarla |
 
-### `backend/domain/previsioni/` — le stime della pagina Previsioni
+### `app/backend/domain/previsioni/` — le stime della pagina Previsioni
 
 Ogni stima ha una fascia (8 volte su 10 il valore vero ci cade dentro) e, dove si può, l'errore medio misurato rifacendola sui mesi passati. Con gli stessi dati esce sempre lo stesso risultato (seme casuale fisso).
 
@@ -174,24 +174,24 @@ Ogni stima ha una fascia (8 volte su 10 il valore vero ci cade dentro) e, dove s
 | `straordinarie.py` | Spese ed entrate una tantum (singole voci da 1.000 € in su, più quelle con la stessa descrizione nello stesso mese): escluse dalle stime e restituite in un elenco |
 | `patrimonio.py` | C. Storico della crescita diviso per origine (variazione della liquidità, versamenti, mercato, fondo pensione: cifre del foglio, nessuna stima; la liquidità accumulata parte dai soldi già sui conti il primo mese, `liquiditaPartenza`, e arriva all'"Andamento Risparmio" del foglio; `ultimi12` dà anche la liquidità a inizio e fine dei 12 mesi), situazione di oggi (il conto con "fondo" nel nome è il fondo pensione), e proiezione Monte Carlo con le ipotesi dei cursori. Se i conti si svuotano il PAC si riduce e la risposta lo segnala (`pacNonCoperto`). Il fondo pensione (TFR) resta fuori dalla proiezione, a meno che l'app mandi `includiFondoPensione` |
 
-I fatti che i numeri non dicono (inizio del tirocinio, assunzione, mensilità extra, soglia delle voci straordinarie) stanno in `backend/models/previsioni.py`: per un nuovo lavoro o un aumento si aggiunge una riga a `CAMBI_STIPENDIO`.
+I fatti che i numeri non dicono (inizio del tirocinio, assunzione, mensilità extra, soglia delle voci straordinarie) stanno in `app/backend/models/previsioni.py`: per un nuovo lavoro o un aumento si aggiunge una riga a `CAMBI_STIPENDIO`.
 
-`backend/strumenti/previsioni_demo.py` rigenera le previsioni della demo pubblicata (`npm run previsioni:demo`).
+`app/backend/strumenti/previsioni_demo.py` rigenera le previsioni della demo pubblicata (`npm run previsioni:demo`).
 
-## `backend/models/` — forma dei dati
+## `app/backend/models/` — forma dei dati
 
 | File | A cosa serve |
 |---|---|
 | `foglio.py` | **La mappa del foglio Google**, l'unica: per ogni scheda dice nome, celle da leggere, campi, intestazioni, quali colonne sono numeri, date, mesi o formule. Per aggiungere o cambiare una colonna si modifica **solo qui**. Contiene anche le soglie di default e l'elenco dei broker |
 | `banca.py` | Le due schede della banca: "Banca Collegamenti" (foglio di configurazione, un conto per riga) e "Movimenti Banca" (foglio principale, un movimento per riga). La classe `Collegamento` legge e scrive una riga |
 
-## `backend/security/` — chi può chiamare
+## `app/backend/security/` — chi può chiamare
 
 | File | A cosa serve |
 |---|---|
 | `accesso.py` | `token_bearer`: legge il token dalla richiesta. `da_proprietario`: è autorizzato chi ha un token Google emesso per Wally con un'email elencata in `WALLY_EMAIL_PROPRIETARI`. `da_cron`: controlla `CRON_SECRET`. `crea_state` / `leggi_state`: firmano il collegamento con la banca, valido un'ora, così il ritorno dalla banca accetta solo collegamenti partiti da Wally |
 
-## `backend/tests/` — test
+## `app/backend/tests/` — test
 
 Un file di test per modulo. Le rotte si provano con Google Sheets ed Enable Banking finti: nessun test tocca il foglio vero.
 

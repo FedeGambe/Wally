@@ -10,7 +10,7 @@ Per sapere **quale file fa cosa** c'è [BACKEND.md](./BACKEND.md). Questa guida 
 - **F12** (o Cmd+clic) sul nome: salta a dove è scritta la funzione.
 - **Shift+F12**: mostra tutti i punti dove è usata.
 
-Le funzioni delle previsioni (`backend/domain/previsioni/`) hanno tutte una spiegazione con *Riceve*, *Restituisce* ed *Esempio*.
+Le funzioni delle previsioni (`app/backend/domain/previsioni/`) hanno tutte una spiegazione con *Riceve*, *Restituisce* ed *Esempio*.
 
 ---
 
@@ -316,15 +316,15 @@ from backend.domain.previsioni.serie import chiave_mese, indice_mese
 
 - `from X import a, b`: prendi `a` e `b` dal file/libreria `X`.
 - `import numpy as np`: usa la libreria numpy chiamandola `np`.
-- `backend.domain.previsioni.serie` è il file `backend/domain/previsioni/serie.py` (i punti sono le cartelle).
+- `backend.domain.previsioni.serie` è il file `app/backend/domain/previsioni/serie.py` (i punti sono le cartelle).
 
-Le costanti in MAIUSCOLO (`MESI_INDIETRO = 12`, `SOGLIA_STRAORDINARIA = 1000.0`) sono valori fissi da cambiare solo lì: in cima al file o in `backend/models/`.
+Le costanti in MAIUSCOLO (`MESI_INDIETRO = 12`, `SOGLIA_STRAORDINARIA = 1000.0`) sono valori fissi da cambiare solo lì: in cima al file o in `app/backend/models/`.
 
 ---
 
 ## Esempio completo: `serie_risparmio`
 
-Da `backend/domain/previsioni/serie.py`, con il significato di ogni riga:
+Da `app/backend/domain/previsioni/serie.py`, con il significato di ogni riga:
 
 ```python
 def serie_risparmio(righe: list[dict], oggi: date) -> list[dict]:

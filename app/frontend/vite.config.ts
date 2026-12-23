@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 export default defineConfig(({ command }) => {
   return {
     plugins: [react(), tailwindcss()],
-    // .env.local sta in cima al progetto, condiviso con il backend Python.
+    // .env.local sta in app/, condiviso con il backend Python.
     envDir: '..',
     // Rimuove i console.log dal bundle prod (console.error/warn restano, utili
     // per debug da devtools su un'app single-user senza servizio di logging esterno).

@@ -25,7 +25,7 @@ primo mese:  soldi già sui conti all'inizio + Netto Totale del mese
 mesi dopo:   mese prima + Risparmio del mese
 ```
 
-Nel grafico "Patrimonio costruito, per origine" la liquidità parte dai soldi che c'erano già sui conti, quindi arriva allo stesso valore dell'Andamento Risparmio. Nel backend questo valore iniziale si chiama `liquiditaPartenza` (`backend/domain/previsioni/patrimonio.py`, funzione `storico`).
+Nel grafico "Patrimonio costruito, per origine" la liquidità parte dai soldi che c'erano già sui conti, quindi arriva allo stesso valore dell'Andamento Risparmio. Nel backend questo valore iniziale si chiama `liquiditaPartenza` (`app/backend/domain/previsioni/patrimonio.py`, funzione `storico`).
 
 ### L'accantonato mese per mese
 

@@ -1,16 +1,16 @@
 # Guida al frontend
 
-Il frontend è l'app che vedi nel browser: **React 19 + TypeScript**, costruita con **Vite 6**. Stile con **Tailwind CSS 4**, grafici con **Recharts**, animazioni con **Motion**, icone **lucide-react**, login Google con **Firebase**. Sta tutto nella cartella `frontend/`.
+Il frontend è l'app che vedi nel browser: **React 19 + TypeScript**, costruita con **Vite 6**. Stile con **Tailwind CSS 4**, grafici con **Recharts**, animazioni con **Motion**, icone **lucide-react**, login Google con **Firebase**. Sta tutto nella cartella `app/frontend/`.
 
 Il frontend **mostra** i dati e li fa **modificare**: leggere e scrivere il foglio Google lo fa il backend (vedi [BACKEND.md](./BACKEND.md)). Il giro completo dei dati è in [ARCHITETTURA.md](./ARCHITETTURA.md). Se termini come "componente", "hook" o "props" non ti sono familiari parti da [GUIDA-REACT-TS.md](./GUIDA-REACT-TS.md).
 
 ## Come si avvia
 
-| Comando (dalla cartella principale) | Cosa fa |
+| Comando (da dentro `app/`) | Cosa fa |
 |---|---|
 | `npm run dev` | frontend (http://localhost:3000) e backend insieme. **Senza backend l'app non legge i dati** |
 | `npm run dev:frontend` | solo il frontend |
-| `npm run build` | build di produzione in `frontend/dist/` (la usa Vercel) |
+| `npm run build` | build di produzione in `app/frontend/dist/` (la usa Vercel) |
 | `npm run build:demo` | build della demo con dati finti in `docs/demo/` |
 | `npm run preview` | apre in locale la build di produzione |
 | `npm run lint` | controllo dei tipi TypeScript (`tsc --noEmit`) |
@@ -28,7 +28,7 @@ Anno e mese selezionati **non** stanno nel contesto dei dati: li tiene `App.tsx`
 
 ---
 
-## File in `frontend/`
+## File in `app/frontend/`
 
 | File / cartella | A cosa serve |
 |---|---|
@@ -36,16 +36,16 @@ Anno e mese selezionati **non** stanno nel contesto dei dati: li tiene `App.tsx`
 | `package-lock.json` | Versioni esatte delle librerie installate. Non si modifica a mano |
 | `index.html` | Pagina di partenza dell'app: carica `src/main.tsx`, le icone e lo script di Google Identity Services (per rinnovare il login senza popup) |
 | `demo.html` | Pagina di partenza della demo: carica `src/demo/main.tsx` |
-| `vite.config.ts` | Configurazione di Vite per l'app: plugin React e Tailwind, legge `.env.local` dalla cartella principale (`envDir: '..'`), inoltra `/api` al backend sulla porta 8000, toglie i `console.log` dalla build |
+| `vite.config.ts` | Configurazione di Vite per l'app: plugin React e Tailwind, legge `.env.local` da `app/` (`envDir: '..'`), inoltra `/api` al backend sulla porta 8000, toglie i `console.log` dalla build |
 | `vite.demo.config.ts` | Configurazione della build della demo: un solo file che si apre anche da disco, uscita in `docs/demo/`. Non legge le variabili `VITE_` così nessuna chiave finisce online |
-| `tsconfig.json` | Regole di TypeScript (modalità `strict`, alias `@/` per la cartella `frontend/`) |
-| `public/icon/` | Icone dell'app (`favicon.svg`/`favicon-32.png` per il browser, `app-192.png` e `apple-touch-icon.png` per la schermata Home del telefono) e SVG animati: `caricamento.svg` (avvio, prima di React), `intro.svg` e `sfondo.svg` (login). Li copia `docs/brand/genera.py`: non si modificano qui |
+| `tsconfig.json` | Regole di TypeScript (modalità `strict`, alias `@/` per la cartella `app/frontend/`) |
+| `public/icon/` | Icone dell'app (`favicon.svg`/`favicon-32.png` per il browser, `app-192.png` e `apple-touch-icon.png` per la schermata Home del telefono) e SVG animati: `caricamento.svg` (avvio, prima di React), `intro.svg` e `sfondo.svg` (login). Li copia `brand/genera.py`: non si modificano qui |
 | `dist/` | Build generata da `npm run build`. Non è su git |
 | `node_modules/` | Librerie installate. Non è su git |
 
 ---
 
-## `frontend/src/` — file principali
+## `app/frontend/src/` — file principali
 
 | File | A cosa serve |
 |---|---|
@@ -83,7 +83,7 @@ Anno e mese selezionati **non** stanno nel contesto dei dati: li tiene `App.tsx`
 | File | A cosa serve |
 |---|---|
 | `datiBaseSeed.ts` | Valori iniziali di conti, categorie, preset e soglie, usati solo al primo avvio prima di leggere il foglio di configurazione |
-| `sheetsConfig.ts` | Solo `INTESTAZIONI_RISPARMIO`, le intestazioni predefinite della scheda Risparmio. La mappa completa del foglio è nel backend (`backend/models/foglio.py`) |
+| `sheetsConfig.ts` | Solo `INTESTAZIONI_RISPARMIO`, le intestazioni predefinite della scheda Risparmio. La mappa completa del foglio è nel backend (`app/backend/models/foglio.py`) |
 | `targets.ts` | Percentuali obiettivo di default (35% spese primarie, 15% secondarie, 25% investimenti, il resto risparmio). Se il foglio ha le sue soglie vincono quelle |
 
 ## `src/hooks/` — logica separata dalla grafica
@@ -250,7 +250,7 @@ Funzioni senza grafica, riusate in più punti.
 | `investimentiRicorrenti.ts` | Funzioni comuni a editor e modulo dei PAC (strumenti dei broker, etichetta del mese, importo già inserito) |
 | `esitoSettimanale.ts` | Voto di una settimana di consumi (da "Migliore" a "Peggiore"), sempre rispetto alle altre |
 | `consumiSettimane.ts` | Divide per due i valori quando il rifornimento copre due settimane |
-| `numeri.ts` | `parseLocalizedNumber`: numeri italiani o americani. Stessa regola di `backend/domain/conversioni.py` |
+| `numeri.ts` | `parseLocalizedNumber`: numeri italiani o americani. Stessa regola di `app/backend/domain/conversioni.py` |
 | `sheetsUtils.ts` | `toValidFieldName`: nome del campo di uno strumento. Deve dare lo stesso risultato del backend (lo controlla `test_allineamento_frontend.py`) |
 | `*.test.ts` | Test Vitest di `numeri`, `investimentiRicorrenti` e `consumiSettimane` |
 
@@ -258,13 +258,13 @@ Funzioni senza grafica, riusate in più punti.
 
 | File | A cosa serve |
 |---|---|
-| `main.tsx` | Mostra le pagine vere dell'app con i dati di `demoData.ts`, senza login né Firebase. La pagina si sceglie con `?vista=panoramica`, `entrate`, ..., `previsioni`. Le previsioni della demo sono già calcolate in `data/demoPrevisioni.json`: dopo aver cambiato i dati demo si rigenerano con `npm run previsioni:demo` (lo script `frontend/scripts/esporta-dati-demo.ts` passa i dati finti al backend) La build (`npm run build:demo`) finisce in `docs/demo/` ed è incorporata in `docs/documentazione.html` |
+| `main.tsx` | Mostra le pagine vere dell'app con i dati di `demoData.ts`, senza login né Firebase. La pagina si sceglie con `?vista=panoramica`, `entrate`, ..., `previsioni`. Le previsioni della demo sono già calcolate in `data/demoPrevisioni.json`: dopo aver cambiato i dati demo si rigenerano con `npm run previsioni:demo` (lo script `app/frontend/scripts/esporta-dati-demo.ts` passa i dati finti al backend) La build (`npm run build:demo`) finisce in `docs/demo/` ed è incorporata in `docs/documentazione.html` |
 
 ---
 
 ## Variabili d'ambiente del frontend
 
-Stanno in `.env.local` nella cartella principale (su Vercel: Environment Variables). Solo quelle che iniziano per `VITE_` arrivano al browser.
+Stanno in `.env.local` dentro `app/` (su Vercel: Environment Variables). Solo quelle che iniziano per `VITE_` arrivano al browser.
 
 | Variabile | A cosa serve |
 |---|---|

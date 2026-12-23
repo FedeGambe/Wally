@@ -11,7 +11,7 @@ const scriptClassico: Plugin = {
     .replace(/ crossorigin/g, ''),
 };
 
-// Build della demo per la documentazione (demo.html → docs/demo/ in cima al progetto), pubblicata su GitHub Pages.
+// Build della demo per la documentazione (demo.html → docs/demo/, fuori da app/), pubblicata su GitHub Pages.
 // Un solo script classico (iife, niente type="module" né crossorigin): così la demo si apre
 // anche da disco (file://), dove il browser blocca moduli e risorse con CORS.
 // envPrefix diverso da VITE_: nessuna variabile di .env.local (chiavi Firebase, ID dei fogli)
@@ -23,7 +23,7 @@ export default defineConfig({
   esbuild: { pure: ['console.log'] },
   resolve: { alias: { '@': path.resolve(__dirname, '.') } },
   build: {
-    outDir: '../docs/demo',
+    outDir: '../../docs/demo',
     emptyOutDir: true,
     rollupOptions: {
       input: path.resolve(__dirname, 'demo.html'),

@@ -1,6 +1,6 @@
 """Genera tutto il kit di marca di Wally (SVG, PNG, icone, animazioni) da un'unica geometria.
 
-Uso:  python docs/brand/genera.py <Montserrat-VariableFont_wght.ttf>
+Uso:  python brand/genera.py <Montserrat-VariableFont_wght.ttf>
 Serve: pip install fonttools brotli playwright pillow  (e `playwright install chromium`)
 I testi diventano tracciati: i file finali non hanno bisogno del font.
 """
@@ -30,7 +30,7 @@ VERSIONI = {
     'bianco': (['#ffffff'] * 5, ['#ffffff'] * 5, .7, '#ffffff'),
 }
 
-# ---------- Simbolo: stesse coordinate di frontend/src/components/LogoWally.tsx, riportate a 0,0 ----------
+# ---------- Simbolo: stesse coordinate di app/frontend/src/components/LogoWally.tsx, riportate a 0,0 ----------
 LARGA, CALO = 102, 63  # larghezza della barra e quanto scende il lato destro
 PEND = CALO / LARGA    # 31,7 gradi
 BARRE = [(x - 268, y - 228, t - 228, f - 228) for x, y, t, f in
@@ -367,7 +367,7 @@ def file_svg():
     return f
 
 
-# File che l'app usa davvero, copiati in frontend/public/icon con questi nomi.
+# File che l'app usa davvero, copiati in app/frontend/public/icon con questi nomi.
 PER_APP = {'icone/favicon.svg': 'favicon.svg', 'icone/favicon-32.png': 'favicon-32.png', 'icone/app-192.png': 'app-192.png',
            'icone/apple-touch-icon.png': 'apple-touch-icon.png', 'animazioni/caricamento-colore.svg': 'caricamento.svg',
            'animazioni/intro-negativo.svg': 'intro.svg', 'animazioni/sfondo-notte.svg': 'sfondo.svg'}
@@ -375,7 +375,7 @@ PER_APP = {'icone/favicon.svg': 'favicon.svg', 'icone/favicon-32.png': 'favicon-
 
 def copia_per_app():
     for sorg, dest in PER_APP.items():
-        shutil.copyfile(QUI / sorg, QUI.parents[1] / 'frontend/public/icon' / dest)
+        shutil.copyfile(QUI / sorg, QUI.parent / 'app/frontend/public/icon' / dest)
 
 
 def font_guida(percorso):
