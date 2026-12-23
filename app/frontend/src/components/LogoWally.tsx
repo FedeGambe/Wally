@@ -61,11 +61,11 @@ export default function LogoWally({ className = '', aColori = false, animazione 
   );
 }
 
-/** Attesa di una pagina o di un riquadro: il logo che si riempie, al posto della rotellina. */
+/** Attesa di una pagina o di un riquadro: il logo che si riempie, bianco (scuro nel tema chiaro). */
 export function CaricamentoWally({ className = 'py-24' }: { className?: string }) {
   return (
     <div role="status" className={`wally-attesa flex items-center justify-center w-full ${className}`}>
-      <LogoWally aColori animazione="caricamento" className="h-14 w-auto" />
+      <LogoWally animazione="caricamento" className="h-14 w-auto text-ink" />
       <span className="sr-only">Caricamento in corso</span>
     </div>
   );

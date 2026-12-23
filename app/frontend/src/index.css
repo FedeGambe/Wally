@@ -496,6 +496,8 @@ input[type="date"]::-webkit-date-and-time-value {
 /* ==========================================
    LOGO ANIMATO (components/LogoWally.tsx, tempi della guida di marca in brand)
    ========================================== */
+/* Un solo colore: la parte chiara più trasparente del solito, così il livello che si muove si vede. */
+.wally-caricamento .chiara { fill-opacity: .4; }
 .wally-caricamento .piena {
   animation: wally-livello 1.6s cubic-bezier(.45, 0, .55, 1) calc(var(--i) * .16s - 1.6s) infinite;
 }

@@ -698,7 +698,7 @@ function DashboardShell({
           {pullDone ? (
             <CheckCircle2 className="w-5 h-5 text-up" />
           ) : isRefreshing ? (
-            <LogoWally aColori animazione="caricamento" className="h-6 w-auto" />
+            <LogoWally animazione="caricamento" className="h-6 w-auto text-ink" />
           ) : (
             <RefreshCw
               className="w-5 h-5"

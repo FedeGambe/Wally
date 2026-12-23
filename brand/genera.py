@@ -261,6 +261,7 @@ def animazioni():
 
     for v in ('colore', 'bianco'):
         metti('caricamento', v, SW, SH, barre_animate(v, f'wc{v}'),
+              ('& .chiara{fill-opacity:.4}' if v == 'bianco' else '') +
               '& .piena{animation:wc-l 1.6s cubic-bezier(.45,0,.55,1) calc(var(--i)*.16s - 1.6s) infinite}'
               '@keyframes wc-l{0%,100%{transform:none}30%{transform:translateY(calc(var(--su)*-.9))}70%{transform:translateY(calc(var(--pieno)*.55))}}')
         metti('crescita', v, SW, SH, barre_animate(v, f'wg{v}'),
@@ -369,7 +370,7 @@ def file_svg():
 
 # File che l'app usa davvero, copiati in app/frontend/public/icon con questi nomi.
 PER_APP = {'icone/favicon.svg': 'favicon.svg', 'icone/favicon-32.png': 'favicon-32.png', 'icone/app-192.png': 'app-192.png',
-           'icone/apple-touch-icon.png': 'apple-touch-icon.png', 'animazioni/caricamento-colore.svg': 'caricamento.svg',
+           'icone/apple-touch-icon.png': 'apple-touch-icon.png', 'animazioni/caricamento-bianco.svg': 'caricamento.svg',
            'animazioni/intro-negativo.svg': 'intro.svg', 'animazioni/sfondo-notte.svg': 'sfondo.svg'}
 
 
