@@ -189,12 +189,15 @@ MOTIVI = {  # fondo, fascia chiara, parte piena
 }
 # Inizio e spessore della fascia: ritmo del frontespizio originale, abbassato per lasciare campo pulito al logo.
 CIME = [(.45, .20), (.64, .16), (.45, .27), (.45, .34), (.62, .16)]
+# Per lo sfondo animato: calcolate perché, in tutto il ciclo, i bordi di due bande vicine non si allineino mai
+# (stacco minimo 50 su 1080). Se cambiano ampiezze o tempi di `sfondo`, vanno ricalcolate.
+CIME_MOSSE = [(.47, .26), (.61, .22), (.42, .26), (.46, .32), (.60, .22)]
 
 
 def motivo(nome, w, h, classe=False):
     fondo, fasce, pieni = MOTIVI[nome]
     s, r = w / 5, f'<rect width="{w}" height="{h}" fill="{fondo}"/>'
-    for i, (a, sp) in enumerate(CIME):
+    for i, (a, sp) in enumerate(CIME_MOSSE if classe else CIME):
         x, y, y2, giu = i * s, a * h, (a + sp) * h, h * 1.6
         d = s * PEND
         pol = lambda p, q, c: f'<polygon points="{x:.1f},{p:.1f} {x + s + .6:.1f},{p + d:.1f} {x + s + .6:.1f},{q:.1f} {x:.1f},{q:.1f}" fill="{c}"/>'
