@@ -97,7 +97,7 @@ export default function AggiungiTrasferimentoForm({ onSaved, iniziale }: Aggiung
     if (ok) onSaved();
   };
 
-  const inputClass = "w-full px-3 py-2.5 rounded-xl text-sm bg-canvas dark:bg-white/5 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0";
+  const inputClass = "w-full px-3 py-2.5 rounded-xl text-sm bg-canvas dark:bg-white/5 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-accent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0";
   const labelClass = "block text-2xs font-bold text-ink-soft uppercase mb-1.5 tracking-wider";
 
   return (
@@ -124,7 +124,7 @@ export default function AggiungiTrasferimentoForm({ onSaved, iniziale }: Aggiung
             <DropdownMenu
               icon={Calendar}
               label="Mese"
-              accent="blue"
+              accent="teal"
               fullWidth
               hideLabel
               borderless
@@ -159,7 +159,7 @@ export default function AggiungiTrasferimentoForm({ onSaved, iniziale }: Aggiung
         <DropdownMenu
           icon={CreditCard}
           label="Conto Ordinante"
-          accent="blue"
+          accent="teal"
           fullWidth
           hideLabel
           borderless
@@ -175,7 +175,7 @@ export default function AggiungiTrasferimentoForm({ onSaved, iniziale }: Aggiung
         <DropdownMenu
           icon={ArrowRight}
           label="Conto Beneficiario"
-          accent="blue"
+          accent="teal"
           fullWidth
           hideLabel
           borderless
@@ -206,7 +206,7 @@ export default function AggiungiTrasferimentoForm({ onSaved, iniziale }: Aggiung
       <button
         type="submit"
         disabled={!isValid || isSaving}
-        className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        className="w-full py-3 bg-accent-strong hover:brightness-110 text-white font-bold text-sm rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
       >
         {isSaving ? 'Salvataggio...' : 'Aggiungi Trasferimento'}
       </button>

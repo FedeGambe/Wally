@@ -6,6 +6,7 @@ import { useIsMobile } from '../../hooks/useIsMobile';
 import { formatEuro } from '../../utils/format';
 import { monthAxisProps, fmtNum, formatAxisNumber, formatAxisEuro, SegmentedToggle, TOOLTIP_BOX, TOOLTIP_LABEL, tooltipItem } from './ConsumiChartHelpers';
 import type { RecordConsumo, ExtraMode, ExtraUnit } from '../../hooks/useAnalisiConsumiData';
+import StatoVuoto from '../StatoVuoto';
 
 // Estratto da AnalisiConsumi.tsx: CONTENITORE 3 "Costo Extra o Risparmio",
 // rispetto alla mediana storica di km/litro. Un solo grafico: costo extra (€) e
@@ -88,7 +89,7 @@ export default function ConsumiCostoExtraKmPersi({
       </p>
       <div className="h-52">
         {extraChartData.length === 0 ? (
-          <div className="h-full flex items-center justify-center text-slate-400 dark:text-slate-500 text-xs">Nessun dato registrato</div>
+          <StatoVuoto className="h-full">Nessun dato registrato</StatoVuoto>
         ) : (
           <Grafico className="h-full" data={extraChartData}
               margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}

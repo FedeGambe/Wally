@@ -34,6 +34,7 @@ import PatrimonioAccantonatoChart from '../components/patrimonio/PatrimonioAccan
 import { formatEuro, formatPercent } from '../utils/format';
 import Segmentato from '../components/Segmentato';
 import { usePatrimonioData } from '../hooks/usePatrimonioData';
+import StatoVuoto from '../components/StatoVuoto';
 
 // Colori dei pulsanti della Sintesi conti, gli stessi delle 4 card in alto
 const COLORI_FILTRO = { totale: 'slate', disponibile: 'emerald', investito: 'sky', accantonato: 'amber' } as const;
@@ -175,7 +176,7 @@ export default function Patrimonio({ schedaIniziale, onAperta }: { schedaInizial
         </div>
 
         {contiFiltrati.length === 0 ? (
-          <p className="text-sm text-ink-soft py-6 text-center">Nessun conto con capitale {NOMI_FILTRO[filtro].toLowerCase()}.</p>
+          <StatoVuoto>Nessun conto con capitale {NOMI_FILTRO[filtro].toLowerCase()}.</StatoVuoto>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {colonne.map((lista, col) => (

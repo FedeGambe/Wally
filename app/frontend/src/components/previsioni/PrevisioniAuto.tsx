@@ -3,7 +3,7 @@ import { Car } from 'lucide-react';
 import { Area, CartesianGrid, Line, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Auto, NonDisponibile as ND, Stima } from '../../lib/previsioniService';
 import {
-  ASSE_X, ASSE_Y, Grafico, COLORI, EtichettaStima, GRIGLIA, Legenda, NonDisponibile, Nota, Riquadro, Segmenti, Suggerimento,
+  ASSE_X, ASSE_Y, Grafico, COLORI, EtichettaStima, GRIGLIA, Legenda, NonDisponibile, Nota, Riquadro, Segmenti, Suggerimento, TramaStima, trama,
   ValoreStimato, euroAsse, euroEsatto, euroStima, meseAsse, meseLungo, pallino, percentuale,
 } from './comune';
 
@@ -108,6 +108,7 @@ export default function PrevisioniAuto({ auto }: { auto: Auto | ND | undefined }
           ]} />
           <Grafico className="h-72" data={punti}>
             <defs>
+              <TramaStima colore={COLORI.fascia} />
               <linearGradient id="prevAutoVero" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor={colore} stopOpacity={0.15} />
                 <stop offset="95%" stopColor={colore} stopOpacity={0} />
@@ -128,7 +129,7 @@ export default function PrevisioniAuto({ auto }: { auto: Auto | ND | undefined }
                    { nome: '8 volte su 10 tra', valore: `${formatoStima(p.basso)} e ${formatoStima(p.alto)}` }];
               return <Suggerimento titolo={meseLungo(p.mese)} righe={righe} />;
             }} />
-            <Area type="monotone" dataKey="fascia" stroke="none" fill={COLORI.fascia} fillOpacity={0.15} activeDot={false} />
+            <Area type="monotone" dataKey="fascia" stroke="none" fill={trama(COLORI.fascia)} fillOpacity={0.4} activeDot={false} />
             <Area type="monotone" dataKey="vero" stroke={colore} strokeWidth={2.5} fill="url(#prevAutoVero)" fillOpacity={1}
               dot={pallino(colore)} activeDot={{ r: 6 }} />
             <Line type="monotone" dataKey="centrale" stroke={COLORI.stima} strokeWidth={2.5} strokeDasharray="6 4"

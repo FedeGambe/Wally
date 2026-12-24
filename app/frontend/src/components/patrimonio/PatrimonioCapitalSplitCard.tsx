@@ -6,6 +6,7 @@ import BarreCategorie from '../BarreCategorie';
 import { shadeHex } from '../../utils/colori';
 import type { ContoPatrimonio } from '../../data/mockData';
 import Segmentato from '../Segmentato';
+import StatoVuoto from '../StatoVuoto';
 
 // Torta doppia "Suddivisione Capitale", come quella delle Uscite: un
 // interruttore sceglie cosa sta dentro (anello spesso, con la lista), le
@@ -105,7 +106,7 @@ export default function PatrimonioCapitalSplitCard({
       </div>
 
       {interno.length === 0 ? (
-        <p className="text-xs text-ink-soft mt-6">Nessun capitale presente nel foglio Google Sheets</p>
+        <StatoVuoto>Nessun capitale presente nel foglio Google Sheets</StatoVuoto>
       ) : (
         <>
           <BarreCategorie className="md:hidden mt-4 -mx-3" voci={interno.map(v => ({ nome: v.name, valore: v.value, colore: v.color }))}

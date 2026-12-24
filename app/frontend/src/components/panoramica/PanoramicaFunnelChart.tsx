@@ -45,7 +45,7 @@ export default function PanoramicaFunnelChart({ data, mese, anno, theme }: Panor
       <div className="flex items-start justify-between gap-3 flex-wrap mb-1">
         <div>
           <h2 className="font-bold text-ink font-display text-base flex items-center gap-1.5">
-            <Waypoints className="w-5 h-5 text-blue-600" />
+            <Waypoints className="w-5 h-5 text-accent-strong dark:text-accent" />
             Flusso del Mese
           </h2>
           <p className="text-xs text-ink-soft mt-1">

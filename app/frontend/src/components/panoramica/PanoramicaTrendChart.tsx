@@ -58,16 +58,16 @@ export default function PanoramicaTrendChart({
       <div className="flex items-start justify-between gap-3 flex-wrap mb-4">
         <div>
           <h2 className="font-bold text-ink font-display text-base flex items-center gap-1.5">
-            <TrendingUp className="w-5 h-5 text-blue-600" />
+            <TrendingUp className="w-5 h-5 text-accent-strong dark:text-accent" />
             <span className="md:hidden">Trend Risparmio</span>
             <span className="hidden md:inline">Trend Risparmio: investimenti e risparmi</span>
           </h2>
           <p className="text-xs text-ink-soft mt-1">Confronto tra flussi di risparmio e quota investimenti</p>
         </div>
 
-        {/* Toggle Mensile/Cumulato + legenda sotto: colore della pagina Panoramica (blue-600) */}
+        {/* Toggle Mensile/Cumulato + legenda sotto: colore della pagina Panoramica (verde acqua di marca) */}
         <div className="flex flex-col max-md:flex-row max-md:items-center max-md:justify-between items-end gap-2 shrink-0">
-          <Segmentato accento="blue" etichetta="Vista del grafico" attiva={trendChartMode} onChange={setTrendChartMode}
+          <Segmentato accento="teal" etichetta="Vista del grafico" attiva={trendChartMode} onChange={setTrendChartMode}
             voci={[['mensile', 'Mensile'], ['cumulato', 'Cumulato']]} />
 
           {/* Legenda: colori allineati esattamente allo stroke delle due Area sotto */}
@@ -183,7 +183,7 @@ export default function PanoramicaTrendChart({
         <button
           type="button"
           onClick={onApriStorico}
-          className="md:hidden mt-4 pt-3 w-full flex items-center justify-between gap-3 border-t border-hairline text-sm font-semibold text-blue-600 dark:text-blue-400 cursor-pointer"
+          className="md:hidden mt-4 pt-3 w-full flex items-center justify-between gap-3 border-t border-hairline text-sm font-semibold text-accent-strong dark:text-accent cursor-pointer"
         >
           Storico mesi
           <ChevronRight className="w-4 h-4 shrink-0" />

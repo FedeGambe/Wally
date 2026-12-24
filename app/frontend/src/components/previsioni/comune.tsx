@@ -85,7 +85,7 @@ export const COLORI = {
 };
 
 /** Griglia, assi, pallini, legenda e tooltip: struttura comune a tutti i grafici dell'app. */
-export { ASSE, ASSE_X, ASSE_Y, GRIGLIA, Grafico, Legenda, Suggerimento, pallino } from '../grafici/struttura';
+export { ASSE, ASSE_X, ASSE_Y, GRIGLIA, Grafico, Legenda, Suggerimento, TramaStima, pallino, trama } from '../grafici/struttura';
 export type { VoceLegenda } from '../grafici/struttura';
 
 /**

@@ -72,6 +72,21 @@ export function Suggerimento({ titolo, righe }: { titolo: string; righe: { nome:
   );
 }
 
+/**
+ * Trama di ciò che è stimato: righe con l'inclinazione delle barre del logo (8 ogni 13, circa 31,7°).
+ * Tinta piena = dato vero, trama = previsione. Va dentro i <defs> del grafico; l'area usa `trama(colore)`.
+ */
+const idTrama = (colore: string) => `trama-${colore.slice(1)}`;
+export const trama = (colore: string) => `url(#${idTrama(colore)})`;
+export function TramaStima({ colore }: { colore: string }) {
+  return (
+    <pattern id={idTrama(colore)} width={13} height={8} patternUnits="userSpaceOnUse">
+      <rect width={13} height={8} fill={colore} fillOpacity={0.25} />
+      <path d="M-13,0 L13,16 M0,0 L13,8 M0,-8 L26,8" stroke={colore} strokeWidth={2} fill="none" />
+    </pattern>
+  );
+}
+
 export type VoceLegenda = { nome: string; colore: string; forma?: 'punto' | 'tratteggio' | 'puntini' | 'fascia'; opacita?: number };
 
 /** Legenda sopra i grafici, come in Uscite: pallino (o trattino) colorato e nome. */
@@ -83,7 +98,8 @@ export function Legenda({ voci, className = '' }: { voci: VoceLegenda[]; classNa
           {v.forma === 'tratteggio' || v.forma === 'puntini' ? (
             <span className={`w-4 border-t-2 ${v.forma === 'tratteggio' ? 'border-dashed' : 'border-dotted'}`} style={{ borderColor: v.colore }} />
           ) : v.forma === 'fascia' ? (
-            <span className="w-3.5 h-2.5 rounded-sm" style={{ background: v.colore, opacity: v.opacita ?? 0.3 }} />
+            <span className="w-4 h-3 rounded-sm" style={{ opacity: v.opacita ?? 0.6,
+              background: `repeating-linear-gradient(31.7deg, ${v.colore} 0 1.5px, color-mix(in srgb, ${v.colore} 25%, transparent) 1.5px 5px)` }} />
           ) : (
             <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: v.colore }} />
           )}

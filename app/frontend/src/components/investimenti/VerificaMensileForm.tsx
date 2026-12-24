@@ -134,7 +134,7 @@ export default function VerificaMensileForm({ onSaved }: VerificaMensileFormProp
         <DropdownMenu
           icon={Calendar}
           label="Mese"
-          accent="blue"
+          accent="sky"
           fullWidth
           hideLabel
           value={nomeMese(mese)}
@@ -178,7 +178,7 @@ export default function VerificaMensileForm({ onSaved }: VerificaMensileFormProp
                   <DropdownMenu
                     icon={LineChart}
                     label="Strumento"
-                    accent="blue"
+                    accent="sky"
                     fullWidth
                     hideLabel
                     value={prodottoSaveback}

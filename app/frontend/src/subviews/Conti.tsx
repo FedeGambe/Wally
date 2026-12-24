@@ -5,6 +5,7 @@ import RigheTelefono from '../components/RigheTelefono';
 import EuroAmount from '../components/EuroAmount';
 import InvestimentiResoconto from '../components/investimenti/InvestimentiResoconto';
 import Ultimi12Mesi from '../components/investimenti/Ultimi12Mesi';
+import StatoVuoto from '../components/StatoVuoto';
 
 // Sotto-vista "Conti" della pagina Investimenti: mostra il dettaglio dei due
 // conti broker (Scalable Capital e Trade Republic), selezionabili con i tab in alto.
@@ -212,7 +213,7 @@ export default function Conti({
 
         {sortedFilteredRecords.length === 0 ? (
           <div className="text-center py-8 bg-canvas/50 dark:bg-slate-900/10 rounded-2xl border border-dashed border-hairline dark:border-slate-800">
-            <p className="text-sm text-ink-soft dark:text-slate-500 font-medium">Nessun dato mensile disponibile per l'anno {globalSelectedYear}</p>
+            <StatoVuoto className="">Nessun dato mensile disponibile per l'anno {globalSelectedYear}</StatoVuoto>
           </div>
         ) : (
           <>

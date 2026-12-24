@@ -2,6 +2,7 @@ import React from 'react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import { formatEuro } from '../../utils/format';
 import BarreCategorie from '../BarreCategorie';
+import StatoVuoto from '../StatoVuoto';
 
 interface EntratePieCardEntry {
   name: string;
@@ -61,10 +62,7 @@ export default function EntratePieCard({ icon: Icon, title, subtitle, data, colo
 
       <div className="flex flex-col items-center gap-6 mt-6 flex-1 min-h-0">
         {data.length === 0 ? (
-          <div className="h-44 w-full flex flex-col items-center justify-center text-center text-ink-soft">
-            <Icon className="w-8 h-8 text-slate-300 mb-2" />
-            <p className="text-xs">{emptyMessage}</p>
-          </div>
+          <StatoVuoto className="h-44">{emptyMessage}</StatoVuoto>
         ) : (
           <>
             {/* Telefono: barre al posto della ciambella */}

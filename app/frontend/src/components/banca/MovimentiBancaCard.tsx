@@ -111,7 +111,7 @@ export default function MovimentiBancaCard() {
     <div className="bg-white dark:bg-white/5 p-5 md:p-6 rounded-3xl border border-hairline dark:border-white/10 shadow-sm">
       <div className="flex items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-2 min-w-0">
-          <Landmark className="w-5 h-5 text-blue-600 shrink-0" />
+          <Landmark className="w-5 h-5 text-accent-strong dark:text-accent shrink-0" />
           <h2 className="font-bold text-lg font-display text-ink dark:text-slate-100">Dalla banca</h2>
           {daConfermare.length > 0 && (
             <span className="px-2 py-0.5 rounded-full bg-accent text-white text-2xs font-bold">{daConfermare.length} da confermare</span>

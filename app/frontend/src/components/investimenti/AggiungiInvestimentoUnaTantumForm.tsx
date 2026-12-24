@@ -118,7 +118,7 @@ export default function AggiungiInvestimentoUnaTantumForm({ onSaved }: AggiungiI
   const inputClass = "w-full px-3 py-2.5 rounded-xl text-sm bg-canvas dark:bg-white/5 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-sky-500";
 
   const menuStrumento = (label: string, value: string, onSelect: (v: string) => void, options: string[]) => (
-    <DropdownMenu icon={LineChart} label={label} accent="blue" fullWidth hideLabel
+    <DropdownMenu icon={LineChart} label={label} accent="sky" fullWidth hideLabel
       placeholder={`${label}...`} value={value} displayValue={value} options={options} onSelect={onSelect} />
   );
 
@@ -143,7 +143,7 @@ export default function AggiungiInvestimentoUnaTantumForm({ onSaved }: AggiungiI
       <DropdownMenu
         icon={Landmark}
         label="Broker"
-        accent="blue"
+        accent="sky"
         fullWidth
         hideLabel
         placeholder="Broker..."
@@ -178,7 +178,7 @@ export default function AggiungiInvestimentoUnaTantumForm({ onSaved }: AggiungiI
           <DropdownMenu
             icon={Layers}
             label="Asset class"
-            accent="blue"
+            accent="sky"
             fullWidth
             hideLabel
             value={assetClass}
@@ -238,9 +238,9 @@ export default function AggiungiInvestimentoUnaTantumForm({ onSaved }: AggiungiI
           </label>
           {sposta && (
             <div className="grid grid-cols-2 gap-2">
-              <DropdownMenu icon={Landmark} label="Da" accent="blue" fullWidth placeholder="Nessuno"
+              <DropdownMenu icon={Landmark} label="Da" accent="sky" fullWidth placeholder="Nessuno"
                 value={ordinante} displayValue={ordinante} options={conti} onSelect={setContoDa} />
-              <DropdownMenu icon={Landmark} label="A" accent="blue" fullWidth placeholder="Conto..."
+              <DropdownMenu icon={Landmark} label="A" accent="sky" fullWidth placeholder="Conto..."
                 value={contoA} displayValue={contoA} options={conti.filter(c => c !== ordinante)} onSelect={setContoA} />
             </div>
           )}

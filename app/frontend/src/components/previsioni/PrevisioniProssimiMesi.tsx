@@ -3,7 +3,7 @@ import { CalendarRange } from 'lucide-react';
 import { Area, CartesianGrid, Line, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Flussi, NonDisponibile as ND } from '../../lib/previsioniService';
 import {
-  ASSE_X, ASSE_Y, Grafico, COLORI, EtichettaStima, GRIGLIA, Legenda, NonDisponibile, Nota, Riquadro, Segmenti, Suggerimento, ValoreStimato,
+  ASSE_X, ASSE_Y, Grafico, COLORI, EtichettaStima, GRIGLIA, Legenda, NonDisponibile, Nota, Riquadro, Segmenti, Suggerimento, TramaStima, trama, ValoreStimato,
   euroAsse, euroEsatto, euroIntero, euroStima, meseAsse, meseBreve, meseLungo, pallino,
 } from './comune';
 
@@ -78,6 +78,7 @@ export default function PrevisioniProssimiMesi({ flussi }: { flussi: Flussi | ND
           ]} />
           <Grafico className="h-72" data={punti}>
             <defs>
+              <TramaStima colore={COLORI.fascia} />
               <linearGradient id="prevFlussoVero" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor={COLORE[serie]} stopOpacity={0.15} />
                 <stop offset="95%" stopColor={COLORE[serie]} stopOpacity={0} />
@@ -107,7 +108,7 @@ export default function PrevisioniProssimiMesi({ flussi }: { flussi: Flussi | ND
               righe.push(...soglia);
               return <Suggerimento titolo={meseLungo(p.mese)} righe={righe} />;
             }} />
-            <Area type="monotone" dataKey="fascia" stroke="none" fill={COLORI.fascia} fillOpacity={0.15} activeDot={false} />
+            <Area type="monotone" dataKey="fascia" stroke="none" fill={trama(COLORI.fascia)} fillOpacity={0.4} activeDot={false} />
             <Area type="monotone" dataKey="vero" stroke={COLORE[serie]} strokeWidth={2.5} fill="url(#prevFlussoVero)" fillOpacity={1}
               dot={pallino(COLORE[serie])} activeDot={{ r: 6 }} />
             <Line type="monotone" dataKey="centrale" stroke={COLORI.stima} strokeWidth={2.5} strokeDasharray="6 4"

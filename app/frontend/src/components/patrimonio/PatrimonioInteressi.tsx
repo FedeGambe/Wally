@@ -14,6 +14,7 @@ import { ASSE_X, ASSE_Y, GRIGLIA, Grafico, Legenda, Suggerimento } from '../graf
 import { euroAsse } from '../previsioni/comune';
 import { ALTRI_COLORI, COLORI_CONTO } from '../../utils/colori';
 import Segmentato from '../Segmentato';
+import StatoVuoto from '../StatoVuoto';
 
 /**
  * Patrimonio → Interessi sulla liquidità: quanto hanno reso i soldi fermi sui
@@ -109,7 +110,7 @@ export default function PatrimonioInteressi() {
 
       {movimenti.length === 0 ? (
         <div className="text-center py-10 bg-white dark:bg-[#0c1425]/45 rounded-3xl border border-dashed border-hairline dark:border-slate-800">
-          <p className="text-sm text-ink-soft">Non ci sono ancora interessi (Entrate, categoria "Interessi").</p>
+          <StatoVuoto className="">Non ci sono ancora interessi (Entrate, categoria "Interessi").</StatoVuoto>
         </div>
       ) : (<>
         {/* Cifre in alto */}

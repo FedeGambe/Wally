@@ -5,6 +5,7 @@ import { ASSE_X, ASSE_Y, GRIGLIA, Grafico, Suggerimento } from '../grafici/strut
 import { euroAsse } from '../previsioni/comune';
 import { formatEuro } from '../../utils/format';
 import { toMeseCompatto } from '../../utils/date';
+import StatoVuoto from '../StatoVuoto';
 
 interface Props {
   dati: ({ uniqueKey: string } & Record<string, number | string>)[];
@@ -54,7 +55,7 @@ export default function PatrimonioAccantonatoChart({ dati, serie }: Props) {
           </Grafico>
         </>
       ) : (
-        <p className="flex-1 flex items-center justify-center min-h-40 text-xs text-ink-soft">Nessuno storico dell'accantonato.</p>
+        <StatoVuoto className="flex-1 min-h-40">Nessuno storico dell'accantonato.</StatoVuoto>
       )}
     </div>
   );

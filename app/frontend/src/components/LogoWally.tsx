@@ -24,8 +24,8 @@ interface LogoWallyProps {
   /** I cinque colori di marca al posto del colore del testo. */
   aColori?: boolean;
   /** caricamento: i livelli salgono e scendono, in ciclo. risparmio: le parti chiare cadono in
-   *  quelle piene, una volta. onda: al passaggio del mouse sul logo o sul pulsante che lo contiene. */
-  animazione?: 'caricamento' | 'risparmio' | 'onda';
+   *  quelle piene, una volta. crescita: le barre salgono dal basso, una volta. onda: al passaggio del mouse sul logo o sul pulsante che lo contiene. */
+  animazione?: 'caricamento' | 'risparmio' | 'onda' | 'crescita';
 }
 
 export default function LogoWally({ className = '', aColori = false, animazione }: LogoWallyProps) {
@@ -37,24 +37,48 @@ export default function LogoWally({ className = '', aColori = false, animazione 
       fill="currentColor"
       className={`overflow-visible ${animazione ? `wally-${animazione}` : ''} ${className}`}
     >
-      {BARRE.map((b, i) => (
-        <g
-          key={b.x}
-          className="barra"
-          style={{ '--i': i, '--chiara': `${b.taglio - b.y}px`, '--piena': `${b.fondo - b.taglio}px` } as CSSProperties}
-        >
-          <clipPath id={`${id}${i}`}><polygon points={barra(b.x, b.y, b.fondo)} /></clipPath>
-          {/* Nel risparmio la parte chiara è una banconota staccata; negli altri casi fa da fondo alla barra. */}
+      {BARRE.map((b, i) => {
+        // Nel risparmio la parte chiara è una banconota staccata; negli altri casi fa da fondo alla barra.
+        const banconota = animazione === 'risparmio';
+        const chiara = (
           <polygon
             className="chiara"
-            points={barra(b.x, b.y, animazione === 'risparmio' ? b.taglio + 12 : b.fondo)}
+            points={barra(b.x, b.y, banconota ? b.taglio + 12 : b.fondo)}
             fill={aColori ? b.chiaro : undefined}
             fillOpacity={aColori ? undefined : 0.7}
           />
+        );
+        return (
+        <g
+          key={b.x}
+          className="barra"
+          style={{ '--i': i, '--chiara': `${b.taglio - b.y}px`, '--piena': `${b.fondo - b.taglio}px`, '--alta': `${b.fondo - b.y + 63}px` } as CSSProperties}
+        >
+          <clipPath id={`${id}${i}`}><polygon points={barra(b.x, b.y, b.fondo)} /></clipPath>
+          {banconota && chiara}
           {/* La parte piena scorre dentro la sagoma della barra: più lunga del dovuto, così salendo non lascia vuoti. */}
           <g clipPath={`url(#${id}${i})`}>
+            {!banconota && chiara}
             <polygon className="piena" points={barra(b.x, b.taglio, b.fondo + 300)} fill={aColori ? b.pieno : undefined} />
           </g>
+        </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/**
+ * Il motivo di marca (le barre ingrandite) come fondo di una card scura: fermo, tenue, dietro ai contenuti.
+ * Uno solo per pagina, mai sotto tabelle e grafici. La card deve essere `relative overflow-hidden isolate`.
+ */
+export function MotivoWally() {
+  return (
+    <svg viewBox="0 0 500 620" preserveAspectRatio="xMaxYMin slice" aria-hidden="true" className="absolute inset-0 -z-10 w-full h-full pointer-events-none">
+      {[[150, 290], [235, 330], [60, 210], [95, 300], [190, 290]].map(([y, livello], i) => (
+        <g key={i} fill={BARRE[i].pieno}>
+          <polygon points={`${i * 100},${y} ${i * 100 + 100},${y + 61.7} ${i * 100 + 100},620 ${i * 100},620`} fillOpacity={0.1} />
+          <polygon points={`${i * 100},${livello} ${i * 100 + 100},${livello + 61.7} ${i * 100 + 100},620 ${i * 100},620`} fillOpacity={0.09} />
         </g>
       ))}
     </svg>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import EuroAmount from '../EuroAmount';
+import { MotivoWally } from '../LogoWally';
 import { formatEuro } from '../../utils/format';
 import { getMonthIndex } from '../../utils/date';
 import type { RisparmioMese } from '../../data/mockData';
@@ -49,8 +50,9 @@ export default function PanoramicaRendicontoWidget({ currentMonthData, sogliaRis
     <button
       type="button"
       onClick={onOpenDetail}
-      className="fondo-sidebar bordo-sidebar w-full h-full bg-slate-900 border border-slate-800 text-white p-5 lg:p-6 rounded-3xl shadow-sm text-left flex flex-col cursor-pointer transition-transform duration-200 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+      className="fondo-sidebar bordo-sidebar relative overflow-hidden isolate w-full h-full bg-slate-900 border border-slate-800 text-white p-5 lg:p-6 rounded-3xl shadow-sm text-left flex flex-col cursor-pointer transition-transform duration-200 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
+      <MotivoWally />
       <span className="flex items-center justify-between gap-3">
         <span className="text-base font-bold font-display text-white capitalize">{titolo}</span>
         <span className="flex items-center gap-0.5 text-2xs font-semibold text-slate-400">
@@ -97,7 +99,7 @@ export default function PanoramicaRendicontoWidget({ currentMonthData, sogliaRis
         </span>
         <span className="flex items-center justify-between text-xs">
           <span className="text-slate-400 font-medium">Investito:</span>
-          <span className="font-bold font-display text-accent">{formatEuro(currentMonthData.investito)}</span>
+          <span className="font-bold font-display text-[#15b4b7]">{formatEuro(currentMonthData.investito)}</span>
         </span>
         <span className="flex items-center justify-between pt-2 border-t border-slate-800/60 text-xs">
           <span className="text-slate-200 font-bold">Risparmio Netto:</span>

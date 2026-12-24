@@ -6,8 +6,8 @@ import { useIsMobile } from '../hooks/useIsMobile';
 // sfumatura, bordo e ombra nel tema scuro.
 const ACCENTI = {
   slate: { attivo: 'bg-slate-500', spento: 'hover:text-slate-600 dark:hover:text-slate-200' },
-  blue: { attivo: 'bg-blue-600', spento: 'hover:text-blue-600 dark:hover:text-blue-300' },
-  emerald: { attivo: 'bg-emerald-600', spento: 'hover:text-emerald-600 dark:hover:text-emerald-300' },
+  teal: { attivo: 'bg-accent-strong', spento: 'hover:text-accent' },
+  emerald: { attivo: 'bg-emerald-400 text-slate-950!', spento: 'hover:text-emerald-600 dark:hover:text-emerald-300' },
   orange: { attivo: 'bg-orange-600', spento: 'hover:text-orange-600 dark:hover:text-orange-300' },
   sky: { attivo: 'bg-sky-500', spento: 'hover:text-sky-600 dark:hover:text-sky-300' },
   amber: { attivo: 'bg-amber-500', spento: 'hover:text-amber-600 dark:hover:text-amber-300' },

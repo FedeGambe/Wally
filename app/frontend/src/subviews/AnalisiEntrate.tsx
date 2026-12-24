@@ -169,7 +169,7 @@ export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: 
           </div>
           {onApriInteressi && (
             <button type="button" onClick={onApriInteressi}
-              className="self-start sm:self-center flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer whitespace-nowrap">
+              className="self-start sm:self-center flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950 transition-colors cursor-pointer whitespace-nowrap">
               Vedi gli interessi <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}

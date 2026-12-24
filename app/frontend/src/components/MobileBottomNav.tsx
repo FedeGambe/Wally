@@ -49,7 +49,7 @@ interface Pallino {
 
 const PALLINI: Record<Gruppo, Pallino[]> = {
   transazioni: [
-    { id: 'entrate', label: 'Entrate', icon: ArrowUpRight, colorClass: 'bg-emerald-600', x: -40, y: -100 },
+    { id: 'entrate', label: 'Entrate', icon: ArrowUpRight, colorClass: 'bg-emerald-400 text-slate-950!', x: -40, y: -100 },
     { id: 'uscite', label: 'Uscite', icon: ArrowDownLeft, colorClass: 'bg-orange-600', x: 40, y: -100 }
   ],
   // Investimenti è l'ultima voce, al bordo destro: l'arco è spostato a sinistra
@@ -71,7 +71,7 @@ const VOCI: { id: string; label: string; icon: React.ElementType; gruppo?: Grupp
 
 // Colore dell'icona della voce attiva, per pagina.
 const COLORE_ATTIVO: Record<string, string> = {
-  panoramica: 'text-blue-600',
+  panoramica: 'text-accent',
   entrate: 'text-up',
   uscite: 'text-orange-600',
   patrimonio: 'text-amber-500',

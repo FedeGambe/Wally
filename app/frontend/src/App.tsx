@@ -153,7 +153,7 @@ function computeRiepilogoPrecedente(data: ReturnType<typeof getExportableData>) 
       targetSpeseTotali, quotaSpeseTotali, sopraBudget: scarto < 0, deltaEuro: deltaBudgetEuro,
       primarie: { target: thresholds.primarie, quota: quotaPrimarie, deltaEuro: deltaPrimarie },
       secondarie: { target: thresholds.secondarie, quota: quotaSecondarie, deltaEuro: deltaSecondarie },
-      investitoOk, risparmioOk,
+      investitoOk, risparmioOk, quotaRisparmio, targetRisparmio: thresholds.risparmio,
     },
     redistribuzione,
   };

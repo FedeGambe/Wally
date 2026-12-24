@@ -18,8 +18,8 @@ interface RegistraMovimentoModalProps {
 // Colori del tipo selezionato: gli stessi del pulsante "Aggiungi" di ogni modulo.
 const TIPI: { id: Tipo; label: string; icon: React.ComponentType<{ className?: string }>; attivo: string }[] = [
   { id: 'uscita', label: 'Uscita', icon: ArrowDownRight, attivo: 'bg-orange-700 text-white' },
-  { id: 'entrata', label: 'Entrata', icon: ArrowUpRight, attivo: 'bg-emerald-600 text-white' },
-  { id: 'trasferimento', label: 'Trasferimento', icon: ArrowLeftRight, attivo: 'bg-blue-600 text-white' }
+  { id: 'entrata', label: 'Entrata', icon: ArrowUpRight, attivo: 'bg-emerald-400 text-slate-950' },
+  { id: 'trasferimento', label: 'Trasferimento', icon: ArrowLeftRight, attivo: 'bg-accent-strong text-white' }
 ];
 
 /**

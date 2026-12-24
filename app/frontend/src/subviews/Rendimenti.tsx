@@ -11,6 +11,7 @@ import { parseMeseStringToMonthYear } from '../hooks/useInvestimentiData';
 import { toMeseCompatto } from '../utils/date';
 import { useIsMobile } from '../hooks/useIsMobile';
 import Segmentato from '../components/Segmentato';
+import StatoVuoto from '../components/StatoVuoto';
 
 // Sotto-vista "Rendimenti" della pagina Investimenti: si concentra sull'andamento
 // del rendimento (plus/minusvalenza) del portafoglio nel tempo, in euro o in percentuale.
@@ -370,7 +371,7 @@ export default function Rendimenti({
 
         {tableRows.length === 0 ? (
           <div className="text-center py-8 bg-canvas/50 dark:bg-slate-900/10 rounded-2xl border border-dashed border-hairline dark:border-slate-800">
-            <p className="text-sm text-ink-soft dark:text-slate-500 font-medium">Nessun dato disponibile per l'anno {tableYear}</p>
+            <StatoVuoto className="">Nessun dato disponibile per l'anno {tableYear}</StatoVuoto>
           </div>
         ) : (
           <>

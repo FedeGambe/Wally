@@ -6,6 +6,7 @@ import { formatEuro, formatPercent } from '../utils/format';
 import { kpiColorAlpha, kpiColorTesto, thresholdRange } from '../utils/kpiColorScale';
 import SlideOverPanel from './SlideOverPanel';
 import EuroAmount from './EuroAmount';
+import StatoVuoto from './StatoVuoto';
 
 /**
  * Pannello laterale scorrevole (drawer) usato dalle pagine (es. Panoramica,
@@ -284,9 +285,7 @@ export default function Drawer({
           </h4>
 
           {transactions.length === 0 ? (
-            <div className="text-center py-12 text-ink-soft text-xs">
-              Nessun movimento da mostrare qui.
-            </div>
+            <StatoVuoto className="py-10">Nessun movimento da mostrare qui.</StatoVuoto>
           ) : (
             <div className="space-y-3">
               {transactions.map((t, idx) => (

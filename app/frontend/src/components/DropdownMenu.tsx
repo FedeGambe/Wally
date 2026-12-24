@@ -20,16 +20,11 @@ import { useIndietroChiude } from '../hooks/useCronologia';
  * Su computer il pannello segue il bottone anche se il popup scorre, si apre
  * verso l'alto quando sotto non c'è spazio e non esce mai dallo schermo.
  */
-export type DropdownAccent = 'blue' | 'teal' | 'sky' | 'orange' | 'emerald' | 'rose' | 'amber' | 'violet' | 'slate';
+export type DropdownAccent = 'teal' | 'sky' | 'orange' | 'emerald' | 'rose' | 'amber' | 'violet' | 'slate';
 
 // `selected`: voce scelta piena nel colore della sezione, come nella barra laterale e in
 // Segmentato; i toni 700 servono al contrasto col testo bianco. `ring`: focus e menu aperto.
 const ACCENT_STYLES: Record<DropdownAccent, { value: string; selected: string; ring: string }> = {
-  blue: {
-    value: 'text-blue-600 dark:text-blue-400',
-    selected: 'bg-blue-600 text-white',
-    ring: 'ring-blue-500/60 focus-visible:ring-blue-500/60'
-  },
   teal: {
     value: 'text-accent',
     selected: 'bg-accent-strong text-white',
@@ -47,7 +42,7 @@ const ACCENT_STYLES: Record<DropdownAccent, { value: string; selected: string; r
   },
   emerald: {
     value: 'text-up',
-    selected: 'bg-emerald-700 text-white',
+    selected: 'bg-emerald-400 text-slate-950',
     ring: 'ring-emerald-500/60 focus-visible:ring-emerald-500/60'
   },
   amber: {

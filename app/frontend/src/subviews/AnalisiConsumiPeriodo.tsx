@@ -7,6 +7,7 @@ import { useIsMobile } from '../hooks/useIsMobile';
 import { formatAxisCompact, formatEuro, formatPercent } from '../utils/format';
 import { fmtNum, TOOLTIP_BOX, TOOLTIP_LABEL } from '../components/consumi/ConsumiChartHelpers';
 import Segmentato from '../components/Segmentato';
+import StatoVuoto from '../components/StatoVuoto';
 
 /**
  * Scheda "Analisi periodo" di Analisi Consumi: quanto costa l'auto in carburante
@@ -109,7 +110,7 @@ export default function AnalisiConsumiPeriodo() {
         </div>
         <div className="h-72 mt-6">
           {t.rifornimenti === 0 ? (
-            <div className="h-full flex items-center justify-center text-ink-soft text-xs">Nessun rifornimento nel periodo</div>
+            <StatoVuoto className="h-full">Nessun rifornimento nel periodo</StatoVuoto>
           ) : (
             <Grafico className="h-full" data={d.andamento} margin={{ top: 10, right: 0, left: isMobile ? 0 : 10, bottom: 0 }}>
               <CartesianGrid {...GRIGLIA} />

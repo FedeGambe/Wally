@@ -6,6 +6,7 @@ import { useIsMobile } from '../../hooks/useIsMobile';
 import { formatEuro } from '../../utils/format';
 import { monthAxisProps, formatAxisNumber, formatAxisEuro, fmtNum, KmLtTooltip, TOOLTIP_BOX, TOOLTIP_LABEL, tooltipItem } from './ConsumiChartHelpers';
 import type { RecordConsumo } from '../../hooks/useAnalisiConsumiData';
+import StatoVuoto from '../StatoVuoto';
 
 // Estratto da AnalisiConsumi.tsx: CONTENITORE 1 "Efficienza di Marcia"
 // (Km/Litro + Costo per 100 Km). In ogni grafico: il valore settimanale in
@@ -30,7 +31,7 @@ export default function ConsumiEfficienzaMarcia({
   handleChartClick
 }: ConsumiEfficienzaMarciaProps) {
   const isMobile = useIsMobile();
-  const vuoto = <div className="h-full flex items-center justify-center text-slate-400 dark:text-slate-500 text-xs">Nessun dato registrato</div>;
+  const vuoto = <StatoVuoto className="h-full">Nessun dato registrato</StatoVuoto>;
 
   return (
     <div className="bg-white dark:bg-[#0c1425]/45 p-6 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm text-left">

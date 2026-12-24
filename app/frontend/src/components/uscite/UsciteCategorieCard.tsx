@@ -6,6 +6,7 @@ import { formatEuro, formatPercent } from '../../utils/format';
 import { shadeHex } from '../../utils/colori';
 import { iconPerMacroCategoria } from '../../data/mockData';
 import Segmentato from '../Segmentato';
+import StatoVuoto from '../StatoVuoto';
 
 interface Props {
   transazioni: { macroCategoria?: string; categoria?: string; importo: number; icon?: string }[];
@@ -116,7 +117,7 @@ export default function UsciteCategorieCard({ transazioni, colors, selectedMacro
       </div>
 
       {macro.length === 0 ? (
-        <p className="text-xs text-ink-soft mt-6">Nessuna uscita {approfondisci ? 'nel periodo' : 'in questo mese'}.</p>
+        <StatoVuoto>Nessuna uscita {approfondisci ? 'nel periodo' : 'in questo mese'}.</StatoVuoto>
       ) : (
         <>
           <BarreCategorie className="md:hidden mt-4 -mx-3" voci={interno.map(m => ({ nome: m.name, valore: m.value, colore: m.color }))}

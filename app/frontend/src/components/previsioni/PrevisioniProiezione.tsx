@@ -3,7 +3,7 @@ import { RotateCcw, Target, TrendingUp } from 'lucide-react';
 import { Area, CartesianGrid, Cell, Line, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { IpotesiPrevisioni, Patrimonio, Ripartizione } from '../../lib/previsioniService';
 import {
-  ASSE_X, ASSE_Y, Grafico, COLORI, EtichettaStima, GRIGLIA, Legenda, Nota, Riquadro, Suggerimento, ValoreEsatto,
+  ASSE_X, ASSE_Y, Grafico, COLORI, EtichettaStima, GRIGLIA, Legenda, Nota, Riquadro, Suggerimento, TramaStima, trama, ValoreEsatto,
   euroAsse, euroEsatto, euroStima, meseLungo, percentuale,
 } from './comune';
 
@@ -66,13 +66,14 @@ export default function PrevisioniProiezione({ patrimonio, ipotesi, setIpotesi, 
           </div>
           <Legenda className="mb-3" voci={[
             { nome: 'Più probabile', colore: COLORI.stima, forma: 'tratteggio' },
-            { nome: '1 volta su 2', colore: COLORI.fascia, forma: 'fascia', opacita: 0.45 },
-            { nome: '8 volte su 10', colore: COLORI.fascia, forma: 'fascia', opacita: 0.2 },
+            { nome: '1 volta su 2', colore: COLORI.fascia, forma: 'fascia', opacita: 0.9 },
+            { nome: '8 volte su 10', colore: COLORI.fascia, forma: 'fascia', opacita: 0.45 },
             { nome: 'Senza rendimenti', colore: COLORI.neutro, forma: 'puntini' },
             ...(ipotesi.obiettivo ? [{ nome: 'Obiettivo', colore: COLORI.fondoPensione, forma: 'tratteggio' as const }] : []),
           ]} />
           <Grafico className="h-80" data={punti} classeGrafico="cursor-pointer"
             onClick={(e: any) => { if (e?.activeLabel && e.activeLabel !== 'oggi') setMeseScelto(String(e.activeLabel)); }}>
+            <defs><TramaStima colore={COLORI.fascia} /></defs>
             <CartesianGrid {...GRIGLIA} />
             <XAxis dataKey="mese" tickFormatter={m => (m === 'oggi' ? 'Oggi' : m.slice(0, 4))} {...ASSE_X} minTickGap={28} />
             <YAxis {...ASSE_Y} width={60} tickFormatter={euroAsse} />
@@ -91,8 +92,8 @@ export default function PrevisioniProiezione({ patrimonio, ipotesi, setIpotesi, 
               ]} />;
             }} />
             {/* Animazioni spente: i cursori rifanno la simulazione e le fasce ripartirebbero da zero a ogni passo */}
-            <Area type="monotone" dataKey="esterna" stroke="none" fill={COLORI.fascia} fillOpacity={0.12} activeDot={false} isAnimationActive={false} />
-            <Area type="monotone" dataKey="interna" stroke="none" fill={COLORI.fascia} fillOpacity={0.22} activeDot={false} isAnimationActive={false} />
+            <Area type="monotone" dataKey="esterna" stroke="none" fill={trama(COLORI.fascia)} fillOpacity={0.3} activeDot={false} isAnimationActive={false} />
+            <Area type="monotone" dataKey="interna" stroke="none" fill={trama(COLORI.fascia)} fillOpacity={0.5} activeDot={false} isAnimationActive={false} />
             <Line type="monotone" dataKey="soloVersamenti" stroke={COLORI.neutro} strokeWidth={1.5} strokeDasharray="2 4" dot={false} activeDot={false} isAnimationActive={false} />
             <Line type="monotone" dataKey="p50" stroke={COLORI.stima} strokeWidth={2.5} strokeDasharray="6 4" dot={false} activeDot={{ r: 5 }} isAnimationActive={false} />
           </Grafico>

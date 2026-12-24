@@ -2,8 +2,8 @@
 name: Wally
 description: Dashboard di finanza personale in cui ogni sezione ha il suo colore, su vetro scuro.
 colors:
-  sezione-panoramica: "#2563eb"
-  sezione-entrate: "#059669"
+  sezione-panoramica: "#00796F"
+  sezione-entrate: "#34d399"
   sezione-uscite: "#ea580c"
   sezione-patrimonio: "#facc15"
   sezione-investimenti: "#0ea5e9"
@@ -99,7 +99,7 @@ components:
     height: "160px"
   nav-item-active-entrate:
     backgroundColor: "{colors.sezione-entrate}"
-    textColor: "#ffffff"
+    textColor: "#0f172a"
     typography: "{typography.body}"
     rounded: "{rounded.xl}"
     padding: "12px 16px"
@@ -140,8 +140,8 @@ Il tema di riferimento è quello **scuro "vetro"**: un fondo notte quasi nero co
 Una tavolozza a mappa: sei colori di sezione saturi più un teal di marca, tre colori semantici per il segno dei numeri e neutri caldi in chiaro, notte blu-nera in scuro.
 
 ### Primary
-- **Blu Panoramica** (sezione-panoramica): voce attiva e accenti della Home/Panoramica.
-- **Verde Entrate** (sezione-entrate): voce attiva, pallino e focus dei form Entrate.
+- **Verde acqua Panoramica** (sezione-panoramica): il teal di marca, per voce attiva e accenti della Home e per le azioni generiche ("Aggiungi Dato", trasferimenti).
+- **Verde Entrate** (sezione-entrate): voce attiva, pallino e focus dei form Entrate. Chiaro, sempre con testo scuro, per staccarsi dal verde acqua di Panoramica.
 - **Arancio Uscite** (sezione-uscite): voce attiva e pallino Uscite; il pulsante di conferma del form usa il tono più scuro `orange-700` per il contrasto col testo bianco.
 - **Giallo Patrimonio** (sezione-patrimonio): voce attiva di Patrimonio, l'unica con testo scuro (ink) invece che bianco.
 - **Azzurro Investimenti** (sezione-investimenti): tutti i pallini e gli accenti di Cruscotto, Rendimenti, Conti, Fondo pensione.

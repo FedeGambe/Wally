@@ -3,7 +3,7 @@ import { CalendarClock } from 'lucide-react';
 import { Area, CartesianGrid, Line, ReferenceDot, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import type { FineMese, NonDisponibile as ND } from '../../lib/previsioniService';
 import {
-  ASSE_X, ASSE_Y, Grafico, COLORI, GRIGLIA, Legenda, EtichettaSoglia, NonDisponibile, Nota, Riquadro, Segmenti, Suggerimento, ValoreEsatto, ValoreStimato,
+  ASSE_X, ASSE_Y, Grafico, COLORI, GRIGLIA, Legenda, EtichettaSoglia, NonDisponibile, Nota, Riquadro, Segmenti, Suggerimento, TramaStima, trama, ValoreEsatto, ValoreStimato,
   euroAsse, euroEsatto, euroIntero, euroStima, meseLungo, percentuale,
 } from './comune';
 
@@ -120,6 +120,7 @@ export default function PrevisioniFineMese({ fineMese, arancio = false, tipo: ti
             onMouseMove={(s: any) => setSopra(s?.isTooltipActive ? Number(s.activeLabel) : null)}
             onMouseLeave={() => setSopra(null)}>
             <defs>
+              <TramaStima colore={C.fascia} />
               <linearGradient id="prevSpeso" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor={COLORI.spese} stopOpacity={0.15} />
                 <stop offset="95%" stopColor={COLORI.spese} stopOpacity={0} />
@@ -150,7 +151,7 @@ export default function PrevisioniFineMese({ fineMese, arancio = false, tipo: ti
             {nomePrecedente && (
               <Line type="monotone" dataKey="precedente" stroke={COLORI.precedente} strokeWidth={1.5} strokeOpacity={0.45} dot={false} activeDot={false} isAnimationActive={false} />
             )}
-            <Area type="monotone" dataKey="fascia" stroke="none" fill={C.fascia} fillOpacity={0.15} connectNulls={false} activeDot={false} />
+            <Area type="monotone" dataKey="fascia" stroke="none" fill={trama(C.fascia)} fillOpacity={0.4} connectNulls={false} activeDot={false} />
             <Area type="monotone" dataKey="speso" stroke={COLORI.spese} strokeWidth={2.5} fill="url(#prevSpeso)" fillOpacity={1} dot={false} activeDot={{ r: 5 }} />
             <Line type="monotone" dataKey="centrale" stroke={C.stima} strokeWidth={2.5} strokeDasharray="6 4" dot={false} activeDot={{ r: 5 }} />
             {/* pallino di oggi; col mouse sopra lo prende il pallino che segue il cursore */}

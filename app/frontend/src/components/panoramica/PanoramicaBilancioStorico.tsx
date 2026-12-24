@@ -4,6 +4,7 @@ import DataTable from '../DataTable';
 import { formatEuro, formatPercent } from '../../utils/format';
 import { kpiColorTesto, thresholdRange } from '../../utils/kpiColorScale';
 import type { RisparmioMese } from '../../data/mockData';
+import StatoVuoto from '../StatoVuoto';
 
 interface DynamicThresholds {
   primarie: number;
@@ -46,7 +47,7 @@ function quotaBadgeClass(quota: number): string {
 function ElencoMesi({ filteredRisparmio, soglieDelMese, handleOpenMonthDetail }: Omit<PanoramicaBilancioStoricoProps, 'inPopup'>) {
   const mesi = [...filteredRisparmio].reverse();
   if (mesi.length === 0) {
-    return <p className="text-sm text-ink-soft py-8 text-center">Nessun mese registrato per l'anno scelto.</p>;
+    return <StatoVuoto>Nessun mese registrato per l'anno scelto.</StatoVuoto>;
   }
 
   const cifra = (label: string, valore: number, colore?: string, forte = false) => (
@@ -75,7 +76,7 @@ function ElencoMesi({ filteredRisparmio, soglieDelMese, handleOpenMonthDetail }:
               type="button"
               onClick={() => handleOpenMonthDetail(r.mese, r.anno)}
               aria-label={`Dettaglio di ${r.mese} ${r.anno}`}
-              className="w-full px-3 py-3.5 text-left cursor-pointer rounded-2xl transition-colors hover:bg-hairline/50 dark:hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-blue-500"
+              className="w-full px-3 py-3.5 text-left cursor-pointer rounded-2xl transition-colors hover:bg-hairline/50 dark:hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-accent"
             >
               <span className="flex items-center justify-between gap-3">
                 <span className="text-sm font-bold text-ink capitalize">{r.mese} {r.anno}</span>
@@ -200,7 +201,7 @@ export default function PanoramicaBilancioStorico({ filteredRisparmio, soglieDel
             render: (r) => (
               <button
                 onClick={() => handleOpenMonthDetail(r.mese, r.anno)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-blue-600 hover:text-white hover:bg-blue-600 rounded-xl border border-blue-200 hover:border-transparent transition-all duration-150 cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-accent-strong dark:text-accent hover:text-white hover:bg-accent-strong rounded-xl border border-accent/30 hover:border-transparent transition-all duration-150 cursor-pointer"
               >
                 Analizza
                 <ChevronRight className="w-3.5 h-3.5 shrink-0" />

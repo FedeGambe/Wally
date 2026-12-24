@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { TrendingUp, TrendingDown, PiggyBank } from 'lucide-react';
 import Modal from '../Modal';
+import LogoWally from '../LogoWally';
 import { formatEuro, formatPercent } from '../../utils/format';
 
 interface RiepilogoMesePopupProps {
@@ -23,6 +24,8 @@ interface RiepilogoMesePopupProps {
     secondarie: { target: number; quota: number; deltaEuro: number };
     investitoOk: boolean;
     risparmioOk: boolean;
+    quotaRisparmio: number;
+    targetRisparmio: number;
   };
   redistribuzione: {
     risparmio: number;
@@ -63,6 +66,19 @@ export default function RiepilogoMesePopup({ onClose, mese, anno, record, budget
       maxWidthClass="max-w-xl"
       blurBackdrop={true}
     >
+      {/* Obiettivo di risparmio centrato: qui e non a mese in corso, dove basterebbe lo stipendio appena arrivato */}
+      {budget.risparmioOk && (
+        <div className="flex items-center gap-4 p-4 mb-4 rounded-2xl bg-[#060a13] text-white">
+          <LogoWally aColori animazione="crescita" className="h-14 w-auto shrink-0" />
+          <div>
+            <p className="text-lg font-bold font-display leading-tight">Obiettivo di risparmio raggiunto</p>
+            <p className="text-xs text-slate-300 mt-1">
+              Hai messo da parte {formatEuro(record.risparmioNetto)}, il {formatPercent(budget.quotaRisparmio)} delle entrate. L'obiettivo era {formatPercent(budget.targetRisparmio)}.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Esito budget: uscite totali del mese vs soglia target (primarie+secondarie) */}
       <div className={`flex items-center gap-3 p-4 rounded-2xl border mb-4 ${
         budget.sopraBudget
@@ -91,10 +107,10 @@ export default function RiepilogoMesePopup({ onClose, mese, anno, record, budget
           scrittura sui dati, solo un suggerimento su come allocare l'avanzo. Subito sotto
           il riquadro budget perché è una diretta conseguenza dell'esito "sotto budget". */}
       {redistribuzione && (
-        <div className="p-4 rounded-2xl border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/10 mb-5">
+        <div className="p-4 rounded-2xl border border-accent/30 bg-accent/10 mb-5">
           <div className="flex items-center gap-2 mb-3">
-            <PiggyBank className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
-            <span className="text-sm font-bold text-blue-700 dark:text-blue-300">Margine da redistribuire (proposta)</span>
+            <PiggyBank className="w-4 h-4 text-accent-strong dark:text-accent shrink-0" />
+            <span className="text-sm font-bold text-accent-strong dark:text-accent">Margine da redistribuire (proposta)</span>
           </div>
           <div className="grid grid-cols-3 gap-2 text-center">
             <div>
@@ -170,14 +186,14 @@ export default function RiepilogoMesePopup({ onClose, mese, anno, record, budget
           type="checkbox"
           checked={visto}
           onChange={(e) => setVisto(e.target.checked)}
-          className="w-4 h-4 rounded accent-blue-600 cursor-pointer"
+          className="w-4 h-4 rounded accent-accent-strong cursor-pointer"
         />
         <span className="text-sm text-ink-soft dark:text-slate-300">Ho preso visione</span>
       </label>
       <button
         onClick={() => onClose(visto)}
         disabled={!visto}
-        className="w-full py-2.5 rounded-xl bg-blue-600 text-white font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer hover:bg-blue-700 transition-colors"
+        className="w-full py-2.5 rounded-xl bg-accent-strong text-white font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer hover:brightness-110 transition-colors"
       >
         Chiudi
       </button>

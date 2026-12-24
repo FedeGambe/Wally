@@ -1,16 +1,19 @@
 import React from 'react';
 import DataTable from '../DataTable';
 import { formatEuro } from '../../utils/format';
+import StatoVuoto from '../StatoVuoto';
 
 interface EntrateMovimentiTableProps {
   selectedRecord: any;
   activeMonthEntries: any[];
   /** Movimenti di tutto l'anno invece che del solo mese. */
   perAnno?: boolean;
+  /** Apre il modulo di inserimento dallo stato vuoto. */
+  onAggiungi?: () => void;
 }
 
 /** Tabella "Movimenti Entrate" del mese selezionato: elenco dei singoli flussi registrati. */
-export default function EntrateMovimentiTable({ selectedRecord, activeMonthEntries, perAnno = false }: EntrateMovimentiTableProps) {
+export default function EntrateMovimentiTable({ selectedRecord, activeMonthEntries, perAnno = false, onAggiungi }: EntrateMovimentiTableProps) {
   return (
     <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
@@ -28,9 +31,10 @@ export default function EntrateMovimentiTable({ selectedRecord, activeMonthEntri
       </div>
 
       {activeMonthEntries.length === 0 ? (
-        <div className="py-12 text-center text-ink-soft text-xs border border-dashed border-hairline rounded-2xl bg-canvas/50">
+        <StatoVuoto className="py-10 border border-dashed border-hairline rounded-2xl bg-canvas/50"
+          azione={onAggiungi && { testo: 'Aggiungi entrata', onClick: onAggiungi }}>
           {perAnno ? "Nessun movimento di entrata inserito direttamente per quest'anno." : 'Nessun movimento di entrata inserito direttamente per questo mese.'}
-        </div>
+        </StatoVuoto>
       ) : (
         <DataTable
           data={activeMonthEntries}

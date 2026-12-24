@@ -125,7 +125,7 @@ export interface Voce<T extends string> {
 }
 
 const VOCI: Voce<Exclude<TipoDato, null>>[] = [
-  { id: 'entrata', label: 'Entrate', icon: ArrowUpRight, colorClass: 'bg-emerald-600', posto: 0, tipo: 'entrata' },
+  { id: 'entrata', label: 'Entrate', icon: ArrowUpRight, colorClass: 'bg-emerald-400 text-slate-950!', posto: 0, tipo: 'entrata' },
   {
     id: 'uscita', label: 'Uscite', icon: ArrowDownLeft, colorClass: 'bg-orange-600', posto: 1,
     sotto: [
@@ -133,7 +133,7 @@ const VOCI: Voce<Exclude<TipoDato, null>>[] = [
       { tipo: 'usciteRicorrenti', label: 'Ricorrente', icon: Repeat }
     ]
   },
-  { id: 'trasferimento', label: 'Trasferimenti', icon: ArrowLeftRight, colorClass: 'bg-blue-600', posto: 2, tipo: 'trasferimento' },
+  { id: 'trasferimento', label: 'Trasferimenti', icon: ArrowLeftRight, colorClass: 'bg-accent-strong', posto: 2, tipo: 'trasferimento' },
   {
     id: 'investimento', label: 'Investimenti', icon: TrendingUp, colorClass: 'bg-sky-500', posto: 3,
     sotto: [
@@ -197,7 +197,7 @@ export default function AggiungiDatoBubbles<T extends string = Exclude<TipoDato,
   voci = VOCI as unknown as Voce<T>[],
   titolo = 'Aggiungi dato manuale',
   etichetta = 'Aggiungi Dato',
-  coloreBottone = 'bg-[#2563eb] hover:bg-[#1d4ed8]'
+  coloreBottone = 'bg-[#00796f] hover:bg-[#00665d]'
 }: AggiungiDatoBubblesProps<T>) {
   const g = grande ? GRANDE : PICCOLA;
   // Stato condiviso con la barra in basso: aprire Transazioni/Investimenti chiude
@@ -318,8 +318,8 @@ export default function AggiungiDatoBubbles<T extends string = Exclude<TipoDato,
           })}
         </AnimatePresence>
 
-        {/* Il "+" resta piatto come quelli delle altre pagine: blue-600/700 scritti come
-            colori arbitrari, che la regola glass .bg-blue-600 di index.css non intercetta. */}
+        {/* Il "+" resta piatto come quelli delle altre pagine: il verde acqua di marca scritto come
+            colore arbitrario, che la regola glass .bg-accent-strong di index.css non intercetta. */}
         <button
           type="button"
           onClick={() => (aperto ? chiudi() : setBolleAperte('aggiungi'))}

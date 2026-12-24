@@ -5,6 +5,7 @@ import { ASSE_X, ASSE_Y, GRIGLIA , Grafico } from '../grafici/struttura';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { monthAxisProps, formatAxisKm, formatAxisPrezzo, fmtNum, TOOLTIP_BOX, TOOLTIP_LABEL, tooltipItem } from './ConsumiChartHelpers';
 import type { RecordConsumo } from '../../hooks/useAnalisiConsumiData';
+import StatoVuoto from '../StatoVuoto';
 
 // Estratto da AnalisiConsumi.tsx: CONTENITORE 2 "Percorrenza & Prezzo
 // Carburante" (Km percorsi per settimana + Andamento prezzo €/Lt).
@@ -34,7 +35,7 @@ export default function ConsumiPercorrenzaPrezzo({
           <p className="text-2xs text-ink-soft dark:text-slate-500 mb-4">Km fatti ogni settimana. Clicca un punto per vedere quella settimana nel riepilogo.</p>
           <div className="h-44">
             {chartData.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-slate-400 dark:text-slate-500 text-xs">Nessun dato registrato</div>
+              <StatoVuoto className="h-full">Nessun dato registrato</StatoVuoto>
             ) : (
               <Grafico className="h-full" data={chartData}
                   margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}
@@ -80,7 +81,7 @@ export default function ConsumiPercorrenzaPrezzo({
           <p className="text-2xs text-ink-soft dark:text-slate-500 mb-4">Prezzo medio pagato al litro, pesato sui litri dei rifornimenti</p>
           <div className="h-44">
             {chartData.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-slate-400 dark:text-slate-500 text-xs">Nessun dato registrato</div>
+              <StatoVuoto className="h-full">Nessun dato registrato</StatoVuoto>
             ) : (
               <Grafico className="h-full" data={chartData}
                   margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}

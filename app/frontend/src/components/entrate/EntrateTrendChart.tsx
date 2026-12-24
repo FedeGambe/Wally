@@ -1,9 +1,9 @@
 import React from 'react';
-import { Calendar } from 'lucide-react';
 import { CartesianGrid, Tooltip, Area, XAxis, YAxis } from 'recharts';
 import { ASSE_X, ASSE_Y, GRIGLIA , Grafico } from '../grafici/struttura';
 import { formatEuro, formatAxisCompact } from '../../utils/format';
 import { minimoAsseConScarto } from '../../utils/chartScale';
+import StatoVuoto from '../StatoVuoto';
 
 interface EntrateTrendChartProps {
   chartData: any[];
@@ -40,7 +40,7 @@ export default function EntrateTrendChart({ chartData, isMobile, localSelectedMo
           </span>
           <button
             onClick={() => handlePointClick(selectedRecord?.meseDisplay || localSelectedMonth, selectedRecord?.anno || new Date().getFullYear(), selectedRecord?.entrate || 0)}
-            className="bg-emerald-700 text-white font-bold text-xs max-md:text-2xs px-4 py-2 max-md:px-3 max-md:py-1.5 rounded-xl transition hover:bg-emerald-800 cursor-pointer text-center"
+            className="bg-emerald-400 text-slate-950 font-bold text-xs max-md:text-2xs px-4 py-2 max-md:px-3 max-md:py-1.5 rounded-xl transition hover:bg-emerald-300 cursor-pointer text-center"
           >
             Vedi Transazioni
           </button>
@@ -49,10 +49,7 @@ export default function EntrateTrendChart({ chartData, isMobile, localSelectedMo
 
       <div className="h-72 mt-6 pointer-events-none md:pointer-events-auto">
         {chartData.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center text-ink-soft">
-            <Calendar className="w-8 h-8 text-slate-300 mb-2" />
-            <p className="text-xs">Nessun dato cronologico disponibile per l'anno selezionato</p>
-          </div>
+          <StatoVuoto className="h-full">Nessun dato cronologico disponibile per l'anno selezionato</StatoVuoto>
         ) : (
           <Grafico className="h-full" data={chartData}
               margin={{ top: 15, right: 15, left: isMobile ? 0 : 10, bottom: 0 }}

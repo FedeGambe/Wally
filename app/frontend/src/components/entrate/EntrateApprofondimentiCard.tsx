@@ -5,6 +5,7 @@ import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../grafici/struttura';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { formatAxisCompact, formatEuro, formatPercent } from '../../utils/format';
 import Segmentato from '../Segmentato';
+import StatoVuoto from '../StatoVuoto';
 
 type Scheda = 'spese' | 'stipendio' | 'anno' | 'fuori';
 const SCHEDE: Record<Scheda, string> = { spese: 'Entrate e spese', stipendio: 'Fonte principale', anno: 'Anno su anno', fuori: 'Fuori dal normale' };
@@ -59,7 +60,7 @@ function Legenda({ voci }: { voci: { nome: string; colore: string }[] }) {
 }
 
 function Vuoto({ children }: { children: React.ReactNode }) {
-  return <p className="text-xs text-ink-soft py-10 text-center border border-dashed border-hairline rounded-2xl">{children}</p>;
+  return <StatoVuoto className="py-8 border border-dashed border-hairline rounded-2xl">{children}</StatoVuoto>;
 }
 
 /** Quattro letture in più sul periodo, in schede: entrate e spese, fonte principale, anno su anno, entrate fuori dal normale. */

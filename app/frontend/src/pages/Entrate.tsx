@@ -68,13 +68,13 @@ export default function Entrate({
   return (
     <div className="space-y-6">
       <h1 className="sr-only">Entrate</h1>
-      <FloatingAddButton label="Aggiungi Entrata" colorClass="bg-emerald-600 hover:bg-emerald-700" onClick={() => setShowAddModal(true)} />
+      <FloatingAddButton label="Aggiungi Entrata" colorClass="bg-emerald-400 hover:bg-emerald-300 text-slate-950!" onClick={() => setShowAddModal(true)} />
 
       <BarraSchede
         ariaLabel="Sezioni di Entrate"
         compatta={false}
-        accento="#059669"
-        classeAttiva="bg-emerald-600 text-white"
+        accento="#34d399"
+        classeAttiva="bg-emerald-400 text-slate-950"
         fissa
         attiva={scheda}
         onChange={setScheda}
@@ -122,7 +122,7 @@ export default function Entrate({
         </div>
       </div>
 
-      <EntrateMovimentiTable selectedRecord={selectedRecord} activeMonthEntries={activeMonthEntries} perAnno={periodo === 'anno'} />
+      <EntrateMovimentiTable selectedRecord={selectedRecord} activeMonthEntries={activeMonthEntries} perAnno={periodo === 'anno'} onAggiungi={() => setShowAddModal(true)} />
       </>
       )}
 

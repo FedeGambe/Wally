@@ -235,7 +235,7 @@ export default function AggiungiEntrataForm({ onSaved, iniziale }: AggiungiEntra
       <button
         type="submit"
         disabled={!isValid || isSaving}
-        className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        className="w-full py-3 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
       >
         {isSaving ? 'Salvataggio...' : 'Aggiungi Entrata'}
       </button>

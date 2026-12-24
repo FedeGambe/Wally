@@ -256,7 +256,7 @@ export default function Impostazioni({
             <div className="flex items-center gap-1">
               <div className="w-1.5 h-1.5 rounded-full bg-rose-500" />
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+              <div className="w-1.5 h-1.5 rounded-full bg-accent" />
             </div>
             <div className="w-full h-8 rounded-md bg-white/5 border border-white/10 flex items-center px-2">
               <div className="w-8 h-2 rounded bg-accent/50" />
@@ -290,7 +290,7 @@ export default function Impostazioni({
             <div className="flex items-center gap-1">
               <div className="w-1.5 h-1.5 rounded-full bg-rose-500" />
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+              <div className="w-1.5 h-1.5 rounded-full bg-accent" />
             </div>
             <div className="w-full h-8 rounded-md bg-white border border-hairline flex items-center px-2 shadow-xs">
               <div className="w-8 h-2 rounded bg-accent" />

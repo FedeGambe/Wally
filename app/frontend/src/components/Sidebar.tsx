@@ -80,15 +80,17 @@ export default function Sidebar({
 
   // Colore di sfondo del pulsante quando la sua voce di menu è quella attiva
   // (un colore diverso per pagina, per riconoscerle a colpo d'occhio).
+  // Sezioni con il fondo chiaro: icona e pallino scuri.
+  const CHIARE = ['entrate', 'patrimonio'];
   const activeClassMap: { [key: string]: string } = {
-    panoramica: 'bg-blue-600 text-white shadow-xs',
-    entrate: 'bg-emerald-600 text-white shadow-xs',
+    panoramica: 'bg-accent-strong text-white shadow-xs',
+    entrate: 'bg-emerald-400 text-slate-950 shadow-xs',
     uscite: 'bg-orange-600 text-white shadow-xs',
     patrimonio: 'bg-yellow-400 text-ink font-bold shadow-xs',
     investimenti: 'bg-sky-500 text-white shadow-xs',
     consumi: 'bg-rose-600 text-white shadow-xs',
     previsioni: 'bg-violet-600 text-white shadow-xs',
-    impostazioni: 'bg-accent text-white shadow-xs'
+    impostazioni: 'bg-accent-strong text-white shadow-xs'
   };
 
   // Ricava l'iniziale da mostrare nell'avatar quando l'utente non ha una foto profilo.
@@ -163,17 +165,17 @@ export default function Sidebar({
                 aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
                 className={`w-full flex items-center ${isCollapsed ? 'justify-center px-0 py-3' : 'gap-3.5 px-4 py-3'} rounded-xl text-sm font-medium transition-all group ${isActive
-                  ? activeClassMap[item.id] || 'bg-blue-600 text-white shadow-xs'
+                  ? activeClassMap[item.id] || 'bg-accent-strong text-white shadow-xs'
                   : 'text-ink-soft hover:text-ink hover:bg-canvas'
                   }`}
               >
                 <Icon className={`w-4.5 h-4.5 transition-colors ${isActive
-                  ? (item.id === 'patrimonio' ? 'text-slate-950' : 'text-white')
+                  ? (CHIARE.includes(item.id) ? 'text-slate-950' : 'text-white')
                   : 'text-ink-soft group-hover:text-ink-soft'
                   } shrink-0`} />
                 {!isCollapsed && <span className="flex-1 text-left truncate">{item.label}</span>}
                 {!isCollapsed && isActive && (
-                  <span className={`w-1.5 h-1.5 rounded-full animate-pulse shrink-0 ${item.id === 'patrimonio' ? 'bg-slate-950' : 'bg-white'
+                  <span className={`w-1.5 h-1.5 rounded-full animate-pulse shrink-0 ${CHIARE.includes(item.id) ? 'bg-slate-950' : 'bg-white'
                     }`} />
                 )}
               </button>
@@ -189,7 +191,7 @@ export default function Sidebar({
               aria-label="Aggiorna Google Sheets"
               className={`w-full flex items-center ${isCollapsed ? 'justify-center px-0 py-3.5' : 'gap-3.5 px-4 py-3'} mt-6 text-xs text-ink-soft hover:text-ink bg-canvas/50 hover:bg-canvas rounded-xl transition-all border border-hairline border-dashed cursor-pointer`}
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-blue-500' : ''} shrink-0`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-accent' : ''} shrink-0`} />
               {!isCollapsed && <span className="text-left font-medium truncate">Aggiorna Google Sheets</span>}
             </button>
           )}

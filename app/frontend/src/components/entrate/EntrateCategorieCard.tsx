@@ -4,6 +4,7 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import BarreCategorie from '../BarreCategorie';
 import { formatEuro, formatPercent } from '../../utils/format';
 import { shadeHex } from '../../utils/colori';
+import StatoVuoto from '../StatoVuoto';
 
 interface Props {
   entrate: { categoria?: string; conto?: string; importo: number }[];
@@ -70,7 +71,7 @@ export default function EntrateCategorieCard({ entrate, colors, subtitle, select
       <p className="text-xs text-ink-soft mt-1">{subtitle}</p>
 
       {categorie.length === 0 ? (
-        <p className="text-xs text-ink-soft mt-6">Nessuna entrata nel periodo.</p>
+        <StatoVuoto>Nessuna entrata nel periodo.</StatoVuoto>
       ) : (
         <>
           <BarreCategorie className="md:hidden mt-4 -mx-3" voci={categorie.map(c => ({ nome: c.name, valore: c.value, colore: c.color }))}

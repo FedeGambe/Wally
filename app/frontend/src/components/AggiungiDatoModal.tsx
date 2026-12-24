@@ -89,9 +89,9 @@ export default function AggiungiDatoModal({ isOpen, onClose, tipoIniziale = null
           <button
             type="button"
             onClick={() => setTipo('trasferimento')}
-            className="flex flex-col items-center justify-center gap-2 p-5 rounded-2xl bg-canvas dark:bg-white/10 hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-all cursor-pointer"
+            className="flex flex-col items-center justify-center gap-2 p-5 rounded-2xl bg-canvas dark:bg-white/10 hover:bg-accent/10 dark:hover:bg-accent/10 transition-all cursor-pointer"
           >
-            <ArrowLeftRight className="w-6 h-6 text-blue-600" />
+            <ArrowLeftRight className="w-6 h-6 text-accent-strong dark:text-accent" />
             <span className="text-sm font-bold text-ink dark:text-slate-200">Trasferimento</span>
           </button>
           <button
