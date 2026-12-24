@@ -4,7 +4,7 @@
   "description": "Comandi di tutto il progetto. Le dipendenze del frontend sono in frontend/package.json, quelle del backend in requirements.txt.",
   "scripts": {
     "postinstall": "npm --prefix frontend install",
-    "dev": "sh scripts/dev.sh",
+    "dev": "node dev.mjs",
     "dev:frontend": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend run build",
     "build:demo": "npm --prefix frontend run build:demo",

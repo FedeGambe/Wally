@@ -25,7 +25,7 @@ __pycache__/
 # Collegamento locale a Vercel (npx vercel link)
 .vercel
 
-# Script locali (npm run dev)
+# Script locali
 /app/scripts/
 
 # Cache di TypeScript (tsc), si rigenera da sola
