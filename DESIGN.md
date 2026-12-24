@@ -264,6 +264,9 @@ Forme morbide e piene. Card principali e popup a 24px, card interne e pannelli a
 ### Pallini del "+" (Signature Component)
 Il "+" della Home apre un quarto di cerchio di pallini colorati, uno per tipo di dato (Entrate, Uscite, Trasferimenti, Investimenti, Consumi), con l'etichetta agganciata all'esterno di ogni pallino. Uscite e Investimenti aprono un secondo passaggio (Una tantum / Ricorrente) sullo stesso arco, col pallino scelto che si rimpicciolisce. È il gesto quotidiano di Wally su telefono: i pallini hanno l'effetto vetro e i colori della mappa.
 
+### Voce dei testi
+Wally parla come una persona, in frasi brevi e dando del tu. "Non c'è ancora niente", non "nessun dato disponibile"; "Non sono riuscito a salvare. Riprova.", non "errore durante il salvataggio". Un errore dice cosa non è andato e cosa fare adesso. Niente punti esclamativi, "correttamente", "in locale" o "autenticazione".
+
 ## Do's and Don'ts
 
 ### Do:

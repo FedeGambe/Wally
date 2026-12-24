@@ -64,7 +64,7 @@ export default function DatiBaseSettings({ compatto = false }: { compatto?: bool
       return;
     }
     if (!accessToken) {
-      setImportMsg('Sessione Google scaduta: rifai il login.');
+      setImportMsg('L\'accesso a Google è scaduto: esci, rientra e riprova.');
       setTimeout(() => setImportMsg(null), 6000);
       return;
     }
@@ -77,7 +77,7 @@ export default function DatiBaseSettings({ compatto = false }: { compatto?: bool
       updateDatiBase(result);
       setImportMsg('Dati importati dal foglio di configurazione.');
     } catch (err: any) {
-      setImportMsg(err?.message || 'Errore durante l\'importazione.');
+      setImportMsg(err?.message || 'Non sono riuscito a importare i dati. Riprova.');
     } finally {
       setIsImporting(false);
       setTimeout(() => setImportMsg(null), 6000);

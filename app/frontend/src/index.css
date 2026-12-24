@@ -529,10 +529,22 @@ input[type="date"]::-webkit-date-and-time-value {
 .wally-nome > span { display: inline-block; animation: wally-nome .6s cubic-bezier(.16, 1, .3, 1) calc(var(--i) * .045s) both; }
 @keyframes wally-nome { from { opacity: 0; transform: translateX(-2.5rem); } }
 
+/* Dal login alla Panoramica (TransizioneWally): 12.4vw = 20vw x 0,618, la pendenza del simbolo. */
+.wally-transizione { position: fixed; inset: 0; z-index: 9999; overflow: hidden; }
+.wally-transizione i {
+  --calo: 12.4vw;
+  position: absolute; left: calc(var(--i) * 20%); top: calc(var(--calo) * -1); width: 20.2vw; height: calc(100% + var(--calo) * 2);
+  clip-path: polygon(0 0, 100% var(--calo), 100% 100%, 0 calc(100% - var(--calo)));
+  animation: wally-passa 1s cubic-bezier(.7, 0, .2, 1) calc(var(--i) * .06s) both;
+}
+@keyframes wally-passa { 0% { transform: translateY(101%); } 38%, 70% { transform: none; } 100% { transform: translateY(-101%); } }
+@keyframes wally-passa-ferma { 0%, 100% { opacity: 0; } 38%, 62% { opacity: 1; } }
+
 /* "Riduci movimento": tutto fermo, tranne l'attesa che respira in trasparenza per dire che si sta caricando. */
 @media (prefers-reduced-motion: reduce) {
   .wally-caricamento .piena, .wally-crescita .chiara, .wally-crescita .piena, .wally-risparmio .chiara, .wally-risparmio .piena,
   .wally-onda .barra, button:hover > .wally-onda .barra, .wally-nome > span { animation: none !important; }
+  .wally-transizione i { animation-name: wally-passa-ferma; }
   .wally-caricamento { animation: wally-respira 1s ease-in-out infinite alternate; }
 }
 @keyframes wally-respira { to { opacity: .45; } }

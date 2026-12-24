@@ -50,7 +50,7 @@ export function useDatiBase() {
         }
       }
     } catch (err: any) {
-      setError(err?.message || 'Errore durante il salvataggio.');
+      setError(err?.message || 'Non sono riuscito a salvare. Riprova.');
     } finally {
       setIsSaving(false);
     }

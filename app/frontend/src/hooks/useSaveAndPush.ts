@@ -24,11 +24,11 @@ export function useSaveAndPush() {
       bumpVersion();
       const pushed = await pushToSheet();
       if (!pushed) {
-        setError('Salvato in locale, ma la sincronizzazione con Google Sheets non è riuscita. Riprova da Impostazioni.');
+        setError('Salvato su questo dispositivo, ma non sul foglio Google. Riprova da Impostazioni.');
       }
       return true;
     } catch (err: any) {
-      setError(err?.message || 'Errore durante il salvataggio.');
+      setError(err?.message || 'Non sono riuscito a salvare. Riprova.');
       return false;
     } finally {
       setIsSaving(false);
@@ -55,16 +55,16 @@ export function useSaveAndPush() {
       localSave();
       bumpVersion();
     } catch (err: any) {
-      setError(err?.message || 'Errore durante il salvataggio.');
+      setError(err?.message || 'Non sono riuscito a salvare. Riprova.');
       setIsSaving(false);
       return false;
     }
     try {
       if (!spreadsheetId) {
-        throw new Error('Nessun foglio Google collegato. Collega un foglio da Impostazioni.');
+        throw new Error('Manca il foglio Google: collegalo da Impostazioni.');
       }
       if (!accessToken) {
-        throw new Error('Autenticazione scaduta. Effettua di nuovo l\'accesso.');
+        throw new Error('L\'accesso a Google è scaduto: esci, rientra e riprova.');
       }
       const { appendRowToSheet, updatePortafoglioRawCounts } = await import('../lib/sheetsService');
       for (const { tabTitle, record } of appends) {
@@ -75,7 +75,7 @@ export function useSaveAndPush() {
       }
       annunciaSalvato();
     } catch (err: any) {
-      const message = `Salvato in locale, ma la sincronizzazione con Google Sheets non è riuscita: ${err?.message || 'errore sconosciuto'}. Riprova da Impostazioni.`;
+      const message = `Salvato su questo dispositivo, ma non sul foglio Google: ${err?.message || 'errore sconosciuto'}. Riprova da Impostazioni.`;
       setError(message);
       // Il popup del form si chiude subito dopo (il salvataggio locale è comunque
       // riuscito), quindi l'errore sopra sparirebbe con lui prima di essere letto:

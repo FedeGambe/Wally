@@ -297,7 +297,7 @@ export default function FondoPensione({
   if (normalizedData.length === 0) {
     return (
       <div className="p-8 text-center text-ink-soft">
-        Nessun dato disponibile per il Fondo Pensione.
+        Nel fondo pensione non c'è ancora niente.
       </div>
     );
   }

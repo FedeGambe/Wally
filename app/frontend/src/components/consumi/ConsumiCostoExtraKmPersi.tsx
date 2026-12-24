@@ -89,7 +89,7 @@ export default function ConsumiCostoExtraKmPersi({
       </p>
       <div className="h-52">
         {extraChartData.length === 0 ? (
-          <StatoVuoto className="h-full">Nessun dato registrato</StatoVuoto>
+          <StatoVuoto className="h-full">Qui non c'è ancora niente.</StatoVuoto>
         ) : (
           <Grafico className="h-full" data={extraChartData}
               margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}

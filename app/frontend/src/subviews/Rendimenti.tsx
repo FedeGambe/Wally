@@ -371,7 +371,7 @@ export default function Rendimenti({
 
         {tableRows.length === 0 ? (
           <div className="text-center py-8 bg-canvas/50 dark:bg-slate-900/10 rounded-2xl border border-dashed border-hairline dark:border-slate-800">
-            <StatoVuoto className="">Nessun dato disponibile per l'anno {tableYear}</StatoVuoto>
+            <StatoVuoto className="">Nel {tableYear} non c'è ancora niente.</StatoVuoto>
           </div>
         ) : (
           <>

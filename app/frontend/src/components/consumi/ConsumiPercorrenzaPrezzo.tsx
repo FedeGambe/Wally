@@ -35,7 +35,7 @@ export default function ConsumiPercorrenzaPrezzo({
           <p className="text-2xs text-ink-soft dark:text-slate-500 mb-4">Km fatti ogni settimana. Clicca un punto per vedere quella settimana nel riepilogo.</p>
           <div className="h-44">
             {chartData.length === 0 ? (
-              <StatoVuoto className="h-full">Nessun dato registrato</StatoVuoto>
+              <StatoVuoto className="h-full">Qui non c'è ancora niente.</StatoVuoto>
             ) : (
               <Grafico className="h-full" data={chartData}
                   margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}
@@ -81,7 +81,7 @@ export default function ConsumiPercorrenzaPrezzo({
           <p className="text-2xs text-ink-soft dark:text-slate-500 mb-4">Prezzo medio pagato al litro, pesato sui litri dei rifornimenti</p>
           <div className="h-44">
             {chartData.length === 0 ? (
-              <StatoVuoto className="h-full">Nessun dato registrato</StatoVuoto>
+              <StatoVuoto className="h-full">Qui non c'è ancora niente.</StatoVuoto>
             ) : (
               <Grafico className="h-full" data={chartData}
                   margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}

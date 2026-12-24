@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { TrendingUp, TrendingDown, PiggyBank } from 'lucide-react';
+import { TrendingUp, TrendingDown, PiggyBank, Share2 } from 'lucide-react';
 import Modal from '../Modal';
 import LogoWally from '../LogoWally';
 import { formatEuro, formatPercent } from '../../utils/format';
+import { condividiMese } from '../../utils/immagineMese';
 
 interface RiepilogoMesePopupProps {
   onClose: (visto: boolean) => void;
@@ -42,6 +43,7 @@ interface RiepilogoMesePopupProps {
  */
 export default function RiepilogoMesePopup({ onClose, mese, anno, record, budget, redistribuzione }: RiepilogoMesePopupProps) {
   const [visto, setVisto] = useState(false);
+  const [erroreImmagine, setErroreImmagine] = useState(false);
 
   // Spese primarie/secondarie: meno si spende meglio è (higherIsBetter=false), stessa
   // scala colore continua usata da Drawer.tsx per le card mensili.
@@ -180,6 +182,24 @@ export default function RiepilogoMesePopup({ onClose, mese, anno, record, budget
           </div>
         ))}
       </div>
+
+      {/* Solo percentuali, mai importi: vedi utils/immagineMese.ts */}
+      {budget.quotaRisparmio > 0 && (
+        <div className="mb-5">
+          <button
+            onClick={() => {
+              setErroreImmagine(false);
+              condividiMese(mese, anno, budget.quotaRisparmio, budget.targetRisparmio).catch(() => setErroreImmagine(true));
+            }}
+            className="w-full py-2.5 rounded-xl border border-accent/40 text-accent-strong dark:text-accent font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer hover:bg-accent/10 transition-colors"
+          >
+            <Share2 className="w-4 h-4" /> Condividi il mese
+          </button>
+          <p role="status" className="text-xs text-ink-soft dark:text-slate-400 text-center mt-1.5">
+            {erroreImmagine ? 'Non sono riuscito a creare l\'immagine. Riprova.' : 'Un\'immagine con le sole percentuali, senza importi.'}
+          </p>
+        </div>
+      )}
 
       <label className="flex items-center gap-2 mb-4 cursor-pointer select-none">
         <input

@@ -97,7 +97,7 @@ export function FinanceDataProvider({ accessToken, onAuthError, forceIncognito =
     if (!savedId) return;
 
     if (!accessToken) {
-      setSyncError('Sessione Google scaduta: provo a riconnetterti in automatico...');
+      setSyncError('L\'accesso a Google è scaduto: provo a ricollegarti da solo…');
       setTimeout(() => setSyncError(null), 5000);
       onAuthError();
       return;
@@ -135,11 +135,11 @@ export function FinanceDataProvider({ accessToken, onAuthError, forceIncognito =
                        err?.message?.toLowerCase().includes('authentication credentials') ||
                        err?.message?.includes('401');
       if (isUnauth) {
-        setSyncError('Sessione Google scaduta: provo a riconnetterti in automatico...');
+        setSyncError('L\'accesso a Google è scaduto: provo a ricollegarti da solo…');
         setTimeout(() => setSyncError(null), 8000);
         onAuthError();
       } else {
-        setSyncError(`Impossibile sincronizzare Google Sheets: ${err?.message || 'verifica permessi'}`);
+        setSyncError(`Non sono riuscito a leggere il foglio Google: ${err?.message || 'controlla i permessi'}`);
         setTimeout(() => setSyncError(null), 6000);
       }
       setIsRefreshing(false);
@@ -151,12 +151,12 @@ export function FinanceDataProvider({ accessToken, onAuthError, forceIncognito =
     if (forceIncognito) return false; // demo: mai scrivere sul foglio
     const savedId = localStorage.getItem('sf_spreadsheet_id');
     if (!savedId) {
-      setSyncError('Nessun foglio Google collegato. Collega un foglio da Impostazioni prima di aggiungere dati.');
+      setSyncError('Manca il foglio Google: collegalo da Impostazioni, poi aggiungi i dati.');
       setTimeout(() => setSyncError(null), 6000);
       return false;
     }
     if (!accessToken) {
-      setSyncError('Sessione Google scaduta: provo a riconnetterti in automatico...');
+      setSyncError('L\'accesso a Google è scaduto: provo a ricollegarti da solo…');
       setTimeout(() => setSyncError(null), 5000);
       onAuthError();
       return false;
@@ -177,11 +177,11 @@ export function FinanceDataProvider({ accessToken, onAuthError, forceIncognito =
                        err?.message?.toLowerCase().includes('authentication credentials') ||
                        err?.message?.includes('401');
       if (isUnauth) {
-        setSyncError('Sessione Google scaduta: provo a riconnetterti in automatico...');
+        setSyncError('L\'accesso a Google è scaduto: provo a ricollegarti da solo…');
         setTimeout(() => setSyncError(null), 8000);
         onAuthError();
       } else {
-        setSyncError(`Impossibile salvare su Google Sheets: ${err?.message || 'verifica permessi'}`);
+        setSyncError(`Non sono riuscito a scrivere sul foglio Google: ${err?.message || 'controlla i permessi'}`);
         setTimeout(() => setSyncError(null), 6000);
       }
       setIsPushing(false);

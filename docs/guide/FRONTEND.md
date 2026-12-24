@@ -152,7 +152,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | File | A cosa serve |
 |---|---|
 | `Sidebar.tsx` | Menu laterale (da tablet in su), con profilo, logout e aggiornamento dati |
-| `LogoWally.tsx` | Simbolo di Wally in SVG, nel colore del testo o a colori, con le animazioni `caricamento`, `risparmio` (conferma di salvataggio), `crescita` (obiettivo di risparmio raggiunto) e `onda` (mouse sul logo). `CaricamentoWally` è l'attesa di pagine e riquadri, `MotivoWally` le bande di marca dietro alla card "Questo mese" |
+| `LogoWally.tsx` | Simbolo di Wally in SVG, nel colore del testo o a colori, con le animazioni `caricamento`, `risparmio` (conferma di salvataggio), `crescita` (obiettivo di risparmio raggiunto) e `onda` (mouse sul logo). `CaricamentoWally` è l'attesa di pagine e riquadri, `TransizioneWally` le barre che coprono lo schermo dal login alla Panoramica, `MotivoWally` le bande di marca dietro alla card "Questo mese" |
 | `StatoVuoto.tsx` | Riquadro senza dati: simbolo in trasparenza, una frase e, se serve, il pulsante per aggiungere |
 | `MobileBottomNav.tsx` | Barra in basso su telefono, con i menu a pallini di Transazioni e Investimenti |
 | `Header.tsx` | Barra in alto: saluto, modalità incognito, scelta di anno e mese |
@@ -184,7 +184,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | | `PanoramicaFunnelChart.tsx` | Grafico "Flusso del Mese": dalle entrate a investimenti e spese |
 | | `PanoramicaBilancioStorico.tsx` | Tabella storica mese per mese, colorata rispetto alle soglie |
 | | `PanoramicaConsumiCard.tsx` | Card consumi auto nella Home (solo telefono) |
-| | `RiepilogoMesePopup.tsx` | Popup di riepilogo del mese precedente, nei primi 5 giorni del mese |
+| | `RiepilogoMesePopup.tsx` | Popup di riepilogo del mese precedente, nei primi 5 giorni del mese, con il pulsante per condividere l'immagine del mese |
 | `entrate/` | `EntrateBentoCards.tsx` | Le due card in cima (mese e anno) |
 | | `EntrateTrendChart.tsx` | Andamento mensile, cliccabile |
 | | `EntratePieCard.tsx` | Ciambella per categoria o per conto |
@@ -243,6 +243,7 @@ Funzioni senza grafica, riusate in più punti.
 | File | A cosa serve |
 |---|---|
 | `date.ts` | Nomi dei mesi in italiano e funzioni per leggere mesi e anni scritti in modi diversi |
+| `immagineMese.ts` | Immagine quadrata del mese chiuso da condividere: solo percentuali, mai importi |
 | `format.ts` | Formattazione di euro e percentuali (`formatEuro`, `formatPercent`) e colori dei rendimenti |
 | `kpiColorScale.ts` | Colore da rosso a verde di un valore rispetto al suo storico (minimo, mediana, massimo) |
 | `stipendioStimato.ts` | Stipendio mediano degli ultimi 6 mesi e formula dello Spendibile, calcolata con le soglie del mese (primarie e secondarie) invece di leggere la colonna del foglio: in Home, finché lo stipendio del mese non è registrato, spendibile e soglie usano la stima (con l'asterisco) |

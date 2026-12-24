@@ -13,7 +13,7 @@ export default function CruscottoInspectorWidget({ record, formatEuro, formatPer
   if (!record) {
     return (
       <div className="flex items-center justify-center h-full text-xs text-ink-soft">
-        Nessun dato disponibile per il periodo selezionato.
+        In questo periodo non c'è ancora niente.
       </div>
     );
   }

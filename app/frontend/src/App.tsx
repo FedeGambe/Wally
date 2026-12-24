@@ -31,7 +31,7 @@ import Header from './components/Header';
 import MobileBottomNav from './components/MobileBottomNav';
 import type { InvestimentiTab } from './pages/Investimenti';
 import Login from './pages/Login';
-import LogoWally, { CaricamentoWally } from './components/LogoWally';
+import LogoWally, { CaricamentoWally, COPERTO_MS, TransizioneWally } from './components/LogoWally';
 import { EVENTO_SALVATO } from './hooks/useSaveAndPush';
 import SheetsModal from './components/SheetsModal';
 import RiepilogoMesePopup from './components/panoramica/RiepilogoMesePopup';
@@ -288,19 +288,26 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
+  // Ingresso scelto dall'utente: la schermata cambia mentre le barre coprono tutto.
+  const [inTransizione, setInTransizione] = useState(false);
+  const entra = () => {
+    setInTransizione(true);
+    setTimeout(() => setIsLoggedIn(true), COPERTO_MS);
+  };
+
   const handleLogin = (email: string, token: string, photo?: string | null, name?: string | null) => {
     setUserEmail(email);
     setAccessToken(token);
     setUserPhoto(photo || localStorage.getItem('sf_device_remembered_photo'));
     setUserDisplayName(name || localStorage.getItem('sf_device_remembered_name'));
-    setIsLoggedIn(true);
+    entra();
   };
 
   // Demo: entra senza Google, con i dati fittizi (forceIncognito sul provider, nessuna sync).
   const handleDemo = () => {
     setUserEmail('demo');
     setIsDemo(true);
-    setIsLoggedIn(true);
+    entra();
   };
 
   const handleLogout = async () => {
@@ -388,7 +395,7 @@ export default function App() {
             key="login"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: 0, transition: inTransizione ? { duration: 0 } : undefined }}
             className="relative z-10"
           >
             <Login onLogin={handleLogin} onDemo={handleDemo} />
@@ -396,7 +403,7 @@ export default function App() {
         ) : (
           <motion.div
             key="dashboard"
-            initial={{ opacity: 0 }}
+            initial={inTransizione ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className={`flex h-screen overflow-hidden max-md:overflow-clip ${theme === 'dark' ? 'glass-theme' : 'bg-transparent'} relative z-10 w-full`}
@@ -426,6 +433,7 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+      {inTransizione && <TransizioneWally onFine={() => setInTransizione(false)} />}
       <SpeedInsights />
     </div>
     </ErrorBoundary>
@@ -788,8 +796,8 @@ function DashboardShell({
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div className="text-left">
-              <h4 className="text-sm font-semibold">Sheets Sincronizzato!</h4>
-              <p className="text-xs text-ink-soft mt-0.5">Dati scaricati dal foglio 'Finanza' ed elaborati correttamente.</p>
+              <h4 className="text-sm font-semibold">Dati aggiornati</h4>
+              <p className="text-xs text-ink-soft mt-0.5">Ho letto le ultime cifre dal foglio Google.</p>
             </div>
           </motion.div>
         )}
@@ -832,7 +840,7 @@ function DashboardShell({
               </svg>
             </div>
             <div className="text-left">
-              <h4 className="text-sm font-semibold text-rose-200">Errore Sincronizzazione</h4>
+              <h4 className="text-sm font-semibold text-rose-200">Aggiornamento non riuscito</h4>
               <p className="text-xs text-rose-300 mt-0.5">{syncError}</p>
             </div>
           </motion.div>

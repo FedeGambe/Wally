@@ -110,7 +110,7 @@ export default function AnalisiConsumiPeriodo() {
         </div>
         <div className="h-72 mt-6">
           {t.rifornimenti === 0 ? (
-            <StatoVuoto className="h-full">Nessun rifornimento nel periodo</StatoVuoto>
+            <StatoVuoto className="h-full">Nessun rifornimento nel periodo.</StatoVuoto>
           ) : (
             <Grafico className="h-full" data={d.andamento} margin={{ top: 10, right: 0, left: isMobile ? 0 : 10, bottom: 0 }}>
               <CartesianGrid {...GRIGLIA} />

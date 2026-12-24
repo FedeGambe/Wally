@@ -47,7 +47,7 @@ function quotaBadgeClass(quota: number): string {
 function ElencoMesi({ filteredRisparmio, soglieDelMese, handleOpenMonthDetail }: Omit<PanoramicaBilancioStoricoProps, 'inPopup'>) {
   const mesi = [...filteredRisparmio].reverse();
   if (mesi.length === 0) {
-    return <StatoVuoto>Nessun mese registrato per l'anno scelto.</StatoVuoto>;
+    return <StatoVuoto>In quest'anno non c'è ancora nessun mese.</StatoVuoto>;
   }
 
   const cifra = (label: string, valore: number, colore?: string, forte = false) => (

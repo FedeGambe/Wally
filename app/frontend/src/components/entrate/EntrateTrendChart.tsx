@@ -49,7 +49,7 @@ export default function EntrateTrendChart({ chartData, isMobile, localSelectedMo
 
       <div className="h-72 mt-6 pointer-events-none md:pointer-events-auto">
         {chartData.length === 0 ? (
-          <StatoVuoto className="h-full">Nessun dato cronologico disponibile per l'anno selezionato</StatoVuoto>
+          <StatoVuoto className="h-full">In quest'anno non c'è ancora nessuna entrata.</StatoVuoto>
         ) : (
           <Grafico className="h-full" data={chartData}
               margin={{ top: 15, right: 15, left: isMobile ? 0 : 10, bottom: 0 }}

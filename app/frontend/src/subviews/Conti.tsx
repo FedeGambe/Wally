@@ -213,7 +213,7 @@ export default function Conti({
 
         {sortedFilteredRecords.length === 0 ? (
           <div className="text-center py-8 bg-canvas/50 dark:bg-slate-900/10 rounded-2xl border border-dashed border-hairline dark:border-slate-800">
-            <StatoVuoto className="">Nessun dato mensile disponibile per l'anno {globalSelectedYear}</StatoVuoto>
+            <StatoVuoto className="">Nel {globalSelectedYear} non c'è ancora nessun mese.</StatoVuoto>
           </div>
         ) : (
           <>

@@ -113,12 +113,12 @@ export default function SheetsModal({
     const targetId = extractId(inputUrl);
     
     if (!targetId) {
-      setErrorMsg('Inserisci un URL o un ID valido.');
+      setErrorMsg('Questo indirizzo non va: incolla il link del foglio o il suo ID.');
       return;
     }
 
     if (!accessToken) {
-      setErrorMsg('Autenticazione mancante. Esci e rientra.');
+      setErrorMsg('L\'accesso a Google è scaduto: esci, rientra e riprova.');
       return;
     }
 
@@ -150,13 +150,13 @@ export default function SheetsModal({
         // Pull existing data to local storage
         saveToLocalStorage(data);
         bumpVersion(); // segnala al resto dell'app (FinanceDataContext) di rileggere i dati aggiornati
-        setSuccessMsg('Foglio Google collegato correttamente! Dati sincronizzati.');
+        setSuccessMsg('Foglio Google collegato, dati aggiornati.');
       }
 
       onRefreshCompleted();
     } catch (err: any) {
       console.error(err);
-      setErrorMsg(`Impossibile collegare: ${err?.message || 'verifica i permessi del foglio o l\'ID'}`);
+      setErrorMsg(`Non sono riuscito a collegare il foglio: ${err?.message || 'controlla l\'ID e i permessi'}`);
     } finally {
       setIsLoading(false);
     }
@@ -167,7 +167,7 @@ export default function SheetsModal({
     setSuccessMsg(null);
     
     if (!accessToken) {
-      setErrorMsg('Autenticazione mancante. Esci e rientra.');
+      setErrorMsg('L\'accesso a Google è scaduto: esci, rientra e riprova.');
       return;
     }
 
@@ -194,7 +194,7 @@ export default function SheetsModal({
       onRefreshCompleted();
     } catch (err: any) {
       console.error(err);
-      setErrorMsg(`Errore durante la creazione: ${err?.message || 'riprova più tardi'}`);
+      setErrorMsg(`Non sono riuscito a creare il foglio: ${err?.message || 'riprova più tardi'}`);
     } finally {
       setIsLoading(false);
     }
@@ -210,7 +210,7 @@ export default function SheetsModal({
     }
     
     if (!accessToken) {
-      setErrorMsg('Autenticazione mancante.');
+      setErrorMsg('L\'accesso a Google è scaduto: esci, rientra e riprova.');
       return;
     }
 
@@ -231,7 +231,7 @@ export default function SheetsModal({
       setSuccessMsg('Dati caricati su Google Sheets con successo!');
     } catch (err: any) {
       console.error(err);
-      setErrorMsg(`Errore durante il caricamento: ${err?.message || 'sconosciuto'}`);
+      setErrorMsg(`Non sono riuscito a caricare i dati sul foglio: ${err?.message || 'riprova più tardi'}`);
     } finally {
       setIsLoading(false);
     }
@@ -247,7 +247,7 @@ export default function SheetsModal({
     }
     
     if (!accessToken) {
-      setErrorMsg('Autenticazione mancante.');
+      setErrorMsg('L\'accesso a Google è scaduto: esci, rientra e riprova.');
       return;
     }
 
@@ -260,7 +260,7 @@ export default function SheetsModal({
       onRefreshCompleted();
     } catch (err: any) {
       console.error(err);
-      setErrorMsg(`Errore durante il download: ${err?.message || 'sconosciuto'}`);
+      setErrorMsg(`Non sono riuscito a scaricare i dati dal foglio: ${err?.message || 'riprova più tardi'}`);
     } finally {
       setIsLoading(false);
     }
@@ -280,7 +280,7 @@ export default function SheetsModal({
     localStorage.removeItem('sf_spreadsheet_id');
     setSheetId('');
     setInputUrl('');
-    setSuccessMsg('Foglio Google scollegato correttamente.');
+    setSuccessMsg('Foglio Google scollegato.');
   };
 
   if (!isOpen) return null;

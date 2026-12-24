@@ -55,7 +55,7 @@ export default function PatrimonioAccantonatoChart({ dati, serie }: Props) {
           </Grafico>
         </>
       ) : (
-        <StatoVuoto className="flex-1 min-h-40">Nessuno storico dell'accantonato.</StatoVuoto>
+        <StatoVuoto className="flex-1 min-h-40">Non hai ancora accantonato niente.</StatoVuoto>
       )}
     </div>
   );

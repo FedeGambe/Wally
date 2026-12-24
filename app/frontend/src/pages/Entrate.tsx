@@ -117,7 +117,7 @@ export default function Entrate({
             subtitle={`Suddivisione delle entrate ${periodo === 'anno' ? `del ${selectedRecord?.anno}` : 'del mese'} per causale o tipologia`}
             data={categoryData}
             colors={COLORS}
-            emptyMessage={periodo === 'anno' ? "Nessuna entrata registrata per quest'anno" : 'Nessuna entrata registrata per questo mese'}
+            emptyMessage={periodo === 'anno' ? "In quest'anno non c'è ancora nessuna entrata." : "In questo mese non c'è ancora nessuna entrata."}
           />
         </div>
       </div>

@@ -33,7 +33,7 @@ export default function EntrateMovimentiTable({ selectedRecord, activeMonthEntri
       {activeMonthEntries.length === 0 ? (
         <StatoVuoto className="py-10 border border-dashed border-hairline rounded-2xl bg-canvas/50"
           azione={onAggiungi && { testo: 'Aggiungi entrata', onClick: onAggiungi }}>
-          {perAnno ? "Nessun movimento di entrata inserito direttamente per quest'anno." : 'Nessun movimento di entrata inserito direttamente per questo mese.'}
+          {perAnno ? "In quest'anno non c'è ancora nessuna entrata." : "In questo mese non c'è ancora nessuna entrata."}
         </StatoVuoto>
       ) : (
         <DataTable

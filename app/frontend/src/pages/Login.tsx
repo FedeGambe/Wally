@@ -43,11 +43,11 @@ export default function Login({ onLogin, onDemo }: LoginProps) {
           res.user.displayName
         );
       } else {
-        setErrMessage('Autenticazione annullata.');
+        setErrMessage('Accesso annullato.');
       }
     } catch (err: any) {
       console.error(err);
-      setErrMessage(`Errore di login: ${err?.message || 'Sconosciuto'}`);
+      setErrMessage(`Non sono riuscito a farti entrare: ${err?.message || 'riprova'}`);
     } finally {
       setIsLoggingIn(false);
     }

@@ -106,7 +106,7 @@ export default function PatrimonioCapitalSplitCard({
       </div>
 
       {interno.length === 0 ? (
-        <StatoVuoto>Nessun capitale presente nel foglio Google Sheets</StatoVuoto>
+        <StatoVuoto>Nel foglio Google non c'è ancora nessun capitale.</StatoVuoto>
       ) : (
         <>
           <BarreCategorie className="md:hidden mt-4 -mx-3" voci={interno.map(v => ({ nome: v.name, valore: v.value, colore: v.color }))}

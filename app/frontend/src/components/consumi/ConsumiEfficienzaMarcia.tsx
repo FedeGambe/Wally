@@ -31,7 +31,7 @@ export default function ConsumiEfficienzaMarcia({
   handleChartClick
 }: ConsumiEfficienzaMarciaProps) {
   const isMobile = useIsMobile();
-  const vuoto = <StatoVuoto className="h-full">Nessun dato registrato</StatoVuoto>;
+  const vuoto = <StatoVuoto className="h-full">Qui non c'è ancora niente.</StatoVuoto>;
 
   return (
     <div className="bg-white dark:bg-[#0c1425]/45 p-6 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm text-left">

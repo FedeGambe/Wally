@@ -146,7 +146,7 @@ export default function Impostazioni({
 
             {saveSuccess && (
               <p className="text-2xs text-up font-semibold mt-2 flex items-center gap-1 animate-fadeIn">
-                <Check className="w-3.5 h-3.5" /> ID salvato correttamente in locale.
+                <Check className="w-3.5 h-3.5" /> ID salvato su questo dispositivo.
               </p>
             )}
           </div>
@@ -188,7 +188,7 @@ export default function Impostazioni({
               </form>
               {configSaveSuccess && (
                 <p className="text-2xs text-up font-semibold mt-2 flex items-center gap-1 animate-fadeIn">
-                  <Check className="w-3.5 h-3.5" /> ID salvato correttamente in locale.
+                  <Check className="w-3.5 h-3.5" /> ID salvato su questo dispositivo.
                 </p>
               )}
             </div>

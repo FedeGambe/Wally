@@ -7,7 +7,7 @@
 import { useId, type CSSProperties } from 'react';
 
 // `y` = bordo in alto, `taglio` = dove finisce la parte chiara, `fondo` = bordo in basso.
-const BARRE = [
+export const BARRE = [
   { x: 268, y: 320, taglio: 423, fondo: 625, pieno: '#15b4b6', chiaro: '#8bcdce' },
   { x: 423, y: 383, taglio: 567, fondo: 895, pieno: '#00a19a', chiaro: '#7fbfbb' },
   { x: 586, y: 228, taglio: 403, fondo: 989, pieno: '#00a063', chiaro: '#83bf96' },
@@ -16,7 +16,7 @@ const BARRE = [
 ];
 
 // Parallelogramma largo 102 col lato destro più basso di 63, come nel logo.
-const barra = (x: number, alto: number, basso: number) =>
+export const barra = (x: number, alto: number, basso: number) =>
   `${x},${alto} ${x + 102},${alto + 63} ${x + 102},${basso + 63} ${x},${basso}`;
 
 interface LogoWallyProps {
@@ -82,6 +82,21 @@ export function MotivoWally() {
         </g>
       ))}
     </svg>
+  );
+}
+
+/**
+ * Passaggio dal login alla Panoramica: le cinque barre salgono, coprono tutto e proseguono.
+ * Tra COPERTO_MS e 700 ms lo schermo è tutto coperto: la schermata si cambia lì.
+ */
+export const COPERTO_MS = 630;
+export function TransizioneWally({ onFine }: { onFine: () => void }) {
+  return (
+    <div className="wally-transizione" aria-hidden="true">
+      {BARRE.map((b, i) => (
+        <i key={i} style={{ '--i': i, background: b.pieno } as CSSProperties} onAnimationEnd={i === BARRE.length - 1 ? onFine : undefined} />
+      ))}
+    </div>
   );
 }
 

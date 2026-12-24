@@ -29,7 +29,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
           <div className="max-w-md w-full text-center space-y-4">
             <h1 className="text-xl font-extrabold">Qualcosa è andato storto</h1>
             <p className="text-sm text-ink-soft dark:text-slate-400">
-              Si è verificato un errore imprevisto nell'interfaccia. I tuoi dati locali non sono stati modificati.
+              Qualcosa si è rotto in questa schermata. I tuoi dati non sono stati toccati.
             </p>
             <p className="text-xs text-ink-soft dark:text-slate-500 font-mono break-words">
               {this.state.error.message}

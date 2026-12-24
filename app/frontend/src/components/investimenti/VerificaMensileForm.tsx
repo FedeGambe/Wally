@@ -88,11 +88,11 @@ export default function VerificaMensileForm({ onSaved }: VerificaMensileFormProp
     e.preventDefault();
     if (!isValid) return;
     if (!spreadsheetId) {
-      setError('Nessun foglio Google collegato. Collega un foglio da Impostazioni.');
+      setError('Manca il foglio Google: collegalo da Impostazioni.');
       return;
     }
     if (!accessToken) {
-      setError('Autenticazione scaduta. Effettua di nuovo l\'accesso.');
+      setError('L\'accesso a Google è scaduto: esci, rientra e riprova.');
       return;
     }
     setIsSaving(true);
@@ -115,7 +115,7 @@ export default function VerificaMensileForm({ onSaved }: VerificaMensileFormProp
       }
     } catch (err: any) {
       const giaScritti = scritti.length > 0 ? ` (${scritti.join(' e ')} già aggiornato)` : '';
-      setError(`${err?.message || 'Errore durante la scrittura su Google Sheets.'}${giaScritti}`);
+      setError(`${err?.message || 'Non sono riuscito a scrivere sul foglio Google. Riprova.'}${giaScritti}`);
       setIsSaving(false);
       if (scritti.length > 0) refreshData();
       return;
