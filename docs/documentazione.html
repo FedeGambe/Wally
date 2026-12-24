@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wally, finanza personale su un Google Sheet</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"%3E%3Cdefs%3E%3ClinearGradient id="f" x1="0" y1="0" x2="1" y2="1"%3E%3Cstop offset="0" stop-color="%232cc1bd"/%3E%3Cstop offset=".55" stop-color="%230aa69b"/%3E%3Cstop offset="1" stop-color="%2316a34a"/%3E%3C/linearGradient%3E%3CclipPath id="r"%3E%3Crect width="64" height="64" rx="14"/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path="url%28%23r%29"%3E%3Crect width="64" height="64" fill="url%28%23f%29"/%3E%3Cg fill="%23fff"%3E%3Cpath d="M13 17l6 4v13l-6-4z"/%3E%3Cpath d="M22 22l6 4v21l-6-4z"/%3E%3Cpath d="M31 13l6 4v32l-6-4z"/%3E%3Cpath d="M40 21l6 4v17l-6-4z"/%3E%3Cpath d="M49 15l6 4v17l-6-4z"/%3E%3C/g%3E%3Cg fill="%23c3ece8"%3E%3Cpath d="M13 17l6 4v5l-6-4z"/%3E%3Cpath d="M22 22l6 4v5l-6-4z"/%3E%3Cpath d="M49 15l6 4v6l-6-4z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <meta name="description" content="Wally: dashboard di finanza personale in React che legge e scrive i dati su un Google Sheet. Documentazione con pezzi dell'app interattivi e dati fittizi.">
 <style>
 /* Stile di FedeGambe.github.io: carta calda con grana, Georgia per i titoli, Inter per il testo, monospace maiuscolo per le etichette,
@@ -247,8 +247,8 @@ figure text{fill:var(--ink-3); font:11px ui-monospace,Consolas,monospace}
 <section class="intro" id="copertina"><div class="intro-testo">
   <p class="occhiello">App web · React · 2026</p>
   <h1>Wally, <em>finanza personale</em> su un Google Sheet</h1>
-  <div class="sottotitolo"><p>Entrate, spese, patrimonio, investimenti e consumi dell'auto in un'unica app web, con i dati su un <strong>foglio Google</strong> dell'utente e nessun backend.</p></div>
-  <div class="tags"><span>Finanza</span><span>React 19</span><span>TypeScript</span><span>Google Sheets</span></div>
+  <div class="sottotitolo"><p>Entrate, spese, patrimonio, investimenti e consumi dell'auto in un'unica app web, con i dati su un <strong>foglio Google</strong> dell'utente e nessun database proprio.</p></div>
+  <div class="tags"><span>Finanza</span><span>React 19</span><span>TypeScript</span><span>FastAPI</span><span>Google Sheets</span></div>
 </div></section>
 
 <div class="impianto">
@@ -266,19 +266,19 @@ figure text{fill:var(--ink-3); font:11px ui-monospace,Consolas,monospace}
 </nav>
 <main>
 <section class="capitolo" id="c0" data-titolo="Sintesi" data-parte=""><h2 data-n="Sintesi">Wally in breve</h2>
-  <p><strong>Wally</strong> è una dashboard di finanza personale, per un solo utente e tutta in italiano. Mostra entrate, uscite, patrimonio, investimenti e consumi dell'auto in un'unica app web. Non ha un backend né un database suo: legge e scrive i dati direttamente su un <strong>Google Sheet</strong> dell'utente, e tiene una copia locale nel browser.</p>
+  <p><strong>Wally</strong> è una dashboard di finanza personale, per un solo utente e tutta in italiano. Mostra entrate, uscite, patrimonio, investimenti, consumi dell'auto e previsioni in un'unica app web. Non ha un database suo: i dati stanno in un <strong>Google Sheet</strong> dell'utente, un backend Python li legge e li scrive, e il browser ne tiene una copia locale.</p>
   <div class="kpi">
-    <div><b>7</b><span>sezioni dell'app</span></div>
-    <div><b>0</b><span>server o database propri</span></div>
+    <div><b>8</b><span>sezioni dell'app</span></div>
+    <div><b>0</b><span>database propri</span></div>
     <div><b>3</b><span>livelli di dati: foglio, cache, schermo</span></div>
     <div><b>1</b><span>file di configurazione per le colonne del foglio</span></div>
   </div>
   <p>Le finestre scure con la scritta <em>dati fittizi</em> contengono le <strong>pagine vere dell'app</strong>, compilate dagli stessi componenti React, ma con i dati inventati della <strong>modalità incognito</strong> (<code>src/data/demoData.ts</code>) e senza login: si possono usare come l'app.</p>
-  <div class="conclusione"><p>Il foglio Google resta la fonte dei dati e l'app serve a leggerli: niente account da creare, niente dati su server di terzi oltre a Google, e il foglio si può sempre aprire e correggere a mano.</p></div>
+  <div class="conclusione"><p>Il foglio Google resta la fonte dei dati: niente account da creare, il backend non conserva copie dei dati, e il foglio si può sempre aprire e correggere a mano.</p></div>
 </section>
 
 <section class="capitolo parte-a" id="c1" data-titolo="1. Le sezioni dell'app" data-parte="a"><h2 data-n="Capitolo 01">Le sezioni dell'app</h2>
-  <p>La barra laterale porta a sette pagine (<code>src/components/Sidebar.tsx</code>). Ognuna è un file in <code>src/pages/</code> che compone dei componenti; i calcoli stanno in un hook dedicato in <code>src/hooks/</code>.</p>
+  <p>La barra laterale porta a otto pagine (<code>src/components/Sidebar.tsx</code>). Ognuna è un file in <code>src/pages/</code> che compone dei componenti; i calcoli stanno in un hook dedicato in <code>src/hooks/</code>.</p>
   <div class="tabella"><table>
     <thead><tr><th>Sezione</th><th>Cosa mostra</th><th>Hook dei calcoli</th></tr></thead>
     <tbody>
@@ -288,6 +288,7 @@ figure text{fill:var(--ink-3); font:11px ui-monospace,Consolas,monospace}
       <tr><td><strong>Patrimonio</strong></td><td>Conti con soglia di allerta, suddivisione del capitale, andamento finanziario nel tempo</td><td><code>usePatrimonioData</code></td></tr>
       <tr><td><strong>Investimenti</strong></td><td>Quattro schede: Cruscotto, Rendimenti, Conti dei broker, Fondo pensione</td><td><code>useInvestimentiData</code></td></tr>
       <tr><td><strong>Analisi consumi</strong></td><td>Rifornimenti dell'auto per settimana: km/litro, costo per 100 km, prezzo, km persi e costo extra</td><td><code>useAnalisiConsumiData</code></td></tr>
+      <tr><td><strong>Previsioni</strong></td><td>Solo su computer: spese a fine mese, prossimi 12 mesi, crescita del patrimonio e auto, sempre con una fascia di incertezza</td><td><code>usePrevisioni</code>, calcoli nel backend</td></tr>
       <tr><td><strong>Impostazioni</strong></td><td>Collegamento al foglio, sincronizzazione, tema, categorie, conti, soglie e spese ricorrenti</td><td>componenti in <code>impostazioni/</code></td></tr>
     </tbody>
   </table></div>
@@ -334,10 +335,10 @@ figure text{fill:var(--ink-3); font:11px ui-monospace,Consolas,monospace}
 </section>
 
 <section class="capitolo parte-b" id="c6" data-titolo="6. Come si muovono i dati" data-parte="b"><h2 data-n="Capitolo 06">Come si muovono i dati</h2>
-  <p>I dati vivono in tre livelli (<code>docs/ARCHITETTURA.md</code>). Il <strong>foglio Google</strong> è la fonte definitiva; la <strong>cache locale</strong> in <code>localStorage</code> (chiavi <code>sf_*</code>) permette di lavorare senza rileggere il foglio a ogni apertura; lo <strong>stato React</strong> è ciò che si vede a schermo.</p>
+  <p>I dati vivono in tre livelli (<code>docs/guide/ARCHITETTURA.md</code>). Il <strong>foglio Google</strong> è la fonte definitiva, e il browser ci arriva sempre passando dal <strong>backend Python</strong> (FastAPI), con il token Google dell'utente; la <strong>cache locale</strong> in <code>localStorage</code> (chiavi <code>sf_*</code>) permette di lavorare senza rileggere il foglio a ogni apertura; lo <strong>stato React</strong> è ciò che si vede a schermo.</p>
   <figure class="schema">
-    <svg viewBox="0 0 900 250" role="img" aria-label="Schema: Google Sheet, localStorage e stato React collegati da frecce">
-      <g class="nodo" data-n="0"><rect x="20" y="40" width="230" height="110" rx="12"/><text x="40" y="82">Google Sheet</text><text class="sub" x="40" y="106">sheetsService.tsx</text><text class="sub" x="40" y="124">sheetsConfig.ts</text></g>
+    <svg viewBox="0 0 900 250" role="img" aria-label="Schema: Google Sheet con il backend, localStorage e stato React collegati da frecce">
+      <g class="nodo" data-n="0"><rect x="20" y="40" width="230" height="110" rx="12"/><text x="40" y="82">Google Sheet</text><text class="sub" x="40" y="106">tramite il backend Python</text><text class="sub" x="40" y="124">/api/fogli</text></g>
       <g class="nodo" data-n="1"><rect x="335" y="40" width="230" height="110" rx="12"/><text x="355" y="82">localStorage</text><text class="sub" x="355" y="106">mockData.ts · chiavi sf_*</text><text class="sub" x="355" y="124">saveToLocalStorage()</text></g>
       <g class="nodo" data-n="2"><rect x="650" y="40" width="230" height="110" rx="12"/><text x="670" y="82">Stato React</text><text class="sub" x="670" y="106">FinanceDataContext.tsx</text><text class="sub" x="670" y="124">useFinanceData()</text></g>
       <path class="fr" data-f="pull" d="M250 78 H335" marker-end="url(#pt)"/><text class="lab" data-f="pull" x="262" y="68">pull</text>
@@ -349,26 +350,28 @@ figure text{fill:var(--ink-3); font:11px ui-monospace,Consolas,monospace}
     </svg>
     <div class="passi"><span class="n" id="passo-n">1/6</span><p id="passo-t"></p><button id="passo-prec" type="button">← Prima</button><button id="passo-succ" type="button">Dopo →</button></div>
   </figure>
-  <p class="didascalia">Un giro completo, quando si modifica una spesa: usa "Dopo" per seguirlo passo per passo.</p>
+  <p class="didascalia">Un giro completo, quando si aggiunge una spesa: usa "Dopo" per seguirlo passo per passo.</p>
   <ul>
-    <li><strong>Colonne del foglio in un solo posto.</strong> Il legame tra colonne e campi è in <code>SHEETS_CONFIG</code> (<code>src/config/sheetsConfig.ts</code>): per aggiungere una colonna si cambia solo quel file. Le schede dei due broker scoprono le colonne leggendo le prime due righe del foglio, perché cambiano con i titoli in portafoglio.</li>
-    <li><strong>Numeri e date robusti.</strong> <code>parseLocalizedNumber</code> riconosce sia <code>1.234,56</code> sia <code>1,234.56</code>; <code>parseDateString</code> accetta testo, ISO e numeri seriali di Google Sheets.</li>
-    <li><strong>Modalità incognito.</strong> Un interruttore nell'intestazione sostituisce tutti i dati con quelli fittizi di <code>demoData.ts</code>, utile quando si condivide lo schermo. Il push verso Google usa sempre i dati reali, così i dati demo non finiscono mai nel foglio.</li>
+    <li><strong>Colonne del foglio in un solo posto.</strong> Il legame tra colonne e campi è in <code>SCHEDE</code> (<code>backend/models/foglio.py</code>): per aggiungere una colonna si cambia solo quel file. Le schede dei due broker scoprono le colonne leggendo le prime due righe del foglio, perché cambiano con i titoli in portafoglio.</li>
+    <li><strong>Numeri e date robusti.</strong> <code>numero_localizzato</code> riconosce sia <code>1.234,56</code> sia <code>1,234.56</code>; <code>data_da_testo</code> accetta testo, ISO e numeri seriali di Google Sheets.</li>
+    <li><strong>Modalità incognito.</strong> Un interruttore nell'intestazione sostituisce tutti i dati con quelli fittizi di <code>demoData.ts</code>, utile quando si condivide lo schermo. I dati finti non finiscono mai nel foglio.</li>
+    <li><strong>Banca.</strong> I movimenti dei conti collegati (Enable Banking) si scaricano ogni notte: quelli sicuri si registrano da soli, gli altri aspettano una conferma in Panoramica.</li>
     <li><strong>Accesso.</strong> Firebase Auth (Google Sign-In) dà l'identità e il token per l'API di Sheets. Il token dura circa un'ora: l'app lo rinnova in silenzio al primo clic dopo 40 minuti, quindi mentre la si usa la sessione non scade.</li>
   </ul>
 </section>
 
 <section class="capitolo parte-b" id="c7" data-titolo="7. Avvio e deploy" data-parte="b"><h2 data-n="Capitolo 07">Avvio e deploy</h2>
-  <p>Stack: <strong>React 19</strong> e <strong>TypeScript</strong> con <strong>Vite 6</strong>, <strong>Tailwind CSS 4</strong>, grafici con <strong>Recharts</strong>, animazioni con <strong>Motion</strong>, icone <strong>lucide-react</strong>, login con <strong>Firebase</strong>.</p>
+  <p>Stack: <strong>React 19</strong> e <strong>TypeScript</strong> con <strong>Vite 6</strong>, <strong>Tailwind CSS 4</strong>, grafici con <strong>Recharts</strong>, animazioni con <strong>Motion</strong>, icone <strong>lucide-react</strong>, login con <strong>Firebase</strong>. Il backend è in <strong>Python</strong> con <strong>FastAPI</strong>. I comandi si lanciano dalla cartella <code>app/</code>.</p>
   <div class="tabella"><table>
     <thead><tr><th>Comando</th><th>Cosa fa</th></tr></thead>
     <tbody>
       <tr><td><code>npm install</code></td><td>installa le dipendenze</td></tr>
-      <tr><td><code>npm run dev</code></td><td>server di sviluppo su <code>http://localhost:3000</code></td></tr>
+      <tr><td><code>npm run dev:frontend</code> · <code>npm run api</code></td><td>app su <code>http://localhost:3000</code> e backend sulla porta 8000, in due terminali</td></tr>
       <tr><td><code>npm run build</code> · <code>npm run preview</code></td><td>build di produzione e anteprima locale</td></tr>
       <tr><td><code>npm run lint</code></td><td>controllo dei tipi TypeScript (<code>tsc --noEmit</code>)</td></tr>
       <tr><td><code>npm run build:demo</code></td><td>compila la demo con dati fittizi usata da questa documentazione (<code>demo.html</code> → <code>docs/demo/</code>)</td></tr>
-      <tr><td><code>npm test</code></td><td>test con Vitest (lettura del foglio, settimane dei consumi, copia delle formule del foglio)</td></tr>
+      <tr><td><code>npm test</code></td><td>test del frontend con Vitest</td></tr>
+      <tr><td><code>npm run test:py</code></td><td>test del backend con pytest (lettura e scrittura del foglio, banca, previsioni)</td></tr>
     </tbody>
   </table></div>
   <p>In locale serve un <code>.env.local</code> (non committato, si parte da <code>.env.example</code>) con le variabili <code>VITE_FIREBASE_*</code> della console Firebase e <code>VITE_GOOGLE_OAUTH_CLIENT_ID</code> per il rinnovo silenzioso del token.</p>
@@ -378,9 +381,9 @@ figure text{fill:var(--ink-3); font:11px ui-monospace,Consolas,monospace}
 <section class="capitolo parte-b" id="c8" data-titolo="8. Limiti" data-parte="b"><h2 data-n="Capitolo 08">Limiti</h2>
   <ul>
     <li><strong>Un solo utente.</strong> L'app è pensata per una persona e un foglio; l'ID del foglio si salva nel browser.</li>
-    <li><strong>Il salvataggio su Google è manuale.</strong> Le modifiche vanno subito in <code>localStorage</code>; per scriverle nel foglio serve il pulsante di sincronizzazione, che riscrive ogni scheda per intero.</li>
-    <li><strong>Sessione breve a scheda chiusa.</strong> Senza un backend non c'è refresh token: dopo circa 50 minuti di inattività serve un clic di login (senza password).</li>
-    <li><strong>Pochi test automatici.</strong> I test coprono il parsing del foglio e i calcoli dei consumi; il resto si verifica con il controllo dei tipi e a mano.</li>
+    <li><strong>Le correzioni si fanno sul foglio.</strong> L'app aggiunge righe nuove; se il foglio non risponde, la riga resta solo sul dispositivo e compare un avviso.</li>
+    <li><strong>Sessione breve a scheda chiusa.</strong> L'app non usa un refresh token: dopo circa 50 minuti di inattività serve un clic di login (senza password).</li>
+    <li><strong>Interfaccia senza test automatici.</strong> I test coprono i calcoli e il backend; le schermate si verificano con il controllo dei tipi e a mano.</li>
   </ul>
   <div class="conclusione"><p>Codice su <a href="https://github.com/FedeGambe/Wally">github.com/FedeGambe/Wally</a>. L'app pubblicata richiede l'accesso con l'account Google del proprietario del foglio; le finestre di questa pagina sono la stessa app con i dati della modalità incognito. La demo va ricompilata (<code>npm run build:demo</code>) quando cambia l'app.</p></div>
 </section>
@@ -450,12 +453,12 @@ addEventListener("message", e => {
 
 /* ---------- Giro dei dati ---------- */
 const PASSI = [
-  {n: [2], f: [], t: "<b>Pagina Uscite.</b> L'utente aggiunge o modifica una spesa: il componente prepara il nuovo elenco di transazioni."},
+  {n: [2], f: [], t: "<b>Pagina Uscite.</b> L'utente aggiunge una spesa: il modulo prepara la riga nuova."},
   {n: [1], f: ["scrivi"], t: "<b>saveToLocalStorage({ uscite })</b> è l'unico punto di scrittura: salva in <code>sf_transactions</code> e aggiorna sul posto l'array in memoria."},
   {n: [2], f: ["bump"], t: "<b>bumpVersion()</b> cambia <code>refreshVersion</code>: senza questo segnale React non vedrebbe l'array cambiato e lo schermo resterebbe vecchio."},
   {n: [1, 2], f: ["leggi"], t: "<b>getExportableData()</b> ricostruisce l'unico oggetto <code>data</code> e tutte le pagine che usano <code>useFinanceData()</code> si ridisegnano."},
-  {n: [0, 1], f: ["push"], t: "<b>Sincronizza.</b> Solo premendo il pulsante i dati vanno sul foglio con <code>pushSpreadsheetData</code>, che riscrive ogni scheda per intero."},
-  {n: [0, 1], f: ["pull"], t: "<b>Aggiorna.</b> All'apertura o con il pulsante di refresh, <code>fetchSpreadsheetData</code> rilegge tutte le schede in una chiamata e riempie la cache."}
+  {n: [0, 1], f: ["push"], t: "<b>Scrittura.</b> Subito dopo <code>appendRowToSheet</code> chiama il backend (<code>POST /api/fogli/riga</code>), che aggiunge al foglio solo quella riga."},
+  {n: [0, 1], f: ["pull"], t: "<b>Aggiorna.</b> All'apertura o con il pulsante di refresh, il backend (<code>GET /api/fogli/dati</code>) rilegge tutte le schede in una chiamata e riempie la cache."}
 ];
 let passo = 0;
 function mostraPasso() {

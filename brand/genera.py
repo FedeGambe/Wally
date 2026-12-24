@@ -383,6 +383,24 @@ def copia_per_app():
         shutil.copyfile(QUI / sorg, QUI.parent / 'app/frontend/public/icon' / dest)
 
 
+def copertine():
+    """Copertine del sito dei progetti (docs/img): motivo a colori con una grana leggera, logo bianco sopra."""
+    grana = ('<filter id="{0}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="5"/>'
+             '<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 -.25"/></filter><rect width="{1}" height="{2}" filter="url(#{0})" opacity=".22"/>')
+    logo = verticale(simbolo('bianco'), '#ffffff')
+    fondo = lambda w, h: motivo('colore', w, h) + grana.format(f'gr{w}', w, h)
+    sfondo = svg(1600, 900, fondo(1600, 900), attr=' preserveAspectRatio="xMidYMax slice"')
+    soggetto = svg(490, 500, posa(logo, 245, 250, 440))
+    img = QUI.parent / 'docs' / 'img'
+    for nome, t in {
+        'cover_sfondo': sfondo, 'banner_sfondo': sfondo, 'cover_soggetto': soggetto, 'banner_soggetto': soggetto,
+        'cover_orizzontale': svg(1600, 900, fondo(1600, 900) + posa(logo, 800, 215, 270)),
+        'cover_verticale': svg(1080, 1350, fondo(1080, 1350) + posa(logo, 540, 335, 430)),
+        'favicon': (QUI / 'icone' / 'favicon.svg').read_text(encoding='utf-8'),
+    }.items():
+        (img / f'{nome}.svg').write_text(t, encoding='utf-8')
+
+
 def font_guida(percorso):
     o = subset.Options()
     o.flavor, o.layout_features = 'woff2', ['*']
@@ -438,3 +456,4 @@ if __name__ == '__main__':
     font_guida(sys.argv[1])
     print(len(files), 'SVG,', esporta_png(files), 'PNG')
     copia_per_app()
+    copertine()
