@@ -23,8 +23,8 @@ Stanno nella cartella `docs/`, accanto a questa cartella `guide/`.
 
 | File / cartella | Cosa sono |
 |---|---|
-| `index.html` | Pagina di presentazione di Wally |
-| `documentazione.html` | Documentazione illustrata, con la demo incorporata |
+| `index.html` | Pagina del progetto e documentazione, con la demo da usare |
+| `documentazione.html` | Rimando a `index.html`, per i vecchi link |
 | `demo/` | La demo con dati finti, generata da `npm run build:demo`. Non si modifica a mano |
 | `img/` | Copertine, banner e favicon del sito |
 | `progetto.json` | La scheda del progetto per il sito progetti.federicogamberini.it |
