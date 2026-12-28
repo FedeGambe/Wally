@@ -24,8 +24,8 @@ const VOCI = [
  * C (prima parte). Da dove viene la crescita del patrimonio, mese per mese, e
  * come va il tasso di risparmio. Sono cifre vere del foglio, solo sommate:
  * qui non c'è nessuna stima. La liquidità parte dai soldi già sui conti il
- * primo mese, così la linea arriva alla liquidità del foglio ("Andamento
- * Risparmio"), da confrontare con quella vera della scheda Patrimonio.
+ * primo mese e segue quella del foglio ("Andamento Risparmio"); l'ultimo
+ * punto è invece il saldo vero di oggi della scheda Patrimonio.
  * Il fondo pensione si può togliere: non si può usare fino alla pensione, e
  * senza di lui restano i soldi davvero a disposizione.
  */
@@ -56,7 +56,10 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
   const voci = VOCI.filter(v => (v.chiave !== 'fondoPensione' || conFondo) && (v.chiave !== 'accantonato' || mostraAccantonato));
   const vociGrafico = voci.filter(v => !nascoste.includes(v.chiave));
   // Nel foglio l'accantonato è dentro la liquidità: qui si toglie sempre, e torna come voce a sé se incluso.
-  const dati = useMemo(() => mesi.map(m => ({ ...m, risparmio: m.risparmio - m.accantonato })), [mesi]);
+  // L'ultimo punto è oggi: usa i saldi veri della scheda Patrimonio, non la liquidità ricostruita dai movimenti.
+  const dati = useMemo(() => mesi.map((m, i) => (i === mesi.length - 1
+    ? { ...m, risparmio: oggi.liquidita - oggi.impegnato, accantonato: oggi.impegnato }
+    : { ...m, risparmio: m.risparmio - m.accantonato })), [mesi, oggi]);
   const nomeVariazione = (v: (typeof VOCI)[number]) =>
     v.chiave === 'risparmio' && haAccantonato ? 'Variazione della liquidità libera' : v.nome;
   const nomeSerie = (v: (typeof VOCI)[number]) =>
@@ -247,7 +250,7 @@ export default function PrevisioniCrescita({ patrimonio }: { patrimonio: Patrimo
 
       <Nota>
         La liquidità nel grafico parte dai {euroEsatto(storico.liquiditaPartenza)} che c'erano sui conti prima del primo mese, poi si muove di entrate − spese − investiti di ogni mese.
-        La piccola differenza con la liquidità vera sono movimenti che non passano da Entrate e Uscite (interessi, arrotondamenti).
+        L'ultimo punto è il saldo vero dei conti di oggi: se fa un salto rispetto al mese prima, nei mesi passati ci sono movimenti non registrati in Entrate e Uscite.
         L'accantonato è la parte di liquidità che sta sui conti impegnati, Santander e BBVA (rate di assicurazione, bollo, gomme…): è esclusa da liquidità e totali, e si aggiunge con la casella "Accantonato".
         Tasso di risparmio = (entrate - spese) / entrate, sommando gli ultimi 12 mesi chiusi: comprende sia quello che investi sia quello che resta sui conti.
         Il rendimento del fondo pensione non è nello storico (il foglio ha solo i versamenti).
