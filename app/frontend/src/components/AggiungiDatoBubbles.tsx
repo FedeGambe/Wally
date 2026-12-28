@@ -200,7 +200,7 @@ export default function AggiungiDatoBubbles<T extends string = Exclude<TipoDato,
   coloreBottone = 'bg-[#00796f] hover:bg-[#00665d]'
 }: AggiungiDatoBubblesProps<T>) {
   const g = grande ? GRANDE : PICCOLA;
-  // Stato condiviso con la barra in basso: aprire Transazioni/Investimenti chiude
+  // Stato condiviso con la barra in basso: aprire Transazioni/Investimenti/Altro chiude
   // questi pallini.
   const aperto = useBolleAperte() === 'aggiungi';
   const nascosto = useNascondiAggiunta();
@@ -263,7 +263,7 @@ export default function AggiungiDatoBubbles<T extends string = Exclude<TipoDato,
 
       {/* Su desktop il contenitore prende la misura della pillola con l'etichetta:
           l'arco parte dal suo centro. */}
-      <div className={`fixed z-[60] ${grande ? 'right-8 bottom-8' : 'left-1/2 -translate-x-1/2 bottom-[max(1.25rem,env(safe-area-inset-bottom))] w-12 h-12 pointer-events-none'}`}>
+      <div className={`fixed z-[60] ${grande ? 'right-8 bottom-8' : 'left-1/2 -translate-x-1/2 bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+0.75rem)] w-14 h-14 pointer-events-none'}`}>
         <AnimatePresence>
           {/* Titolo dentro l'arco, fra il "+" e i pallini: quello spazio resta libero. */}
           {aperto && (
@@ -327,10 +327,10 @@ export default function AggiungiDatoBubbles<T extends string = Exclude<TipoDato,
           aria-expanded={aperto}
           tabIndex={nascosto ? -1 : undefined}
           aria-hidden={nascosto || undefined}
-          className={`relative rounded-full ${coloreBottone} text-white flex items-center justify-center gap-2 shadow-lg ${grande ? 'px-5 py-3.5 text-sm font-bold' : 'w-12 h-12'} hover:shadow-xl transition-all duration-200 cursor-pointer ${nascosto ? 'scale-0 opacity-0 pointer-events-none' : 'pointer-events-auto'}`}
+          className={`relative rounded-full ${coloreBottone} text-white flex items-center justify-center gap-2 shadow-lg ${grande ? 'px-5 py-3.5 text-sm font-bold' : 'w-14 h-14'} hover:shadow-xl transition-all duration-200 cursor-pointer ${nascosto ? 'scale-0 opacity-0 pointer-events-none' : 'pointer-events-auto'}`}
         >
           <motion.span animate={{ rotate: aperto ? 45 : 0 }} transition={MOLLA} className="flex">
-            <Plus className={grande ? 'w-4 h-4' : 'w-6 h-6'} />
+            <Plus className={grande ? 'w-4 h-4' : 'w-7 h-7'} />
           </motion.span>
           {grande && <span>{aperto ? 'Chiudi' : etichetta}</span>}
         </button>

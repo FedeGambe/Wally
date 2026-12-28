@@ -8,7 +8,10 @@ import {
   Coins,
   TrendingUp,
   Gauge,
+  Ellipsis,
+  Fuel,
   Percent,
+  Sparkles,
   Landmark,
   PiggyBank
 } from 'lucide-react';
@@ -18,13 +21,13 @@ import { useIndietroChiude } from '../hooks/useCronologia';
 
 /**
  * Barra di navigazione in basso, solo su telefono (sotto md). Quattro voci:
- * Home, Transazioni, Patrimonio, Investimenti, con al centro il posto per il "+"
- * (FloatingAddButton / AggiungiDatoBubbles, in portal). Impostazioni è nell'Header.
- * "Transazioni" e "Investimenti" non aprono subito una pagina: fanno uscire con
- * un'animazione dei pallini sopra la barra (Entrate/Uscite; Cruscotto, Rendimenti,
- * Conti, Fondo pensione), che si chiudono toccando fuori o con Esc. Per questo su
- * telefono la pagina Investimenti non mostra la sua barra delle schede in alto.
- * Analisi consumi su telefono si apre dall'icona in alto a sinistra (Header) o dalla sua card nella Home.
+ * Home, Transazioni, Investimenti, Altro, con al centro il posto per il "+", più
+ * grande e sporgente sopra la barra (FloatingAddButton / AggiungiDatoBubbles, in
+ * portal). Impostazioni è nell'Header.
+ * Tutte tranne Home non aprono subito una pagina: fanno uscire con un'animazione dei
+ * pallini sopra la barra (Entrate/Uscite; Cruscotto, Rendimenti, Conti, Fondo pensione;
+ * Patrimonio, Previsioni, Analisi consumi), che si chiudono toccando fuori o con Esc.
+ * Per questo su telefono la pagina Investimenti non mostra la sua barra delle schede in alto.
  */
 
 interface MobileBottomNavProps {
@@ -34,7 +37,7 @@ interface MobileBottomNavProps {
   setInvestimentiTab: (tab: InvestimentiTab) => void;
 }
 
-type Gruppo = 'transazioni' | 'investimenti';
+type Gruppo = 'transazioni' | 'investimenti' | 'altro';
 
 interface Pallino {
   id: string;
@@ -42,31 +45,36 @@ interface Pallino {
   icon: React.ElementType;
   colorClass: string;
   /** Spostamento finale rispetto al centro della voce, in px: escono a ventaglio verso l'alto,
-   *  abbastanza da stare tutti (etichetta compresa) sopra la barra, nell'area dell'app. */
+   *  abbastanza da stare tutti (etichetta compresa) sopra la barra e sopra il "+" che sporge. */
   x: number;
   y: number;
 }
 
 const PALLINI: Record<Gruppo, Pallino[]> = {
   transazioni: [
-    { id: 'entrate', label: 'Entrate', icon: ArrowUpRight, colorClass: 'bg-emerald-400 text-slate-950!', x: -40, y: -100 },
-    { id: 'uscite', label: 'Uscite', icon: ArrowDownLeft, colorClass: 'bg-orange-600', x: 40, y: -100 }
+    { id: 'entrate', label: 'Entrate', icon: ArrowUpRight, colorClass: 'bg-emerald-400 text-slate-950!', x: -40, y: -124 },
+    { id: 'uscite', label: 'Uscite', icon: ArrowDownLeft, colorClass: 'bg-orange-600', x: 40, y: -124 }
   ],
-  // Investimenti è l'ultima voce, al bordo destro: l'arco è spostato a sinistra
-  // per non far uscire dallo schermo il pallino più a destra.
+  // Investimenti e Altro stanno a destra: l'arco è spostato a sinistra per non far
+  // uscire dallo schermo il pallino più a destra, anche a 320px di larghezza.
   investimenti: [
-    { id: 'cruscotto', label: 'Cruscotto', icon: Gauge, colorClass: 'bg-sky-500', x: -150, y: -112 },
-    { id: 'rendimenti', label: 'Rendimenti', icon: Percent, colorClass: 'bg-sky-500', x: -112, y: -190 },
-    { id: 'conti', label: 'Conti', icon: Landmark, colorClass: 'bg-sky-500', x: -34, y: -190 },
-    { id: 'pensione', label: 'Fondo pensione', icon: PiggyBank, colorClass: 'bg-sky-500', x: 0, y: -106 }
+    { id: 'cruscotto', label: 'Cruscotto', icon: Gauge, colorClass: 'bg-sky-500', x: -92, y: -132 },
+    { id: 'rendimenti', label: 'Rendimenti', icon: Percent, colorClass: 'bg-sky-500', x: -54, y: -210 },
+    { id: 'conti', label: 'Conti', icon: Landmark, colorClass: 'bg-sky-500', x: 24, y: -210 },
+    { id: 'pensione', label: 'Fondo pensione', icon: PiggyBank, colorClass: 'bg-sky-500', x: 58, y: -126 }
+  ],
+  altro: [
+    { id: 'patrimonio', label: 'Patrimonio', icon: Coins, colorClass: 'bg-yellow-400 text-slate-950!', x: -116, y: -124 },
+    { id: 'previsioni', label: 'Previsioni', icon: Sparkles, colorClass: 'bg-violet-600', x: -58, y: -204 },
+    { id: 'consumi', label: 'Analisi consumi', icon: Fuel, colorClass: 'bg-rose-600', x: 0, y: -124 }
   ]
 };
 
 const VOCI: { id: string; label: string; icon: React.ElementType; gruppo?: Gruppo }[] = [
   { id: 'panoramica', label: 'Home', icon: LayoutDashboard },
   { id: 'transazioni', label: 'Transazioni', icon: ArrowLeftRight, gruppo: 'transazioni' },
-  { id: 'patrimonio', label: 'Patrimonio', icon: Coins },
-  { id: 'investimenti', label: 'Investimenti', icon: TrendingUp, gruppo: 'investimenti' }
+  { id: 'investimenti', label: 'Investimenti', icon: TrendingUp, gruppo: 'investimenti' },
+  { id: 'altro', label: 'Altro', icon: Ellipsis, gruppo: 'altro' }
 ];
 
 // Colore dell'icona della voce attiva, per pagina.
@@ -75,13 +83,22 @@ const COLORE_ATTIVO: Record<string, string> = {
   entrate: 'text-up',
   uscite: 'text-orange-600',
   patrimonio: 'text-amber-500',
-  investimenti: 'text-sky-500'
+  investimenti: 'text-sky-500',
+  previsioni: 'text-violet-500',
+  consumi: 'text-down'
 };
+
+// Bordo superiore della barra: dritto, poi una gobba che gira attorno al "+" a 6px di
+// distanza (raggio 34 = 28 del bottone + 6) con due raccordi da 12px. Origine: metà del
+// bordo alto; il centro del "+" sta 14,5px sotto. Larghissimo, così copre ogni schermo:
+// quello che avanza esce dai lati. Se cambiano misure o altezza del "+" (FloatingAddButton,
+// AggiungiDatoBubbles) o della barra, va ricalcolato.
+const SAGOMA = 'M-2000 0 H-37.6 A12 12 0 0 0 -27.8 -5.1 A34 34 0 0 1 27.8 -5.1 A12 12 0 0 0 37.6 0 H2000 V400 H-2000 Z';
 
 export default function MobileBottomNav({ activeView, setActiveView, investimentiTab, setInvestimentiTab }: MobileBottomNavProps) {
   // Stato condiviso con il "+" della Home: aprire un menu a pallini chiude l'altro.
   const menu = useBolleAperte();
-  const aperto: Gruppo | null = menu === 'transazioni' || menu === 'investimenti' ? menu : null;
+  const aperto: Gruppo | null = menu === 'aggiungi' ? null : menu;
   const setAperto = (g: Gruppo | null) => setBolleAperte(g);
 
   useEffect(() => {
@@ -107,10 +124,10 @@ export default function MobileBottomNav({ activeView, setActiveView, investiment
     }
   };
 
-  // Pagina che la voce rappresenta in questo momento: Transazioni vale per Entrate e Uscite.
+  // Pagina che la voce rappresenta in questo momento: Transazioni e Altro valgono per
+  // le pagine dei loro pallini.
   const paginaDellaVoce = (id: string) =>
-    id === 'transazioni' ? (activeView === 'entrate' || activeView === 'uscite' ? activeView : null)
-      : activeView === id ? id : null;
+    activeView === id || ((id === 'transazioni' || id === 'altro') && PALLINI[id].some(p => p.id === activeView)) ? activeView : null;
 
   const isPallinoAttivo = (gruppo: Gruppo, id: string) =>
     gruppo === 'investimenti' ? activeView === 'investimenti' && investimentiTab === id : activeView === id;
@@ -135,8 +152,11 @@ export default function MobileBottomNav({ activeView, setActiveView, investiment
 
       <nav
         aria-label="Navigazione principale"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-hairline flex justify-around items-center pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] px-2 select-none shadow-lg"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-50 flex justify-around items-center pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] px-2 select-none"
       >
+        <svg aria-hidden="true" className="absolute left-1/2 top-0 w-px h-px overflow-visible pointer-events-none">
+          <path className="sfondo-barra" d={SAGOMA} />
+        </svg>
         {VOCI.map((item, i) => {
           const Icon = item.icon;
           const gruppo = item.gruppo;

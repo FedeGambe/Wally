@@ -1,12 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { Calendar, Database, Fuel, Sun, CloudSun, Moon, Eye, EyeOff, Settings } from 'lucide-react';
+import { Calendar, Database, Sun, CloudSun, Moon, Eye, EyeOff, Settings } from 'lucide-react';
 import { useFinanceData } from '../context/FinanceDataContext';
 import { MESI_ITALIANI } from '../utils/date';
 import DropdownMenu from './DropdownMenu';
 
 /**
  * Barra superiore dell'app (usata in App.tsx sopra il contenuto di ogni pagina).
- * Mostra il saluto con l'icona dell'ora del giorno (su mobile al suo posto l'accesso ad Analisi consumi), il
+ * Mostra il saluto con l'icona dell'ora del giorno (su mobile al suo posto l'accesso a Impostazioni), il
  * toggle della modalità incognito, e i due selettori (DropdownMenu) per anno e mese, che
  * pilotano il filtro temporale globale usato da tutte le pagine (selectedYear/
  * selectedMonth arrivano come props da App.tsx e vengono modificati da qui).
@@ -20,8 +20,6 @@ interface HeaderProps {
   setSelectedYear: (year: string) => void;
   selectedMonth: string;
   setSelectedMonth: (month: string) => void;
-  onOpenConsumi?: () => void;
-  isConsumiActive?: boolean;
   onGoToToday?: () => void;
   onOpenImpostazioni?: () => void;
   isImpostazioniActive?: boolean;
@@ -34,8 +32,6 @@ export default function Header({
   setSelectedYear,
   selectedMonth,
   setSelectedMonth,
-  onOpenConsumi,
-  isConsumiActive,
   onGoToToday,
   onOpenImpostazioni,
   isImpostazioniActive,
@@ -44,7 +40,7 @@ export default function Header({
   const { data, isIncognito, toggleIncognito } = useFinanceData();
 
   // Saluto testuale + icona in base all'ora del giorno (Sole/Nuvola/Luna), mostrato
-  // solo su desktop/tablet. Su mobile al suo posto c'è l'icona di Analisi consumi,
+  // solo su desktop/tablet. Su mobile al suo posto c'è l'icona di Impostazioni,
   // che non sta nella barra in basso (vedi MobileBottomNav).
   const { GreetingIcon, greeting } = useMemo(() => {
     const hour = new Date().getHours();
@@ -124,20 +120,6 @@ export default function Header({
           {greeting} <span className="text-accent">Federico</span>
         </span>
       </div>
-
-      {/* Icona Analisi consumi - solo mobile */}
-      {onOpenConsumi && (
-        <button
-          type="button"
-          onClick={onOpenConsumi}
-          title="Analisi consumi"
-          aria-label="Analisi consumi"
-          aria-current={isConsumiActive ? 'page' : undefined}
-          className={`md:hidden flex items-center justify-center w-10 h-10 rounded-lg cursor-pointer shrink-0 ${isConsumiActive ? 'bg-down/10' : 'hover:bg-canvas'}`}
-        >
-          <Fuel className={`w-4.5 h-4.5 shrink-0 ${isConsumiActive ? 'text-down' : 'text-ink-soft'}`} />
-        </button>
-      )}
 
       {/* Impostazioni - solo mobile (nella barra in basso il centro è del "+") */}
       {onOpenImpostazioni && (
