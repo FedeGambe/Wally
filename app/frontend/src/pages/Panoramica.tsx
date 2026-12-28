@@ -120,7 +120,7 @@ export default function Panoramica({
         </div>
       </div>
 
-      {/* Analisi consumi: su telefono non sta nella barra in basso, si apre da qui */}
+      {/* Analisi consumi: su telefono si apre da qui o da Altro nella barra in basso */}
       {setActiveView && (
         <div className="order-4 md:hidden">
           <PanoramicaConsumiCard onOpen={() => setActiveView('consumi')} />

@@ -1,5 +1,5 @@
 /**
- * Pagina "Previsioni" (solo computer): stime fatte dal backend Python
+ * Pagina "Previsioni": stime fatte dal backend Python
  * (backend/domain/previsioni/) sui dati già in memoria.
  *
  * Come le altre pagine: in alto la barra delle schede (nel viola della
@@ -11,11 +11,12 @@
  *  - Patrimonio: PrevisioniCrescita (da dove viene la crescita, cifre vere) e
  *    PrevisioniProiezione (dove può arrivare, con i cursori "E se…")
  *  - Auto: PrevisioniAuto, km e costi dell'auto nei prossimi 12 mesi
- * Su telefono mostra solo un avviso: i grafici sono pensati per lo schermo largo.
+ * Su telefono c'è la versione ridotta: le quattro card (solo da leggere) e
+ * "Questo mese". Gli altri grafici sono pensati per lo schermo largo.
  */
 import { CaricamentoWally } from '../components/LogoWally';
 import React, { useState } from 'react';
-import { Car, CalendarClock, CalendarRange, Monitor, Sparkles, TrendingUp } from 'lucide-react';
+import { Car, CalendarClock, CalendarRange, Sparkles, TrendingUp } from 'lucide-react';
 import { usePrevisioni } from '../hooks/usePrevisioni';
 import { useIsMobile } from '../hooks/useIsMobile';
 import BarraSchede from '../components/BarraSchede';
@@ -31,25 +32,16 @@ import { NonDisponibile, Riquadro } from '../components/previsioni/comune';
 const VIOLA = '#8b5cf6';
 
 export default function Previsioni() {
-  const solotelefono = useIsMobile(768);
+  const suTelefono = useIsMobile(768);
   const { risposta, errore, inCaricamento, ipotesi, setIpotesi, ripristinaIpotesi, cursoriBloccati, isIncognito } = usePrevisioni();
-  const [scheda, setScheda] = useState<SchedaPrevisioni>('mese');
-
-  if (solotelefono) {
-    return (
-      <div className="flex flex-col items-center justify-center text-center py-24 px-6 gap-3">
-        <Monitor className="w-10 h-10 text-violet-500" />
-        <h1 className="font-display font-bold text-ink text-lg">Previsioni: disponibile su computer</h1>
-        <p className="text-sm text-ink-soft max-w-xs">I grafici di questa pagina hanno bisogno di uno schermo largo. Aprila da computer.</p>
-      </div>
-    );
-  }
+  const [schedaScelta, setScheda] = useState<SchedaPrevisioni>('mese');
+  const scheda = suTelefono ? 'mese' : schedaScelta;
 
   return (
     <div className="space-y-6">
       <h1 className="sr-only">Previsioni</h1>
 
-      <BarraSchede
+      {!suTelefono && <BarraSchede
         ariaLabel="Sezioni di Previsioni"
         compatta={false}
         accento={VIOLA}
@@ -63,7 +55,7 @@ export default function Previsioni() {
           { id: 'patrimonio', etichetta: 'Patrimonio', icona: <TrendingUp className="w-[18px] h-[18px]" /> },
           { id: 'auto', etichetta: 'Auto', icona: <Car className="w-[18px] h-[18px]" /> },
         ]}
-      />
+      />}
 
       {errore && !risposta && (
         <Riquadro icona={Sparkles} titolo="Previsioni non disponibili"><NonDisponibile motivo={errore} /></Riquadro>
@@ -73,10 +65,11 @@ export default function Previsioni() {
 
       {risposta && (
         <>
-          <PrevisioniKpiCards risposta={risposta} anni={ipotesi.anni} scheda={scheda} setScheda={setScheda} />
+          <PrevisioniKpiCards risposta={risposta} anni={ipotesi.anni} scheda={scheda} setScheda={suTelefono ? undefined : setScheda} />
 
           <p className="text-xs text-ink-soft">
             Le stime sono sempre una fascia, non una cifra: nei grafici la linea tratteggiata viola è la più probabile, l'area viola è dove il valore cade 8 volte su 10.
+            {suTelefono && ' Prossimi 12 mesi, patrimonio e auto in dettaglio si vedono da computer.'}
             {isIncognito && ' Modalità incognito: stime fatte sui dati finti.'}
             {errore && <span className="text-down"> Ultimo ricalcolo non riuscito: {errore}</span>}
           </p>

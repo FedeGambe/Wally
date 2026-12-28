@@ -8,8 +8,8 @@ interface PanoramicaConsumiCardProps {
 }
 
 /**
- * Card "Consumi" della Home, solo su telefono: su mobile Analisi consumi non sta
- * nella barra in basso, ci si arriva da qui. Mostra l'ultima settimana registrata
+ * Card "Consumi" della Home, solo su telefono: ad Analisi consumi si arriva da qui
+ * o da Altro nella barra in basso. Mostra l'ultima settimana registrata
  * (km/litro, €/100 km, esito) e al tocco apre la pagina completa.
  */
 export default function PanoramicaConsumiCard({ onOpen }: PanoramicaConsumiCardProps) {

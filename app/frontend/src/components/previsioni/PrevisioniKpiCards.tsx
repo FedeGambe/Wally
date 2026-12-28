@@ -13,7 +13,8 @@ export type SchedaPrevisioni = 'mese' | 'prossimi' | 'patrimonio' | 'auto';
  * e il viola della pagina resta alla sola proiezione del patrimonio.
  * Sotto la cifra una barra fa vedere la stima: la fascia colorata è dove
  * cade 8 volte su 10, il pallino è la stima più probabile. Solo nelle spese
- * a fine mese c'è anche la parte piena, quanto è già stato speso. Ogni card apre la sua scheda.
+ * a fine mese c'è anche la parte piena, quanto è già stato speso. Ogni card apre la sua scheda;
+ * senza `setScheda` (telefono, dove le schede non ci sono) è solo da leggere.
  */
 
 type Tono = 'spese' | 'risparmio' | 'neutro' | 'stima';
@@ -79,12 +80,13 @@ function BarraStima({ max, tratti, tacca, soglia }: { max: number; tratti: Tratt
 
 function Card({ tono, icona: Icona, titolo, stima, valore, barra, sotto, attiva, onClick }: {
   tono: Tono; icona: LucideIcon; titolo: string; stima?: boolean; valore: React.ReactNode;
-  barra?: React.ReactNode; sotto: React.ReactNode; attiva: boolean; onClick: () => void;
+  barra?: React.ReactNode; sotto: React.ReactNode; attiva: boolean; onClick?: () => void;
 }) {
   const t = TONI[tono];
+  const Contenitore = onClick ? 'button' : 'div';
   return (
-    <button type="button" onClick={onClick} aria-pressed={attiva}
-      className={`group w-full text-left cursor-pointer rounded-3xl p-5 border flex flex-col gap-3 relative overflow-hidden shadow-xs transition-all duration-300 hover:shadow-md hover:scale-[1.01] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${t.card} ${attiva ? `ring-4 ${t.anello}` : ''}`}>
+    <Contenitore {...(onClick ? { type: 'button' as const, onClick, 'aria-pressed': attiva } : {})}
+      className={`group w-full text-left rounded-3xl p-4 md:p-5 border flex flex-col gap-3 relative overflow-hidden shadow-xs ${onClick ? 'cursor-pointer transition-all duration-300 hover:shadow-md hover:scale-[1.01] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500' : ''} ${t.card} ${onClick && attiva ? `ring-4 ${t.anello}` : ''}`}>
       <div className="flex justify-between items-start gap-2">
         <span className={`text-xs font-extrabold uppercase tracking-wider ${t.titolo}`}>
           {titolo}
@@ -92,7 +94,7 @@ function Card({ tono, icona: Icona, titolo, stima, valore, barra, sotto, attiva,
         </span>
         <span className={`p-1.5 rounded-xl shrink-0 ${t.icona}`}><Icona className="w-4 h-4" /></span>
       </div>
-      <div className="text-2xl xl:text-3xl font-black font-display text-ink dark:text-slate-100 leading-none">{valore}</div>
+      <div className="text-xl md:text-2xl xl:text-3xl font-black font-display text-ink dark:text-slate-100 leading-none">{valore}</div>
       <div className="mt-auto space-y-2">
         {barra}
         <div className={`pt-2 border-t ${t.bordo} text-2xs text-ink-soft dark:text-slate-400 font-semibold flex flex-wrap justify-between gap-x-3 gap-y-0.5`}>
@@ -100,21 +102,22 @@ function Card({ tono, icona: Icona, titolo, stima, valore, barra, sotto, attiva,
         </div>
       </div>
       <Icona className="absolute -right-5 -bottom-5 w-28 h-28 opacity-[0.04] pointer-events-none" />
-    </button>
+    </Contenitore>
   );
 }
 
 const TRATTINO = <span className="text-ink-soft">—</span>;
 
 export default function PrevisioniKpiCards({ risposta, anni, scheda, setScheda }: {
-  risposta: RispostaPrevisioni; anni: number; scheda: SchedaPrevisioni; setScheda: (s: SchedaPrevisioni) => void;
+  risposta: RispostaPrevisioni; anni: number; scheda?: SchedaPrevisioni; setScheda?: (s: SchedaPrevisioni) => void;
 }) {
   const { fineMese, flussi, patrimonio } = risposta;
+  const apri = (s: SchedaPrevisioni) => setScheda && (() => setScheda(s));
 
   // 1. Spese a fine mese: già speso (pieno), fascia, soglia delle spese totali
   const spese = (() => {
     if (!fineMese.disponibile) return <Card tono="spese" icona={CalendarClock} titolo="Spese a fine mese" valore={TRATTINO}
-      sotto="non disponibile" attiva={scheda === 'mese'} onClick={() => setScheda('mese')} />;
+      sotto="non disponibile" attiva={scheda === 'mese'} onClick={apri('mese')} />;
     const s = fineMese.stima.totale;
     const speso = fineMese.spesoFinora.totale;
     const soglia = fineMese.soglie.find(x => x.nome === 'Spese Totali');
@@ -142,14 +145,14 @@ export default function PrevisioniKpiCards({ risposta, anni, scheda, setScheda }
             ? <span className={p >= 0.5 ? 'text-down' : p >= 0.2 ? 'text-warn' : 'text-up'}>{percentuale(p)} di superare la soglia</span>
             : <span>tra {euroStima(s.basso)} e {euroStima(s.alto)}</span>}
         </>}
-        attiva={scheda === 'mese'} onClick={() => setScheda('mese')} />
+        attiva={scheda === 'mese'} onClick={apri('mese')} />
     );
   })();
 
   // 2. Avanzo dei prossimi 12 mesi: media al mese e fascia
   const avanzo = (() => {
     if (!flussi.disponibile || !flussi.previsti.length) return <Card tono="risparmio" icona={CalendarRange} titolo="Avanzo prossimi 12 mesi"
-      valore={TRATTINO} sotto="non disponibile" attiva={scheda === 'prossimi'} onClick={() => setScheda('prossimi')} />;
+      valore={TRATTINO} sotto="non disponibile" attiva={scheda === 'prossimi'} onClick={apri('prossimi')} />;
     const ultimo = flussi.previsti[flussi.previsti.length - 1];
     const s = ultimo.avanzoCumulato;
     const mesi = flussi.previsti.length;
@@ -163,14 +166,14 @@ export default function PrevisioniKpiCards({ risposta, anni, scheda, setScheda }
           <span>~ {euroStima(s.centrale / mesi)} al mese</span>
           <span>tra {euroStima(s.basso)} e {euroStima(s.alto)}</span>
         </>}
-        attiva={scheda === 'prossimi'} onClick={() => setScheda('prossimi')} />
+        attiva={scheda === 'prossimi'} onClick={apri('prossimi')} />
     );
   })();
 
   // 3. Patrimonio di oggi (cifra vera): liquidità / investimenti / fondo pensione
   const oggi = (() => {
     if (!patrimonio.disponibile) return <Card tono="neutro" icona={Landmark} titolo="Patrimonio di oggi" valore={TRATTINO}
-      sotto="non disponibile" attiva={scheda === 'patrimonio'} onClick={() => setScheda('patrimonio')} />;
+      sotto="non disponibile" attiva={scheda === 'patrimonio'} onClick={apri('patrimonio')} />;
     const o = patrimonio.oggi;
     const tot = o.totale || 1;
     const a = o.liquidita, b = a + o.investimenti;
@@ -186,7 +189,7 @@ export default function PrevisioniKpiCards({ risposta, anni, scheda, setScheda }
           <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full" style={{ background: COLORI.risparmio }} />liquidità {percentuale(o.liquidita / tot)}</span>
           <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full" style={{ background: COLORI.versamenti }} />investito {percentuale(o.investimenti / tot)}</span>
         </>}
-        attiva={scheda === 'patrimonio'} onClick={() => setScheda('patrimonio')} />
+        attiva={scheda === 'patrimonio'} onClick={apri('patrimonio')} />
     );
   })();
 
@@ -195,7 +198,7 @@ export default function PrevisioniKpiCards({ risposta, anni, scheda, setScheda }
     const fine = patrimonio.disponibile ? patrimonio.proiezione.punti.at(-1) : undefined;
     const titolo = `Patrimonio tra ${anni} ${anni === 1 ? 'anno' : 'anni'}`;
     if (!patrimonio.disponibile || !fine) return <Card tono="stima" icona={TrendingUp} titolo={titolo} valore={TRATTINO}
-      sotto="non disponibile" attiva={scheda === 'patrimonio'} onClick={() => setScheda('patrimonio')} />;
+      sotto="non disponibile" attiva={scheda === 'patrimonio'} onClick={apri('patrimonio')} />;
     const partenza = patrimonio.proiezione.partenza;
     const volte = partenza > 0 ? fine.p50 / partenza : null;
     return (
@@ -208,7 +211,7 @@ export default function PrevisioniKpiCards({ risposta, anni, scheda, setScheda }
           {volte !== null && <span>× {volte.toLocaleString('it-IT', { maximumFractionDigits: 1 })} da oggi</span>}
           <span title="8 volte su 10">{euroStima(fine.p10).replace(' €', '')}–{euroStima(fine.p90)}</span>
         </>}
-        attiva={scheda === 'patrimonio'} onClick={() => setScheda('patrimonio')} />
+        attiva={scheda === 'patrimonio'} onClick={apri('patrimonio')} />
     );
   })();
 

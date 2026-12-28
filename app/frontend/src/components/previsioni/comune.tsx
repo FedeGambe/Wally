@@ -98,7 +98,7 @@ export function Riquadro({ icona: Icona, titolo, sottotitolo, children, destra, 
   arancio?: boolean;
 }) {
   return (
-    <section className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
+    <section className="bg-white p-4 md:p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
         <div>
           <h2 className="font-bold text-ink font-display text-base flex items-center gap-2">

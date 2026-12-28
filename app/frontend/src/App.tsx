@@ -512,7 +512,7 @@ function DashboardShell({
   // Il "+" sta nella barra in basso: su telefono ci dev'essere anche nelle pagine
   // che non ne hanno uno loro.
   const isPhone = useIsMobile(768);
-  const conAggiuntaGenerica = isPhone && (activeView === 'patrimonio' || activeView === 'impostazioni');
+  const conAggiuntaGenerica = isPhone && ['patrimonio', 'previsioni', 'impostazioni'].includes(activeView);
   const [tipoAggiunta, setTipoAggiunta] = useState<TipoDato>(null);
   const [aggiuntaAperta, setAggiuntaAperta] = useState(false);
 
@@ -682,11 +682,9 @@ function DashboardShell({
           setSelectedYear={setSelectedYear}
           selectedMonth={selectedMonth}
           setSelectedMonth={setSelectedMonth}
-          onOpenConsumi={() => setActiveView('consumi')}
-          isConsumiActive={activeView === 'consumi'}
           onOpenImpostazioni={() => setActiveView('impostazioni')}
           isImpostazioniActive={activeView === 'impostazioni'}
-          periodoSuTelefono={!['patrimonio', 'consumi', 'impostazioni'].includes(activeView) && !(activeView === 'investimenti' && investimentiTab === 'conti')}
+          periodoSuTelefono={!['patrimonio', 'consumi', 'previsioni', 'impostazioni'].includes(activeView) && !(activeView === 'investimenti' && investimentiTab === 'conti')}
           onGoToToday={() => setGoToTodaySignal(s => s + 1)}
         />
 
@@ -790,7 +788,7 @@ function DashboardShell({
             initial={{ opacity: 0, y: 50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 50, scale: 0.9 }}
-            className="fixed bottom-6 right-6 max-md:inset-x-4 max-md:bottom-[calc(6rem+env(safe-area-inset-bottom))] max-md:max-w-none z-50 bg-slate-900 border border-slate-800 text-white p-4 rounded-xl shadow-2xl flex items-center gap-3.5 max-w-sm"
+            className="fixed bottom-6 right-6 max-md:inset-x-4 max-md:bottom-[calc(7.5rem+env(safe-area-inset-bottom))] max-md:max-w-none z-50 bg-slate-900 border border-slate-800 text-white p-4 rounded-xl shadow-2xl flex items-center gap-3.5 max-w-sm"
           >
             <div className="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-5 h-5" />
@@ -812,7 +810,7 @@ function DashboardShell({
             initial={{ opacity: 0, y: 50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 50, scale: 0.9 }}
-            className="fixed bottom-24 right-6 max-md:inset-x-4 max-md:bottom-[calc(6rem+env(safe-area-inset-bottom))] max-md:max-w-none z-50 bg-slate-900 border border-slate-800 text-white p-4 rounded-xl shadow-2xl flex items-center gap-3.5 max-w-sm"
+            className="fixed bottom-24 right-6 max-md:inset-x-4 max-md:bottom-[calc(7.5rem+env(safe-area-inset-bottom))] max-md:max-w-none z-50 bg-slate-900 border border-slate-800 text-white p-4 rounded-xl shadow-2xl flex items-center gap-3.5 max-w-sm"
           >
             <LogoWally aColori animazione="risparmio" className="h-9 w-auto shrink-0" />
             <div className="text-left">
@@ -832,7 +830,7 @@ function DashboardShell({
             initial={{ opacity: 0, y: 50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 50, scale: 0.9 }}
-            className="fixed bottom-6 right-6 max-md:inset-x-4 max-md:bottom-[calc(6rem+env(safe-area-inset-bottom))] max-md:max-w-none z-50 bg-rose-950/90 border border-rose-500/30 backdrop-blur-sm text-white p-4 rounded-xl shadow-2xl flex items-center gap-3.5 max-w-sm"
+            className="fixed bottom-6 right-6 max-md:inset-x-4 max-md:bottom-[calc(7.5rem+env(safe-area-inset-bottom))] max-md:max-w-none z-50 bg-rose-950/90 border border-rose-500/30 backdrop-blur-sm text-white p-4 rounded-xl shadow-2xl flex items-center gap-3.5 max-w-sm"
           >
             <div className="w-9 h-9 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -208,7 +208,7 @@ Questi quattro sono variabili CSS (`--color-up`, ecc.) che cambiano da sole col 
 
 ## Layout
 
-Su computer: barra laterale fissa (larga, o ridotta a 80px di sole icone) più intestazione in alto con anno e mese, contenuto a griglie di card. Su telefono (sotto 768px): niente barra laterale, barra in basso con cinque voci (Home, Transazioni, Patrimonio, Investimenti, Impostazioni) e un "+" sulla Home; i popup di aggiunta diventano a tutto schermo. Le card KPI passano da 160px di altezza con padding 24px a 96px con padding 16px. Ritmo di spaziatura su multipli di 4px, con 12/16/20/24px come passi più usati. Su telefono ogni pulsante di pagina e di intestazione ha un'area minima di 36×36px, e i campi dei form salgono a 16px di testo per evitare lo zoom di Safari iOS.
+Su computer: barra laterale fissa (larga, o ridotta a 80px di sole icone) più intestazione in alto con anno e mese, contenuto a griglie di card. Su telefono (sotto 768px): niente barra laterale, barra in basso con quattro voci (Home, Transazioni, Investimenti, Altro) e al centro un "+" da 56px che sporge appena sopra la barra, con il bordo della barra che gli gira attorno; Impostazioni è in alto; i popup di aggiunta diventano a tutto schermo. Le card KPI passano da 160px di altezza con padding 24px a 96px con padding 16px. Ritmo di spaziatura su multipli di 4px, con 12/16/20/24px come passi più usati. Su telefono ogni pulsante di pagina e di intestazione ha un'area minima di 36×36px, e i campi dei form salgono a 16px di testo per evitare lo zoom di Safari iOS.
 
 ## Elevation & Depth
 
