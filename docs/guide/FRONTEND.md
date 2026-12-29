@@ -182,6 +182,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | Cartella | File | A cosa serve |
 |---|---|---|
 | `panoramica/` | `PanoramicaRendicontoWidget.tsx` | Card "Questo mese": spendibile residuo, entrate e spese, poi investito e risparmio con il loro obiettivo |
+| | `PanoramicaUsciteCard.tsx` | Solo telefono: totale delle uscite del mese e le cinque macro categorie più pesanti, una barra ciascuna |
 | | `PanoramicaWealthCards.tsx` | Le 4 card patrimonio (Disponibile, Investito, Accantonato, Totale libero) |
 | | `PanoramicaMeseCorrenteStrip.tsx` | Riepilogo del mese con scostamenti dalle soglie (solo computer) |
 | | `PanoramicaTrendChart.tsx` | Grafico Risparmio/Investito, mensile o cumulato |

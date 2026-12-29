@@ -16,7 +16,7 @@
 //  6. Drawer laterale con il dettaglio movimenti quando si apre un mese
 //
 // Su telefono l'ordine non è quello del codice: lo decidono le classi order-*
-// (patrimonio, mese, grafico, consumi; i movimenti dalla banca stanno nelle
+// (patrimonio, mese, uscite, grafico, consumi; i movimenti dalla banca stanno nelle
 // Notifiche dell'Header); da md in su order-none rimette l'ordine del codice. Da lg la pagina è una griglia a 3
 // colonne: "Questo mese" a sinistra, a destra una colonna con le card patrimonio
 // in 2×2 e sotto "Dalla banca"; tutto il resto a tutta larghezza (lg:col-span-3).
@@ -36,6 +36,7 @@ import PanoramicaBilancioStorico from '../components/panoramica/PanoramicaBilanc
 import { usePanoramicaData } from '../hooks/usePanoramicaData';
 import { useFinanceData } from '../context/FinanceDataContext';
 import MovimentiBancaCard from '../components/banca/MovimentiBancaCard';
+import PanoramicaUsciteCard from '../components/panoramica/PanoramicaUsciteCard';
 import PanoramicaConsumiCard from '../components/panoramica/PanoramicaConsumiCard';
 
 interface PanoramicaProps {
@@ -123,9 +124,16 @@ export default function Panoramica({
         )}
       </div>
 
+      {/* Uscite del mese per categoria: su computer ci sono già striscia e Flusso del Mese */}
+      {setActiveView && isPhone && (
+        <div className="order-3">
+          <PanoramicaUsciteCard mese={currentMonthData.mese} anno={currentMonthData.anno} onOpen={() => setActiveView('uscite')} />
+        </div>
+      )}
+
       {/* Analisi consumi: su telefono si apre da qui o da Altro nella barra in basso */}
       {setActiveView && (
-        <div className="order-4 md:hidden">
+        <div className="order-5 md:hidden">
           <PanoramicaConsumiCard onOpen={() => setActiveView('consumi')} />
         </div>
       )}
@@ -153,7 +161,7 @@ export default function Panoramica({
 
       {/* Trend Risparmio a tutta larghezza (la card "Disponibilità Netta" che
           gli stava accanto ripeteva le cifre della striscia) */}
-      <div className="order-3 md:order-none lg:col-span-3">
+      <div className="order-4 md:order-none lg:col-span-3">
         <PanoramicaTrendChart
           chartData={chartData}
           cumulativeChartData={cumulativeChartData}
