@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>Manuale di marca Wally</title>
+<!-- Pagine fisse 1280 × 720: da qui nasce manuale.pdf (funzione manuale_pdf in genera.py). -->
+<link rel="icon" href="icone/favicon.svg">
+<link rel="stylesheet" href="tokens.css">
+<style>
+@font-face{font-family:Montserrat;src:url(font/Montserrat.woff2) format("woff2");font-weight:100 900}
+@page{size:1280px 720px;margin:0}
+*{box-sizing:border-box;min-width:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#dfe4e3;color:var(--wally-inchiostro);font:400 16px/1.5 Montserrat,Verdana,sans-serif;counter-reset:p}
+h1,h2,h3,p,ul,ol,figure,table{margin:0;padding:0}
+img{display:block}
+.p{position:relative;width:1280px;height:720px;margin:24px auto;padding:52px 64px 56px;background:#fff;overflow:hidden;display:flex;flex-direction:column;counter-increment:p;break-after:page;break-inside:avoid}
+.p:last-child{break-after:auto}
+.p::after{content:counter(p);position:absolute;right:64px;bottom:22px;font-size:13px;font-weight:600}
+.p.cop::after{content:none}
+@media print{body{background:none}.p{margin:0}}
+h2{font-weight:800;font-size:38px;line-height:1.08;letter-spacing:-.02em}
+h2+p{margin-top:8px;max-width:78ch;color:var(--wally-ardesia)}
+h3{font-weight:700;font-size:17px;line-height:1.3}
+.c{flex:1;margin-top:28px;display:grid;gap:24px;align-content:center}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+small,.s{font-size:14px;line-height:1.45;color:var(--wally-ardesia)}
+code{font:500 13px/1.4 Consolas,ui-monospace,monospace;color:var(--wally-teal-pieno)}
+.q{display:grid;place-items:center;background:var(--wally-carta);margin-bottom:10px;overflow:hidden}
+.n{background:var(--wally-notte);color:#fff}.t{background:var(--wally-teal);color:#fff}.sf{background:var(--wally-sfumatura);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.35}
+th{text-align:left;font-weight:700;padding:0 16px 8px 0;border-bottom:2px solid var(--wally-inchiostro)}
+td{padding:8px 16px 8px 0;border-bottom:1px solid #d8dcdb;vertical-align:middle}
+td:first-child{font-weight:600}
+ul,ol{padding-left:20px}li{margin:6px 0}
+.regole{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:20px 56px;font-size:17px}
+.regole li{margin:0;padding-left:26px;position:relative}
+.regole li::before{content:"";position:absolute;left:0;top:3px;width:11px;height:26px;background:var(--k);clip-path:polygon(0 0,100% 26%,100% 100%,0 74%)}
+.regole b{display:block}
+.fitta{margin-top:20px;gap:16px}.fitta td{padding-block:6px}
+.mot img{width:100%;height:112px;object-fit:cover;object-position:50% 100%}
+.mot img[src*=banconote]{object-position:50% 0}
+.scena{position:relative;overflow:hidden;background-size:cover;background-position:center}
+</style>
+</head>
+<body>
+
+<section class="p cop" style="background:url(motivo/motivo-colore.svg) center/cover">
+  <img src="logo/orizzontale-bianco.svg" alt="Wally" style="height:64px;align-self:flex-start">
+  <h1 style="margin-top:44px;font-weight:800;font-size:76px;line-height:1;letter-spacing:-.03em;color:var(--wally-notte)">Manuale di marca</h1>
+</section>
+
+<section class="p">
+  <h2>Le regole in una pagina</h2>
+  <p>Se hai un minuto solo, leggi questa. Il resto del manuale spiega come applicarle.</p>
+  <div class="c"><ul class="regole">
+    <li style="--k:#15b4b6"><b>Prima il logo principale</b>Dove Wally compare per la prima volta va il simbolo a cinque barre con il nome.</li>
+    <li style="--k:#15b4b6"><b>Un logo per superficie</b>Mai due versioni nella stessa vista: né simbolo più cime, né scritta più accento.</li>
+    <li style="--k:#00a19a"><b>Il fondo decide la versione</b>Chiaro: colore. Notte: negativo. Verde, teal o sfumatura: bianco.</li>
+    <li style="--k:#00a19a"><b>Spazio libero intorno</b>Una barra e mezza su ogni lato, senza testo, bordi o altri marchi.</li>
+    <li style="--k:#00a063"><b>Il taglio scende verso destra</b>Sempre 31,7 gradi. Il logo non si ruota e non si specchia.</li>
+    <li style="--k:#00a063"><b>Cinque colori, ordine fisso</b>Dall’azzurro al verde, da sinistra a destra.</li>
+    <li style="--k:#009340"><b>Un solo motivo per pagina</b>Sta sullo sfondo, mai sotto tabelle, grafici o cifre.</li>
+    <li style="--k:#009340"><b>Montserrat per la marca</b>Dentro l’app restano Space Grotesk e Inter.</li>
+    <li style="--k:#209a38"><b>Testo leggibile prima di tutto</b>Bianco piccolo solo su teal pieno, ardesia, inchiostro o notte.</li>
+    <li style="--k:#209a38"><b>Si parla dando del tu</b>Frasi brevi, concrete, senza punti esclamativi.</li>
+  </ul></div>
+</section>
+
+<section class="p">
+  <h2>Quale logo uso?</h2>
+  <p>Parti da dove andrà, non da quale ti piace di più.</p>
+  <div class="c"><table>
+    <tr><th style="width:36%">Dove va</th><th style="width:26%">Usa</th><th>File in <code>brand/</code></th></tr>
+    <tr><td>Copertina, accesso, stampa</td><td>Verticale</td><td><code>logo/verticale-*</code></td></tr>
+    <tr><td>Intestazione, barra laterale, firma larga</td><td>Orizzontale</td><td><code>logo/orizzontale-*</code></td></tr>
+    <tr><td>Accanto al nome già scritto, caricamento</td><td>Simbolo</td><td><code>logo/simbolo-*</code></td></tr>
+    <tr><td>Sotto i 24 px</td><td>Ridotto</td><td><code>logo/ridotto-*</code></td></tr>
+    <tr><td>Piè di pagina, firma email, documento interno</td><td>Accento, o bold se è piccolo</td><td><code>logo/accento-*</code>, <code>logo/accento-bold-*</code></td></tr>
+    <tr><td>Titolo grande di un post o di una campagna</td><td>Lettering</td><td><code>logo/lettering-*</code></td></tr>
+    <tr><td>Chiusura di una presentazione, adesivo, gadget</td><td>Cime e scritta</td><td><code>logo/cime-verticale-*</code>, <code>logo/cime-verticale-bold-*</code></td></tr>
+    <tr><td>Separatore, decoro, angolo di una pagina</td><td>Cime</td><td><code>logo/cime-*</code></td></tr>
+    <tr><td>Sigillo, filigrana</td><td>Monogramma</td><td><code>logo/monogramma-*</code></td></tr>
+    <tr><td>Incisione, timbro, ricamo</td><td>Timbro, un solo inchiostro</td><td><code>logo/timbro-simbolo-*</code>, <code>logo/timbro-verticale-*</code></td></tr>
+    <tr><td>Icona dell’app, scheda del browser</td><td>Icone già pronte</td><td><code>icone/</code></td></tr>
+  </table></div>
+</section>
+
+<section class="p">
+  <h2>Il logo principale</h2>
+  <p>Sono le forme che fanno riconoscere Wally. Alla prima apparizione si usa una di queste.</p>
+  <div class="c g3">
+    <figure><div class="q" style="height:290px"><img src="logo/verticale-colore.svg" alt="" style="height:210px"></div><h3>Verticale</h3><p class="s">La prima scelta quando c’è spazio in altezza. Centrato, con il fondo libero intorno.</p></figure>
+    <figure><div class="q" style="height:290px"><img src="logo/orizzontale-colore.svg" alt="" style="width:270px"></div><h3>Orizzontale</h3><p class="s">Quando l’altezza è poca. Si allinea a sinistra con il testo che segue.</p></figure>
+    <figure><div class="q" style="height:290px"><img src="logo/simbolo-colore.svg" alt="" style="height:170px"></div><h3>Simbolo</h3><p class="s">Da solo, se il nome Wally si legge già vicino: nella pagina, nel profilo, sotto l’icona.</p></figure>
+  </div>
+</section>
+
+<section class="p">
+  <h2>Le voci espressive</h2>
+  <p>Servono quando Wally è già stato presentato. Danno carattere, ma non sostituiscono il logo principale.</p>
+  <div class="c g3" style="gap:20px 24px">
+    <figure><div class="q" style="height:148px"><img src="logo/accento-colore.svg" alt="" style="width:230px"></div><h3>Accento</h3><p class="s">Firme e piè di pagina. Discreto, elegante.</p></figure>
+    <figure><div class="q n" style="height:148px"><img src="logo/accento-bold-negativo.svg" alt="" style="width:230px"></div><h3>Accento bold</h3><p class="s">Come sopra, quando è piccolo o deve pesare di più.</p></figure>
+    <figure><div class="q" style="height:148px"><img src="logo/lettering-colore.svg" alt="" style="width:270px"></div><h3>Lettering</h3><p class="s">È un titolo: grande, da solo, mai dentro una frase.</p></figure>
+    <figure><div class="q sf" style="height:148px"><img src="logo/cime-bianco.svg" alt="" style="width:130px"></div><h3>Cime</h3><p class="s">Decoro e separatore. Da sole non bastano a dire Wally.</p></figure>
+    <figure><div class="q" style="height:148px"><img src="logo/cime-verticale-bold-colore.svg" alt="" style="height:112px"></div><h3>Cime e scritta</h3><p class="s">Chiusure, adesivi, gadget. Bold se va stampato piccolo.</p></figure>
+    <figure><div class="q n" style="height:148px"><img src="logo/monogramma-colore.svg" alt="" style="width:130px"></div><h3>Monogramma</h3><p class="s">Sigilli e filigrane, dove il nome intero non serve.</p></figure>
+  </div>
+</section>
+
+<section class="p">
+  <h2>Il fondo decide la versione</h2>
+  <p>La parola finale nel nome del file dice su quale fondo va usato. Simbolo, cime, lettering e monogramma non hanno il negativo: su notte si usa il colore.</p>
+  <div class="c g4">
+    <figure><div class="q" style="height:300px;box-shadow:inset 0 0 0 1px #d8dcdb;background:#fff"><img src="logo/verticale-colore.svg" alt="" style="height:170px"></div><h3><code>-colore</code></h3><p class="s">Su bianco, carta e foto molto chiare.</p></figure>
+    <figure><div class="q n" style="height:300px"><img src="logo/verticale-negativo.svg" alt="" style="height:170px"></div><h3><code>-negativo</code></h3><p class="s">Su notte e fondi quasi neri: barre a colori, nome bianco.</p></figure>
+    <figure><div class="q sf" style="height:300px"><img src="logo/verticale-bianco.svg" alt="" style="height:170px"></div><h3><code>-bianco</code></h3><p class="s">Su teal, verde, sfumatura, motivi a colori e foto scure.</p></figure>
+    <figure><div class="q" style="height:300px"><img src="logo/verticale-nero.svg" alt="" style="height:170px"></div><h3><code>-nero</code></h3><p class="s">Solo per stampa in bianco e nero, fax, documenti ufficiali.</p></figure>
+  </div>
+</section>
+
+<section class="p">
+  <h2>Spazio e misure minime</h2>
+  <p>Lo spazio libero è una volta e mezza la larghezza di una barra. Per le forme senza barre: metà dell’altezza delle lettere.</p>
+  <div class="c g2" style="gap:56px">
+    <div><img src="guida/rispetto.svg" alt="Area di rispetto del logo orizzontale" style="width:100%"><p class="s" style="margin-top:18px">Sotto la misura minima si cambia forma, non si rimpicciolisce: da verticale a orizzontale, da simbolo a ridotto, da accento ad accento bold.</p></div>
+    <table>
+      <tr><th>Forma</th><th>Minimo a schermo</th><th>In stampa</th></tr>
+      <tr><td>Verticale</td><td>64 px di altezza</td><td>17 mm</td></tr>
+      <tr><td>Orizzontale</td><td>24 px di altezza</td><td>7 mm</td></tr>
+      <tr><td>Simbolo</td><td>24 px di altezza</td><td>6 mm</td></tr>
+      <tr><td>Ridotto</td><td>16 px di altezza</td><td>non si stampa</td></tr>
+      <tr><td>Lettering</td><td>160 px di larghezza</td><td>42 mm</td></tr>
+      <tr><td>Accento</td><td>160 px di larghezza</td><td>42 mm</td></tr>
+      <tr><td>Accento bold</td><td>120 px di larghezza</td><td>32 mm</td></tr>
+      <tr><td>Cime</td><td>48 px di larghezza</td><td>12 mm</td></tr>
+      <tr><td>Cime e scritta</td><td>64 px di altezza</td><td>17 mm</td></tr>
+      <tr><td>Cime e scritta bold</td><td>48 px di altezza</td><td>13 mm</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="p">
+  <h2>Colori</h2>
+  <p>I cinque colori restano in quest’ordine. Ognuno ha la sua parte chiara, che si usa solo insieme al pieno.</p>
+  <div class="c" style="gap:26px">
+    <div id="col" style="display:grid;grid-template-columns:repeat(5,1fr)"></div>
+    <div id="neu" style="display:grid;grid-template-columns:repeat(5,1fr);box-shadow:0 0 0 1px #d8dcdb"></div>
+    <div class="g3" style="display:grid;gap:36px">
+      <div><h3>Quanto usarne</h3><p class="s">Circa 70% bianco, carta o notte; 20% teal; 10% gli altri. La marca respira se il fondo resta calmo.</p></div>
+      <div><h3>Sfumatura</h3><p class="s">Azzurro in basso a sinistra, foglia in alto a destra, 45 gradi. Mai al contrario: sale come un risparmio che cresce.</p></div>
+      <div><h3>Colori dell’app</h3><p class="s">Arancio Uscite, giallo Patrimonio e gli altri colori di sezione restano nella dashboard. Non entrano in logo e motivi.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="p">
+  <h2>Testo sui colori</h2>
+  <p>Sotto 4,5 a 1 il testo piccolo non si legge bene. Da 3 a 1 in su vanno bene i titoli da 24 px, o da 19 px in grassetto.</p>
+  <div class="c g2" style="gap:56px">
+    <table id="con"><tr><th>Fondo</th><th>Testo bianco</th><th>Testo notte</th></tr></table>
+    <div style="display:grid;gap:18px">
+      <div style="background:#00796f;color:#fff;padding:20px 24px"><b>Teal pieno, testo bianco</b><br>Pulsanti, etichette, testo normale.</div>
+      <div style="background:#15b4b6;color:#060a13;padding:20px 24px"><b>Azzurro, testo notte</b><br>Su tutti e cinque i colori il testo scuro si legge.</div>
+      <div style="background:#009340;color:#fff;padding:20px 24px;font-weight:800;font-size:30px;line-height:1.1">Verde, solo titoli in bianco</div>
+      <p class="s">Il bianco su azzurro non arriva a 3 a 1: lì in bianco va solo il logo. Il colore non deve mai essere l’unico modo per capire un’informazione.</p>
+    </div>
+  </div>
+</section>
+
+<section class="p">
+  <h2>Carattere e voce</h2>
+  <p>Montserrat per tutto ciò che è marca. Se non è disponibile, per esempio in un’email, si usa Verdana.</p>
+  <div class="c g2" style="gap:64px">
+    <div style="display:grid;gap:22px">
+      <div><div style="font-weight:800;font-size:60px;line-height:1;letter-spacing:-.03em">Titolo</div><small>ExtraBold 800, spaziatura -3%, interlinea 1</small></div>
+      <div><div style="font-weight:700;font-size:28px;line-height:1.12;letter-spacing:-.015em">Sai sempre dove sono i tuoi soldi</div><small>Sottotitolo: Bold 700, spaziatura -1,5%</small></div>
+      <div><div>Testo corrente, con una parola importante in <b style="font-weight:600">SemiBold</b> e mai in corsivo.</div><small>Regular 400, interlinea 1,5 o 1,6, massimo 75 caratteri per riga</small></div>
+      <div><small>Il nome nel testo si scrive <b>Wally</b>, con la sola iniziale maiuscola. Tutto maiuscolo esiste solo nel logo, che non si ricompone a mano: si usa il file.</small></div>
+    </div>
+    <table>
+      <tr><th>Sì</th><th>No</th></tr>
+      <tr><td>Non c’è ancora niente</td><td>Nessun dato disponibile</td></tr>
+      <tr><td>Non sono riuscito a salvare. Riprova.</td><td>Errore durante il salvataggio</td></tr>
+      <tr><td>Sai sempre dove sono i tuoi soldi</td><td>La soluzione completa per la tua finanza</td></tr>
+      <tr><td>Salvato</td><td>Operazione eseguita correttamente!</td></tr>
+      <tr><td colspan="2" style="font-weight:400;border:0" class="s">Un errore dice cosa non è andato e cosa fare adesso. Le cifre negli esempi sono sempre inventate, mai quelle vere.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="p">
+  <h2>Quattro motivi, quattro compiti</h2>
+  <p>Tutti hanno le versioni colore, notte e chiaro. Se ne sceglie uno e si tiene per tutto il lavoro.</p>
+  <div class="c g4 mot" style="gap:20px">
+    <figure><img src="motivo/motivo-colore.svg" alt=""><img src="motivo/motivo-notte.svg" alt="" style="margin:8px 0"><img src="motivo/motivo-chiaro.svg" alt="" style="margin-bottom:12px"><h3>Barre</h3><p class="s">Il motivo principale: accesso, copertine, social. Logo e testo in alto.</p><code>motivo/motivo-*</code></figure>
+    <figure><img src="motivo/tagli-colore.svg" alt=""><img src="motivo/tagli-notte.svg" alt="" style="margin:8px 0"><img src="motivo/tagli-chiaro.svg" alt="" style="margin-bottom:12px"><h3>Tagli</h3><p class="s">Il più calmo: card, carta, interni. Titoli e testi brevi nella metà alta.</p><code>motivo/tagli-*</code></figure>
+    <figure><img src="motivo/banconote-colore.svg" alt=""><img src="motivo/banconote-notte.svg" alt="" style="margin:8px 0"><img src="motivo/banconote-chiaro.svg" alt="" style="margin-bottom:12px"><h3>Banconote</h3><p class="s">Post e inviti. Logo piccolo in alto a destra, l’unica zona libera.</p><code>motivo/banconote-*</code></figure>
+    <figure><img src="motivo/mosaico-colore.svg" alt=""><img src="motivo/mosaico-notte.svg" alt="" style="margin:8px 0"><img src="motivo/mosaico-chiaro.svg" alt="" style="margin-bottom:12px"><h3>Mosaico</h3><p class="s">Superficie piena: retro, fascia, busta. Niente logo né testo sopra.</p><code>motivo/mosaico-*</code></figure>
+  </div>
+</section>
+
+<section class="p">
+  <h2>Mettere insieme i pezzi</h2>
+  <p>La ricetta è sempre la stessa: un fondo, un logo, un messaggio. Se serve un quarto elemento, prima se ne toglie uno.</p>
+  <div class="c" style="grid-template-columns:1.78fr 1fr .8fr;align-items:start">
+    <figure><div class="scena" style="height:320px;background-image:url(motivo/tagli-notte.svg);color:#fff;padding:32px"><img src="logo/orizzontale-negativo.svg" alt="" style="height:38px"><div style="margin-top:30px;font-weight:800;font-size:40px;line-height:1.05;letter-spacing:-.025em;max-width:14ch">Un anno di spese, in chiaro</div></div><h3 style="margin-top:10px">Presentazione</h3><p class="s">Tagli notte, orizzontale negativo, un titolo.</p></figure>
+    <figure><div class="scena" style="height:320px;background-image:url(motivo/banconote-colore.svg);background-position:100% 50%"><img src="logo/orizzontale-bianco.svg" alt="" style="height:32px;position:absolute;right:20px;top:24px"></div><h3 style="margin-top:10px">Post</h3><p class="s">Banconote a colori, orizzontale bianco nella zona libera.</p></figure>
+    <figure><div style="height:320px;box-shadow:inset 0 0 0 1px #d8dcdb;padding:22px;display:flex;flex-direction:column"><img src="logo/orizzontale-colore.svg" alt="" style="height:24px;align-self:flex-start"><div style="margin-top:26px;font-weight:700;font-size:14px">Riepilogo del mese</div><div style="margin-top:14px"><div style="height:3px;width:100%;background:#d8dcdb;margin-bottom:10px"></div><div style="height:3px;width:94%;background:#d8dcdb;margin-bottom:10px"></div><div style="height:3px;width:98%;background:#d8dcdb;margin-bottom:10px"></div><div style="height:3px;width:60%;background:#d8dcdb;margin-bottom:10px"></div><div style="height:3px;width:100%;background:#d8dcdb;margin-bottom:10px"></div><div style="height:3px;width:91%;background:#d8dcdb;margin-bottom:10px"></div><div style="height:3px;width:72%;background:#d8dcdb;margin-bottom:10px"></div></div><div style="margin:auto -22px -22px;height:40px;background:url(motivo/mosaico-colore.svg) center/cover"></div></div><h3 style="margin-top:10px">Documento</h3><p class="s">Orizzontale in testa, fascia mosaico al piede.</p></figure>
+  </div>
+</section>
+
+<section class="p">
+  <h2>Quando il logo si muove</h2>
+  <p>Ogni movimento ha un significato: se non c’è un motivo per muoversi, il logo resta fermo. Un’animazione alla volta.</p>
+  <div class="c fitta"><table>
+    <tr><th style="width:20%">Animazione</th><th style="width:44%">Quando</th><th style="width:16%">Quante volte</th><th>File in <code>animazioni/</code></th></tr>
+    <tr><td>Intro</td><td>Apertura e accesso</td><td>Una</td><td><code>intro-*</code></td></tr>
+    <tr><td>Caricamento</td><td>Attese sopra il mezzo secondo</td><td>In ciclo</td><td><code>caricamento-*</code></td></tr>
+    <tr><td>Risparmio</td><td>Un movimento è stato salvato</td><td>Una</td><td><code>risparmio-*</code></td></tr>
+    <tr><td>Crescita</td><td>Entra una sezione o un riepilogo</td><td>Una</td><td><code>crescita-*</code></td></tr>
+    <tr><td>Apertura</td><td>La barra laterale si allarga</td><td>Una</td><td><code>apertura-*</code></td></tr>
+    <tr><td>Onda</td><td>Il mouse passa sul logo</td><td>A ogni passaggio</td><td><code>onda-*</code></td></tr>
+    <tr><td>Lettering</td><td>Titolo di una pagina di presentazione</td><td>Una</td><td><code>lettering-*</code></td></tr>
+    <tr><td>Accento</td><td>Firma di un video, chiusura di una presentazione</td><td>Una</td><td><code>accento-*</code></td></tr>
+    <tr><td>Da accento a lettering</td><td>Dal nome al titolo grande, in un video o una pagina</td><td>Una</td><td><code>accento-lettering-*</code></td></tr>
+    <tr><td>Sfondo</td><td>Dietro accesso e copertine</td><td>In ciclo, lento</td><td><code>sfondo-*</code></td></tr>
+    <tr><td>Transizione</td><td>Dall’accesso alla prima schermata</td><td>Una</td><td><code>transizione.css</code></td></tr>
+  </table>
+  <p class="s">Le barre si muovono solo in verticale, sfalsate di 60 millisecondi da sinistra a destra, e finiscono sempre sul logo esatto. Chi ha chiesto meno movimento al dispositivo vede il logo fermo: è già previsto nei file.</p></div>
+</section>
+
+<section class="p">
+  <h2>Social, icone e app</h2>
+  <p>Questi file sono già pronti: si caricano così come sono, senza aggiungere altro logo.</p>
+  <div class="c g2" style="gap:56px">
+    <div style="display:grid;gap:18px">
+      <img src="social/testata.svg" alt="Testata" style="width:100%">
+      <div style="display:grid;grid-template-columns:1.905fr 1fr .5625fr;gap:18px"><img src="social/anteprima-link.svg" alt="Anteprima link" style="width:100%"><img src="social/post-quadrato.svg" alt="Post" style="width:100%"><img src="social/storia.svg" alt="Storia" style="width:100%"></div>
+      <div style="display:flex;gap:20px;align-items:end"><img src="icone/app.svg" alt="Icona" width="96"><img src="icone/app.svg" alt="" width="56"><img src="icone/favicon.svg" alt="" width="32"><img src="icone/favicon.svg" alt="" width="16"></div>
+    </div>
+    <table>
+      <tr><th>Serve per</th><th>File</th></tr>
+      <tr><td>Foto profilo</td><td><code>social/avatar.png</code></td></tr>
+      <tr><td>Testata del profilo, 1584 × 396</td><td><code>social/testata.png</code></td></tr>
+      <tr><td>Anteprima di un link, 1200 × 630</td><td><code>social/anteprima-link.png</code></td></tr>
+      <tr><td>Post quadrato, 1080 × 1080</td><td><code>social/post-quadrato.png</code></td></tr>
+      <tr><td>Storia, 1080 × 1920</td><td><code>social/storia.png</code></td></tr>
+      <tr><td>iPhone, 180 px</td><td><code>icone/apple-touch-icon.png</code></td></tr>
+      <tr><td>Android, 192 e 512 px</td><td><code>icone/app-192.png</code>, <code>app-512.png</code>, <code>app-maskable-512.png</code></td></tr>
+      <tr><td>Scheda del browser</td><td><code>icone/favicon.svg</code>, <code>favicon-32.png</code></td></tr>
+      <tr><td>Logo dentro il codice dell’app</td><td><code>LogoWally.tsx</code></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="p">
+  <h2>Da non fare</h2>
+  <p>Otto errori che rompono il disegno o la leggibilità.</p>
+  <div class="c g4" id="no" style="gap:22px 24px"></div>
+</section>
+
+<section class="p">
+  <h2>Quale formato, e l’ultimo controllo</h2>
+  <div class="c g2" style="gap:64px">
+    <div><table>
+      <tr><th>Dove</th><th>Formato</th></tr>
+      <tr><td>Siti e app</td><td>SVG: nitido a ogni misura</td></tr>
+      <tr><td>Word, PowerPoint</td><td>SVG, o PNG se non lo accetta</td></tr>
+      <tr><td>Email, chat, social</td><td>PNG da <code>logo/png/</code></td></tr>
+      <tr><td>Tipografia</td><td>SVG: i testi sono già tracciati</td></tr>
+      <tr><td>Codice</td><td>Colori e tempi da <code>tokens.css</code></td></tr>
+    </table>
+    <p class="s" style="margin-top:20px">Un file del kit non si modifica a mano. Si cambia <code>brand/genera.py</code> e si rigenera tutto, così le versioni restano uguali tra loro.</p>
+    <p class="s" style="margin-top:10px">I colori sono definiti per lo schermo. Prima di una stampa importante si chiede una prova colore alla tipografia.</p></div>
+    <div><h3 style="font-size:21px;margin-bottom:12px">Prima di pubblicare</h3>
+      <ol style="font-size:17px">
+        <li>Alla prima apparizione c’è il logo principale?</li>
+        <li>La versione è quella giusta per il fondo?</li>
+        <li>C’è lo spazio libero intorno?</li>
+        <li>È sopra la misura minima?</li>
+        <li>C’è un solo logo e un solo motivo?</li>
+        <li>Il testo piccolo arriva a 4,5 a 1?</li>
+        <li>Le frasi sono brevi e danno del tu?</li>
+        <li>Nessuna cifra vera in vista?</li>
+      </ol></div>
+  </div>
+</section>
+
+<section class="p cop n" style="align-items:center;justify-content:center"><img src="logo/cime-verticale-bold-negativo.svg" alt="Wally" style="height:230px"></section>
+
+<script>
+const $=i=>document.getElementById(i);
+const col=[['Azzurro','#15b4b6','#8bcdce'],['Teal','#00a19a','#7fbfbb'],['Smeraldo','#00a063','#83bf96'],['Verde','#009340','#83b975'],['Foglia','#209a38','#83b873']];
+const neu=[['Teal pieno','#00796f','#fff'],['Ardesia','#33454a','#fff'],['Inchiostro','#1d1d1b','#fff'],['Notte','#060a13','#fff'],['Carta','#f7f7f6','#1d1d1b']];
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(', ');
+$('col').innerHTML=col.map(([n,c,l])=>`<div style="color:#060a13;font-size:14px"><div style="background:${l};padding:12px 16px">${l}</div><div style="background:${c};padding:16px;height:118px"><b style="font-size:17px">${n}</b><br>${c}<br>${rgb(c)}</div></div>`).join('');
+$('neu').innerHTML=neu.map(([n,c,x])=>`<div style="background:${c};color:${x};padding:14px 16px;font-size:14px"><b>${n}</b><br>${c}</div>`).join('');
+// Contrasto calcolato dai colori, con la formula WCAG.
+const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+const con=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)};
+const cella=(f,t)=>{const k=con(f,t),n=(Math.floor(k*10)/10).toFixed(1).replace('.',',');return `<td>${n} a 1, <b>${k>=4.5?'sempre':k>=3?'solo titoli':'no'}</b></td>`};
+$('con').insertAdjacentHTML('beforeend',[...col,...neu].map(([n,c])=>`<tr><td><i style="display:inline-block;width:16px;height:16px;background:${c};box-shadow:0 0 0 1px #d8dcdb;margin-right:10px;vertical-align:-2px"></i>${n}</td>${cella(c,'#ffffff')}${cella(c,'#060a13')}</tr>`).join(''));
+const V='logo/verticale-colore.svg';
+$('no').innerHTML=[[V,'transform:scaleX(1.5)','','Deformare le proporzioni'],[V,'transform:rotate(-18deg)','','Ruotare: le barre restano verticali'],['logo/simbolo-colore.svg','transform:scaleX(-1)','','Specchiare: i tagli scendono a destra'],[V,'filter:hue-rotate(190deg)','','Cambiare i colori o il loro ordine'],
+[V,'','background:#00a063','Versione a colori su verde o teal'],[V,'filter:drop-shadow(5px 7px 4px #0009)','','Aggiungere ombre, contorni, riflessi'],['logo/verticale-bianco.svg','','background:url(motivo/mosaico-colore.svg) center/cover','Logo sopra il mosaico'],['logo/cime-colore.svg','height:44px;margin-right:110px','position:relative','Due versioni del logo insieme']]
+.map(([s,i,q,t],k)=>`<figure><div class="q" style="height:190px;${q}"><img src="${s}" alt="" style="height:112px;${i}">${k===7?'<img src="logo/simbolo-colore.svg" alt="" style="height:84px;position:absolute;left:58%;top:53px">':''}</div><p class="s">${t}</p></figure>`).join('');
+</script>
+</body>
+</html>

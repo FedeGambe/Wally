@@ -12,7 +12,7 @@ app/          tutto quello che serve a far girare Wally (è la Root Directory su
   frontend/   app React (TypeScript + Vite)
   backend/    backend Python (FastAPI): routes/, services/, domain/, models/, security/, tests/
   api/        index.py, l'unica funzione Vercel, che serve il backend (deve stare in cima ad app/)
-brand/        marca: loghi, icone, animazioni e guida (index.html), generati da genera.py
+brand/        marca: loghi, icone, animazioni, guida (index.html) e manuale d'uso (manuale.pdf), generati da genera.py
 docs/         sito del progetto (GitHub Pages): pagine html, demo, immagini, progetto.json
   guide/      documentazione da leggere (file .md)
 ```
