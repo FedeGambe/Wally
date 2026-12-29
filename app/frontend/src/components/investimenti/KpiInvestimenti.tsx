@@ -2,7 +2,7 @@ import React from 'react';
 import type { LucideIcon } from 'lucide-react';
 import EuroAmount from '../EuroAmount';
 import { formatPercent } from '../../utils/format';
-import { kpiColorRGB, thresholdRange } from '../../utils/kpiColorScale';
+import { coloreTesto, kpiColorRGB, thresholdRange } from '../../utils/kpiColorScale';
 
 // Le 4 card in alto di Cruscotto e Rendimenti: stessa forma, icona grande sullo sfondo e percentuale
 // nel riquadrino a destra. Il colore della card viene dall'esito (rosso, ambra, giallo, verde);
@@ -26,9 +26,9 @@ export default function KpiInvestimenti({ voci }: { voci: VoceKpi[] }) {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 text-left">
       {voci.map(({ titolo, icona: Icona, esito, valore, conSegno, percentuale, sotto, sottoValore }) => {
-        const rgb = (esito && Number.isFinite(Number(esito[0] ?? NaN)) ? kpiColorRGB(Number(esito[0]), thresholdRange(0, esito[1])) : AZZURRO).join(' ');
-        const colore = (alfa: number) => `rgb(${rgb} / ${alfa})`;
-        const testo = { color: `color-mix(in srgb, rgb(${rgb}), var(--kpi-testo-mix))` };
+        const rgb = (esito && Number.isFinite(Number(esito[0] ?? NaN)) ? kpiColorRGB(Number(esito[0]), thresholdRange(0, esito[1])) : AZZURRO);
+        const colore = (alfa: number) => `rgb(${rgb.join(' ')} / ${alfa})`;
+        const testo = { color: coloreTesto(rgb) };
         const positivo = Number(valore || 0) >= 0;
         const percSu = Number(percentuale) >= 0;
         return (

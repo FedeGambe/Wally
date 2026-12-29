@@ -49,11 +49,16 @@
   --color-accent: #00A19A; /* brand / CTA — teal (nuovo logo) */
   --color-accent-strong: #00796F; /* teal scuro per i pulsanti pieni con testo bianco (5,3:1): il teal del logo con il bianco sta a 3,2:1 */
   --asse-colorato-mix: black 40%; /* etichette di un asse nel colore della sua serie */
+  --anello-up: #089B3C;    /* anelli: verde e rosso vivi, non quelli scuriti per il testo */
+  --anello-down: #e11d48;
+  --anello-inizio: white 55%;
+  --anello-giro-da: white 40%; /* dal secondo giro in poi: mai più scuro del colore pieno */
+  --anello-giro-a: white 0%;
+  --fetta-chiara: 100%;
   --alone-anello: 3px;     /* alone del pallino di SogliaRing: sul bianco un alone largo sembra una sbavatura */
   --grafico-testo: #5b687c;   /* etichette degli assi */
   --grafico-griglia: #cbd5e1;
   --grafico-nome: var(--color-ink); /* nomi scritti sopra le bande del Flusso del Mese */
-  --kpi-testo-mix: black 50%; /* kpiColorTesto: scurisce la scala a soglia per il testo su chiaro */
 }
 
 .dark {
@@ -66,11 +71,17 @@
   --color-accent-strong: #00796F;
   --color-ink-soft: #6E6E6C;
   --asse-colorato-mix: black 0%;
+  --anello-up: var(--color-up);
+  --anello-down: var(--color-down);
+  --anello-inizio: black 60%;
+  --anello-giro-da: white 0%;
+  --anello-giro-a: white 35%;
+  --fetta-chiara: 0%;
   --alone-anello: 8px;
   --grafico-testo: #94a3b8;
   --grafico-griglia: #f1f5f9;
   --grafico-nome: #94a3b8;
-  --kpi-testo-mix: white 35%; /* kpiColorTesto: schiarisce la scala a soglia per il testo su scuro */
+  --kpi-testo-mix: white 35%; /* coloreTesto: schiarisce la scala a soglia per il testo su scuro; in chiaro la quota la calcola lui */
 }
 
 /* Anelli di "Mese in evidenza" (SogliaRing): --ring-p è la frazione riempita
