@@ -2,7 +2,7 @@ import React from 'react';
 import type { LucideIcon } from 'lucide-react';
 import EuroAmount from '../EuroAmount';
 import { formatPercent } from '../../utils/format';
-import { kpiColorRGB, thresholdRange } from '../../utils/kpiColorScale';
+import { coloreTesto, kpiColorRGB, thresholdRange } from '../../utils/kpiColorScale';
 
 // Le 4 card in alto di Cruscotto e Rendimenti: stessa forma, icona grande sullo sfondo e percentuale
 // nel riquadrino a destra. Il colore della card viene dall'esito (rosso, ambra, giallo, verde);
@@ -26,9 +26,9 @@ export default function KpiInvestimenti({ voci }: { voci: VoceKpi[] }) {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 text-left">
       {voci.map(({ titolo, icona: Icona, esito, valore, conSegno, percentuale, sotto, sottoValore }) => {
-        const rgb = (esito && Number.isFinite(Number(esito[0] ?? NaN)) ? kpiColorRGB(Number(esito[0]), thresholdRange(0, esito[1])) : AZZURRO).join(' ');
-        const colore = (alfa: number) => `rgb(${rgb} / ${alfa})`;
-        const testo = { color: `color-mix(in srgb, rgb(${rgb}), var(--kpi-testo-mix))` };
+        const rgb = (esito && Number.isFinite(Number(esito[0] ?? NaN)) ? kpiColorRGB(Number(esito[0]), thresholdRange(0, esito[1])) : AZZURRO);
+        const colore = (alfa: number) => `rgb(${rgb.join(' ')} / ${alfa})`;
+        const testo = { color: coloreTesto(rgb) };
         const positivo = Number(valore || 0) >= 0;
         const percSu = Number(percentuale) >= 0;
         return (
@@ -45,8 +45,8 @@ export default function KpiInvestimenti({ voci }: { voci: VoceKpi[] }) {
               </span>
               {percentuale !== undefined && Number.isFinite(percentuale) && (
                 <span className={`ml-auto text-2xs px-2 py-0.5 rounded-lg border font-extrabold font-mono ${percSu
-                  ? 'bg-up/15 text-up border-up/40 shadow-[0_0_12px_rgba(16,185,129,0.45)]'
-                  : 'bg-down/15 text-down border-down/40 shadow-[0_0_12px_rgba(244,63,94,0.45)]'}`}>
+                  ? 'bg-up/15 light:bg-white/75 text-up border-up/40 dark:shadow-[0_0_12px_rgba(16,185,129,0.45)]'
+                  : 'bg-down/15 light:bg-white/75 text-down border-down/40 dark:shadow-[0_0_12px_rgba(244,63,94,0.45)]'}`}>
                   {formatPercent(percentuale, { signed: true })}
                 </span>
               )}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { MotivoWally } from '../LogoWally';
 
 // Estratto da CruscottoGenerale.tsx: contenuto del widget "Filtro Mese
 // Selezionato", renderizzato due volte dalla pagina (mobile subito dopo i KPI,
@@ -20,6 +21,7 @@ export default function CruscottoInspectorWidget({ record, formatEuro, formatPer
 
   return (
     <>
+      <MotivoWally />
       <div>
         <span className="text-3xs text-slate-450 font-bold uppercase tracking-wider block">Filtro Mese Selezionato</span>
         <h2 className="text-xl font-bold font-display text-ink capitalize mt-2 flex items-center justify-between">

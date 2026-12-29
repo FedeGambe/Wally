@@ -26,7 +26,7 @@ function renderDelta(current: number, previous?: number) {
   const base = 'inline-flex items-center gap-0.5 text-2xs font-extrabold px-1.5 py-0.5 rounded-md ml-1.5 shrink-0 align-middle';
 
   if (diff === 0) {
-    return <span className={`${base} bg-white/20 text-white`}><span>= {formattedPct}</span></span>;
+    return <span className={`${base} bg-white/20 text-white light:bg-ink/10 light:text-ink`}><span>= {formattedPct}</span></span>;
   }
   return diff < 0
     ? <span className={`${base} bg-white/90 text-rose-700`}><span>↓ {formattedPct}</span></span>
@@ -39,32 +39,32 @@ export default function EntrateBentoCards({ selectedRecord, prevRecord, totalInc
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       {/* Box Entrate Mensili */}
       <button type="button" onClick={() => onPeriodo('mese')} aria-pressed={periodo === 'mese'}
-        className={`w-full text-left cursor-pointer bg-emerald-700 text-white rounded-3xl p-6 flex flex-col justify-between shadow-lg relative overflow-hidden h-40 border border-emerald-800 transition-all duration-300 hover:shadow-xl hover:scale-[1.01] ${periodo === 'mese' ? 'ring-4 ring-emerald-500/20' : 'opacity-80 hover:opacity-100'}`}>
-        <div className="absolute right-4 top-4 w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center text-emerald-100 backdrop-blur-xs">
+        className={`w-full text-left cursor-pointer bg-emerald-700 text-white light:bg-white light:bg-linear-to-br light:from-emerald-100 light:to-emerald-50/30 light:text-ink light:shadow-sm rounded-3xl p-6 flex flex-col justify-between shadow-lg relative overflow-hidden h-40 border border-emerald-800 light:border-emerald-500 transition-all duration-300 hover:shadow-xl hover:scale-[1.01] ${periodo === 'mese' ? 'ring-4 ring-emerald-500/20 light:ring-2' : 'opacity-80 light:opacity-100 hover:opacity-100'}`}>
+        <div className="absolute right-4 top-4 w-12 h-12 rounded-xl bg-white/10 light:bg-emerald-200/60 flex items-center justify-center text-emerald-100 light:text-emerald-800 backdrop-blur-xs">
           <ArrowUpRight className="w-6 h-6" />
         </div>
         <div className="z-10 text-left">
-          <span className="text-xs text-emerald-200 font-bold uppercase tracking-wider block">
+          <span className="text-xs text-emerald-200 light:text-emerald-800 font-bold uppercase tracking-wider block">
             Entrate Mensili ({selectedRecord?.meseDisplay} {selectedRecord?.anno})
           </span>
           <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-            <div className="text-3xl font-extrabold font-display text-white leading-none">
+            <div className="text-3xl font-extrabold font-display text-white light:text-ink leading-none">
               <EuroAmount value={selectedRecord?.entrate || 0} />
             </div>
             {renderDelta(selectedRecord?.entrate || 0, prevRecord?.entrate)}
           </div>
         </div>
-        <p className="text-xs text-emerald-100/95 mt-auto z-10 font-medium text-left">
+        <p className="text-xs text-emerald-100/95 light:text-ink-soft mt-auto z-10 font-medium text-left">
           Totale flussi reali accreditati nel mese selezionato
         </p>
-        <div className="absolute -right-4 -bottom-4 opacity-10">
+        <div className="absolute -right-4 -bottom-4 opacity-10 light:text-emerald-600">
           <ArrowUpRight className="w-32 h-32" />
         </div>
       </button>
 
       {/* Box Entrate Annuali */}
       <button type="button" onClick={() => onPeriodo('anno')} aria-pressed={periodo === 'anno'}
-        className={`w-full text-left cursor-pointer bg-transparent text-ink rounded-3xl p-6 flex flex-col justify-between shadow-sm relative overflow-hidden h-40 border-2 border-emerald-500 transition-all duration-300 hover:shadow-md hover:scale-[1.01] ${periodo === 'anno' ? 'ring-4 ring-emerald-500/20' : 'opacity-80 hover:opacity-100'}`}>
+        className={`w-full text-left cursor-pointer bg-transparent light:bg-white text-ink rounded-3xl p-6 flex flex-col justify-between shadow-sm relative overflow-hidden h-40 border-2 light:border border-emerald-500 light:border-emerald-300/70 transition-all duration-300 hover:shadow-md hover:scale-[1.01] ${periodo === 'anno' ? 'ring-4 ring-emerald-500/20 light:ring-2' : 'opacity-80 light:opacity-100 hover:opacity-100'}`}>
         <div className="absolute right-4 top-4 w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-up">
           <Calendar className="w-6 h-6" />
         </div>

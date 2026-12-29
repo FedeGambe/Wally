@@ -44,7 +44,7 @@ export default function FinanceKpiCard({
     const typeConfigs = {
         disponibile: {
             ring: 'ring-emerald-600 dark:ring-emerald-500',
-            cardClass: 'bg-emerald-200/70 dark:bg-emerald-950/65 border-emerald-200/80 dark:border-emerald-900/50',
+            cardClass: 'bg-linear-to-br from-emerald-100 to-emerald-50/30 dark:bg-none dark:bg-emerald-950/65 border-emerald-300/70 dark:border-emerald-900/50',
             titleColor: 'text-up',
             iconWrapper: 'bg-emerald-100 dark:bg-emerald-950/60 text-up',
             borderT: 'border-emerald-200/70 dark:border-emerald-900/50',
@@ -53,7 +53,7 @@ export default function FinanceKpiCard({
         },
         investito: {
             ring: 'ring-sky-600 dark:ring-sky-500',
-            cardClass: 'bg-sky-200/70 dark:bg-sky-950/65 border-sky-200/80 dark:border-sky-900/50',
+            cardClass: 'bg-linear-to-br from-sky-100 to-sky-50/30 dark:bg-none dark:bg-sky-950/65 border-sky-300/70 dark:border-sky-900/50',
             titleColor: 'text-sky-600 dark:text-sky-400',
             iconWrapper: 'bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400',
             borderT: 'border-sky-200/70 dark:border-sky-900/50',
@@ -62,7 +62,7 @@ export default function FinanceKpiCard({
         },
         impegnato: {
             ring: 'ring-amber-500 dark:ring-amber-500',
-            cardClass: 'bg-amber-200/70 dark:bg-amber-950/65 border-amber-200/80 dark:border-amber-900/50',
+            cardClass: 'bg-linear-to-br from-amber-100 to-amber-50/30 dark:bg-none dark:bg-amber-950/65 border-amber-300/70 dark:border-amber-900/50',
             titleColor: 'text-amber-600 dark:text-amber-400',
             iconWrapper: 'bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400',
             borderT: 'border-amber-200/70 dark:border-amber-900/50',
@@ -71,7 +71,7 @@ export default function FinanceKpiCard({
         },
         totale: {
             ring: 'ring-slate-400 dark:ring-slate-500',
-            cardClass: 'bg-transparent border-hairline dark:border-slate-800/60',
+            cardClass: 'bg-transparent light:bg-white border-hairline dark:border-slate-800/60',
             titleColor: 'text-ink-soft dark:text-slate-500',
             iconWrapper: 'bg-canvas dark:bg-slate-800/60 text-ink-soft dark:text-slate-300',
             borderT: 'border-hairline dark:border-slate-800/60',

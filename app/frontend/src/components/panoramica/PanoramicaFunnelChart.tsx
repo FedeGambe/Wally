@@ -75,10 +75,10 @@ export default function PanoramicaFunnelChart({ data, mese, anno, theme }: Panor
                   <rect x={x} y={y} width={width} height={Math.max(height, 2)} fill={payload.color} rx={2} />
                   {payload.showLabel && (
                     <>
-                      <text x={x + width + 6} y={y + height / 2 - 3} fontSize={11} fontWeight={700} fill="#94a3b8">
+                      <text x={x + width + 6} y={y + height / 2 - 3} fontSize={11} fontWeight={700} fill="var(--grafico-nome)">
                         {truncate(payload.name, 24)}
                       </text>
-                      <text x={x + width + 6} y={y + height / 2 + 11} fontSize={10} fill="#94a3b8" fillOpacity={0.75}>
+                      <text x={x + width + 6} y={y + height / 2 + 11} fontSize={10} fill="var(--grafico-nome)" fillOpacity={0.75}>
                         {formatEuro(payload.value)}
                       </text>
                     </>

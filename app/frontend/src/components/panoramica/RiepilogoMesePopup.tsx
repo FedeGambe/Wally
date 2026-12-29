@@ -170,10 +170,10 @@ export default function RiepilogoMesePopup({ onClose, mese, anno, record, budget
                 <span
                   role="img"
                   aria-label={t.ok ? 'Soglia rispettata' : 'Soglia non rispettata'}
-                  className="w-2 h-2 rounded-full shrink-0 animate-pulse"
+                  className="w-2 h-2 rounded-full shrink-0 animate-pulse dark:shadow-[0_0_6px_2px_var(--glow)]"
                   style={{
                     backgroundColor: t.ok ? '#10b981' : '#f43f5e',
-                    boxShadow: `0 0 6px 2px ${t.ok ? 'rgba(16,185,129,0.7)' : 'rgba(244,63,94,0.7)'}`
+                    ['--glow' as string]: t.ok ? 'rgba(16,185,129,0.7)' : 'rgba(244,63,94,0.7)'
                   }}
                 />
               )}

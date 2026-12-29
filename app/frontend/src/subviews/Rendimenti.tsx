@@ -342,7 +342,7 @@ export default function Rendimenti({
               </div>
               <div className="text-center">
                 <span className="block text-3xs uppercase text-ink-soft font-bold">Media mobile 12 mesi</span>
-                <span className="font-bold font-mono text-sky-400">{mensileData[mensileData.length - 1]?.[mediaMobileKey] == null ? 'N/D' : tooltipFormatter(mensileData[mensileData.length - 1][mediaMobileKey])}</span>
+                <span className="font-bold font-mono text-sky-600 dark:text-sky-400">{mensileData[mensileData.length - 1]?.[mediaMobileKey] == null ? 'N/D' : tooltipFormatter(mensileData[mensileData.length - 1][mediaMobileKey])}</span>
               </div>
             </div>
           </div>

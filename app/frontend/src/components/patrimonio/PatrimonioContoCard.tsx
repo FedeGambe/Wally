@@ -90,19 +90,19 @@ export default function PatrimonioContoCard({ conto, isSelected, onToggle, filtr
       id={`conto-row-${conto.id}`}
       className={`relative rounded-2xl border transition-all duration-200 ${isSelected
         ? 'border-slate-400 dark:border-slate-500'
-        : 'border-slate-50 dark:border-white/10 dark:hover:border-white/30'
+        : 'border-slate-50 light:border-hairline dark:border-white/10 dark:hover:border-white/30'
         }`}
     >
-      {/* Bordo sottile e alone esterno col colore della tipologia, a destra: sfuma
+      {/* Bordo sottile (e, nel tema scuro, alone esterno) col colore della tipologia, a destra: sfuma
           dal bordo grigio della card; con più tipologie si divide l'altezza. Il
           contenitore è 16px più largo, così la sfumatura non taglia l'alone. */}
       <span aria-hidden className="absolute -inset-[17px] z-10 pointer-events-none"
         style={{ maskImage: 'linear-gradient(to right, transparent 55%, black 90%)' }}>
         {colori.map((colore, i) => (
-          <span key={colore} className="absolute inset-4 rounded-2xl border"
+          <span key={colore} className="absolute inset-4 rounded-2xl border dark:shadow-[0_0_12px_var(--glow)]"
             style={{
               borderColor: `${colore}99`,
-              boxShadow: `0 0 12px ${colore}40`,
+              ['--glow' as string]: `${colore}40`,
               clipPath: `inset(${i === 0 ? '-16px' : `${(i / colori.length) * 100}%`} -16px ${i === colori.length - 1 ? '-16px' : `${100 - ((i + 1) / colori.length) * 100}%`} 50%)`,
             }} />
         ))}

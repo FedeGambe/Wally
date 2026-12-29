@@ -156,7 +156,7 @@ export default function Conti({
 
         <div className={`p-5 rounded-3xl border flex flex-col justify-between h-32 transition-all duration-300 hover:shadow-md ${
           topKPIs.plusvalenza >= 0
-            ? 'bg-emerald-50/10 dark:bg-emerald-950/10 border-emerald-500/30 dark:border-emerald-500/25 shadow-[0_0_15px_rgba(16,185,129,0.12)] hover:shadow-[0_0_20px_rgba(16,185,129,0.18)]'
+            ? 'bg-emerald-50/10 dark:bg-emerald-950/10 border-emerald-500/30 dark:border-emerald-500/25 shadow-sm dark:shadow-[0_0_15px_rgba(16,185,129,0.12)] dark:hover:shadow-[0_0_20px_rgba(16,185,129,0.18)]'
             : 'bg-white dark:bg-[#0c1425]/45 border-hairline dark:border-slate-800/80 shadow-sm'
         }`}>
           <span className="text-3xs text-ink-soft dark:text-slate-500 font-bold uppercase tracking-wider block">Plusvalenza Attiva</span>

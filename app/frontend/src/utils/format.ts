@@ -7,6 +7,7 @@
  * sono usati solo dalle viste Investimenti (Conti.tsx, Rendimenti.tsx) per colorare
  * i rendimenti % in base a quanto sono positivi o negativi.
  */
+import { coloreTesto } from './kpiColorScale';
 
 export function formatEuro(value: unknown): string {
   // Valore mancante/non numerico: mostriamo "***" invece di un numero errato tipo "0€" o "NaN".
@@ -48,11 +49,10 @@ export function rendColor(perc: number, maxAbs = 4): string {
   const [r, g, b] = rendColorRGB(perc, maxAbs);
   return `rgb(${r} ${g} ${b})`;
 }
-/** rendColor per il TESTO: mescolato con --kpi-testo-mix (index.css) per stare sopra
+/** rendColor per il TESTO: passa da coloreTesto per stare sopra
  * 4,5:1 in entrambi i temi, come kpiColorTesto. rendColor puro solo per bordi e fondi. */
 export function rendColorTesto(perc: number, maxAbs = 4): string {
-  const [r, g, b] = rendColorRGB(perc, maxAbs);
-  return `color-mix(in srgb, rgb(${r} ${g} ${b}), var(--kpi-testo-mix))`;
+  return coloreTesto(rendColorRGB(perc, maxAbs));
 }
 /** Stessa scala di rendColor ma con alpha, per badge a sfondo opacizzato e bordo pieno. */
 export function rendColorAlpha(perc: number, alpha: number, maxAbs = 4): string {

@@ -242,7 +242,7 @@ export default function PatrimonioTrendChart({
               dataKey="uniqueKey"
               ticks={ticksAsse}
               interval={0}
-              tick={{ fontSize: 10, fill: "#94a3b8" }}
+              tick={{ fontSize: 10, fill: "var(--grafico-testo)" }}
               tickFormatter={(value) => {
                 const item = chartData.find(d => d.uniqueKey === value);
                 return item ? toMeseCompatto(`${item.mese} ${item.anno}`) : "";

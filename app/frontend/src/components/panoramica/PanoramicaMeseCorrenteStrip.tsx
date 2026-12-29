@@ -59,9 +59,9 @@ function statoDaMargine(margine: number | undefined, verso: 'sopra' | 'sotto'): 
   return 'fuori';
 }
 const COLORE_STATO: Record<StatoSoglia, { anello: string; testo: string; chip: string }> = {
-  ok: { anello: 'var(--color-up)', testo: 'text-up', chip: 'bg-emerald-50 text-emerald-700 border-emerald-200/60' },
+  ok: { anello: 'var(--anello-up)', testo: 'text-up', chip: 'bg-emerald-50 text-emerald-700 border-emerald-200/60' },
   attenzione: { anello: 'var(--color-arancio)', testo: 'text-[var(--color-arancio)]', chip: 'bg-orange-50 text-orange-700 border-orange-200/60' },
-  fuori: { anello: 'var(--color-down)', testo: 'text-down', chip: 'bg-rose-50 text-rose-700 border-rose-200/60' },
+  fuori: { anello: 'var(--anello-down)', testo: 'text-down', chip: 'bg-rose-50 text-rose-700 border-rose-200/60' },
 };
 
 function SogliaRing({ perc, percAst = '', soglia, stato }: { perc: number | undefined; percAst?: string; soglia: number; stato: StatoSoglia }) {
@@ -110,17 +110,17 @@ function SogliaRing({ perc, percAst = '', soglia, stato }: { perc: number | unde
             height: stroke,
             transform: 'translateX(-50%)',
             clipPath: 'inset(0 50% 0 0)',
-            background: 'color-mix(in oklab, var(--ring-c), black 60%)',
+            background: 'color-mix(in oklab, var(--ring-c), var(--anello-inizio))',
           }}
         />
       )}
       {/* Un arco per giro. Il giro i mostra clamp(0, p - i, 1) del cerchio:
-          il primo sfuma dal colore scurito al pieno, i successivi dal pieno
-          al più chiaro, così si distinguono sopra il giro precedente. */}
+          il primo sfuma dal colore scurito (schiarito nel tema chiaro) al pieno,
+          i successivi dal pieno al più chiaro (dal chiaro al pieno nel tema chiaro), così si distinguono sopra il giro precedente. */}
       {Array.from({ length: giri }, (_, i) => {
         const p = `clamp(0, var(--ring-p) - ${i}, 1)`;
-        const da = i === 0 ? 'color-mix(in oklab, var(--ring-c), black 60%)' : 'var(--ring-c)';
-        const a = i === 0 ? 'var(--ring-c)' : 'color-mix(in oklab, var(--ring-c), white 35%)';
+        const da = i === 0 ? 'color-mix(in oklab, var(--ring-c), var(--anello-inizio))' : 'color-mix(in oklab, var(--ring-c), var(--anello-giro-da))';
+        const a = i === 0 ? 'var(--ring-c)' : 'color-mix(in oklab, var(--ring-c), var(--anello-giro-a))';
         return (
           <div
             key={i}
@@ -147,7 +147,7 @@ function SogliaRing({ perc, percAst = '', soglia, stato }: { perc: number | unde
               height: stroke + 3,
               transform: 'translate(-50%, -50%)',
               background: 'color-mix(in srgb, var(--ring-c), white 55%)',
-              boxShadow: '0 0 0 1.5px var(--ring-c), 0 0 8px var(--ring-c)',
+              boxShadow: '0 0 0 1.5px var(--ring-c), 0 0 var(--alone-anello) var(--ring-c)',
             }}
           />
         </div>
@@ -301,7 +301,7 @@ export default function PanoramicaMeseCorrenteStrip({
         {/* Widget Risparmio & Investito */}
         <div className="p-5 rounded-2xl border border-hairline">
           <div className="flex items-center justify-between mb-4">
-            <span className="text-sm text-slate-300 font-bold">Risparmio & Investito</span>
+            <span className="text-sm text-slate-300 light:text-ink font-bold">Risparmio & Investito</span>
             <div className="text-right">
               <span className="font-extrabold font-display text-ink block"><EuroAmount value={rispInvTotale} />{ast}</span>
               <span className={`text-3xs font-bold ${rispInvPerc !== undefined && rispInvPerc >= rispInvSoglia ? 'text-up' : 'text-down'}`}>
@@ -339,7 +339,7 @@ export default function PanoramicaMeseCorrenteStrip({
         {/* Widget Spese */}
         <div className="p-5 rounded-2xl border border-hairline">
           <div className="flex items-center justify-between mb-4">
-            <span className="text-sm text-slate-300 font-bold">Spese</span>
+            <span className="text-sm text-slate-300 light:text-ink font-bold">Spese</span>
             <div className="text-right">
               <span className="font-extrabold font-display text-ink block"><EuroAmount value={speseTotaleWidget} /></span>
               <span className={`text-3xs font-bold ${spesePerc !== undefined && spesePerc <= speseSoglia ? 'text-up' : 'text-down'}`}>

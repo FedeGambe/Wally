@@ -16,7 +16,7 @@ interface LegendRow {
 }
 
 // Pallino colorato della legenda/drawer: pulsa (animate-ping) + glow (box-shadow
-// colorato) se lo strumento (o, per un gruppo, almeno uno dei suoi strumenti) ha
+// colorato, solo nel tema scuro) se lo strumento (o, per un gruppo, almeno uno dei suoi strumenti) ha
 // avuto un versamento nell'ultimo mese disponibile (investitoUltimoMese,
 // calcolato in computeRealAssetAllocation).
 function LegendDot({ color, pulsing, className = 'w-1.5 h-1.5' }: { color: string; pulsing: boolean; className?: string }) {
@@ -26,10 +26,10 @@ function LegendDot({ color, pulsing, className = 'w-1.5 h-1.5' }: { color: strin
         <span className="absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping" style={{ backgroundColor: color }} />
       )}
       <span
-        className="relative inline-flex w-full h-full rounded-full"
+        className={`relative inline-flex w-full h-full rounded-full ${pulsing ? 'dark:shadow-[0_0_6px_2px_var(--glow)]' : ''}`}
         style={{
           backgroundColor: color,
-          boxShadow: pulsing ? `0 0 6px 2px color-mix(in srgb, white var(--glow-white-mix), ${color})` : undefined
+          ['--glow' as string]: color
         }}
       />
     </span>
@@ -85,17 +85,17 @@ const CATEGORY_STYLES: Record<string, { base: string; title: string; glow: strin
   Azioni: {
     base: 'bg-blue-50/60 border-blue-400 dark:bg-blue-950/25 dark:border-blue-600',
     title: 'text-blue-700 dark:text-blue-300',
-    glow: 'hover:shadow-[0_0_18px_rgba(59,130,246,0.4)] hover:border-blue-500 dark:hover:border-blue-400',
+    glow: 'hover:shadow-md dark:hover:shadow-[0_0_18px_rgba(59,130,246,0.4)] hover:border-blue-500 dark:hover:border-blue-400',
   },
   Obbligazioni: {
     base: 'bg-orange-50/60 border-orange-400 dark:bg-orange-950/25 dark:border-orange-600',
     title: 'text-orange-700 dark:text-orange-300',
-    glow: 'hover:shadow-[0_0_18px_rgba(249,115,22,0.4)] hover:border-orange-500 dark:hover:border-orange-400',
+    glow: 'hover:shadow-md dark:hover:shadow-[0_0_18px_rgba(249,115,22,0.4)] hover:border-orange-500 dark:hover:border-orange-400',
   },
   Monetari: {
     base: 'bg-emerald-50/60 border-emerald-400 dark:bg-emerald-950/25 dark:border-emerald-600',
     title: 'text-emerald-700 dark:text-emerald-300',
-    glow: 'hover:shadow-[0_0_18px_rgba(16,185,129,0.4)] hover:border-emerald-500 dark:hover:border-emerald-400',
+    glow: 'hover:shadow-md dark:hover:shadow-[0_0_18px_rgba(16,185,129,0.4)] hover:border-emerald-500 dark:hover:border-emerald-400',
   },
 };
 

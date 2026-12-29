@@ -79,15 +79,31 @@ export function kpiColorAlpha(value: number, range: KpiRange, alpha: number): st
   return `rgb(${r} ${g} ${b} / ${alpha})`;
 }
 
+/** Quanto nero (%) serve perché il colore, come testo, si legga su bianco e sui fondini chiari. */
+export function neroPerTesto(rgb: readonly number[]): number {
+  const luminanza = (k: number) => {
+    const [r, g, b] = rgb.map(c => {
+      const v = (c * k) / 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  let nero = 0;
+  while (nero < 100 && luminanza(1 - nero / 100) > 0.14) nero++;
+  return nero;
+}
+
 /**
- * Colore della scala per il TESTO, leggibile in entrambi i temi: il colore puro
- * viene mescolato con --kpi-testo-mix (index.css), nero in chiaro e bianco in
- * scuro. Senza, il rosso su fondo scuro stava sotto 3:1 e il lime su bianco
- * sotto 2:1; così ogni punto della scala supera 4,5:1.
+ * Un colore usato come TESTO, leggibile in entrambi i temi. In scuro si mescola con
+ * --kpi-testo-mix (index.css, bianco); in chiaro la variabile non c'è e vale il nero
+ * strettamente necessario: poco per i rossi, che altrimenti diventano marroni, di più per il lime.
  */
+export const coloreTesto = (rgb: readonly number[]) =>
+  `color-mix(in srgb, rgb(${rgb.join(' ')}), var(--kpi-testo-mix, black ${neroPerTesto(rgb)}%))`;
+
+/** Colore della scala per il testo (vedi coloreTesto). */
 export function kpiColorTesto(value: number, range: KpiRange): string {
-  const [r, g, b] = kpiColorRGB(value, range);
-  return `color-mix(in srgb, rgb(${r} ${g} ${b}), var(--kpi-testo-mix))`;
+  return coloreTesto(kpiColorRGB(value, range));
 }
 
 // Variante scurita: per testo su sfondo chiaro/tinta o per badge pieni con testo bianco sopra,

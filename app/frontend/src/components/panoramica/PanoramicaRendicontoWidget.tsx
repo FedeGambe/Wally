@@ -50,73 +50,73 @@ export default function PanoramicaRendicontoWidget({ currentMonthData, sogliaRis
     <button
       type="button"
       onClick={onOpenDetail}
-      className="fondo-sidebar bordo-sidebar relative overflow-hidden isolate w-full h-full bg-slate-900 border border-slate-800 text-white p-5 lg:p-6 rounded-3xl shadow-sm text-left flex flex-col cursor-pointer transition-transform duration-200 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="fondo-sidebar bordo-sidebar relative overflow-hidden isolate w-full h-full bg-canvas dark:bg-slate-900 border border-hairline dark:border-slate-800 text-ink dark:text-white p-5 lg:p-6 rounded-3xl shadow-sm text-left flex flex-col cursor-pointer transition-transform duration-200 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       <MotivoWally />
       <span className="flex items-center justify-between gap-3">
-        <span className="text-base font-bold font-display text-white capitalize">{titolo}</span>
-        <span className="flex items-center gap-0.5 text-2xs font-semibold text-slate-400">
+        <span className="text-base font-bold font-display text-ink dark:text-white capitalize">{titolo}</span>
+        <span className="flex items-center gap-0.5 text-2xs font-semibold text-ink-soft dark:text-slate-400">
           Dettaglio
           <ChevronRight className="w-3.5 h-3.5" />
         </span>
       </span>
 
       <span className="block mt-4">
-        <span className="block text-2xs font-bold uppercase tracking-wider text-slate-400">
+        <span className="block text-2xs font-bold uppercase tracking-wider text-ink-soft dark:text-slate-400">
           {sforato ? 'Oltre lo spendibile di' : 'Ancora spendibile'}
         </span>
-        <span className={`block mt-1.5 text-4xl font-black font-display leading-none tabular-nums ${sforato ? 'text-rose-400' : 'text-white'}`}>
+        <span className={`block mt-1.5 text-4xl font-black font-display leading-none tabular-nums ${sforato ? 'text-rose-600 dark:text-rose-400' : 'text-ink dark:text-white'}`}>
           {spendibileMancante ? '—' : <><EuroAmount value={Math.abs(spendibileResiduo!)} />{asterisco}</>}
         </span>
-        <span className="block mt-2 text-xs text-slate-400">
+        <span className="block mt-2 text-xs text-ink-soft dark:text-slate-400">
           {spendibileMancante
             ? 'Spendibile del mese non impostato nel foglio Risparmio.'
             : `su ${formatEuro(spendibileMese)}${asterisco} del mese, tolte le spese secondarie`}
         </span>
         {stimaStipendio && !spendibileMancante && (
-          <span className="block mt-1 text-2xs text-slate-400">
+          <span className="block mt-1 text-2xs text-ink-soft dark:text-slate-400">
             * Stipendio non ancora registrato: stimato con quello mediano degli ultimi 6 mesi ({formatEuro(stimaStipendio.mediana)}).
           </span>
         )}
       </span>
 
-      <span className="block my-5 space-y-3 border-t border-b border-slate-800 py-4">
+      <span className="block my-5 space-y-3 border-t border-b border-hairline dark:border-slate-800 py-4">
         <span className="flex items-center justify-between text-xs">
-          <span className="text-slate-400 font-medium">Entrate registrate:</span>
-          <span className="font-bold font-display text-white">{formatEuro(currentMonthData.entrate)}</span>
+          <span className="text-ink-soft dark:text-slate-400 font-medium">Entrate registrate:</span>
+          <span className="font-bold font-display text-ink dark:text-white">{formatEuro(currentMonthData.entrate)}</span>
         </span>
         <span className="flex items-center justify-between text-xs">
-          <span className="text-slate-400 font-medium">Spese Primarie:</span>
-          <span className="font-bold font-display text-slate-300">{formatEuro(currentMonthData.spesePrimarie)}</span>
+          <span className="text-ink-soft dark:text-slate-400 font-medium">Spese Primarie:</span>
+          <span className="font-bold font-display text-ink dark:text-slate-300">{formatEuro(currentMonthData.spesePrimarie)}</span>
         </span>
         <span className="flex items-center justify-between text-xs">
-          <span className="text-slate-400 font-medium">Spese Secondarie:</span>
-          <span className="font-bold font-display text-slate-300">{formatEuro(currentMonthData.speseSecondarie)}</span>
+          <span className="text-ink-soft dark:text-slate-400 font-medium">Spese Secondarie:</span>
+          <span className="font-bold font-display text-ink dark:text-slate-300">{formatEuro(currentMonthData.speseSecondarie)}</span>
         </span>
         <span className="flex items-center justify-between text-xs">
-          <span className="text-slate-400 font-medium">Spese totali:</span>
-          <span className="font-bold font-display text-slate-300">{formatEuro(currentMonthData.speseTotali)}</span>
+          <span className="text-ink-soft dark:text-slate-400 font-medium">Spese totali:</span>
+          <span className="font-bold font-display text-ink dark:text-slate-300">{formatEuro(currentMonthData.speseTotali)}</span>
         </span>
         <span className="flex items-center justify-between text-xs">
-          <span className="text-slate-400 font-medium">Investito:</span>
-          <span className="font-bold font-display text-[#15b4b7]">{formatEuro(currentMonthData.investito)}</span>
+          <span className="text-ink-soft dark:text-slate-400 font-medium">Investito:</span>
+          <span className="font-bold font-display text-accent-strong dark:text-[#15b4b7]">{formatEuro(currentMonthData.investito)}</span>
         </span>
-        <span className="flex items-center justify-between pt-2 border-t border-slate-800/60 text-xs">
-          <span className="text-slate-200 font-bold">Risparmio Netto:</span>
-          <span className="text-base font-black font-display text-emerald-400"><EuroAmount value={currentMonthData.risparmioNetto} /></span>
+        <span className="flex items-center justify-between pt-2 border-t border-hairline dark:border-slate-800/60 text-xs">
+          <span className="text-ink dark:text-slate-200 font-bold">Risparmio Netto:</span>
+          <span className="text-base font-black font-display text-emerald-700 dark:text-emerald-400"><EuroAmount value={currentMonthData.risparmioNetto} /></span>
         </span>
       </span>
 
-      <span className="mt-auto flex items-center justify-between text-xs text-slate-300 bg-slate-950 p-3.5 rounded-2xl border border-slate-800">
+      <span className="mt-auto flex items-center justify-between text-xs text-ink dark:text-slate-300 bg-white/70 dark:bg-slate-950 p-3.5 rounded-2xl border border-hairline dark:border-slate-800">
         <span className="flex items-center gap-1.5 font-medium">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           Soglia Target ({sogliaRisparmio}%)
         </span>
-        <span className="font-extrabold text-emerald-400">{formatEuro(currentMonthData.entrate * (sogliaRisparmio / 100))}</span>
+        <span className="font-extrabold text-emerald-700 dark:text-emerald-400">{formatEuro(currentMonthData.entrate * (sogliaRisparmio / 100))}</span>
       </span>
 
       {aggiornamento && (
-        <span className="block mt-3 text-2xs text-slate-400" aria-live="polite">{aggiornamento}</span>
+        <span className="block mt-3 text-2xs text-ink-soft dark:text-slate-400" aria-live="polite">{aggiornamento}</span>
       )}
     </button>
   );

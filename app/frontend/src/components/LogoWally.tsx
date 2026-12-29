@@ -69,12 +69,12 @@ export default function LogoWally({ className = '', aColori = false, animazione 
 }
 
 /**
- * Il motivo di marca (le barre ingrandite) come fondo di una card scura: fermo, tenue, dietro ai contenuti.
+ * Il motivo di marca (le barre ingrandite) come fondo di una card, scura o chiara: fermo, tenue, dietro ai contenuti.
  * Uno solo per pagina, mai sotto tabelle e grafici. La card deve essere `relative overflow-hidden isolate`.
  */
 export function MotivoWally() {
   return (
-    <svg viewBox="0 0 500 620" preserveAspectRatio="xMaxYMin slice" aria-hidden="true" className="absolute inset-0 -z-10 w-full h-full pointer-events-none">
+    <svg viewBox="0 0 500 620" preserveAspectRatio="xMaxYMin slice" aria-hidden="true" className="absolute inset-0 -z-10 w-full h-full pointer-events-none light:opacity-50">
       {[[150, 290], [235, 330], [60, 210], [95, 300], [190, 290]].map(([y, livello], i) => (
         <g key={i} fill={BARRE[i].pieno}>
           <polygon points={`${i * 100},${y} ${i * 100 + 100},${y + 61.7} ${i * 100 + 100},620 ${i * 100},620`} fillOpacity={0.1} />

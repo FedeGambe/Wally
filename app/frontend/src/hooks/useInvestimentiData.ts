@@ -480,9 +480,12 @@ export function useInvestimentiData(globalSelectedMonth: string, globalSelectedY
   // un'allocazione approssimata dai soli "strumenti" (scalableInstruments/
   // tradeRepublicInstruments), classificandoli per parole chiave nel nome.
   const nestedPieData = useMemo(() => {
-    const azioniColors = ['#1e3a8a', '#1d4ed8', '#2563eb', '#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe'];
-    const obbligazioniColors = ['#7c2d12', '#9a3412', '#c2410c', '#ea580c', '#f97316', '#fb923c', '#fdba74'];
-    const monetariColors = ['#064e3b', '#065f46', '#047857', '#10b981', '#34d399', '#6ee7b7', '#a7f3d0'];
+    // Nel tema chiaro la scala parte due toni più su (--fetta-chiara, index.css): i primi sono quasi neri.
+    const perTema = (c: string, i: number, scala: string[]) =>
+      `color-mix(in srgb, ${c}, ${scala[Math.min(i + 2, scala.length - 1)]} var(--fetta-chiara))`;
+    const azioniColors = ['#1e3a8a', '#1d4ed8', '#2563eb', '#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe'].map(perTema);
+    const obbligazioniColors = ['#7c2d12', '#9a3412', '#c2410c', '#ea580c', '#f97316', '#fb923c', '#fdba74'].map(perTema);
+    const monetariColors = ['#064e3b', '#065f46', '#047857', '#10b981', '#34d399', '#6ee7b7', '#a7f3d0'].map(perTema);
 
     if (data.scalable?.length > 0 || data.tradeRepublic?.length > 0) {
       const targetMonthIdx = MESI_ITALIANI.findIndex(m => m.toLowerCase() === globalSelectedMonth.toLowerCase().trim());

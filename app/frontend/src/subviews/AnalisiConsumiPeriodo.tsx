@@ -120,7 +120,7 @@ export default function AnalisiConsumiPeriodo() {
                 tickFormatter={v => isMobile ? formatAxisCompact(v, maxAsse) : `${Number(v).toLocaleString('it-IT')}\u00A0€`}
               />
               <YAxis {...ASSE_Y}
-                yAxisId="cento" orientation="right" stroke={AMBRA} width={isMobile ? 36 : 48}
+                yAxisId="cento" orientation="right" stroke={`color-mix(in srgb, ${AMBRA}, var(--asse-colorato-mix))`} width={isMobile ? 36 : 48}
                 tickFormatter={v => `${fmtNum(v, 1)}`} domain={[(min: number) => Math.max(0, Math.floor(min - 1)), (max: number) => Math.ceil(max + 1)]}
               />
               <Tooltip content={renderTooltip} cursor={{ fill: 'rgba(148,163,184,0.12)' }} />

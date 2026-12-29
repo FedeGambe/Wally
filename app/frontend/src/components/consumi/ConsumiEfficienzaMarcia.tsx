@@ -22,7 +22,7 @@ interface ConsumiEfficienzaMarciaProps {
 const GRIGIO = '#94a3b8';
 
 // Etichetta della linea di riferimento (mediana), in alto a destra
-const etichettaMediana = (testo: string) => ({ value: testo, position: 'insideTopRight' as const, fill: GRIGIO, fontSize: 10 });
+const etichettaMediana = (testo: string) => ({ value: testo, position: 'insideTopRight' as const, fill: 'var(--grafico-testo)', fontSize: 10 });
 
 export default function ConsumiEfficienzaMarcia({
   chartData,
