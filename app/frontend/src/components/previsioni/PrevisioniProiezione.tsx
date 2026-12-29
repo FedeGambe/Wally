@@ -78,7 +78,7 @@ export default function PrevisioniProiezione({ patrimonio, ipotesi, setIpotesi, 
             <XAxis dataKey="mese" tickFormatter={m => (m === 'oggi' ? 'Oggi' : m.slice(0, 4))} {...ASSE_X} minTickGap={28} />
             <YAxis {...ASSE_Y} width={60} tickFormatter={euroAsse} />
             {ipotesi.obiettivo && <ReferenceLine y={ipotesi.obiettivo} stroke={COLORI.fondoPensione} strokeDasharray="4 4"
-              label={{ value: `obiettivo ${euroStima(ipotesi.obiettivo)}`, position: 'insideTopLeft', fontSize: 11, fill: COLORI.fondoPensione }} />}
+              label={{ value: `obiettivo ${euroStima(ipotesi.obiettivo)}`, position: 'insideTopLeft', fontSize: 11, fill: `color-mix(in srgb, ${COLORI.fondoPensione}, var(--asse-colorato-mix))` }} />}
             {puntoScelto && <ReferenceLine x={puntoScelto.mese} stroke={COLORI.stima} strokeOpacity={0.6} />}
             <Tooltip content={({ active, payload }: any) => {
               if (!active || !payload?.length) return null;

@@ -45,8 +45,8 @@ export default function KpiInvestimenti({ voci }: { voci: VoceKpi[] }) {
               </span>
               {percentuale !== undefined && Number.isFinite(percentuale) && (
                 <span className={`ml-auto text-2xs px-2 py-0.5 rounded-lg border font-extrabold font-mono ${percSu
-                  ? 'bg-up/15 text-up border-up/40 shadow-[0_0_12px_rgba(16,185,129,0.45)]'
-                  : 'bg-down/15 text-down border-down/40 shadow-[0_0_12px_rgba(244,63,94,0.45)]'}`}>
+                  ? 'bg-up/15 light:bg-white/75 text-up border-up/40 dark:shadow-[0_0_12px_rgba(16,185,129,0.45)]'
+                  : 'bg-down/15 light:bg-white/75 text-down border-down/40 dark:shadow-[0_0_12px_rgba(244,63,94,0.45)]'}`}>
                   {formatPercent(percentuale, { signed: true })}
                 </span>
               )}

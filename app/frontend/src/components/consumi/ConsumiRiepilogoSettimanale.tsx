@@ -66,10 +66,10 @@ export default function ConsumiRiepilogoSettimanale({
         </div>
         <div className="flex items-center justify-between sm:justify-start gap-3 sm:gap-8 sm:pr-4 w-full sm:w-auto min-w-0">
           <span
-            className="px-4 py-1.5 rounded-full text-sm uppercase tracking-wider font-bold text-white transition-all"
+            className="px-4 py-1.5 rounded-full text-sm uppercase tracking-wider font-bold text-white transition-all light:brightness-90 dark:shadow-[0_0_20px_-3px_var(--glow)]"
             style={{
               backgroundColor: kpiTextColor(selectedWeek.efficienzaPercentuale, esitoRange),
-              boxShadow: `0 0 20px -3px ${kpiColorAlpha(selectedWeek.efficienzaPercentuale, esitoRange, 0.65)}`
+              ['--glow' as string]: kpiColorAlpha(selectedWeek.efficienzaPercentuale, esitoRange, 0.65)
             }}
           >
             {selectedWeek.esitoSettimana}
@@ -140,7 +140,7 @@ export default function ConsumiRiepilogoSettimanale({
         {/* Sotto-widget 2: Consumo medio e costo */}
         <div className="h-full flex flex-col gap-3">
           <div
-            className="p-3.5 rounded-xl border transition-all grid grid-cols-3 gap-2 flex-1 hover:shadow-[0_0_20px_-4px_var(--glow)]"
+            className="p-3.5 rounded-xl border transition-all grid grid-cols-3 gap-2 flex-1 hover:shadow-md dark:hover:shadow-[0_0_20px_-4px_var(--glow)]"
             style={kpiCardStyle(selectedWeek.kmAlLitro, stats.kmAlLitro, true)}
           >
             <div className="col-span-2 h-full flex flex-col justify-between">
@@ -150,12 +150,12 @@ export default function ConsumiRiepilogoSettimanale({
               </span>
             </div>
             <div className="text-right">
-              <span className="text-xs font-bold font-mono block dark:brightness-150" style={kpiTextStyle(selectedWeek.kmAlLitro, stats.kmAlLitro, true)}>{kmLtLabel}</span>
+              <span className="text-xs font-bold font-mono block light:brightness-75 dark:brightness-150" style={kpiTextStyle(selectedWeek.kmAlLitro, stats.kmAlLitro, true)}>{kmLtLabel}</span>
               <span className="text-xs font-mono opacity-70 block">{fmtNum(stats.kmAlLitro.median, 1)} km/lt</span>
             </div>
           </div>
           <div
-            className="p-3.5 rounded-xl border transition-all grid grid-cols-3 gap-2 flex-1 hover:shadow-[0_0_20px_-4px_var(--glow)]"
+            className="p-3.5 rounded-xl border transition-all grid grid-cols-3 gap-2 flex-1 hover:shadow-md dark:hover:shadow-[0_0_20px_-4px_var(--glow)]"
             style={kpiCardStyle(selectedWeek.euroPer100Km, stats.costo100, false)}
           >
             <div className="col-span-2 h-full flex flex-col justify-between">
@@ -163,7 +163,7 @@ export default function ConsumiRiepilogoSettimanale({
               <span className="text-xl font-bold font-display block"><EuroAmount value={selectedWeek.euroPer100Km} /></span>
             </div>
             <div className="text-right">
-              <span className="text-xs font-bold font-mono block dark:brightness-150" style={kpiTextStyle(selectedWeek.euroPer100Km, stats.costo100, false)}>{cost100Label}</span>
+              <span className="text-xs font-bold font-mono block light:brightness-75 dark:brightness-150" style={kpiTextStyle(selectedWeek.euroPer100Km, stats.costo100, false)}>{cost100Label}</span>
               <span className="text-xs font-mono opacity-70 block">{formatEuro(stats.costo100.median)}</span>
             </div>
           </div>
@@ -172,7 +172,7 @@ export default function ConsumiRiepilogoSettimanale({
         {/* Sotto-widget 3: km persi/guadagnati e costo extra/risparmio rispetto alla mediana; sotto, lo scarto dal record personale */}
         <div className="h-full flex flex-col gap-3">
           <div
-            className="p-3.5 rounded-xl border transition-all grid grid-cols-3 gap-2 flex-1 hover:shadow-[0_0_20px_-4px_var(--glow)]"
+            className="p-3.5 rounded-xl border transition-all grid grid-cols-3 gap-2 flex-1 hover:shadow-md dark:hover:shadow-[0_0_20px_-4px_var(--glow)]"
             style={kpiCardStyle(selectedWeek.kmPersi, stats.kmPersi, false)}
           >
             <div className="col-span-2 h-full flex flex-col justify-between">
@@ -182,12 +182,12 @@ export default function ConsumiRiepilogoSettimanale({
               </span>
             </div>
             <div className="text-right">
-              <span className="text-xs font-bold font-mono block dark:brightness-150" style={kpiTextStyle(selectedWeek.kmPersi, stats.kmPersi, false)}>{kmPersiLabel}</span>
+              <span className="text-xs font-bold font-mono block light:brightness-75 dark:brightness-150" style={kpiTextStyle(selectedWeek.kmPersi, stats.kmPersi, false)}>{kmPersiLabel}</span>
               <span className="text-xs font-mono opacity-70 block">Al record: {fmtNum(selectedWeek.kmPersiRecord, 1)} km</span>
             </div>
           </div>
           <div
-            className="p-3.5 rounded-xl border transition-all grid grid-cols-3 gap-2 flex-1 hover:shadow-[0_0_20px_-4px_var(--glow)]"
+            className="p-3.5 rounded-xl border transition-all grid grid-cols-3 gap-2 flex-1 hover:shadow-md dark:hover:shadow-[0_0_20px_-4px_var(--glow)]"
             style={kpiCardStyle(selectedWeek.costoExtra, stats.costoExtra, false)}
           >
             <div className="col-span-2 h-full flex flex-col justify-between">
@@ -195,7 +195,7 @@ export default function ConsumiRiepilogoSettimanale({
               <span className="text-xl font-bold font-display block"><EuroAmount value={Math.abs(selectedWeek.costoExtra)} /></span>
             </div>
             <div className="text-right">
-              <span className="text-xs font-bold font-mono block dark:brightness-150" style={kpiTextStyle(selectedWeek.costoExtra, stats.costoExtra, false)}>{costoExtraLabel}</span>
+              <span className="text-xs font-bold font-mono block light:brightness-75 dark:brightness-150" style={kpiTextStyle(selectedWeek.costoExtra, stats.costoExtra, false)}>{costoExtraLabel}</span>
               <span className="text-xs font-mono opacity-70 block">Al record: {formatEuro(selectedWeek.costoExtraRecord)}</span>
             </div>
           </div>

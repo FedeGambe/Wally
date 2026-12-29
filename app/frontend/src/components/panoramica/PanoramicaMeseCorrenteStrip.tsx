@@ -147,7 +147,7 @@ function SogliaRing({ perc, percAst = '', soglia, stato }: { perc: number | unde
               height: stroke + 3,
               transform: 'translate(-50%, -50%)',
               background: 'color-mix(in srgb, var(--ring-c), white 55%)',
-              boxShadow: '0 0 0 1.5px var(--ring-c), 0 0 8px var(--ring-c)',
+              boxShadow: '0 0 0 1.5px var(--ring-c), 0 0 var(--alone-anello) var(--ring-c)',
             }}
           />
         </div>
@@ -301,7 +301,7 @@ export default function PanoramicaMeseCorrenteStrip({
         {/* Widget Risparmio & Investito */}
         <div className="p-5 rounded-2xl border border-hairline">
           <div className="flex items-center justify-between mb-4">
-            <span className="text-sm text-slate-300 font-bold">Risparmio & Investito</span>
+            <span className="text-sm text-slate-300 light:text-ink font-bold">Risparmio & Investito</span>
             <div className="text-right">
               <span className="font-extrabold font-display text-ink block"><EuroAmount value={rispInvTotale} />{ast}</span>
               <span className={`text-3xs font-bold ${rispInvPerc !== undefined && rispInvPerc >= rispInvSoglia ? 'text-up' : 'text-down'}`}>
@@ -339,7 +339,7 @@ export default function PanoramicaMeseCorrenteStrip({
         {/* Widget Spese */}
         <div className="p-5 rounded-2xl border border-hairline">
           <div className="flex items-center justify-between mb-4">
-            <span className="text-sm text-slate-300 font-bold">Spese</span>
+            <span className="text-sm text-slate-300 light:text-ink font-bold">Spese</span>
             <div className="text-right">
               <span className="font-extrabold font-display text-ink block"><EuroAmount value={speseTotaleWidget} /></span>
               <span className={`text-3xs font-bold ${spesePerc !== undefined && spesePerc <= speseSoglia ? 'text-up' : 'text-down'}`}>

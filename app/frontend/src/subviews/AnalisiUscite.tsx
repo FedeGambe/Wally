@@ -204,7 +204,7 @@ export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
               <button key={s.nome} type="button" aria-pressed={!spenta}
                 title={spenta ? 'Rimetti nel grafico' : 'Togli dal grafico'}
                 onClick={() => setEscluse(e => spenta ? e.filter(n => n !== s.nome) : [...e, s.nome])}
-                className={`text-2xs font-bold text-white px-2.5 py-1 rounded-lg cursor-pointer transition ${spenta ? 'opacity-35 line-through' : 'hover:brightness-110'}`}
+                className={`text-2xs font-bold text-white ${s.colore === SECONDARIE ? 'light:text-ink' : ''} px-2.5 py-1 rounded-lg cursor-pointer transition ${spenta ? 'opacity-35 line-through' : 'hover:brightness-110'}`}
                 style={{ backgroundColor: s.colore }}>
                 {s.nome}
               </button>

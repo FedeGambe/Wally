@@ -12,18 +12,18 @@ colors:
   accent: "#00A19A"
   accent-dark: "#15B4B7"
   accent-strong: "#00796F"
-  up: "#089B3C"
+  up: "#05742B"
   up-dark: "#34d399"
-  down: "#e11d48"
+  down: "#be123c"
   down-dark: "#fb7185"
-  warn: "#d97706"
+  warn: "#b45309"
   warn-dark: "#fbbf24"
   info: "#0284c7"
   info-dark: "#38bdf8"
   dato-risparmio: "#d946ef"
   dato-spese-secondarie: "#fb923c"
   ink: "#1D1D1B"
-  ink-soft: "#6E6E6C"
+  ink-soft: "#636361"
   canvas: "#F7F7F6"
   hairline: "#E7E7E5"
   notte: "#060a13"
@@ -185,6 +185,8 @@ Questi quattro sono variabili CSS (`--color-up`, ecc.) che cambiano da sole col 
 
 **The Testo a Soglia Leggibile Rule.** Il testo colorato con la scala a soglia passa da `kpiColorTesto`, che lo scurisce in chiaro e lo schiarisce in scuro (`--kpi-testo-mix`) sopra 4,5:1; `kpiColor` puro solo per fondi, bordi e grafici.
 
+**The Chiaro Senza Aloni Rule.** Nel tema chiaro niente bagliori colorati (`box-shadow: 0 0 …`): sul bianco sembrano sbavature. Vanno sempre dietro `dark:`; in chiaro bastano bordo e ombra neutra. Le correzioni solo per il chiaro usano la variante `light:` (index.css), così lo scuro non cambia. I colori di sezione usati come testo, e i fondi pieni con testo bianco, in chiaro si scuriscono da soli in index.css.
+
 ## Typography
 
 **Display Font:** Space Grotesk (con sans-serif)
@@ -241,7 +243,7 @@ Forme morbide e piene. Card principali e popup a 24px, card interne e pannelli a
 
 ### Cards / Containers
 - **Corner Style:** 24px per le KPI e i widget principali, 16px per quelli annidati.
-- **Background:** tinta della sezione in chiaro (`*-200` al 70%) e in scuro (`*-950` al 65%); vetro neutro per i widget generici.
+- **Background:** in chiaro sfumatura leggera della tinta di sezione (da `*-100` a `*-50` al 30%, bordo `*-300` al 70%), in scuro `*-950` al 65%; vetro neutro per i widget generici.
 - **Shadow Strategy:** vedi Elevation & Depth; al passaggio ombra più grande e ingrandimento dell'1%.
 - **Border:** filo da 1px nella tinta della sezione.
 - **Internal Padding:** 16px su telefono, 24px su computer.

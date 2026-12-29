@@ -21,7 +21,7 @@ type Tono = 'spese' | 'risparmio' | 'neutro' | 'stima';
 
 const TONI: Record<Tono, { card: string; titolo: string; icona: string; bordo: string; anello: string; colore: string }> = {
   spese: {
-    card: 'bg-orange-200/70 dark:bg-orange-950/65 border-orange-200/80 dark:border-orange-900/50',
+    card: 'bg-linear-to-br from-orange-100 to-orange-50/30 dark:bg-none dark:bg-orange-950/65 border-orange-300/70 dark:border-orange-900/50',
     titolo: 'text-orange-700 dark:text-orange-300',
     icona: 'bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300',
     bordo: 'border-orange-300/50 dark:border-orange-900/50',
@@ -29,7 +29,7 @@ const TONI: Record<Tono, { card: string; titolo: string; icona: string; bordo: s
     colore: COLORI.spese,
   },
   risparmio: {
-    card: 'bg-fuchsia-200/70 dark:bg-fuchsia-950/65 border-fuchsia-200/80 dark:border-fuchsia-900/50',
+    card: 'bg-linear-to-br from-fuchsia-100 to-fuchsia-50/30 dark:bg-none dark:bg-fuchsia-950/65 border-fuchsia-300/70 dark:border-fuchsia-900/50',
     titolo: 'text-fuchsia-700 dark:text-fuchsia-300',
     icona: 'bg-fuchsia-100 dark:bg-fuchsia-950/60 text-fuchsia-700 dark:text-fuchsia-300',
     bordo: 'border-fuchsia-300/50 dark:border-fuchsia-900/50',
@@ -37,7 +37,7 @@ const TONI: Record<Tono, { card: string; titolo: string; icona: string; bordo: s
     colore: COLORI.risparmio,
   },
   neutro: {
-    card: 'bg-transparent border-hairline dark:border-slate-800/60',
+    card: 'bg-transparent light:bg-white border-hairline dark:border-slate-800/60',
     titolo: 'text-ink-soft dark:text-slate-400',
     icona: 'bg-canvas dark:bg-slate-800/60 text-ink-soft dark:text-slate-300',
     bordo: 'border-hairline dark:border-slate-800/60',
@@ -45,7 +45,7 @@ const TONI: Record<Tono, { card: string; titolo: string; icona: string; bordo: s
     colore: COLORI.neutro,
   },
   stima: {
-    card: 'bg-violet-200/70 dark:bg-violet-950/65 border-violet-200/80 dark:border-violet-900/50',
+    card: 'bg-linear-to-br from-violet-100 to-violet-50/30 dark:bg-none dark:bg-violet-950/65 border-violet-300/70 dark:border-violet-900/50',
     titolo: 'text-violet-700 dark:text-violet-300',
     icona: 'bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300',
     bordo: 'border-violet-300/50 dark:border-violet-900/50',
@@ -90,7 +90,7 @@ function Card({ tono, icona: Icona, titolo, stima, valore, barra, sotto, attiva,
       <div className="flex justify-between items-start gap-2">
         <span className={`text-xs font-extrabold uppercase tracking-wider ${t.titolo}`}>
           {titolo}
-          {stima && <span className="ml-1.5 align-middle text-3xs font-bold normal-case tracking-normal opacity-80">· stima</span>}
+          {stima && <span className="ml-1.5 align-middle text-3xs font-bold normal-case tracking-normal opacity-80 light:opacity-100">· stima</span>}
         </span>
         <span className={`p-1.5 rounded-xl shrink-0 ${t.icona}`}><Icona className="w-4 h-4" /></span>
       </div>

@@ -21,9 +21,9 @@ const rigaGriglia = ({ offset, key, ...riga }: any) =>
   Math.abs(riga.y1 - (offset.top + offset.height)) < 1 ? <g key={key} /> : <line key={key} {...riga} />;
 
 /** Griglia: linee orizzontali tratteggiate e tenui, senza la riga sul fondo. */
-export const GRIGLIA = { strokeDasharray: '3 3', vertical: false, horizontal: rigaGriglia, stroke: '#f1f5f9', strokeOpacity: 0.5 } as const;
+export const GRIGLIA = { strokeDasharray: '3 3', vertical: false, horizontal: rigaGriglia, stroke: 'var(--grafico-griglia)', strokeOpacity: 0.5 } as const;
 
-export const ASSE = { stroke: '#94a3b8', fontSize: 11, tickLine: false, axisLine: false } as const;
+export const ASSE = { stroke: 'var(--grafico-testo)', fontSize: 11, tickLine: false, axisLine: false } as const;
 
 /** Asse X: la linea di base è piena (nessun dasharray). */
 export const ASSE_X = { ...ASSE, axisLine: { stroke: '#cbd5e1', strokeWidth: 1, strokeDasharray: '0' } } as const;
