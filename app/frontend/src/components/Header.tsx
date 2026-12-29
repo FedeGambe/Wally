@@ -25,6 +25,8 @@ interface HeaderProps {
   setSelectedMonth: (month: string) => void;
   onGoToToday?: () => void;
   theme?: 'dark' | 'light';
+  /** Dalle notifiche (telefono): apre Uscite sul mese in corso. */
+  onApriUscite?: () => void;
   /** Su telefono anno e mese spariscono nelle pagine in cui non hanno effetto. */
   periodoSuTelefono?: boolean;
 }
@@ -36,6 +38,7 @@ export default function Header({
   setSelectedMonth,
   onGoToToday,
   theme = 'dark',
+  onApriUscite,
   periodoSuTelefono = true
 }: HeaderProps) {
   const { data, isIncognito, toggleIncognito } = useFinanceData();
@@ -186,7 +189,7 @@ export default function Header({
         </div>
 
         {/* Montate solo su telefono: su computer i movimenti stanno nella Home */}
-        {isPhone && <Notifiche theme={theme} />}
+        {isPhone && <Notifiche theme={theme} onApriUscite={onApriUscite} />}
 
         {/* Real Date Indicator - Click to set current Month/Year */}
         <button

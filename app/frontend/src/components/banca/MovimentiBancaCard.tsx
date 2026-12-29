@@ -38,8 +38,8 @@ export default function MovimentiBancaCard() {
   return <ContenutoBanca banca={useMovimentiBanca()} />;
 }
 
-/** `inPopup`: senza riquadro, e con una frase quando non c'è niente da mostrare. */
-export function ContenutoBanca({ banca, inPopup = false }: { banca: ReturnType<typeof useMovimentiBanca>; inPopup?: boolean }) {
+/** `inPopup`: senza riquadro. `vuoto`: cosa mostrare quando non c'è niente. */
+export function ContenutoBanca({ banca, inPopup = false, vuoto = null }: { banca: ReturnType<typeof useMovimentiBanca>; inPopup?: boolean; vuoto?: React.ReactNode }) {
   const { accessToken } = useFinanceData();
   const { attivo, daConfermare, collegamenti, registratiOra, errore, inCaricamento, segna, sincronizzaOra } = banca;
   const [aperto, setAperto] = useState<MovimentoDaConfermare | null>(null);
@@ -67,11 +67,7 @@ export function ContenutoBanca({ banca, inPopup = false }: { banca: ReturnType<t
     window.history.replaceState(null, '', window.location.pathname);
   }, []);
 
-  if (!attivo || (collegamenti.length === 0 && daConfermare.length === 0 && !messaggio && !errore)) {
-    return inPopup
-      ? <p className="py-10 text-center text-sm text-ink-soft">Nessuna notifica. Qui arrivano i movimenti delle banche collegate.</p>
-      : null;
-  }
+  if (!attivo || (collegamenti.length === 0 && daConfermare.length === 0 && !messaggio && !errore)) return <>{vuoto}</>;
 
   const inScadenza = collegamentiInScadenza(collegamenti);
 

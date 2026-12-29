@@ -159,7 +159,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | `MobileBottomNav.tsx` | Barra in basso su telefono, con i menu a pallini di Transazioni e Investimenti |
 | `Header.tsx` | Barra in alto: saluto, modalità incognito, scelta di anno e mese; su telefono calendario, incognito e notifiche |
 | `ScegliPeriodo.tsx` | Solo telefono: icona del calendario che apre il popup di mese e anno |
-| `Notifiche.tsx` | Solo telefono: campanella con il numero di cose da vedere e popup con i movimenti dalla banca |
+| `Notifiche.tsx` | Solo telefono: campanella con il numero di cose da vedere e popup con i movimenti dalla banca e le spese fuori dal normale del mese in corso |
 | `ErrorBoundary.tsx` | Se una pagina va in errore mostra un messaggio invece della pagina bianca |
 | `Modal.tsx` | Popup centrato, usato dai moduli di inserimento |
 | `SlideOverPanel.tsx` | Guscio dei pannelli che scorrono da destra |
@@ -182,7 +182,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | Cartella | File | A cosa serve |
 |---|---|---|
 | `panoramica/` | `PanoramicaRendicontoWidget.tsx` | Card "Questo mese": spendibile residuo, entrate e spese, poi investito e risparmio con il loro obiettivo |
-| | `PanoramicaUsciteCard.tsx` | Solo telefono: totale delle uscite del mese e le cinque macro categorie più pesanti, una barra ciascuna |
+| | `PanoramicaUsciteCard.tsx` | Solo telefono: totale delle uscite del mese (con la stima di chiusura se è in corso) e le cinque macro categorie più pesanti, una barra ciascuna con la linea della spesa tipica |
 | | `PanoramicaWealthCards.tsx` | Le 4 card patrimonio (Disponibile, Investito, Accantonato, Totale libero) |
 | | `PanoramicaMeseCorrenteStrip.tsx` | Riepilogo del mese con scostamenti dalle soglie (solo computer) |
 | | `PanoramicaTrendChart.tsx` | Grafico Risparmio/Investito, mensile o cumulato |

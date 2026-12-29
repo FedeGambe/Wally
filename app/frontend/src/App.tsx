@@ -710,6 +710,12 @@ function DashboardShell({
           selectedMonth={selectedMonth}
           setSelectedMonth={setSelectedMonth}
           theme={theme}
+          onApriUscite={() => {
+            const oggi = new Date();
+            setSelectedYear(String(oggi.getFullYear()));
+            setSelectedMonth(MESI_ITALIANI[oggi.getMonth()]);
+            setActiveView('uscite');
+          }}
           periodoSuTelefono={!['altro', 'patrimonio', 'consumi', 'previsioni', 'impostazioni'].includes(activeView) && !(activeView === 'investimenti' && investimentiTab === 'conti')}
           onGoToToday={() => setGoToTodaySignal(s => s + 1)}
         />
