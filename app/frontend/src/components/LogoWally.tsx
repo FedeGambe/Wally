@@ -69,7 +69,7 @@ export default function LogoWally({ className = '', aColori = false, animazione 
 }
 
 /**
- * Il motivo di marca (le barre ingrandite) come fondo di una card scura: fermo, tenue, dietro ai contenuti.
+ * Il motivo di marca (le barre ingrandite) come fondo di una card, scura o chiara: fermo, tenue, dietro ai contenuti.
  * Uno solo per pagina, mai sotto tabelle e grafici. La card deve essere `relative overflow-hidden isolate`.
  */
 export function MotivoWally() {
