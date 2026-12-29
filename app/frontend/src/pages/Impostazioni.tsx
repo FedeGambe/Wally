@@ -24,6 +24,7 @@ import {
   Repeat,
   Landmark
 } from 'lucide-react';
+import { FirmaWally } from '../components/ScrittaWally';
 import DatiBaseSettings from '../components/impostazioni/DatiBaseSettings';
 import PresetRicorrentiSettings from '../components/impostazioni/PresetRicorrentiSettings';
 import BancheCollegateSettings from '../components/impostazioni/BancheCollegateSettings';
@@ -419,6 +420,7 @@ export default function Impostazioni({
           </div>
         </>
       )}
+      <FirmaWally className="pt-4 pb-2" />
     </div>
   );
 }

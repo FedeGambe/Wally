@@ -70,9 +70,11 @@ export default function RiepilogoMesePopup({ onClose, mese, anno, record, budget
     >
       {/* Obiettivo di risparmio centrato: qui e non a mese in corso, dove basterebbe lo stipendio appena arrivato */}
       {budget.risparmioOk && (
-        <div className="flex items-center gap-4 p-4 mb-4 rounded-2xl bg-[#060a13] text-white">
-          <LogoWally aColori animazione="crescita" className="h-14 w-auto shrink-0" />
-          <div>
+        <div className="relative isolate overflow-hidden flex items-center gap-4 p-4 sm:py-6 sm:px-5 mb-4 rounded-2xl bg-[#060a13] text-white">
+          {/* Motivo "banconote" di marca, solo a destra del testo: su telefono non c'è posto */}
+          <img src="/icon/banconote-notte.svg" alt="" className="max-sm:hidden absolute inset-0 -z-10 w-full h-full object-cover object-right-bottom mask-[linear-gradient(90deg,transparent_72%,#000_96%)]" />
+          <LogoWally aColori animazione="crescita" className="h-14 sm:h-17 w-auto shrink-0" />
+          <div className="sm:max-w-72">
             <p className="text-lg font-bold font-display leading-tight">Obiettivo di risparmio raggiunto</p>
             <p className="text-xs text-slate-300 mt-1">
               Hai messo da parte {formatEuro(record.risparmioNetto)}, il {formatPercent(budget.quotaRisparmio)} delle entrate. L'obiettivo era {formatPercent(budget.targetRisparmio)}.

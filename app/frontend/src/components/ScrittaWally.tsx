@@ -43,6 +43,15 @@ const LETTERE: { x: number; da: number; giu: number; sagoma: string; chiara: str
   },
 ];
 
+/** Firma in fondo a una pagina: l'accento bold, fermo anche col mouse sopra. */
+export function FirmaWally({ className = '' }: { className?: string }) {
+  return (
+    <div className={`flex justify-center pointer-events-none ${className}`}>
+      <ScrittaWally className="h-5 text-ink" />
+    </div>
+  );
+}
+
 export default function ScrittaWally({ className = '' }: { className?: string }) {
   const id = useId().replace(/\W/g, '');
   return (

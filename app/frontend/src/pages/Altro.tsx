@@ -1,5 +1,6 @@
 import React from 'react';
 import { CalendarClock, CalendarDays, CalendarRange, Car, ChartColumn, ChevronRight, Coins, Settings, TrendingUp } from 'lucide-react';
+import { FirmaWally } from '../components/ScrittaWally';
 import type { SchedaConsumi } from './AnalisiConsumi';
 import type { SchedaPrevisioni } from '../components/previsioni/PrevisioniKpiCards';
 
@@ -69,6 +70,7 @@ export default function Altro({ onApri }: AltroProps) {
       {elenco(PREVISIONI)}
       <h2 className="px-1 mt-5 mb-1 text-base font-bold font-display text-ink">App</h2>
       {elenco(APP)}
+      <FirmaWally className="pt-8 pb-4" />
     </div>
   );
 }

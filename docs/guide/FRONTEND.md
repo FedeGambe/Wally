@@ -153,9 +153,9 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | File | A cosa serve |
 |---|---|
 | `Sidebar.tsx` | Menu laterale (da tablet in su), con profilo, logout e aggiornamento dati |
-| `LogoWally.tsx` | Simbolo di Wally in SVG, nel colore del testo o a colori, con le animazioni `caricamento`, `risparmio` (conferma di salvataggio), `crescita` (obiettivo di risparmio raggiunto) e `onda` (mouse sul logo). `CaricamentoWally` è l'attesa di pagine e riquadri, `TransizioneWally` le barre che coprono lo schermo dal login alla Panoramica, `MotivoWally` le bande di marca dietro alla card "Questo mese" e al "Filtro Mese Selezionato" del Cruscotto, nei due temi |
+| `LogoWally.tsx` | Simbolo di Wally in SVG, nel colore del testo o a colori, con le animazioni `caricamento`, `risparmio` (conferma di salvataggio), `crescita` (obiettivo di risparmio raggiunto) e `onda` (mouse sul logo). `CaricamentoWally` è l'attesa di pagine e riquadri, `TransizioneWally` le barre che coprono lo schermo dal login alla Panoramica, `MotivoWally` le bande di marca dietro alla card "Questo mese" (`sfumato`: quasi invisibili dietro alle righe di cifre) e al "Filtro Mese Selezionato" del Cruscotto, nei due temi, `CimeWally` le cime a colori degli stati vuoti |
 | `ScrittaWally.tsx` | La scritta WALLY della barra laterale estesa: a riposo accento bold, col mouse sopra diventa il lettering. Tracciati copiati da `brand/animazioni/accento-lettering-colore.svg` |
-| `StatoVuoto.tsx` | Riquadro senza dati: simbolo in trasparenza, una frase e, se serve, il pulsante per aggiungere |
+| `StatoVuoto.tsx` | Riquadro senza dati: cime del logo a colori tenui, una frase e, se serve, il pulsante per aggiungere |
 | `MobileBottomNav.tsx` | Barra in basso su telefono, con i menu a pallini di Transazioni e Investimenti |
 | `Header.tsx` | Barra in alto: saluto, modalità incognito, scelta di anno e mese; su telefono calendario, incognito e notifiche |
 | `ScegliPeriodo.tsx` | Solo telefono: icona del calendario che apre il popup di mese e anno |

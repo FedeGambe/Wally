@@ -577,7 +577,9 @@ def file_svg():
 PER_APP = {'icone/favicon.svg': 'favicon.svg', 'icone/favicon-32.png': 'favicon-32.png', 'icone/app-192.png': 'app-192.png',
            'icone/app-512.png': 'app-512.png', 'icone/app-maskable-512.png': 'app-maskable-512.png',
            'icone/apple-touch-icon.png': 'apple-touch-icon.png', 'animazioni/caricamento-bianco.svg': 'caricamento.svg',
-           'animazioni/intro-negativo.svg': 'intro.svg', 'animazioni/sfondo-notte.svg': 'sfondo.svg'}
+           'animazioni/intro-negativo.svg': 'intro.svg', 'animazioni/sfondo-notte.svg': 'sfondo.svg',
+           'motivo/banconote-notte.svg': 'banconote-notte.svg', 'motivo/tagli-notte.svg': 'tagli-notte.svg',
+           'motivo/tagli-chiaro.svg': 'tagli-chiaro.svg'}
 
 
 def copia_per_app():
