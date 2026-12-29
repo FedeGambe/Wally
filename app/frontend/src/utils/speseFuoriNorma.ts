@@ -23,7 +23,7 @@ import { getMonthIndex, getTransactionYear } from './date';
  */
 
 const MACRO_ESCLUSE = new Set(['movimenti', 'correttivo']);
-const MESI_STORIA = 12;
+export const MESI_STORIA = 12;
 const MESI_PER_RICORRENTE = 6;
 const MINIMO_EURO = 40;
 const MINIMO_OCCASIONALE = 100;
@@ -58,7 +58,7 @@ export function chiaveMeseTransazione(t: Transaction): number | null {
   return null;
 }
 
-function mediana(valori: number[]): number {
+export function mediana(valori: number[]): number {
   if (!valori.length) return 0;
   const v = [...valori].sort((a, b) => a - b);
   const m = Math.floor(v.length / 2);

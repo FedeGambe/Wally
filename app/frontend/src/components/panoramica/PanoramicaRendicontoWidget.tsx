@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronRight } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 import EuroAmount from '../EuroAmount';
 import { MotivoWally } from '../LogoWally';
 import { formatEuro } from '../../utils/format';
@@ -9,20 +9,22 @@ import { useFinanceData } from '../../context/FinanceDataContext';
 
 interface PanoramicaRendicontoWidgetProps {
   currentMonthData: RisparmioMese;
+  /** Quote delle entrate da risparmiare e da investire, in % (soglie del mese). */
   sogliaRisparmio: number;
+  sogliaInvestito: number;
   /** Spendibile del mese meno le spese secondarie già fatte (usePanoramicaData). */
   spendibileResiduo?: number;
   /** Presente se lo stipendio del mese non è ancora registrato (usePanoramicaData). */
-  stimaStipendio?: { mediana: number; spendibile: number } | null;
+  stimaStipendio?: { mediana: number; entrate: number; spendibile: number } | null;
   onOpenDetail: () => void;
 }
 
 /**
  * Card "Questo mese", la prima della Home su telefono e su computer: l'ancora
- * spendibile come cifra principale, sotto le voci del mese dal foglio Risparmio
- * e la soglia di risparmio. Al tocco/clic apre il dettaglio del mese.
+ * spendibile come cifra principale, sotto entrate e spese dal foglio Risparmio e
+ * in fondo i due risultati, investito e risparmio, ognuno col suo obiettivo. Al tocco/clic apre il dettaglio del mese.
  */
-export default function PanoramicaRendicontoWidget({ currentMonthData, sogliaRisparmio, spendibileResiduo, stimaStipendio, onOpenDetail }: PanoramicaRendicontoWidgetProps) {
+export default function PanoramicaRendicontoWidget({ currentMonthData, sogliaRisparmio, sogliaInvestito, spendibileResiduo, stimaStipendio, onOpenDetail }: PanoramicaRendicontoWidgetProps) {
   const oggi = new Date();
   const eMeseInCorso = getMonthIndex(currentMonthData.mese) === oggi.getMonth() && currentMonthData.anno === oggi.getFullYear();
   const titolo = eMeseInCorso ? 'Questo mese' : `${currentMonthData.mese} ${currentMonthData.anno}`;
@@ -33,6 +35,8 @@ export default function PanoramicaRendicontoWidget({ currentMonthData, sogliaRis
   const spendibileMancante = !spendibileMese || spendibileResiduo === undefined;
   const asterisco = stimaStipendio ? '*' : '';
   const sforato = !spendibileMancante && spendibileResiduo! < 0;
+
+  const obiettivo = (soglia: number) => (stimaStipendio ? stimaStipendio.entrate : currentMonthData.entrate) * soglia / 100;
 
   // Da quando sono queste cifre: l'ultima lettura riuscita dal foglio in questa
   // sessione; prima della prima lettura sono quelle salvate sul dispositivo.
@@ -80,44 +84,50 @@ export default function PanoramicaRendicontoWidget({ currentMonthData, sogliaRis
         )}
       </span>
 
-      <span className="block my-5 space-y-3 border-t border-b border-hairline dark:border-slate-800 py-4">
-        <span className="flex items-center justify-between text-xs">
-          <span className="text-ink-soft dark:text-slate-400 font-medium">Entrate registrate:</span>
-          <span className="font-bold font-display text-ink dark:text-white">{formatEuro(currentMonthData.entrate)}</span>
-        </span>
-        <span className="flex items-center justify-between text-xs">
-          <span className="text-ink-soft dark:text-slate-400 font-medium">Spese Primarie:</span>
-          <span className="font-bold font-display text-ink dark:text-slate-300">{formatEuro(currentMonthData.spesePrimarie)}</span>
-        </span>
-        <span className="flex items-center justify-between text-xs">
-          <span className="text-ink-soft dark:text-slate-400 font-medium">Spese Secondarie:</span>
-          <span className="font-bold font-display text-ink dark:text-slate-300">{formatEuro(currentMonthData.speseSecondarie)}</span>
-        </span>
-        <span className="flex items-center justify-between text-xs">
-          <span className="text-ink-soft dark:text-slate-400 font-medium">Spese totali:</span>
-          <span className="font-bold font-display text-ink dark:text-slate-300">{formatEuro(currentMonthData.speseTotali)}</span>
-        </span>
-        <span className="flex items-center justify-between text-xs">
-          <span className="text-ink-soft dark:text-slate-400 font-medium">Investito:</span>
-          <span className="font-bold font-display text-accent-strong dark:text-[#15b4b7]">{formatEuro(currentMonthData.investito)}</span>
-        </span>
-        <span className="flex items-center justify-between pt-2 border-t border-hairline dark:border-slate-800/60 text-xs">
-          <span className="text-ink dark:text-slate-200 font-bold">Risparmio Netto:</span>
-          <span className="text-base font-black font-display text-emerald-700 dark:text-emerald-400"><EuroAmount value={currentMonthData.risparmioNetto} /></span>
-        </span>
+      <span className="block mt-5 space-y-3 border-t border-hairline dark:border-slate-800 pt-4">
+        {([
+          ['Entrate', currentMonthData.entrate],
+          ['Spese primarie', -currentMonthData.spesePrimarie],
+          ['Spese secondarie', -currentMonthData.speseSecondarie],
+        ] as const).map(([nome, valore]) => (
+          <span key={nome} className="flex items-center justify-between text-xs">
+            <span className="text-ink-soft dark:text-slate-400 font-medium">{nome}</span>
+            <span className="font-bold font-display text-ink dark:text-slate-200">{formatEuro(valore || 0)}</span>
+          </span>
+        ))}
       </span>
 
-      <span className="mt-auto flex items-center justify-between text-xs text-ink dark:text-slate-300 bg-white/70 dark:bg-slate-950 p-3.5 rounded-2xl border border-hairline dark:border-slate-800">
-        <span className="flex items-center gap-1.5 font-medium">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          Soglia Target ({sogliaRisparmio}%)
+      <span className="mt-auto block">
+        <span className="mt-4 pt-4 border-t border-hairline dark:border-slate-800 grid grid-cols-2 gap-3">
+          <Risultato nome="Investito" valore={currentMonthData.investito} obiettivo={obiettivo(sogliaInvestito)} stimato={!!stimaStipendio}
+            colore="text-sky-700 dark:text-sky-400" />
+          <Risultato nome="Risparmio" valore={currentMonthData.risparmioNetto} obiettivo={obiettivo(sogliaRisparmio)} stimato={!!stimaStipendio}
+            colore="text-emerald-700 dark:text-emerald-400" />
         </span>
-        <span className="font-extrabold text-emerald-700 dark:text-emerald-400">{formatEuro(currentMonthData.entrate * (sogliaRisparmio / 100))}</span>
       </span>
 
       {aggiornamento && (
         <span className="block mt-3 text-2xs text-ink-soft dark:text-slate-400" aria-live="polite">{aggiornamento}</span>
       )}
     </button>
+  );
+}
+
+/** Investito o Risparmio: la cifra e, sotto, a che punto è l'obiettivo del mese.
+ *  Senza stipendio registrato l'obiettivo è stimato: si mostra e basta, senza esito. */
+function Risultato({ nome, valore, obiettivo, stimato, colore }: { nome: string; valore: number; obiettivo: number; stimato: boolean; colore: string }) {
+  const manca = obiettivo - valore;
+  return (
+    <span className="block min-w-0">
+      <span className="block text-2xs font-bold uppercase tracking-wider text-ink-soft dark:text-slate-400">{nome}</span>
+      <span className={`block mt-1 text-xl font-black font-display leading-none tabular-nums ${colore}`}><EuroAmount value={valore} /></span>
+      {obiettivo > 0 && (
+        <span className="mt-1.5 flex items-start gap-1 text-2xs text-ink-soft dark:text-slate-400">
+          {stimato ? `obiettivo ${formatEuro(obiettivo)}*` : manca <= 0 ? (
+            <><Check className="w-3.5 h-3.5 shrink-0 mt-px text-up" />obiettivo {formatEuro(obiettivo)}</>
+          ) : `−${Math.ceil(manca).toLocaleString('it-IT')} € all'obiettivo`}
+        </span>
+      )}
+    </span>
   );
 }

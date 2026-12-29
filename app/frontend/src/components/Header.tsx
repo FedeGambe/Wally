@@ -1,12 +1,15 @@
 import React, { useState, useMemo } from 'react';
-import { Calendar, Database, Sun, CloudSun, Moon, Eye, EyeOff, Settings } from 'lucide-react';
+import { Calendar, Database, Sun, CloudSun, Moon, Eye, EyeOff } from 'lucide-react';
 import { useFinanceData } from '../context/FinanceDataContext';
 import { MESI_ITALIANI } from '../utils/date';
 import DropdownMenu from './DropdownMenu';
+import Notifiche from './Notifiche';
+import ScegliPeriodo from './ScegliPeriodo';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 /**
  * Barra superiore dell'app (usata in App.tsx sopra il contenuto di ogni pagina).
- * Mostra il saluto con l'icona dell'ora del giorno (su mobile al suo posto l'accesso a Impostazioni), il
+ * Mostra il saluto con l'icona dell'ora del giorno (su mobile al suo posto il calendario, vedi ScegliPeriodo, e a destra le Notifiche), il
  * toggle della modalità incognito, e i due selettori (DropdownMenu) per anno e mese, che
  * pilotano il filtro temporale globale usato da tutte le pagine (selectedYear/
  * selectedMonth arrivano come props da App.tsx e vengono modificati da qui).
@@ -21,8 +24,9 @@ interface HeaderProps {
   selectedMonth: string;
   setSelectedMonth: (month: string) => void;
   onGoToToday?: () => void;
-  onOpenImpostazioni?: () => void;
-  isImpostazioniActive?: boolean;
+  theme?: 'dark' | 'light';
+  /** Dalle notifiche (telefono): apre Uscite sul mese in corso. */
+  onApriUscite?: () => void;
   /** Su telefono anno e mese spariscono nelle pagine in cui non hanno effetto. */
   periodoSuTelefono?: boolean;
 }
@@ -33,15 +37,16 @@ export default function Header({
   selectedMonth,
   setSelectedMonth,
   onGoToToday,
-  onOpenImpostazioni,
-  isImpostazioniActive,
+  theme = 'dark',
+  onApriUscite,
   periodoSuTelefono = true
 }: HeaderProps) {
   const { data, isIncognito, toggleIncognito } = useFinanceData();
+  const isPhone = useIsMobile(768);
 
   // Saluto testuale + icona in base all'ora del giorno (Sole/Nuvola/Luna), mostrato
-  // solo su desktop/tablet. Su mobile al suo posto c'è l'icona di Impostazioni,
-  // che non sta nella barra in basso (vedi MobileBottomNav).
+  // solo su desktop/tablet. Su mobile al suo posto c'è la scelta di mese e anno;
+  // Impostazioni è in Altro (pages/Altro).
   const { GreetingIcon, greeting } = useMemo(() => {
     const hour = new Date().getHours();
     if (hour >= 13 && hour < 18) return { GreetingIcon: CloudSun, greeting: 'Buon pomeriggio' };
@@ -121,17 +126,15 @@ export default function Header({
         </span>
       </div>
 
-      {/* Impostazioni - solo mobile (nella barra in basso il centro è del "+") */}
-      {onOpenImpostazioni && (
-        <button
-          type="button"
-          onClick={onOpenImpostazioni}
-          aria-label="Impostazioni"
-          aria-current={isImpostazioniActive ? 'page' : undefined}
-          className={`md:hidden flex items-center justify-center w-10 h-10 rounded-lg cursor-pointer shrink-0 ${isImpostazioniActive ? 'bg-accent/10' : 'hover:bg-canvas'}`}
-        >
-          <Settings className={`w-4.5 h-4.5 shrink-0 ${isImpostazioniActive ? 'text-accent' : 'text-ink-soft'}`} />
-        </button>
+      {isPhone && periodoSuTelefono && (
+        <ScegliPeriodo
+          anno={selectedYear}
+          setAnno={setSelectedYear}
+          mese={selectedMonth}
+          setMese={setSelectedMonth}
+          anni={availableYears}
+          meseDisponibile={isMonthAvailable}
+        />
       )}
 
       {/* Action controls */}
@@ -152,7 +155,7 @@ export default function Header({
           <span className="hidden md:inline">{isIncognito ? 'Demo' : 'Incognito'}</span>
         </button>
 
-        <div className={`flex items-center gap-1.5 sm:gap-3 ${periodoSuTelefono ? '' : 'max-md:hidden'}`}>
+        <div className="hidden md:flex items-center gap-3">
         {/* Year Selector Dropdown */}
         <DropdownMenu
           icon={Database}
@@ -184,6 +187,9 @@ export default function Header({
         />
 
         </div>
+
+        {/* Montate solo su telefono: su computer i movimenti stanno nella Home */}
+        {isPhone && <Notifiche theme={theme} onApriUscite={onApriUscite} />}
 
         {/* Real Date Indicator - Click to set current Month/Year */}
         <button

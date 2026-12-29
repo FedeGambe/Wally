@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Landmark, RefreshCw, X, Check, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { useMovimentiBanca, type MovimentoDaConfermare } from '../../hooks/useMovimentiBanca';
 import { useFinanceData } from '../../context/FinanceDataContext';
-import { avviaCollegamentoBanca, giorniAllaScadenza, BANCHE_COLLEGABILI, STATO_REGISTRATO, STATO_IGNORATO } from '../../lib/bancaService';
+import { avviaCollegamentoBanca, giorniAllaScadenza, BANCHE_COLLEGABILI, STATO_REGISTRATO, STATO_IGNORATO, type CollegamentoBanca } from '../../lib/bancaService';
 import { formatEuro } from '../../utils/format';
 import RegistraMovimentoModal from './RegistraMovimentoModal';
 
@@ -19,8 +19,15 @@ const etichettaProposta = (m: MovimentoDaConfermare) => {
   return m.regola ?? null;
 };
 
+/** Un collegamento per banca, solo quelli scaduti o che scadono entro AVVISO_SCADENZA_GIORNI. */
+export const collegamentiInScadenza = (collegamenti: CollegamentoBanca[]) =>
+  [...new Map(collegamenti.map(c => [c.banca, c])).values()]
+    .map(c => ({ ...c, giorni: giorniAllaScadenza(c.scadenza) }))
+    .filter(c => c.giorni <= AVVISO_SCADENZA_GIORNI);
+
 /**
- * Card "Dalla banca" in Panoramica: cosa è stato registrato in automatico
+ * Card "Dalla banca" in Panoramica (da tablet in su; su telefono lo stesso
+ * contenuto sta nel popup di Notifiche): cosa è stato registrato in automatico
  * dall'ultima sincronizzazione, i movimenti da confermare (con i moduli di
  * Aggiungi Dato precompilati) e l'avviso quando il consenso di una banca sta
  * per scadere. Mostra anche l'esito del ritorno da /api/banca/callback
@@ -28,8 +35,13 @@ const etichettaProposta = (m: MovimentoDaConfermare) => {
  * c'è almeno una banca collegata.
  */
 export default function MovimentiBancaCard() {
+  return <ContenutoBanca banca={useMovimentiBanca()} />;
+}
+
+/** `inPopup`: senza riquadro. `vuoto`: cosa mostrare quando non c'è niente. */
+export function ContenutoBanca({ banca, inPopup = false, vuoto = null }: { banca: ReturnType<typeof useMovimentiBanca>; inPopup?: boolean; vuoto?: React.ReactNode }) {
   const { accessToken } = useFinanceData();
-  const { attivo, daConfermare, collegamenti, registratiOra, errore, inCaricamento, segna, sincronizzaOra } = useMovimentiBanca();
+  const { attivo, daConfermare, collegamenti, registratiOra, errore, inCaricamento, segna, sincronizzaOra } = banca;
   const [aperto, setAperto] = useState<MovimentoDaConfermare | null>(null);
   const [mostraTutti, setMostraTutti] = useState(false);
   // Ultimo movimento ignorato: per qualche secondo si può annullare (la X è
@@ -55,11 +67,9 @@ export default function MovimentiBancaCard() {
     window.history.replaceState(null, '', window.location.pathname);
   }, []);
 
-  if (!attivo || (collegamenti.length === 0 && daConfermare.length === 0 && !messaggio && !errore)) return null;
+  if (!attivo || (collegamenti.length === 0 && daConfermare.length === 0 && !messaggio && !errore)) return <>{vuoto}</>;
 
-  const inScadenza = [...new Map(collegamenti.map(c => [c.banca, c])).values()]
-    .map(c => ({ ...c, giorni: giorniAllaScadenza(c.scadenza) }))
-    .filter(c => c.giorni <= AVVISO_SCADENZA_GIORNI);
+  const inScadenza = collegamentiInScadenza(collegamenti);
 
   const rinnova = async (banca: string) => {
     if (!accessToken) return;
@@ -108,7 +118,7 @@ export default function MovimentiBancaCard() {
   const mostrati = mostraTutti ? daConfermare : daConfermare.slice(0, MOSTRATI_DI_BASE);
 
   return (
-    <div className="bg-white dark:bg-white/5 p-5 md:p-6 rounded-3xl border border-hairline dark:border-white/10 shadow-sm">
+    <div className={inPopup ? undefined : 'bg-white dark:bg-white/5 p-5 md:p-6 rounded-3xl border border-hairline dark:border-white/10 shadow-sm'}>
       <div className="flex items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-2 min-w-0">
           <Landmark className="w-5 h-5 text-accent-strong dark:text-accent shrink-0" />

@@ -16,8 +16,8 @@
 //  6. Drawer laterale con il dettaglio movimenti quando si apre un mese
 //
 // Su telefono l'ordine non è quello del codice: lo decidono le classi order-*
-// (mese, poi movimenti dalla banca, poi patrimonio, consumi, grafico); da md in
-// su order-none rimette l'ordine del codice. Da lg la pagina è una griglia a 3
+// (patrimonio, mese, uscite, grafico, consumi; i movimenti dalla banca stanno nelle
+// Notifiche dell'Header); da md in su order-none rimette l'ordine del codice. Da lg la pagina è una griglia a 3
 // colonne: "Questo mese" a sinistra, a destra una colonna con le card patrimonio
 // in 2×2 e sotto "Dalla banca"; tutto il resto a tutta larghezza (lg:col-span-3).
 // ============================================================================
@@ -36,6 +36,7 @@ import PanoramicaBilancioStorico from '../components/panoramica/PanoramicaBilanc
 import { usePanoramicaData } from '../hooks/usePanoramicaData';
 import { useFinanceData } from '../context/FinanceDataContext';
 import MovimentiBancaCard from '../components/banca/MovimentiBancaCard';
+import PanoramicaUsciteCard from '../components/panoramica/PanoramicaUsciteCard';
 import PanoramicaConsumiCard from '../components/panoramica/PanoramicaConsumiCard';
 
 interface PanoramicaProps {
@@ -86,24 +87,25 @@ export default function Panoramica({
       {/* Il "+" apre i pallini dei tipi; su desktop più grandi */}
       <AggiungiDatoBubbles theme={theme} grande={!isPhone} onScegli={(tipo) => { setTipoDaPallini(tipo); setShowAddDataModal(true); }} />
 
-      {/* "Questo mese": prima card su telefono; da lg a sinistra, alta quanto
-          la colonna di destra */}
-      <div className="order-1 md:order-none">
+      {/* "Questo mese": su telefono dopo il patrimonio; da lg a sinistra, alta
+          quanto la colonna di destra */}
+      <div className="order-2 md:order-none">
         <PanoramicaRendicontoWidget
           currentMonthData={currentMonthData}
           sogliaRisparmio={dynamicThresholds.risparmio}
+          sogliaInvestito={dynamicThresholds.investiti}
           spendibileResiduo={spendibileResiduo}
           stimaStipendio={stimaStipendio}
           onOpenDetail={() => handleOpenMonthDetail(currentMonthData.mese, currentMonthData.anno)}
         />
       </div>
 
-      {/* Patrimonio + "Dalla banca" in una colonna: su telefono prima la banca
-          (order-1) poi il patrimonio, da md il contrario. Da lg è la colonna di
-          destra: le card patrimonio crescono (flex-1) fino all'altezza di "Questo
-          mese" quando la banca è corta o assente. */}
-      <div className="order-2 md:order-none lg:col-span-2 flex flex-col gap-6">
-        <div className="order-2 md:order-1 lg:flex-1">
+      {/* Patrimonio + "Dalla banca" in una colonna: su telefono è la prima cosa
+          e la banca sta nelle Notifiche. Da lg è la colonna di destra: le card
+          patrimonio crescono (flex-1) fino all'altezza di "Questo mese" quando
+          la banca è corta o assente. */}
+      <div className="order-1 md:order-none lg:col-span-2 flex flex-col gap-6">
+        <div className="lg:flex-1">
           <PanoramicaWealthCards
             capitaleDisponibile={capitaleDisponibile}
             capitaleInvestito={capitaleInvestito}
@@ -115,14 +117,23 @@ export default function Panoramica({
         {/* Movimenti scaricati dalle banche: compare solo con una banca collegata.
             Il wrapper vuoto non lascia spazi: in un flex con gap un div vuoto conta,
             per questo :empty lo nasconde. */}
-        <div className="order-1 md:order-2 empty:hidden">
-          <MovimentiBancaCard />
-        </div>
+        {!isPhone && (
+          <div className="empty:hidden">
+            <MovimentiBancaCard />
+          </div>
+        )}
       </div>
+
+      {/* Uscite del mese per categoria: su computer ci sono già striscia e Flusso del Mese */}
+      {setActiveView && isPhone && (
+        <div className="order-3">
+          <PanoramicaUsciteCard mese={currentMonthData.mese} anno={currentMonthData.anno} onOpen={() => setActiveView('uscite')} />
+        </div>
+      )}
 
       {/* Analisi consumi: su telefono si apre da qui o da Altro nella barra in basso */}
       {setActiveView && (
-        <div className="order-4 md:hidden">
+        <div className="order-5 md:hidden">
           <PanoramicaConsumiCard onOpen={() => setActiveView('consumi')} />
         </div>
       )}
@@ -150,7 +161,7 @@ export default function Panoramica({
 
       {/* Trend Risparmio a tutta larghezza (la card "Disponibilità Netta" che
           gli stava accanto ripeteva le cifre della striscia) */}
-      <div className="order-5 md:order-none lg:col-span-3">
+      <div className="order-4 md:order-none lg:col-span-3">
         <PanoramicaTrendChart
           chartData={chartData}
           cumulativeChartData={cumulativeChartData}

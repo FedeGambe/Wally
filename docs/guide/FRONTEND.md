@@ -133,7 +133,8 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | `Patrimonio.tsx` | Tutti i conti e il capitale, sempre su tutto lo storico (senza filtro mese) |
 | `Investimenti.tsx` | Guscio con 4 schede (le `subviews/`) e il "+" per aggiungere investimenti |
 | `AnalisiConsumi.tsx` | Consumi dell'auto settimana per settimana |
-| `Previsioni.tsx` | Solo computer (su telefono un avviso): chiusura del mese, prossimi 12 mesi, da dove viene la crescita del patrimonio, dove può arrivare con i cursori "E se…" |
+| `Previsioni.tsx` | Quattro schede (su telefono si scelgono da Altro): chiusura del mese, prossimi 12 mesi, da dove viene la crescita del patrimonio, dove può arrivare con i cursori "E se…" |
+| `Altro.tsx` | Solo telefono: elenco di Patrimonio e delle schede di Analisi consumi e Previsioni, più Impostazioni, aperto dalla barra in basso |
 | `Impostazioni.tsx` | Foglio Google collegato, sincronizzazione, tema, Dati Base, preset, banche collegate, logout |
 
 ## `src/subviews/` — le 4 schede di Investimenti
@@ -153,9 +154,12 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 |---|---|
 | `Sidebar.tsx` | Menu laterale (da tablet in su), con profilo, logout e aggiornamento dati |
 | `LogoWally.tsx` | Simbolo di Wally in SVG, nel colore del testo o a colori, con le animazioni `caricamento`, `risparmio` (conferma di salvataggio), `crescita` (obiettivo di risparmio raggiunto) e `onda` (mouse sul logo). `CaricamentoWally` è l'attesa di pagine e riquadri, `TransizioneWally` le barre che coprono lo schermo dal login alla Panoramica, `MotivoWally` le bande di marca dietro alla card "Questo mese" e al "Filtro Mese Selezionato" del Cruscotto, nei due temi |
+| `ScrittaWally.tsx` | La scritta WALLY della barra laterale estesa: a riposo accento bold, col mouse sopra diventa il lettering. Tracciati copiati da `brand/animazioni/accento-lettering-colore.svg` |
 | `StatoVuoto.tsx` | Riquadro senza dati: simbolo in trasparenza, una frase e, se serve, il pulsante per aggiungere |
 | `MobileBottomNav.tsx` | Barra in basso su telefono, con i menu a pallini di Transazioni e Investimenti |
-| `Header.tsx` | Barra in alto: saluto, modalità incognito, scelta di anno e mese |
+| `Header.tsx` | Barra in alto: saluto, modalità incognito, scelta di anno e mese; su telefono calendario, incognito e notifiche |
+| `ScegliPeriodo.tsx` | Solo telefono: icona del calendario che apre il popup di mese e anno |
+| `Notifiche.tsx` | Solo telefono: campanella con il numero di cose da vedere e popup con i movimenti dalla banca e le spese fuori dal normale del mese in corso |
 | `ErrorBoundary.tsx` | Se una pagina va in errore mostra un messaggio invece della pagina bianca |
 | `Modal.tsx` | Popup centrato, usato dai moduli di inserimento |
 | `SlideOverPanel.tsx` | Guscio dei pannelli che scorrono da destra |
@@ -177,7 +181,8 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 
 | Cartella | File | A cosa serve |
 |---|---|---|
-| `panoramica/` | `PanoramicaRendicontoWidget.tsx` | Card "Questo mese" con lo spendibile residuo |
+| `panoramica/` | `PanoramicaRendicontoWidget.tsx` | Card "Questo mese": spendibile residuo, entrate e spese, poi investito e risparmio con il loro obiettivo |
+| | `PanoramicaUsciteCard.tsx` | Solo telefono: totale delle uscite del mese (con la stima di chiusura se è in corso) e le cinque macro categorie più pesanti, una barra ciascuna con la linea della spesa tipica |
 | | `PanoramicaWealthCards.tsx` | Le 4 card patrimonio (Disponibile, Investito, Accantonato, Totale libero) |
 | | `PanoramicaMeseCorrenteStrip.tsx` | Riepilogo del mese con scostamenti dalle soglie (solo computer) |
 | | `PanoramicaTrendChart.tsx` | Grafico Risparmio/Investito, mensile o cumulato |
@@ -216,7 +221,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | | `AggiungiInvestimentiRicorrentiForm.tsx` | Scrive i PAC del mese dai preset |
 | | `AggiungiInvestimentoUnaTantumForm.tsx` | Investimento singolo (anche su uno strumento nuovo), vendita e ribilanciamento |
 | | `VerificaMensileForm.tsx` | Valori di fine mese da riportare dai broker; per il saveback chiede lo strumento in cui è investito (di default l'ultimo usato) |
-| `banca/` | `MovimentiBancaCard.tsx` | Card "Dalla banca" in Panoramica: registrati in automatico, da confermare, consensi in scadenza |
+| `banca/` | `MovimentiBancaCard.tsx` | "Dalla banca", in Panoramica da tablet in su e nelle Notifiche su telefono: registrati in automatico, da confermare, consensi in scadenza |
 | | `RegistraMovimentoModal.tsx` | Registra un movimento da confermare con i moduli di "Aggiungi Dato" già compilati |
 | `previsioni/` | `comune.tsx` | Pezzi comuni e la regola della pagina: una stima si arrotonda, ha la fascia, l'etichetta "stima" ed è tratteggiata; le cifre vere restano esatte |
 | | `PrevisioniFineMese.tsx` | Chiusura del mese: stima, soglie con probabilità di superarle, curva giorno per giorno |

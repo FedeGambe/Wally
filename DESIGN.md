@@ -210,7 +210,7 @@ Questi quattro sono variabili CSS (`--color-up`, ecc.) che cambiano da sole col 
 
 ## Layout
 
-Su computer: barra laterale fissa (larga, o ridotta a 80px di sole icone) più intestazione in alto con anno e mese, contenuto a griglie di card. Su telefono (sotto 768px): niente barra laterale, barra in basso con quattro voci (Home, Transazioni, Investimenti, Altro) e al centro un "+" da 56px che sporge appena sopra la barra, con il bordo della barra che gli gira attorno; Impostazioni è in alto; i popup di aggiunta diventano a tutto schermo. Le card KPI passano da 160px di altezza con padding 24px a 96px con padding 16px. Ritmo di spaziatura su multipli di 4px, con 12/16/20/24px come passi più usati. Su telefono ogni pulsante di pagina e di intestazione ha un'area minima di 36×36px, e i campi dei form salgono a 16px di testo per evitare lo zoom di Safari iOS.
+Su computer: barra laterale fissa (larga, o ridotta a 80px di sole icone) più intestazione in alto con anno e mese, contenuto a griglie di card. Su telefono (sotto 768px): niente barra laterale, barra in basso con quattro voci (Home, Transazioni, Investimenti, Altro) e al centro un "+" da 56px che sporge appena sopra la barra, con il bordo della barra che gli gira attorno; in alto il calendario col mese scelto (apre il popup di mese e anno), incognito e la campanella delle notifiche con i movimenti dalla banca; Impostazioni è in Altro; le card scendono da 24px a 16px di raggio e i riquadri interni da 16px a 12px; i popup di aggiunta diventano a tutto schermo. Le card KPI passano da 160px di altezza con padding 24px a 96px con padding 16px. Ritmo di spaziatura su multipli di 4px, con 12/16/20/24px come passi più usati. Su telefono ogni pulsante di pagina e di intestazione ha un'area minima di 36×36px, e i campi dei form salgono a 16px di testo per evitare lo zoom di Safari iOS.
 
 ## Elevation & Depth
 
@@ -261,7 +261,7 @@ Forme morbide e piene. Card principali e popup a 24px, card interne e pannelli a
 ### Navigation
 - **Barra laterale (computer):** voci a 12px di raggio, 14px medium; la voce attiva è piena nel colore della sezione con un puntino pulsante; le altre in inchiostro tenue e si scuriscono al passaggio.
 - **Barra in basso (telefono):** vetro chiaro/scuro con sfocatura, cinque voci icona + etichetta da 10px; la voce attiva è in grassetto pieno.
-- **Pallini:** Transazioni e Investimenti aprono a ventaglio pallini da 56px pieni nel colore della sezione, con anello bianco semitrasparente (pieno sulla pagina aperta) ed etichetta bianca sotto.
+- **Pallini:** Transazioni e Investimenti aprono a ventaglio pallini da 56px pieni nel colore della sezione, con anello bianco semitrasparente (pieno sulla pagina aperta) ed etichetta bianca sotto. Altro invece apre una pagina con l'elenco delle voci (Patrimonio e, ognuna sotto il suo titolo, le schede di Analisi consumi e di Previsioni, più Impostazioni), senza riquadro attorno: riga con icona nel colore della sezione, titolo, descrizione e freccia.
 
 ### Pallini del "+" (Signature Component)
 Il "+" della Home apre un quarto di cerchio di pallini colorati, uno per tipo di dato (Entrate, Uscite, Trasferimenti, Investimenti, Consumi), con l'etichetta agganciata all'esterno di ogni pallino. Uscite e Investimenti aprono un secondo passaggio (Una tantum / Ricorrente) sullo stesso arco, col pallino scelto che si rimpicciolisce. È il gesto quotidiano di Wally su telefono: i pallini hanno l'effetto vetro e i colori della mappa.
