@@ -63,6 +63,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .minimi img{margin-bottom:12px}
 .minimi span{font-size:14px}
 
+/* Motivi */
+.mot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.mot img{width:100%;display:block}
+.mot h3{margin-top:8px}.mot p{font-size:15px}
+
 /* Versioni */
 .vers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:none!important}
 .vers figure{position:relative;display:grid;place-items:center;aspect-ratio:1;padding:13% 18% 23%}
@@ -128,13 +133,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .file{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 5vw}
 .file p{font-size:15px;margin-top:6px}
 .file code{color:#c9f0ee}
-@media(min-width:861px){.ani>div:last-child{grid-column:span 2}.ani>div:last-child .palco{aspect-ratio:auto;height:calc((min(1240px,90vw) - 48px)/4)}}
+@media(min-width:861px){.ani>div:last-child{grid-column:1/-1}.ani>div:last-child .palco{aspect-ratio:auto;height:calc((min(1240px,90vw) - 48px)/4)}}
 @media(max-width:860px){
  .testa,.due,.contr,.uso,.app{grid-template-columns:minmax(0,1fr)}
  .idea,.ani,.file{grid-template-columns:repeat(2,minmax(0,1fr))}
  .vers{grid-template-columns:repeat(2,minmax(0,1fr))}
  .no{grid-template-columns:repeat(3,minmax(0,1fr))}
  .sis figure,.sis .l,.sis .m{grid-column:span 12}
+ .mot{grid-template-columns:minmax(0,1fr)}
  .neutri{grid-template-columns:minmax(0,1fr)}.neutri button{padding:16px}
 }
 @media(max-width:560px){
@@ -150,7 +156,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <header class="cop">
   <img class="fondo" src="animazioni/sfondo-colore.svg" alt="">
   <nav aria-label="Sezioni">
-    <a href="#logo">Logo</a><a href="#costruzione">Costruzione</a><a href="#colori">Colori</a><a href="#caratteri">Caratteri</a><a href="#animazioni">Animazioni</a><a href="#applicazioni">Applicazioni</a><a href="#file">File</a>
+    <a href="#logo">Logo</a><a href="#costruzione">Costruzione</a><a href="#colori">Colori</a><a href="#caratteri">Caratteri</a><a href="#animazioni">Animazioni</a><a href="#motivi">Motivi</a><a href="#applicazioni">Applicazioni</a><a href="#file">File</a><a href="manuale.pdf">Manuale</a>
   </nav>
   <img class="logo" src="animazioni/intro-bianco.svg" alt="Wally">
   <h1>Guida di marca</h1>
@@ -184,8 +190,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <section class="fascia" id="logo" style="padding-top:0">
   <div class="testa">
-    <h2>Sei forme, ognuna col suo posto</h2>
-    <p>Si parte sempre dalla prima che entra nello spazio disponibile: verticale, orizzontale, simbolo, ridotto. Monogramma e lettering sono voci espressive e non sostituiscono il logo alla prima apparizione.</p>
+    <h2>Undici forme, ognuna col suo posto</h2>
+    <p>Si parte sempre dalla prima che entra nello spazio disponibile: verticale, orizzontale, simbolo, ridotto. Monogramma, lettering, accento e cime sono voci espressive e non sostituiscono il logo alla prima apparizione.</p>
   </div>
   <div class="sis">
     <figure><div class="q"><img src="logo/verticale-colore.svg" alt="Logo verticale"></div><h3>Verticale</h3><p>Il logo principale. Schermate di accesso, copertine, stampa.</p><code>logo/verticale-*</code></figure>
@@ -194,6 +200,11 @@ button{font:inherit;color:inherit;cursor:pointer}
     <figure><div class="q n"><img src="logo/monogramma-colore.svg" alt="Monogramma W" style="width:62%"></div><h3>Monogramma</h3><p>La W del logotipo con un taglio per ogni tratto. Sigilli, filigrane, chiusura di un documento.</p><code>logo/monogramma-*</code></figure>
     <figure class="m"><div class="q t"><img src="logo/logotipo-bianco.svg" alt="Logotipo Wally" style="width:66%"></div><h3>Logotipo</h3><p>Montserrat SemiBold spaziato, altezza al 90%. Da solo quando il simbolo è già in pagina.</p><code>logo/logotipo-*</code></figure>
     <figure class="m"><div class="q g"><img src="logo/simbolo-bianco.svg" alt="Simbolo Wally" style="height:78%"></div><h3>Simbolo</h3><p>Icona dell’app, avatar, caricamento. Funziona da solo quando il nome è vicino.</p><code>logo/simbolo-*</code></figure>
+    <figure class="m"><div class="q"><img src="logo/accento-colore.svg" alt="Scritta Wally con la punta delle due L colorata" style="width:66%"></div><h3>Accento</h3><p>La scritta di sempre, con la sola punta delle due L tagliata e colorata. Firme, documenti, piè di pagina.</p><code>logo/accento-*</code></figure>
+    <figure class="m"><div class="q n"><img src="logo/accento-bold-negativo.svg" alt="Scritta Wally in grassetto con la punta delle due L colorata" style="width:66%"></div><h3>Accento bold</h3><p>La stessa in ExtraBold. Quando la scritta è piccola o deve farsi notare.</p><code>logo/accento-bold-*</code></figure>
+    <figure><div class="q g"><img src="logo/cime-bianco.svg" alt="Le cinque cime del simbolo" style="width:56%"></div><h3>Cime</h3><p>Restano solo le parti chiare del simbolo. Decorazioni, separatori, chiusure.</p><code>logo/cime-*</code></figure>
+    <figure><div class="q"><img src="logo/cime-verticale-colore.svg" alt="Cime con la scritta Wally sotto" style="height:72%"></div><h3>Cime e scritta</h3><p>Le cime con il nome sotto, alla stessa larghezza.</p><code>logo/cime-verticale-*</code></figure>
+    <figure><div class="q n"><img src="logo/cime-verticale-bold-negativo.svg" alt="Cime con la scritta Wally in grassetto sotto" style="height:72%"></div><h3>Cime e scritta bold</h3><p>Il nome in ExtraBold regge il peso delle cime anche in piccolo.</p><code>logo/cime-verticale-bold-*</code></figure>
   </div>
 </section>
 
@@ -281,7 +292,25 @@ button{font:inherit;color:inherit;cursor:pointer}
   </div>
 </section>
 
-<section class="fascia carta" id="applicazioni">
+<section class="fascia carta" id="motivi">
+  <div class="testa">
+    <h2>Tre superfici dallo stesso taglio</h2>
+    <p>Per copertine, carta, fondi di card e post. Uno solo per pagina, mai sotto tabelle e grafici.</p>
+  </div>
+  <div class="mot">
+    <div><img src="motivo/tagli-colore.svg" alt="Motivo Tagli"><h3>Tagli</h3><p>La linea del taglio, sempre più spessa verso il basso. Il più discreto: regge un testo sopra.</p><code>motivo/tagli-*</code></div>
+    <div><img src="motivo/banconote-colore.svg" alt="Motivo Banconote"><h3>Banconote</h3><p>Le parti chiare del logo, rade in alto e fitte in basso. Logo piccolo in alto a destra, dove è libero.</p><code>motivo/banconote-*</code></div>
+    <div><img src="motivo/mosaico-colore.svg" alt="Motivo Mosaico"><h3>Mosaico</h3><p>Barre accostate, tono su tono. Superficie piena: niente testo sopra.</p><code>motivo/mosaico-*</code></div>
+    <img src="motivo/tagli-notte.svg" alt="">
+    <img src="motivo/banconote-notte.svg" alt="">
+    <img src="motivo/mosaico-notte.svg" alt="">
+    <img src="motivo/tagli-chiaro.svg" alt="">
+    <img src="motivo/banconote-chiaro.svg" alt="">
+    <img src="motivo/mosaico-chiaro.svg" alt="">
+  </div>
+</section>
+
+<section class="fascia carta" id="applicazioni" style="padding-top:0">
   <div class="testa">
     <h2>Dallo schermo di casa al post</h2>
     <p>Il motivo è il simbolo ingrandito fino a diventare paesaggio. Le barre stanno in basso e lasciano un campo pulito in alto per il logo.</p>
@@ -317,8 +346,9 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div><h3>logo</h3><p>SVG con testi in tracciati, più i PNG trasparenti in <code>logo/png</code>.</p></div>
     <div><h3>icone</h3><p>App 1024, 512 e 192, versione maskable per Android, 180 per iPhone, favicon SVG, 32 e 16.</p></div>
     <div><h3>animazioni</h3><p>SVG animati per fondi chiari, scuri e colorati, più la transizione in CSS.</p></div>
-    <div><h3>motivo</h3><p>Sfondo 1920 × 1080 a colori, notte e chiaro.</p></div>
+    <div><h3>motivo</h3><p>Barre ingrandite, tagli, banconote e mosaico: 1920 × 1080 a colori, notte e chiaro.</p></div>
     <div><h3>social</h3><p>Anteprima link, post, storia, testata e avatar, in SVG e PNG.</p></div>
+    <div><h3>manuale.pdf</h3><p>Come scegliere e combinare i pezzi, pagina per pagina. Nasce da <code>manuale.html</code>.</p></div>
     <div><h3>tokens.css</h3><p>Colori, sfumatura, inclinazione e tempi come variabili CSS.</p></div>
   </div>
 </section>
@@ -347,8 +377,10 @@ const ani=[['intro','Intro','Le barre entrano, si riempiono, poi sale il nome. A
 ['apertura','Apertura','Il nome esce da dietro il simbolo. Barra laterale che si espande.'],
 ['onda','Onda','Un’onda breve, per il passaggio del mouse sul logo.'],
 ['lettering','Lettering','Le lettere salgono e si riempiono. Titolo di una pagina di presentazione.'],
+['accento','Accento','La scritta sale, poi le due punte colorate cadono sulle L. Firma di un video, chiusura.'],
+['accento-lettering','Da accento a lettering','Le lettere si stringono e si riempiono di colore. Passaggio dal nome al titolo.'],
 ['sfondo','Sfondo','Il motivo che respira piano, dietro login e copertine.']];
-const conTesto=['intro','apertura'];
+const conTesto=['intro','apertura','accento','accento-lettering'];
 const src=n=>{const f=$('ani').dataset.f;
   const v=n==='sfondo'?f:f==='colore'?'bianco':f==='notte'&&conTesto.includes(n)?'negativo':'colore';
   return `animazioni/${n}-${v}.svg`};

@@ -4,6 +4,7 @@ Uso:  python brand/genera.py <Montserrat-VariableFont_wght.ttf>
 Serve: pip install fonttools brotli playwright pillow  (e `playwright install chromium`)
 I testi diventano tracciati: i file finali non hanno bisogno del font.
 """
+import random
 import shutil
 import sys
 from pathlib import Path
@@ -41,6 +42,11 @@ SW, SH = 744, 824
 def poli(x, alto, basso, extra=''):
     p = f'{x},{alto} {x + LARGA},{alto + CALO} {x + LARGA},{basso + CALO} {x},{basso}'
     return f'<polygon points="{p}"{extra}/>'
+
+
+def par(x, y, l, a, attr):
+    """Parallelogramma largo l e alto a, col taglio del logo."""
+    return f'<path d="M{x:.1f} {y:.1f}l{l:.1f} {l * PEND:.1f}v{a:.1f}l{-l:.1f} {-l * PEND:.1f}z" {attr}/>'
 
 
 def op(o):
@@ -103,6 +109,7 @@ def scritta(alto, colore, dx=0.0, dy=0.0):
 
 
 TRATTI_W = [0, .295, .5, .705, 1]  # dove si incontrano i quattro tratti della W
+# I due tratti centrali devono formare un taglio continuo: terza cima = seconda + .205 * larghezza * PEND.
 
 
 def taglio(w, cime, larghezza=None):
@@ -113,7 +120,7 @@ def taglio(w, cime, larghezza=None):
 
 STELO_L = 200
 # Per lettera: dove cade il taglio (uno per tratto) e spazio prima della lettera dopo.
-LETTERING = [('W', [170, 110, 210, 50], 14), ('A', [110], 88), ('L', [190], 88), ('L', [260], 6), ('Y', [70], 0)]
+LETTERING = [('W', [170, 87, 233, 50], 14), ('A', [110], 88), ('L', [190], 88), ('L', [260], 6), ('Y', [70], 0)]
 
 
 def pezzi_lettering():
@@ -142,12 +149,96 @@ def lettering(v, uid):
 def monogramma(v, uid):
     pieni, chiari, o, _ = VERSIONI[v]
     w, d = lettera(700, 'W', 1 / .9)
-    linea = taglio(w, [180, 120, 230, 60])
+    linea = taglio(w, [180, 96, 253, 60])
     sfuma = lambda n, c: (f'<linearGradient id="{uid}{n}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{w:.0f}" y2="0">'
                           f'<stop stop-color="{c[0]}"/><stop offset=".5" stop-color="{c[2]}"/><stop offset="1" stop-color="{c[4]}"/></linearGradient>')
     return w, 700, (f'<defs>{sfuma("p", pieni)}{sfuma("c", chiari)}<clipPath id="{uid}t"><path d="{d}"/></clipPath></defs><g clip-path="url(#{uid}t)">'
                     f'<rect x="-9" y="-9" width="{w + 18:.1f}" height="718" fill="url(#{uid}c)"{op(o)}/>'
                     f'<polygon points="{linea} {w + 9:.1f},709 -9,709" fill="url(#{uid}p)"/></g>')
+
+
+# ---------- Segni leggeri: un accenno al logo ----------
+def cime(v):
+    """Restano solo le cinque banconote: il ritmo del logo senza le barre."""
+    b = [(x, y, t - y) for x, y, t, _ in BARRE]
+    return 744, max(y + a for _, y, a in b) + 63, ''.join(par(x, y, 102, a, f'fill="{c}"') for (x, y, a), c in zip(b, VERSIONI[v][0]))
+
+
+def parola_bold(alto):
+    """WALLY in Montserrat ExtraBold, stesse proporzioni della scritta: (larghezza, tracciati, bordi sinistri)."""
+    sy, x, d, xs = alto / 700, 0, [], []
+    for c, spazio in zip('WALLY', (.13, .23, .21, .08, 0)):
+        w, t = lettera(800, c, sy / .9, sy, x)
+        d.append(t)
+        xs.append(x)
+        x += w + spazio * alto
+    return x, d, xs
+
+
+def elle(v, n, x, bold):
+    """(punta colorata, resto) della L numero n (0 o 1) col bordo sinistro a x, su maiuscole alte 340. Da ritagliare sulla lettera."""
+    pieni, _, _, inch = VERSIONI[v]
+    stelo, y = 112 if bold else 80, (84, 128)[n]  # stelo: poco più largo del tratto verticale della L
+    sotto = y + (18 if bold else 14)
+    punta = f'fill="{pieni[(0, 4)[n]]}"' + (' fill-opacity=".55"' if v in ('nero', 'bianco') else '')
+    return (par(x - 2, -100, stelo, 100 + y, punta),
+            f'<path fill="{inch}" d="M{x - 2:.1f} {sotto}l{stelo} {stelo * PEND:.1f}h500V400H{x - 2:.1f}z"/>')
+
+
+def accento(v, bold=False):
+    """La scritta di sempre; solo la punta delle due L è tagliata e colorata."""
+    alto = 340
+    if bold:
+        w, d, xs = parola_bold(alto)
+    else:
+        (w, d), xs = logotipo(alto), [x * alto for x in LOGO_X]
+    r = f'<path fill="{VERSIONI[v][3]}" d="{d[0]}{d[1]}{d[4]}"/>'
+    for n, i in enumerate((2, 3)):
+        k = f'ac{v}{int(bold)}{n}'
+        r += f'<clipPath id="{k}"><path d="{d[i]}"/></clipPath><g clip-path="url(#{k})">{"".join(elle(v, n, xs[i], bold))}</g>'
+    return w, alto, r
+
+
+def parola_bold(alto):
+    """WALLY in Montserrat ExtraBold, stesse proporzioni della scritta: (larghezza, tracciati, bordi sinistri)."""
+    sy, x, d, xs = alto / 700, 0, [], []
+    for c, spazio in zip('WALLY', (.13, .23, .21, .08, 0)):
+        w, t = lettera(800, c, sy / .9, sy, x)
+        d.append(t)
+        xs.append(x)
+        x += w + spazio * alto
+    return x, d, xs
+
+
+def accento(v, bold=False):
+    """La scritta di sempre; solo la punta delle due L è tagliata e colorata."""
+    pieni, _, _, inch = VERSIONI[v]
+    alto, stelo = 340, 112 if bold else 80  # stelo: poco più largo del tratto verticale della L
+    if bold:
+        w, d, xs = parola_bold(alto)
+    else:
+        (w, d), xs = logotipo(alto), [x * alto for x in LOGO_X]
+    r = f'<path fill="{inch}" d="{d[0]}{d[1]}{d[4]}"/>'
+    for n, (i, y) in enumerate(((2, 84), (3, 128))):
+        x, k = xs[i], f'ac{v}{int(bold)}{n}'
+        punta = f'fill="{pieni[(0, 4)[n]]}"' + (' fill-opacity=".55"' if v in ('nero', 'bianco') else '')
+        sotto = y + (18 if bold else 14)
+        r += (f'<clipPath id="{k}"><path d="{d[i]}"/></clipPath><g clip-path="url(#{k})">' + par(x - 2, -100, stelo, 100 + y, punta)
+              + f'<path fill="{inch}" d="M{x - 2:.1f} {sotto}l{stelo} {stelo * PEND:.1f}h500V400H{x - 2:.1f}z"/></g>')
+    return w, alto, r
+
+
+def cime_scritta(v, bold=False):
+    """Le cime sopra, la scritta sotto alla stessa larghezza."""
+    cw, ch, corpo = cime(v)
+    inch, w = VERSIONI[v][3], cw
+    if bold:
+        alto = w / parola_bold(1000)[0] * 1000
+        testo = f'<path fill="{inch}" d="{"".join(parola_bold(alto)[1])}"/>'
+    else:
+        alto = w / LOGO_W
+        testo = scritta(alto, inch)[1]
+    return w, ch + 105 + alto, corpo + f'<g transform="translate(0 {ch + 105:.1f})">{testo}</g>'
 
 
 # ---------- Composizioni ----------
@@ -204,6 +295,63 @@ def motivo(nome, w, h, classe=False):
         c1, c2 = pol(y, giu, fasce[i]), pol(y2, giu, pieni[i])
         r += f'<g class="col" style="--i:{i}">{c1}<g class="liv">{c2}</g></g>' if classe else c1 + c2
     return r
+
+
+# ---------- Motivi di superficie: tagli, banconote, mosaico ----------
+LM, HM = 1920, 1080
+
+
+def tinta(v, i, forza):
+    """Colore della barra i (0-4): bianco sulla sfumatura, colori di marca sugli altri fondi."""
+    return f'fill="{"#ffffff" if v == "colore" else PIENI[i]}" fill-opacity="{forza * {"colore": .3, "notte": .6, "chiaro": .32}[v]:.3f}"'
+
+
+def tagli(v):
+    """La linea del taglio, continua da un bordo all'altro e sempre più spessa verso il basso."""
+    r, n = '', 5
+    s = LM / n
+    spesso = lambda y: 1.5 + 27 * max(0, min(1, y / HM)) ** 1.6
+    for c in range(n):
+        x0, x1 = c * s, (c + 1) * s
+        for q in range(-26, 24):
+            y0, y1 = q * 48 + x0 * PEND, q * 48 + x1 * PEND
+            if y1 > -5 and y0 < HM:
+                r += f'<path d="M{x0:.1f} {y0:.1f}L{x1:.1f} {y1:.1f}v{spesso(y1):.1f}L{x0:.1f} {y0 + spesso(y0):.1f}z" {tinta(v, c, .8)}/>'
+    return r
+
+
+def banconote(v):
+    """Le parti chiare del logo staccate: rade in alto, fitte in basso."""
+    rnd, r, n = random.Random(7), '', 16
+    s = LM / n
+    for c in range(n):
+        y = -60 + rnd.random() * 260
+        while y < HM:
+            a = rnd.choice([46, 70, 104, 150])
+            u = max(0, y / HM)
+            if rnd.random() < .18 + .75 * u:
+                r += par(c * s + 12, y, s - 24, a, tinta(v, c * 5 // n, rnd.choice([.4, .7, 1])))
+            y += a + 24
+    return r
+
+
+def mosaico(v):
+    """Barre accostate senza spazi: superficie piena, tono su tono."""
+    rnd, r, n = random.Random(4), '', 12
+    s = LM / n
+    for c in range(n):
+        y = -s * PEND - rnd.random() * 150
+        while y < HM:
+            a = rnd.choice([90, 140, 210, 300])
+            r += par(c * s, y, s, a, tinta(v, c * 5 // n, rnd.choice([.12, .3, .5, .75, 1])))
+            y += a
+    return r
+
+
+def fondo(v):
+    if v == 'colore':
+        return f'<defs>{sfumatura("pf", LM, HM)}</defs><rect width="{LM}" height="{HM}" fill="url(#pf)"/>'
+    return f'<rect width="{LM}" height="{HM}" fill="{NOTTE if v == "notte" else "#ffffff"}"/>'
 
 
 # ---------- Animazioni: si muovono solo transform e opacity, e lo stato fermo è sempre il logo finito ----------
@@ -295,6 +443,53 @@ def animazioni():
               f'& .piena{{animation:wl-l 1s {CURVA} calc(.3s + var(--i)*.08s) both}}'
               '@keyframes wl-s{from{transform:translateY(720px)}}@keyframes wl-l{from{transform:translateY(560px)}}')
 
+    for v in ('colore', 'negativo', 'bianco'):
+        # Accento: le lettere salgono, poi le due punte cadono al loro posto come banconote.
+        w, d, xs = parola_bold(340)
+        corpo = f'<clipPath id="wt{v}m"><rect x="-4" y="-4" width="{w + 8:.1f}" height="348"/></clipPath>'
+        su, punte = '', ''
+        for i, t in enumerate(d):
+            if i in (2, 3):
+                k = f'wt{v}{i}'
+                punta, resto = elle(v, i - 2, xs[i], True)
+                corpo += f'<clipPath id="{k}"><path d="{t}"/></clipPath>'
+                su += f'<g class="lett" style="--i:{i}"><g clip-path="url(#{k})">{resto}</g></g>'
+                punte += f'<g class="punta" style="--i:{i - 2}"><g clip-path="url(#{k})">{punta}</g></g>'
+            else:
+                su += f'<path class="lett" style="--i:{i}" fill="{VERSIONI[v][3]}" d="{t}"/>'
+        metti('accento', v, w, 340, f'{corpo}<g clip-path="url(#wt{v}m)">{su}</g>{punte}',
+              f'& .lett{{animation:wt-s .8s {CURVA} calc(var(--i)*.06s) both}}'
+              '& .punta{animation:wt-p .7s cubic-bezier(.3,0,.2,1) calc(.65s + var(--i)*.14s) both}'
+              '@keyframes wt-s{from{transform:translateY(360px)}}'
+              '@keyframes wt-p{0%{opacity:0;transform:translateY(-190px)}25%{opacity:1}65%{transform:translateY(12px)}100%{transform:none}}',
+              60, ' overflow="visible"')
+
+        # Da accento bold a lettering: le lettere si stringono, la parte chiara scende, quella piena sale. Fermo = lettering.
+        pieni, chiari, o, inch = VERSIONI[v]
+        larga, _, xs = parola_bold(700)
+        tot, pz = pezzi_lettering()
+        corpo = ''
+        for i, (x, lw, t, linea) in enumerate(pz):
+            k, x = f'wx{v}{i}', x + (larga - tot) / 2
+            punti = [tuple(map(float, q.split(','))) for q in linea.split()]
+            fondo_chiaro = ' '.join(f'{a:.1f},{b + 12:.1f}' for a, b in reversed(punti))
+            giu = max(b for _, b in punti) + 40
+            if i in (2, 3):  # la L dell'accento, riportata nelle misure del lettering
+                prima = f'<g transform="scale({.9 * 700 / 340:.5f} {700 / 340:.5f})">{"".join(elle(v, i - 2, 0, True))}</g>'
+            else:
+                prima = f'<rect x="-9" y="-9" width="{lw + 18:.1f}" height="718" fill="{inch}"/>'
+            corpo += (f'<g transform="translate({x:.1f})"><g class="lett" style="--i:{i};--da:{xs[i] - x:.1f}px;--giu:-{giu:.0f}px">'
+                      f'<clipPath id="{k}"><path d="{t}"/></clipPath><g clip-path="url(#{k})"><g class="prima">{prima}</g>'
+                      f'<polygon class="chiara" points="-9,-900 {lw + 9:.1f},-900 {lw + 9:.1f},{punti[-1][1] + 12:.1f} {fondo_chiaro} -9,{punti[0][1] + 12:.1f}" fill="{chiari[i]}"{op(o)}/>'
+                      f'<polygon class="piena" points="{linea} {lw + 9:.1f},1700 -9,1700" fill="{pieni[i]}"/></g></g></g>')
+        metti('accento-lettering', v, larga, 700, corpo,
+              '& .prima{opacity:0;animation:wx-v .25s linear calc(1.75s + var(--i)*.08s) backwards}'
+              f'& .lett{{animation:wx-x 1.1s cubic-bezier(.6,0,.2,1) .6s both}}'
+              f'& .chiara{{animation:wx-c .9s cubic-bezier(.5,0,.2,1) calc(.8s + var(--i)*.08s) both}}'
+              f'& .piena{{animation:wx-p .9s cubic-bezier(.5,0,.2,1) calc(.8s + var(--i)*.08s) both}}'
+              f'@keyframes wx-v{{from{{opacity:1}}}}@keyframes wx-x{{from{{transform:translateX(var(--da)) scaleX({1 / .9:.5f})}}}}'
+              '@keyframes wx-c{from{transform:translateY(var(--giu))}}@keyframes wx-p{from{transform:translateY(760px)}}')
+
     for v in MOTIVI:
         metti('sfondo', v, 1920, 1080, motivo(v, 1920, 1080, True),
               '& .col{animation:ws-c 14s ease-in-out calc(var(--i)*-2.6s) infinite alternate}'
@@ -335,10 +530,15 @@ def file_svg():
         inch, s = VERSIONI[v][3], simbolo(v)
         f[f'logo/verticale-{v}'] = svg(*verticale(s, inch))
         f[f'logo/orizzontale-{v}'] = svg(*orizzontale(s, inch))
-        if v != 'negativo':  # simbolo, lettering e monogramma a colori sono gli stessi su chiaro e su scuro
+        f[f'logo/accento-{v}'] = svg(*accento(v))
+        f[f'logo/accento-bold-{v}'] = svg(*accento(v, True))
+        f[f'logo/cime-verticale-{v}'] = svg(*cime_scritta(v))
+        f[f'logo/cime-verticale-bold-{v}'] = svg(*cime_scritta(v, True))
+        if v != 'negativo':  # simbolo, cime, lettering e monogramma a colori sono gli stessi su chiaro e su scuro
             f[f'logo/simbolo-{v}'] = svg(*s)
             f[f'logo/monogramma-{v}'] = svg(*monogramma(v, f'wm{v}'))
             f[f'logo/lettering-{v}'] = svg(*lettering(v, f'wt{v}'))
+            f[f'logo/cime-{v}'] = svg(*cime(v))
             f[f'logo/ridotto-{v}'] = svg(32, 32, ridotto(VERSIONI[v][0]))
         if v != 'colore':
             w, corpo = scritta(CAP_O, inch)
@@ -361,6 +561,8 @@ def file_svg():
     v_b, o_b = verticale(bianco, '#ffffff'), orizzontale(bianco, '#ffffff')
     for n in MOTIVI:
         f[f'motivo/motivo-{n}'] = svg(1920, 1080, motivo(n, 1920, 1080), 'Motivo Wally', ' preserveAspectRatio="xMidYMid slice"')
+        for m in (tagli, banconote, mosaico):
+            f[f'motivo/{m.__name__}-{n}'] = svg(LM, HM, fondo(n) + m(n), 'Motivo Wally', ' preserveAspectRatio="xMidYMid slice"')
     f['social/anteprima-link'] = svg(1200, 630, motivo('colore', 1200, 630) + posa(o_b, 600, 190, 150))
     f['social/post-quadrato'] = svg(1080, 1080, motivo('colore', 1080, 1080) + posa(v_b, 540, 300, 360))
     f['social/storia'] = svg(1080, 1920, motivo('notte', 1080, 1920) + posa(verticale(simbolo('negativo'), '#ffffff'), 540, 560, 520))
@@ -420,7 +622,7 @@ def esporta_png(files):
     lavori = []  # (svg, file png, larghezza)
     for k in files:
         if k.startswith('logo/'):
-            lavori.append((k, k.replace('logo/', 'logo/png/'), 512 if 'ridotto' in k else 2000 if 'orizz' in k or 'lett' in k or 'logotipo' in k else 1200))
+            lavori.append((k, k.replace('logo/', 'logo/png/'), 512 if 'ridotto' in k else 2000 if 'orizz' in k or 'lett' in k or 'logotipo' in k or 'accento' in k else 1200))
         elif k.startswith('social/'):
             lavori.append((k, k, None))
     lavori += [('icone/app', 'icone/app-512', 512), ('icone/app', 'icone/app-192', 192), ('icone/app-quadrata', 'icone/app-1024', 1024),
@@ -444,6 +646,18 @@ def esporta_png(files):
     return len(lavori)
 
 
+def manuale_pdf():
+    """manuale.html (pagine 1280 x 720) in PDF. Solo questo: python -c "import genera; genera.manuale_pdf()" da brand/."""
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_page()
+        pg.goto((QUI / 'manuale.html').resolve().as_uri())
+        pg.evaluate('document.fonts.ready')
+        pg.pdf(path=str(QUI / 'manuale.pdf'), prefer_css_page_size=True, print_background=True)
+        b.close()
+
+
 if __name__ == '__main__':
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -457,3 +671,4 @@ if __name__ == '__main__':
     print(len(files), 'SVG,', esporta_png(files), 'PNG')
     copia_per_app()
     copertine()
+    manuale_pdf()
