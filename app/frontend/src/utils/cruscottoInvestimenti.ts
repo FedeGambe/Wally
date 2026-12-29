@@ -286,9 +286,9 @@ export function computeRealAssetAllocation(
   targetMonth?: number,
   targetYear?: number,
   mode: 'upTo' | 'exact' = 'upTo'
-): { macroData: any[]; detailData: any[] } {
+): { macroData: any[]; detailData: any[]; venduto: number } {
   if (!sheetsData) {
-    return { macroData: [], detailData: [] };
+    return { macroData: [], detailData: [], venduto: 0 };
   }
 
   const scalable = sheetsData.scalable || [];
@@ -385,6 +385,10 @@ export function computeRealAssetAllocation(
   const ultimaRigaTradeRepublic = lastRowUpToTarget(tradeRepublicWithDate);
 
   const detailList: any[] = [];
+  // Incassi delle vendite: sul foglio sono scritti col segno meno sullo strumento
+  // (docs/guide/CALCOLI-PATRIMONIO.md §4). Ha senso solo con mode='exact': sul
+  // cumulato la vendita è già sottratta da quanto versato prima.
+  let venduto = 0;
 
   const getCategoryForField = (fieldName: string, categoriesMap: Record<string, string>): string | null => {
     let resolvedCategory = categoriesMap[fieldName];
@@ -411,6 +415,7 @@ export function computeRealAssetAllocation(
       const category = getCategoryForField(fieldName, scalableCategories);
       if (category) {
         const val = sumFieldUpToTarget(scalableWithDate, fieldName);
+        if (val < 0) venduto -= val;
         if (val > 0) {
           const header = getHeaderForField(fieldName, scalableFields, scalableHeaders);
           detailList.push({
@@ -430,6 +435,7 @@ export function computeRealAssetAllocation(
       const category = getCategoryForField(fieldName, tradeRepublicCategories);
       if (category) {
         const val = sumFieldUpToTarget(tradeRepublicWithDate, fieldName);
+        if (val < 0) venduto -= val;
         if (val > 0) {
           const header = getHeaderForField(fieldName, tradeRepublicFields, tradeRepublicHeaders);
           detailList.push({
@@ -474,6 +480,7 @@ export function computeRealAssetAllocation(
 
   return {
     macroData,
-    detailData: finalDetailData
+    detailData: finalDetailData,
+    venduto
   };
 }

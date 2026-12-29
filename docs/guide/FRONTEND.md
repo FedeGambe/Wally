@@ -181,7 +181,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | | `PanoramicaWealthCards.tsx` | Le 4 card patrimonio (Disponibile, Investito, Accantonato, Totale libero) |
 | | `PanoramicaMeseCorrenteStrip.tsx` | Riepilogo del mese con scostamenti dalle soglie (solo computer) |
 | | `PanoramicaTrendChart.tsx` | Grafico Risparmio/Investito, mensile o cumulato |
-| | `PanoramicaFunnelChart.tsx` | Grafico "Flusso del Mese": dalle entrate a investimenti e spese |
+| | `PanoramicaFunnelChart.tsx` | Grafico "Flusso del Mese": dalle entrate a investimenti e spese (più "Vendite investimenti" se nel mese hai venduto e "Da esterno" se non basta) |
 | | `PanoramicaBilancioStorico.tsx` | Tabella storica mese per mese, colorata rispetto alle soglie |
 | | `PanoramicaConsumiCard.tsx` | Card consumi auto nella Home (solo telefono) |
 | | `RiepilogoMesePopup.tsx` | Popup di riepilogo del mese precedente, nei primi 5 giorni del mese, con il pulsante per condividere l'immagine del mese |
