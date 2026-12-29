@@ -15,6 +15,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import LogoWally from './LogoWally';
+import ScrittaWally from './ScrittaWally';
 
 /**
  * Barra di navigazione laterale (usata in App.tsx, visibile solo da tablet in su:
@@ -119,7 +120,7 @@ export default function Sidebar({
       )}
       <aside onClick={isCollapsed ? handleEmptyAreaClick : undefined} className={`hidden md:flex ${isCollapsed ? 'w-20 cursor-pointer' : 'w-68'} bg-white border-r border-hairline flex-col h-screen select-none transition-all duration-300 ${isOverlay ? 'fixed top-0 left-0 z-50 shadow-2xl' : 'sticky top-0 shrink-0'
         }`}>
-        {/* Brand Header: simbolo e WALLY centrati nella barra, freccia a destra fuori dal conto */}
+        {/* Brand Header: da compressa il simbolo, da estesa la scritta centrata; freccia a destra fuori dal conto */}
         <div className="relative h-16 flex items-center justify-center px-2 border-b border-hairline">
           {isCollapsed ? (
             <button
@@ -133,12 +134,7 @@ export default function Sidebar({
             </button>
           ) : (
             <>
-              <div className="flex items-center gap-[9px] min-w-0">
-                <LogoWally animazione="onda" className="h-8 w-auto shrink-0 text-ink" />
-                <span role="img" aria-label="Wally" className="wally-nome font-semibold font-logo text-ink text-[17px] leading-none tracking-[0.12em] -mr-[0.12em]">
-                  {[...'WALLY'].map((l, i) => <span key={i} style={{ '--i': i } as React.CSSProperties}>{l}</span>)}
-                </span>
-              </div>
+              <ScrittaWally className="h-[22px] text-ink" />
               <button
                 onClick={() => setIsCollapsed(true)}
                 title="Comprimi barra"
