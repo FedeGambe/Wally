@@ -5,17 +5,15 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   ArrowDownLeft,
-  Coins,
   TrendingUp,
   Gauge,
   Ellipsis,
-  Fuel,
   Percent,
-  Sparkles,
   Landmark,
   PiggyBank
 } from 'lucide-react';
 import type { InvestimentiTab } from '../pages/Investimenti';
+import { PAGINE_ALTRO } from '../pages/Altro';
 import { useBolleAperte, setBolleAperte } from '../hooks/useBolleAperte';
 import { useIndietroChiude } from '../hooks/useCronologia';
 
@@ -23,10 +21,11 @@ import { useIndietroChiude } from '../hooks/useCronologia';
  * Barra di navigazione in basso, solo su telefono (sotto md). Quattro voci:
  * Home, Transazioni, Investimenti, Altro, con al centro il posto per il "+", più
  * grande e sporgente sopra la barra (FloatingAddButton / AggiungiDatoBubbles, in
- * portal). Impostazioni è nell'Header.
- * Tutte tranne Home non aprono subito una pagina: fanno uscire con un'animazione dei
- * pallini sopra la barra (Entrate/Uscite; Cruscotto, Rendimenti, Conti, Fondo pensione;
- * Patrimonio, Previsioni, Analisi consumi), che si chiudono toccando fuori o con Esc.
+ * portal).
+ * Altro apre una pagina con l'elenco di Patrimonio e delle schede di Analisi consumi e Previsioni, più Impostazioni (pages/Altro).
+ * Transazioni e Investimenti non aprono subito una pagina: fanno uscire con un'animazione dei
+ * pallini sopra la barra (Entrate/Uscite; Cruscotto, Rendimenti, Conti, Fondo pensione),
+ * che si chiudono toccando fuori o con Esc.
  * Per questo su telefono la pagina Investimenti non mostra la sua barra delle schede in alto.
  */
 
@@ -37,7 +36,7 @@ interface MobileBottomNavProps {
   setInvestimentiTab: (tab: InvestimentiTab) => void;
 }
 
-type Gruppo = 'transazioni' | 'investimenti' | 'altro';
+type Gruppo = 'transazioni' | 'investimenti';
 
 interface Pallino {
   id: string;
@@ -55,18 +54,13 @@ const PALLINI: Record<Gruppo, Pallino[]> = {
     { id: 'entrate', label: 'Entrate', icon: ArrowUpRight, colorClass: 'bg-emerald-400 text-slate-950!', x: -40, y: -124 },
     { id: 'uscite', label: 'Uscite', icon: ArrowDownLeft, colorClass: 'bg-orange-600', x: 40, y: -124 }
   ],
-  // Investimenti e Altro stanno a destra: l'arco è spostato a sinistra per non far
+  // Investimenti sta a destra: l'arco è spostato a sinistra per non far
   // uscire dallo schermo il pallino più a destra, anche a 320px di larghezza.
   investimenti: [
     { id: 'cruscotto', label: 'Cruscotto', icon: Gauge, colorClass: 'bg-sky-500', x: -92, y: -132 },
     { id: 'rendimenti', label: 'Rendimenti', icon: Percent, colorClass: 'bg-sky-500', x: -54, y: -210 },
     { id: 'conti', label: 'Conti', icon: Landmark, colorClass: 'bg-sky-500', x: 24, y: -210 },
     { id: 'pensione', label: 'Fondo pensione', icon: PiggyBank, colorClass: 'bg-sky-500', x: 58, y: -126 }
-  ],
-  altro: [
-    { id: 'patrimonio', label: 'Patrimonio', icon: Coins, colorClass: 'bg-yellow-400 text-slate-950!', x: -116, y: -124 },
-    { id: 'previsioni', label: 'Previsioni', icon: Sparkles, colorClass: 'bg-violet-600', x: -58, y: -204 },
-    { id: 'consumi', label: 'Analisi consumi', icon: Fuel, colorClass: 'bg-rose-600', x: 0, y: -124 }
   ]
 };
 
@@ -74,7 +68,7 @@ const VOCI: { id: string; label: string; icon: React.ElementType; gruppo?: Grupp
   { id: 'panoramica', label: 'Home', icon: LayoutDashboard },
   { id: 'transazioni', label: 'Transazioni', icon: ArrowLeftRight, gruppo: 'transazioni' },
   { id: 'investimenti', label: 'Investimenti', icon: TrendingUp, gruppo: 'investimenti' },
-  { id: 'altro', label: 'Altro', icon: Ellipsis, gruppo: 'altro' }
+  { id: 'altro', label: 'Altro', icon: Ellipsis }
 ];
 
 // Colore dell'icona della voce attiva, per pagina.
@@ -85,7 +79,9 @@ const COLORE_ATTIVO: Record<string, string> = {
   patrimonio: 'text-amber-500',
   investimenti: 'text-sky-500',
   previsioni: 'text-violet-500',
-  consumi: 'text-down'
+  consumi: 'text-down',
+  altro: 'text-accent',
+  impostazioni: 'text-accent'
 };
 
 // Bordo superiore della barra: dritto, poi una gobba che gira attorno al "+" a 6px di
@@ -125,9 +121,11 @@ export default function MobileBottomNav({ activeView, setActiveView, investiment
   };
 
   // Pagina che la voce rappresenta in questo momento: Transazioni e Altro valgono per
-  // le pagine dei loro pallini.
-  const paginaDellaVoce = (id: string) =>
-    activeView === id || ((id === 'transazioni' || id === 'altro') && PALLINI[id].some(p => p.id === activeView)) ? activeView : null;
+  // le pagine a cui portano.
+  const paginaDellaVoce = (id: string) => {
+    const figlie = id === 'transazioni' ? PALLINI.transazioni.map(p => p.id) : id === 'altro' ? PAGINE_ALTRO : [];
+    return activeView === id || figlie.includes(activeView) ? activeView : null;
+  };
 
   const isPallinoAttivo = (gruppo: Gruppo, id: string) =>
     gruppo === 'investimenti' ? activeView === 'investimenti' && investimentiTab === id : activeView === id;

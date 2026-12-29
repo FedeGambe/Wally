@@ -27,11 +27,14 @@
   --color-hairline: #E7E7E5; /* bordi/divisori, tema chiaro */
 }
 
-/* Telefono: niente testo sotto gli 11px (etichette) e i 12px (testo secondario). */
+/* Telefono: niente testo sotto gli 11px (etichette) e i 12px (testo secondario);
+   card e riquadri meno tondi (24px e 16px da tablet in su). */
 @media (max-width: 767px) {
   :root {
     --text-3xs: 0.6875rem;
     --text-2xs: 0.75rem;
+    --radius-3xl: 1rem;
+    --radius-2xl: 0.75rem;
   }
 }
 @media (max-width: 359px) {

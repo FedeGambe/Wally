@@ -2,11 +2,11 @@ import { useEffect, useSyncExternalStore } from 'react';
 
 /**
  * Quale menu a pallini è aperto in questo momento, condiviso fra componenti che
- * non si conoscono: la barra in basso (MobileBottomNav: Transazioni, Investimenti, Altro)
+ * non si conoscono: la barra in basso (MobileBottomNav: Transazioni, Investimenti)
  * e il "+" della Home (AggiungiDatoBubbles). Ne può stare aperto uno solo: aprirne
  * uno chiude l'altro.
  */
-export type MenuBolle = 'transazioni' | 'investimenti' | 'altro' | 'aggiungi';
+export type MenuBolle = 'transazioni' | 'investimenti' | 'aggiungi';
 
 let aperto: MenuBolle | null = null;
 const ascoltatori = new Set<() => void>();

@@ -200,7 +200,7 @@ export default function AggiungiDatoBubbles<T extends string = Exclude<TipoDato,
   coloreBottone = 'bg-[#00796f] hover:bg-[#00665d]'
 }: AggiungiDatoBubblesProps<T>) {
   const g = grande ? GRANDE : PICCOLA;
-  // Stato condiviso con la barra in basso: aprire Transazioni/Investimenti/Altro chiude
+  // Stato condiviso con la barra in basso: aprire Transazioni/Investimenti chiude
   // questi pallini.
   const aperto = useBolleAperte() === 'aggiungi';
   const nascosto = useNascondiAggiunta();

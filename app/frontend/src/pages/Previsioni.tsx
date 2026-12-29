@@ -11,8 +11,8 @@
  *  - Patrimonio: PrevisioniCrescita (da dove viene la crescita, cifre vere) e
  *    PrevisioniProiezione (dove può arrivare, con i cursori "E se…")
  *  - Auto: PrevisioniAuto, km e costi dell'auto nei prossimi 12 mesi
- * Su telefono c'è la versione ridotta: le quattro card (solo da leggere) e
- * "Questo mese". Gli altri grafici sono pensati per lo schermo largo.
+ * Su telefono la barra delle schede non c'è: si scelgono da Altro (pages/Altro),
+ * il titolo dice quale è aperta e le quattro card stanno solo in "Questo mese".
  */
 import { CaricamentoWally } from '../components/LogoWally';
 import React, { useState } from 'react';
@@ -31,17 +31,30 @@ import { NonDisponibile, Riquadro } from '../components/previsioni/comune';
 /** Colore della pagina (voce attiva della barra laterale: violet-600). */
 const VIOLA = '#8b5cf6';
 
-export default function Previsioni() {
+const SCHEDE: { id: SchedaPrevisioni; etichetta: string; icona: React.ReactNode }[] = [
+  { id: 'mese', etichetta: 'Questo mese', icona: <CalendarClock className="w-[18px] h-[18px]" /> },
+  { id: 'prossimi', etichetta: 'Prossimi 12 mesi', icona: <CalendarRange className="w-[18px] h-[18px]" /> },
+  { id: 'patrimonio', etichetta: 'Patrimonio', icona: <TrendingUp className="w-[18px] h-[18px]" /> },
+  { id: 'auto', etichetta: 'Auto', icona: <Car className="w-[18px] h-[18px]" /> },
+];
+
+/** La scheda arriva da App (Altro e "indietro" su telefono); senza props se la tiene la pagina (demo). */
+export default function Previsioni({ activeTab, setActiveTab }: { activeTab?: SchedaPrevisioni; setActiveTab?: (s: SchedaPrevisioni) => void } = {}) {
   const suTelefono = useIsMobile(768);
   const { risposta, errore, inCaricamento, ipotesi, setIpotesi, ripristinaIpotesi, cursoriBloccati, isIncognito } = usePrevisioni();
-  const [schedaScelta, setScheda] = useState<SchedaPrevisioni>('mese');
-  const scheda = suTelefono ? 'mese' : schedaScelta;
+  const [schedaLocale, setSchedaLocale] = useState<SchedaPrevisioni>('mese');
+  const scheda = activeTab ?? schedaLocale;
+  const setScheda = setActiveTab ?? setSchedaLocale;
+  // Senza App (demo) la barra resta anche su telefono: non c'è Altro da cui scegliere.
+  const senzaBarra = suTelefono && activeTab !== undefined;
 
   return (
     <div className="space-y-6">
-      <h1 className="sr-only">Previsioni</h1>
+      <h1 className={senzaBarra ? 'px-1 text-2xl font-extrabold font-display text-ink leading-tight' : 'sr-only'}>
+        {senzaBarra ? `Previsioni: ${SCHEDE.find(s => s.id === scheda)?.etichetta.toLowerCase()}` : 'Previsioni'}
+      </h1>
 
-      {!suTelefono && <BarraSchede
+      {!senzaBarra && <BarraSchede
         ariaLabel="Sezioni di Previsioni"
         compatta={false}
         accento={VIOLA}
@@ -49,12 +62,7 @@ export default function Previsioni() {
         fissa
         attiva={scheda}
         onChange={setScheda}
-        schede={[
-          { id: 'mese', etichetta: 'Questo mese', icona: <CalendarClock className="w-[18px] h-[18px]" /> },
-          { id: 'prossimi', etichetta: 'Prossimi 12 mesi', icona: <CalendarRange className="w-[18px] h-[18px]" /> },
-          { id: 'patrimonio', etichetta: 'Patrimonio', icona: <TrendingUp className="w-[18px] h-[18px]" /> },
-          { id: 'auto', etichetta: 'Auto', icona: <Car className="w-[18px] h-[18px]" /> },
-        ]}
+        schede={SCHEDE}
       />}
 
       {errore && !risposta && (
@@ -65,11 +73,10 @@ export default function Previsioni() {
 
       {risposta && (
         <>
-          <PrevisioniKpiCards risposta={risposta} anni={ipotesi.anni} scheda={scheda} setScheda={suTelefono ? undefined : setScheda} />
+          {(!senzaBarra || scheda === 'mese') && <PrevisioniKpiCards risposta={risposta} anni={ipotesi.anni} scheda={scheda} setScheda={setScheda} />}
 
           <p className="text-xs text-ink-soft">
             Le stime sono sempre una fascia, non una cifra: nei grafici la linea tratteggiata viola è la più probabile, l'area viola è dove il valore cade 8 volte su 10.
-            {suTelefono && ' Prossimi 12 mesi, patrimonio e auto in dettaglio si vedono da computer.'}
             {isIncognito && ' Modalità incognito: stime fatte sui dati finti.'}
             {errore && <span className="text-down"> Ultimo ricalcolo non riuscito: {errore}</span>}
           </p>

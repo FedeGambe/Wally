@@ -13,8 +13,7 @@ export type SchedaPrevisioni = 'mese' | 'prossimi' | 'patrimonio' | 'auto';
  * e il viola della pagina resta alla sola proiezione del patrimonio.
  * Sotto la cifra una barra fa vedere la stima: la fascia colorata è dove
  * cade 8 volte su 10, il pallino è la stima più probabile. Solo nelle spese
- * a fine mese c'è anche la parte piena, quanto è già stato speso. Ogni card apre la sua scheda;
- * senza `setScheda` (telefono, dove le schede non ci sono) è solo da leggere.
+ * a fine mese c'è anche la parte piena, quanto è già stato speso. Ogni card apre la sua scheda.
  */
 
 type Tono = 'spese' | 'risparmio' | 'neutro' | 'stima';
@@ -109,10 +108,10 @@ function Card({ tono, icona: Icona, titolo, stima, valore, barra, sotto, attiva,
 const TRATTINO = <span className="text-ink-soft">—</span>;
 
 export default function PrevisioniKpiCards({ risposta, anni, scheda, setScheda }: {
-  risposta: RispostaPrevisioni; anni: number; scheda?: SchedaPrevisioni; setScheda?: (s: SchedaPrevisioni) => void;
+  risposta: RispostaPrevisioni; anni: number; scheda?: SchedaPrevisioni; setScheda: (s: SchedaPrevisioni) => void;
 }) {
   const { fineMese, flussi, patrimonio } = risposta;
-  const apri = (s: SchedaPrevisioni) => setScheda && (() => setScheda(s));
+  const apri = (s: SchedaPrevisioni) => () => setScheda(s);
 
   // 1. Spese a fine mese: già speso (pieno), fascia, soglia delle spese totali
   const spese = (() => {

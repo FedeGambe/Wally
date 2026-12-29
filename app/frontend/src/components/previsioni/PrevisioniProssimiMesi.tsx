@@ -52,16 +52,16 @@ export default function PrevisioniProssimiMesi({ flussi }: { flussi: Flussi | ND
           <div className="overflow-hidden rounded-2xl border border-hairline">
             <table className="w-full text-xs">
               <thead className="bg-canvas dark:bg-white/5 text-ink-soft">
-                <tr><th className="text-left font-semibold px-3 py-2">Mese</th><th className="text-right font-semibold px-3 py-2">Entrate</th>
-                  <th className="text-right font-semibold px-3 py-2">Spese</th><th className="text-right font-semibold px-3 py-2">Avanzo<EtichettaStima /></th></tr>
+                <tr><th className="text-left font-semibold px-1.5 min-[380px]:px-3 py-2">Mese</th><th className="text-right font-semibold px-1.5 min-[380px]:px-3 py-2">Entrate</th>
+                  <th className="text-right font-semibold px-1.5 min-[380px]:px-3 py-2">Spese</th><th className="text-right font-semibold px-1.5 min-[380px]:px-3 py-2">Avanzo<span className="max-sm:hidden"><EtichettaStima /></span></th></tr>
               </thead>
-              <tbody>
+              <tbody className="whitespace-nowrap">
                 {flussi.previsti.slice(0, 6).map(p => (
                   <tr key={p.mese} className="border-t border-hairline">
-                    <td className="px-3 py-1.5 text-ink">{meseBreve(p.mese)}</td>
-                    <td className="px-3 py-1.5 text-right text-ink">~ {euroStima(p.entrate.centrale)}</td>
-                    <td className="px-3 py-1.5 text-right text-ink">~ {euroStima(p.spese.centrale)}</td>
-                    <td className="px-3 py-1.5 text-right font-semibold text-ink">~ {euroStima(p.avanzo.centrale)}</td>
+                    <td className="px-1.5 min-[380px]:px-3 py-1.5 text-ink">{meseBreve(p.mese)}</td>
+                    <td className="px-1.5 min-[380px]:px-3 py-1.5 text-right text-ink">~ {euroStima(p.entrate.centrale)}</td>
+                    <td className="px-1.5 min-[380px]:px-3 py-1.5 text-right text-ink">~ {euroStima(p.spese.centrale)}</td>
+                    <td className="px-1.5 min-[380px]:px-3 py-1.5 text-right font-semibold text-ink">~ {euroStima(p.avanzo.centrale)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -16,6 +16,9 @@ let registrazioneInCorso: Promise<unknown> | null = null;
 // Ultimo stato letto, salvato sul dispositivo: la card compare subito
 // all'apertura invece di aspettare il backend (che poi lo aggiorna).
 const CHIAVE_CACHE = 'sf_banca_cache_v2';
+// Più componenti usano l'hook insieme (Notifiche e Impostazioni): quando uno scrive
+// la cache gli altri la rileggono.
+const EVENTO_CACHE = 'wally-banca';
 
 const leggiCache = (): { daConfermare: MovimentoDaConfermare[]; collegamenti: CollegamentoBanca[] } => {
   try {
@@ -29,6 +32,7 @@ const leggiCache = (): { daConfermare: MovimentoDaConfermare[]; collegamenti: Co
 const scriviCache = (daConfermare: MovimentoDaConfermare[], collegamenti: CollegamentoBanca[]) => {
   try {
     localStorage.setItem(CHIAVE_CACHE, JSON.stringify({ daConfermare, collegamenti }));
+    window.dispatchEvent(new Event(EVENTO_CACHE));
   } catch {
     // Spazio pieno o storage bloccato: senza cache la card arriva solo un po' dopo.
   }
@@ -101,6 +105,16 @@ export function useMovimentiBanca() {
       setInCaricamento(false);
     }
   }, [attivo, accessToken, spreadsheetId, conti, presetUscite, presetTrasferimenti, presetInvestimenti, macroCategorieUscite, refreshData]);
+
+  useEffect(() => {
+    const rileggi = () => {
+      const cache = leggiCache();
+      setDaConfermare(cache.daConfermare);
+      setCollegamenti(cache.collegamenti);
+    };
+    window.addEventListener(EVENTO_CACHE, rileggi);
+    return () => window.removeEventListener(EVENTO_CACHE, rileggi);
+  }, []);
 
   // Appena aperta, se il pull non è ancora finito: legge subito i movimenti,
   // senza registrare niente (il controllo "c'è già?" vuole i dati aggiornati).

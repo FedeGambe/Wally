@@ -26,11 +26,16 @@ import AggiungiConsumoForm from '../components/consumi/AggiungiConsumoForm';
 import { TimeRangeToggle } from '../components/consumi/ConsumiChartHelpers';
 import { useAnalisiConsumiData } from '../hooks/useAnalisiConsumiData';
 
+export type SchedaConsumi = 'settimana' | 'analisi';
+
 interface AnalisiConsumiProps {
   goToTodaySignal?: number;
+  /** Scheda scelta da App (Altro e "indietro" su telefono); senza, se la tiene la pagina (demo). */
+  activeTab?: SchedaConsumi;
+  setActiveTab?: (s: SchedaConsumi) => void;
 }
 
-export default function AnalisiConsumi({ goToTodaySignal }: AnalisiConsumiProps) {
+export default function AnalisiConsumi({ goToTodaySignal, activeTab, setActiveTab }: AnalisiConsumiProps) {
   const {
     consumiRecords,
     selectedWeek, setSelectedWeekState,
@@ -44,11 +49,16 @@ export default function AnalisiConsumi({ goToTodaySignal }: AnalisiConsumiProps)
   } = useAnalisiConsumiData(goToTodaySignal);
 
   const [showAddModal, setShowAddModal] = useState(false);
-  const [scheda, setScheda] = useState<'settimana' | 'analisi'>('settimana');
+  const [schedaLocale, setSchedaLocale] = useState<SchedaConsumi>('settimana');
+  const scheda = activeTab ?? schedaLocale;
+  const setScheda = setActiveTab ?? setSchedaLocale;
 
   return (
     <div className="space-y-6 animate-fadeIn">
-      <h1 className="sr-only">Analisi Consumi</h1>
+      {/* Su telefono la barra delle schede non c'è (si scelgono da Altro): il titolo dice quale è aperta */}
+      <h1 className={activeTab ? 'max-md:px-1 max-md:text-2xl max-md:font-extrabold max-md:font-display max-md:text-ink max-md:leading-tight md:sr-only' : 'sr-only'}>
+        Consumi: {scheda === 'analisi' ? 'analisi periodo' : `settimana ${selectedWeek.settimana}`}
+      </h1>
       <FloatingAddButton label="Aggiungi Consumo" colorClass="bg-rose-600 hover:bg-rose-700" onClick={() => setShowAddModal(true)} />
 
       <BarraSchede
@@ -57,6 +67,7 @@ export default function AnalisiConsumi({ goToTodaySignal }: AnalisiConsumiProps)
         accento="#e11d48"
         classeAttiva="bg-rose-600 text-white"
         fissa
+        className={activeTab ? 'max-md:hidden' : ''}
         attiva={scheda}
         onChange={setScheda}
         schede={[

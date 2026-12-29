@@ -31,6 +31,7 @@ import Header from './components/Header';
 import MobileBottomNav from './components/MobileBottomNav';
 import type { InvestimentiTab } from './pages/Investimenti';
 import Login from './pages/Login';
+import Altro from './pages/Altro';
 import LogoWally, { CaricamentoWally, COPERTO_MS, TransizioneWally } from './components/LogoWally';
 import { EVENTO_SALVATO } from './hooks/useSaveAndPush';
 import SheetsModal from './components/SheetsModal';
@@ -45,6 +46,8 @@ const Entrate = lazy(() => import('./pages/Entrate'));
 const Uscite = lazy(() => import('./pages/Uscite'));
 const Patrimonio = lazy(() => import('./pages/Patrimonio'));
 import type { SchedaPatrimonio } from './pages/Patrimonio';
+import type { SchedaConsumi } from './pages/AnalisiConsumi';
+import type { SchedaPrevisioni } from './components/previsioni/PrevisioniKpiCards';
 const Investimenti = lazy(() => import('./pages/Investimenti'));
 const AnalisiConsumi = lazy(() => import('./pages/AnalisiConsumi'));
 const Previsioni = lazy(() => import('./pages/Previsioni'));
@@ -64,6 +67,12 @@ import { getThresholdsDelMese } from './utils/thresholds';
 // Punti percentuali di scarto (soglia target - quota reale spese totali) oltre i quali,
 // nel popup di riepilogo mese, si propone una redistribuzione del margine risparmiato.
 const SCARTO_MINIMO_REDISTRIBUZIONE = 9;
+
+/** Scheda aperta in `view` prima di una ricarica (solo telefono). */
+function schedaDaCronologia(view: string) {
+  const [v, scheda] = vistaDaCronologia()?.split(':') ?? [];
+  return v === view ? scheda : undefined;
+}
 
 /**
  * Riepilogo del mese precedente: mostrato solo nei primi 5 giorni del mese
@@ -499,20 +508,36 @@ function DashboardShell({
   }, []);
   const [isSheetsModalOpen, setIsSheetsModalOpen] = useState(false);
   const [riepilogoMese, setRiepilogoMese] = useState(() => computeRiepilogoPrecedente(data));
-  const [investimentiTab, setInvestimentiTab] = useState<InvestimentiTab>(() => (vistaDaCronologia()?.split(':')[1] as InvestimentiTab | undefined) ?? 'cruscotto');
+  const [investimentiTab, setInvestimentiTab] = useState<InvestimentiTab>(() => (schedaDaCronologia('investimenti') as InvestimentiTab | undefined) ?? 'cruscotto');
+  const [consumiTab, setConsumiTab] = useState<SchedaConsumi>(() => (schedaDaCronologia('consumi') as SchedaConsumi | undefined) ?? 'settimana');
+  const [previsioniTab, setPrevisioniTab] = useState<SchedaPrevisioni>(() => (schedaDaCronologia('previsioni') as SchedaPrevisioni | undefined) ?? 'mese');
   const [schedaPatrimonio, setSchedaPatrimonio] = useState<SchedaPatrimonio>();
 
+  const scegliScheda = (view: string, scheda?: string) => {
+    if (!scheda) return;
+    if (view === 'investimenti') setInvestimentiTab(scheda as InvestimentiTab);
+    if (view === 'consumi') setConsumiTab(scheda as SchedaConsumi);
+    if (view === 'previsioni') setPrevisioniTab(scheda as SchedaPrevisioni);
+  };
+  // La card Consumi della Home mostra l'ultima settimana: apre quella scheda.
+  const apriDaHome = (view: string) => {
+    if (view === 'consumi') setConsumiTab('settimana');
+    setActiveView(view);
+  };
+
   // Su telefono "indietro" torna alla pagina precedente (vedi useCronologia).
-  useVistaInCronologia(activeView === 'investimenti' ? `investimenti:${investimentiTab}` : activeView, v => {
+  const schedaAperta = ({ investimenti: investimentiTab, consumi: consumiTab, previsioni: previsioniTab } as Record<string, string | undefined>)[activeView];
+  const vista = schedaAperta ? `${activeView}:${schedaAperta}` : activeView;
+  useVistaInCronologia(vista, v => {
     const [view, tab] = v.split(':');
-    if (tab) setInvestimentiTab(tab as InvestimentiTab);
+    scegliScheda(view, tab);
     setActiveView(view);
   });
 
   // Il "+" sta nella barra in basso: su telefono ci dev'essere anche nelle pagine
   // che non ne hanno uno loro.
   const isPhone = useIsMobile(768);
-  const conAggiuntaGenerica = isPhone && ['patrimonio', 'previsioni', 'impostazioni'].includes(activeView);
+  const conAggiuntaGenerica = isPhone && ['altro', 'patrimonio', 'previsioni', 'impostazioni'].includes(activeView);
   const [tipoAggiunta, setTipoAggiunta] = useState<TipoDato>(null);
   const [aggiuntaAperta, setAggiuntaAperta] = useState(false);
 
@@ -583,7 +608,7 @@ function DashboardShell({
             setSelectedYear={setSelectedYear}
             selectedMonth={selectedMonth}
             setSelectedMonth={setSelectedMonth}
-            setActiveView={setActiveView}
+            setActiveView={apriDaHome}
             theme={theme}
           />
         );
@@ -621,9 +646,11 @@ function DashboardShell({
           />
         );
       case 'consumi':
-        return <AnalisiConsumi goToTodaySignal={goToTodaySignal} />;
+        return <AnalisiConsumi goToTodaySignal={goToTodaySignal} activeTab={consumiTab} setActiveTab={setConsumiTab} />;
       case 'previsioni':
-        return <Previsioni />;
+        return <Previsioni activeTab={previsioniTab} setActiveTab={setPrevisioniTab} />;
+      case 'altro':
+        return <Altro onApri={(view, scheda) => { scegliScheda(view, scheda); setActiveView(view); }} />;
       case 'impostazioni':
         return (
           <Impostazioni
@@ -641,7 +668,7 @@ function DashboardShell({
             setSelectedYear={setSelectedYear}
             selectedMonth={selectedMonth}
             setSelectedMonth={setSelectedMonth}
-            setActiveView={setActiveView}
+            setActiveView={apriDaHome}
             theme={theme}
           />
         );
@@ -682,9 +709,8 @@ function DashboardShell({
           setSelectedYear={setSelectedYear}
           selectedMonth={selectedMonth}
           setSelectedMonth={setSelectedMonth}
-          onOpenImpostazioni={() => setActiveView('impostazioni')}
-          isImpostazioniActive={activeView === 'impostazioni'}
-          periodoSuTelefono={!['patrimonio', 'consumi', 'previsioni', 'impostazioni'].includes(activeView) && !(activeView === 'investimenti' && investimentiTab === 'conti')}
+          theme={theme}
+          periodoSuTelefono={!['altro', 'patrimonio', 'consumi', 'previsioni', 'impostazioni'].includes(activeView) && !(activeView === 'investimenti' && investimentiTab === 'conti')}
           onGoToToday={() => setGoToTodaySignal(s => s + 1)}
         />
 
