@@ -115,11 +115,7 @@ export function useInvestimentiData(globalSelectedMonth: string, globalSelectedY
     return localRendimenti.filter((r: any) => r && r.valoreAttualePortafoglio && r.valoreAttualePortafoglio > 0);
   }, [localRendimenti]);
 
-  // 1.7 Check if global selection matches current month/year.
-  // Serve a distinguere due casi diversi piu' sotto: se l'utente guarda il mese in
-  // corso, i dati di quel mese potrebbero essere ancora incompleti (lo sheet non
-  // e' stato aggiornato fino a fine mese), quindi l'inspector "ripiega" sul mese
-  // precedente invece di mostrare un valore parziale/fuorviante.
+  // 1.7 Check if global selection matches current month/year (finestra dei 12 mesi in globalFocusRendimenti).
   const isCurrentMonthSelected = useMemo(() => {
     const today = new Date();
     const currentMonthName = MESI_ITALIANI[today.getMonth()];
@@ -141,16 +137,10 @@ export function useInvestimentiData(globalSelectedMonth: string, globalSelectedY
     });
   }, [localRendimenti, globalSelectedMonth, globalSelectedYear]);
 
-  // 1.9 Find the target index in localRendimenti for the inspector.
-  // Se e' selezionato il mese corrente, punta al mese PRIMA (rawIdx - 1): come spiegato
-  // sopra, i dati del mese in corso sono spesso ancora vuoti/parziali sullo sheet.
-  const inspectorTargetRawIndex = useMemo(() => {
-    const rawIdx = selectedRawIndex;
-    if (isCurrentMonthSelected) {
-      return rawIdx !== -1 ? rawIdx - 1 : localRendimenti.length - 2;
-    }
-    return rawIdx !== -1 ? rawIdx : localRendimenti.length - 1;
-  }, [selectedRawIndex, isCurrentMonthSelected, localRendimenti]);
+  // 1.9 Indice di partenza per l'inspector: il mese selezionato, anche se e' quello in corso.
+  // Se la sua riga non e' ancora compilata (portafoglio a 0) ci pensa globalInspectorRecord a
+  // retrocedere; se invece la verifica mensile e' gia' fatta (es. borse chiuse il 30 dicembre) vale quello.
+  const inspectorTargetRawIndex = selectedRawIndex !== -1 ? selectedRawIndex : localRendimenti.length - 1;
 
   // 2. Global inspector record with 0-value fallback
   const globalInspectorRecord = useMemo(() => {

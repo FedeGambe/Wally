@@ -52,7 +52,7 @@ export default function Rendimenti({
   useEffect(() => setTableYear(globalSelectedYear), [globalSelectedYear]);
 
   // "Ultimi 12 Mesi" ancorati al filtro globale mese/anno: 12 mesi consecutivi che finiscono al mese
-  // della data impostata nell'header (globalInspectorRecord), a meno che sia il mese attuale (senza dati),
+  // della data impostata nell'header (globalInspectorRecord), a meno che sia il mese attuale ancora senza dati,
   // nel qual caso globalInspectorRecord e' gia' risolto al mese precedente. Niente lookahead sui mesi
   // successivi (a differenza di globalFocusRendimenti usato dal Cruscotto, pensato per una finestra centrata).
   const last12MonthsRendimenti = useMemo(() => {
