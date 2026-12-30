@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import DataTable from '../DataTable';
 import { formatEuro, formatPercent } from '../../utils/format';
 import { kpiColorTesto, thresholdRange } from '../../utils/kpiColorScale';
 import type { RisparmioMese } from '../../data/mockData';
 import StatoVuoto from '../StatoVuoto';
+
+/** Mesi visibili quando la tabella è compressa. */
+const MESI_COMPRESSA = 4;
 
 interface DynamicThresholds {
   primarie: number;
@@ -27,6 +30,7 @@ interface PanoramicaBilancioStoricoProps {
  * Tabella "Bilancio Storico Mensile": una riga per mese, con Spese/Investito/
  * Risparmio Netto colorati in base a quanto la quota sulle entrate si
  * avvicina o supera la soglia target dinamica (vedi src/utils/kpiColorScale.ts).
+ * Si apre compressa sugli ultimi 4 mesi; il pulsante in fondo mostra gli altri.
  */
 // Classe del badge "Messo da parte" (risparmio + investito sulle entrate): stesse fasce in tabella e nell'elenco.
 function quotaBadgeClass(quota: number): string {
@@ -106,6 +110,8 @@ function ElencoMesi({ filteredRisparmio, soglieDelMese, handleOpenMonthDetail }:
 }
 
 export default function PanoramicaBilancioStorico({ filteredRisparmio, soglieDelMese, handleOpenMonthDetail, inPopup = false }: PanoramicaBilancioStoricoProps) {
+  const [espansa, setEspansa] = useState(false);
+
   if (inPopup) {
     return (
       <ElencoMesi
@@ -115,6 +121,8 @@ export default function PanoramicaBilancioStorico({ filteredRisparmio, soglieDel
       />
     );
   }
+
+  const mesi = [...filteredRisparmio].reverse();
 
   return (
     <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
@@ -129,7 +137,7 @@ export default function PanoramicaBilancioStorico({ filteredRisparmio, soglieDel
       </div>
 
       <DataTable
-        data={[...filteredRisparmio].reverse()}
+        data={espansa ? mesi : mesi.slice(0, MESI_COMPRESSA)}
         keyExtractor={(r) => `${r.mese}-${r.anno}`}
         columns={[
           {
@@ -210,6 +218,17 @@ export default function PanoramicaBilancioStorico({ filteredRisparmio, soglieDel
           }
         ]}
       />
+
+      {mesi.length > MESI_COMPRESSA && (
+        <button
+          type="button"
+          onClick={() => setEspansa((e) => !e)}
+          aria-expanded={espansa}
+          className="mt-3 w-full py-2 text-xs font-bold text-accent-strong dark:text-accent rounded-xl hover:bg-canvas transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          {espansa ? 'Mostra meno' : `Mostra tutti (${mesi.length} mesi)`}
+        </button>
+      )}
     </div>
   );
 }

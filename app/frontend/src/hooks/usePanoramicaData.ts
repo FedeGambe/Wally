@@ -89,10 +89,14 @@ export function usePanoramicaData(
     });
   }, [data, soglieDelMese]);
 
+  // Mesi della tabella storica: con l'ultimo anno disponibile sono gli ultimi 12
+  // (a cavallo di due anni, così a gennaio non resta un mese solo); con un anno
+  // passato i mesi di quell'anno; con "Tutti" l'intero storico.
   const filteredRisparmio = useMemo(() => {
-    return chronologicalData.filter(
-      (item) => selectedYear === 'Tutti' || item.anno.toString() === selectedYear
-    );
+    if (selectedYear === 'Tutti') return chronologicalData;
+    const ultimoAnno = chronologicalData[chronologicalData.length - 1]?.anno;
+    if (ultimoAnno?.toString() === selectedYear) return chronologicalData.slice(-12);
+    return chronologicalData.filter((item) => item.anno.toString() === selectedYear);
   }, [chronologicalData, selectedYear]);
 
   // Chart data: defaults to 6 months backward, or 4 months backward and 2 forward if the global selector is changed (non-latest)
