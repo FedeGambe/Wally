@@ -28,26 +28,26 @@
     "alto": 604.65
    }
   },
-  "entrateMese": 4344.9,
+  "entrateMese": 4356.9,
   "entrateStimate": false,
   "stipendioMediano": null,
   "soglie": [
    {
     "nome": "Spese Totali",
     "percentuale": 50.0,
-    "limite": 2172.45,
+    "limite": 2178.45,
     "probabilitaSforamento": 0.0
    },
    {
     "nome": "Spese Primarie",
     "percentuale": 35.0,
-    "limite": 1520.71,
+    "limite": 1524.91,
     "probabilitaSforamento": 0.0
    },
    {
     "nome": "Spese Secondarie",
     "percentuale": 15.0,
-    "limite": 651.73,
+    "limite": 653.53,
     "probabilitaSforamento": 0.0
    }
   ],
@@ -849,228 +849,228 @@
   "storico": [
    {
     "mese": "2024-12",
-    "entrate": 3933.17,
+    "entrate": 3945.17,
     "spese": 755.46,
-    "avanzo": 3177.71,
+    "avanzo": 3189.71,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1966.59
+    "sogliaSpese": 1972.59
    },
    {
     "mese": "2025-01",
-    "entrate": 2006.89,
+    "entrate": 2013.89,
     "spese": 605.66,
-    "avanzo": 1401.23,
+    "avanzo": 1408.23,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1003.45
+    "sogliaSpese": 1006.95
    },
    {
     "mese": "2025-02",
-    "entrate": 2008.9,
+    "entrate": 2017.9,
     "spese": 603.82,
-    "avanzo": 1405.08,
+    "avanzo": 1414.08,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1004.45
+    "sogliaSpese": 1008.95
    },
    {
     "mese": "2025-03",
-    "entrate": 2046.06,
+    "entrate": 2057.06,
     "spese": 532.34,
-    "avanzo": 1513.72,
+    "avanzo": 1524.72,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1023.03
+    "sogliaSpese": 1028.53
    },
    {
     "mese": "2025-04",
-    "entrate": 2157.87,
+    "entrate": 2167.87,
     "spese": 588.23,
-    "avanzo": 1569.64,
+    "avanzo": 1579.64,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1078.93
+    "sogliaSpese": 1083.93
    },
    {
     "mese": "2025-05",
-    "entrate": 2011.18,
+    "entrate": 2019.18,
     "spese": 631.84,
-    "avanzo": 1379.34,
+    "avanzo": 1387.34,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1005.59
+    "sogliaSpese": 1009.59
    },
    {
     "mese": "2025-06",
-    "entrate": 3642.08,
+    "entrate": 3652.08,
     "spese": 680.41,
-    "avanzo": 2961.67,
+    "avanzo": 2971.67,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1821.04
+    "sogliaSpese": 1826.04
    },
    {
     "mese": "2025-07",
-    "entrate": 2009.48,
+    "entrate": 2018.48,
     "spese": 597.75,
-    "avanzo": 1411.73,
+    "avanzo": 1420.73,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1004.74
+    "sogliaSpese": 1009.24
    },
    {
     "mese": "2025-08",
-    "entrate": 2009.25,
+    "entrate": 2020.25,
     "spese": 1334.24,
-    "avanzo": 675.01,
+    "avanzo": 686.01,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 12500.0,
-    "sogliaSpese": 1004.62
+    "sogliaSpese": 1010.12
    },
    {
     "mese": "2025-09",
-    "entrate": 2038.96,
+    "entrate": 2047.96,
     "spese": 639.05,
-    "avanzo": 1399.91,
+    "avanzo": 1408.91,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1019.48
+    "sogliaSpese": 1023.98
    },
    {
     "mese": "2025-10",
-    "entrate": 2007.04,
+    "entrate": 2015.04,
     "spese": 548.86,
-    "avanzo": 1458.18,
+    "avanzo": 1466.18,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1003.52
+    "sogliaSpese": 1007.52
    },
    {
     "mese": "2025-11",
-    "entrate": 2010.17,
+    "entrate": 2020.17,
     "spese": 505.13,
-    "avanzo": 1505.04,
+    "avanzo": 1515.04,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1005.09
+    "sogliaSpese": 1010.09
    },
    {
     "mese": "2025-12",
-    "entrate": 4147.43,
+    "entrate": 4159.43,
     "spese": 842.23,
-    "avanzo": 3305.2,
+    "avanzo": 3317.2,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 2073.72
+    "sogliaSpese": 2079.72
    },
    {
     "mese": "2026-01",
-    "entrate": 2111.57,
+    "entrate": 2118.57,
     "spese": 488.07,
-    "avanzo": 1623.5,
+    "avanzo": 1630.5,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1055.79
+    "sogliaSpese": 1059.29
    },
    {
     "mese": "2026-02",
-    "entrate": 2107.06,
+    "entrate": 2116.06,
     "spese": 467.4,
-    "avanzo": 1639.66,
+    "avanzo": 1648.66,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1053.53
+    "sogliaSpese": 1058.03
    },
    {
     "mese": "2026-03",
-    "entrate": 2138.14,
+    "entrate": 2149.14,
     "spese": 706.09,
-    "avanzo": 1432.05,
+    "avanzo": 1443.05,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1069.07
+    "sogliaSpese": 1074.57
    },
    {
     "mese": "2026-04",
-    "entrate": 2261.22,
+    "entrate": 2271.22,
     "spese": 709.41,
-    "avanzo": 1551.81,
+    "avanzo": 1561.81,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1130.61
+    "sogliaSpese": 1135.61
    },
    {
     "mese": "2026-05",
-    "entrate": 2107.38,
+    "entrate": 2115.38,
     "spese": 608.8,
-    "avanzo": 1498.58,
+    "avanzo": 1506.58,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1053.69
+    "sogliaSpese": 1057.69
    },
    {
     "mese": "2026-06",
-    "entrate": 3822.86,
+    "entrate": 3832.86,
     "spese": 754.72,
-    "avanzo": 3068.14,
+    "avanzo": 3078.14,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1911.43
+    "sogliaSpese": 1916.43
    },
    {
     "mese": "2026-07",
-    "entrate": 2109.57,
+    "entrate": 2118.57,
     "spese": 562.23,
-    "avanzo": 1547.34,
+    "avanzo": 1556.34,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1054.79
+    "sogliaSpese": 1059.29
    },
    {
     "mese": "2026-08",
-    "entrate": 2109.0,
+    "entrate": 2120.0,
     "spese": 1378.1,
-    "avanzo": 730.9,
+    "avanzo": 741.9,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1054.5
+    "sogliaSpese": 1060.0
    },
    {
     "mese": "2026-09",
-    "entrate": 2146.36,
+    "entrate": 2155.36,
     "spese": 531.67,
-    "avanzo": 1614.69,
+    "avanzo": 1623.69,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1073.18
+    "sogliaSpese": 1077.68
    },
    {
     "mese": "2026-10",
-    "entrate": 2110.78,
+    "entrate": 2118.78,
     "spese": 585.39,
-    "avanzo": 1525.39,
+    "avanzo": 1533.39,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1055.39
+    "sogliaSpese": 1059.39
    },
    {
     "mese": "2026-11",
-    "entrate": 2107.51,
+    "entrate": 2117.51,
     "spese": 590.92,
-    "avanzo": 1516.59,
+    "avanzo": 1526.59,
     "straordinarieEntrate": 0.0,
     "straordinarieUscite": 0.0,
-    "sogliaSpese": 1053.76
+    "sogliaSpese": 1058.76
    }
   ],
   "previsti": [
    {
     "mese": "2026-12",
     "entrate": {
-     "centrale": 2732.82,
-     "basso": 1918.64,
-     "alto": 3547.01
+     "centrale": 2743.95,
+     "basso": 1929.76,
+     "alto": 3558.15
     },
     "spese": {
      "centrale": 762.78,
@@ -1080,23 +1080,23 @@
     "primarieFrequenti": 269.29,
     "weekend": 4,
     "avanzo": {
-     "centrale": 1970.05,
-     "basso": 1142.5,
-     "alto": 2797.59
+     "centrale": 1981.18,
+     "basso": 1153.62,
+     "alto": 2808.73
     },
     "avanzoCumulato": {
-     "centrale": 1970.05,
-     "basso": 1142.5,
-     "alto": 2797.59
+     "centrale": 1981.18,
+     "basso": 1153.62,
+     "alto": 2808.73
     },
-    "sogliaSpese": 1366.41
+    "sogliaSpese": 1371.98
    },
    {
     "mese": "2027-01",
     "entrate": {
-     "centrale": 2122.01,
-     "basso": 1307.83,
-     "alto": 2936.2
+     "centrale": 2129.86,
+     "basso": 1315.67,
+     "alto": 2944.06
     },
     "spese": {
      "centrale": 590.8,
@@ -1106,23 +1106,23 @@
     "primarieFrequenti": 271.02,
     "weekend": 5,
     "avanzo": {
-     "centrale": 1531.21,
-     "basso": 703.67,
-     "alto": 2358.76
+     "centrale": 1539.06,
+     "basso": 711.51,
+     "alto": 2366.62
     },
     "avanzoCumulato": {
-     "centrale": 3501.26,
-     "basso": 2330.93,
-     "alto": 4671.58
+     "centrale": 3520.24,
+     "basso": 2349.9,
+     "alto": 4690.58
     },
-    "sogliaSpese": 1061.01
+    "sogliaSpese": 1064.93
    },
    {
     "mese": "2027-02",
     "entrate": {
-     "centrale": 2121.23,
-     "basso": 1307.05,
-     "alto": 2935.42
+     "centrale": 2130.31,
+     "basso": 1316.12,
+     "alto": 2944.5
     },
     "spese": {
      "centrale": 532.75,
@@ -1132,23 +1132,23 @@
     "primarieFrequenti": 244.39,
     "weekend": 4,
     "avanzo": {
-     "centrale": 1588.48,
-     "basso": 760.94,
-     "alto": 2416.03
+     "centrale": 1597.56,
+     "basso": 770.01,
+     "alto": 2425.12
     },
     "avanzoCumulato": {
-     "centrale": 5089.74,
-     "basso": 3656.39,
-     "alto": 6523.09
+     "centrale": 5117.8,
+     "basso": 3684.43,
+     "alto": 6551.17
     },
-    "sogliaSpese": 1060.62
+    "sogliaSpese": 1065.16
    },
    {
     "mese": "2027-03",
     "entrate": {
-     "centrale": 2142.32,
-     "basso": 1328.13,
-     "alto": 2956.5
+     "centrale": 2152.83,
+     "basso": 1338.64,
+     "alto": 2967.02
     },
     "spese": {
      "centrale": 648.38,
@@ -1158,23 +1158,23 @@
     "primarieFrequenti": 269.26,
     "weekend": 4,
     "avanzo": {
-     "centrale": 1493.93,
-     "basso": 666.39,
-     "alto": 2321.48
+     "centrale": 1504.45,
+     "basso": 676.89,
+     "alto": 2332.0
     },
     "avanzoCumulato": {
-     "centrale": 6583.67,
-     "basso": 4928.58,
-     "alto": 8238.76
+     "centrale": 6622.25,
+     "basso": 4967.14,
+     "alto": 8277.36
     },
-    "sogliaSpese": 1071.16
+    "sogliaSpese": 1076.42
    },
    {
     "mese": "2027-04",
     "entrate": {
-     "centrale": 2222.1,
-     "basso": 1407.92,
-     "alto": 3036.29
+     "centrale": 2232.0,
+     "basso": 1417.81,
+     "alto": 3046.2
     },
     "spese": {
      "centrale": 659.41,
@@ -1184,23 +1184,23 @@
     "primarieFrequenti": 263.78,
     "weekend": 4,
     "avanzo": {
-     "centrale": 1562.69,
-     "basso": 735.14,
-     "alto": 2390.24
+     "centrale": 1572.59,
+     "basso": 745.04,
+     "alto": 2400.15
     },
     "avanzoCumulato": {
-     "centrale": 8146.36,
-     "basso": 6295.91,
-     "alto": 9996.81
+     "centrale": 8194.84,
+     "basso": 6344.37,
+     "alto": 10045.31
     },
-    "sogliaSpese": 1111.05
+    "sogliaSpese": 1116.0
    },
    {
     "mese": "2027-05",
     "entrate": {
-     "centrale": 2121.91,
-     "basso": 1307.73,
-     "alto": 2936.09
+     "centrale": 2130.37,
+     "basso": 1316.18,
+     "alto": 2944.57
     },
     "spese": {
      "centrale": 649.53,
@@ -1210,23 +1210,23 @@
     "primarieFrequenti": 270.8,
     "weekend": 5,
     "avanzo": {
-     "centrale": 1472.38,
-     "basso": 644.84,
-     "alto": 2299.93
+     "centrale": 1480.85,
+     "basso": 653.29,
+     "alto": 2308.4
     },
     "avanzoCumulato": {
-     "centrale": 9618.74,
-     "basso": 7591.68,
-     "alto": 11645.81
+     "centrale": 9675.68,
+     "basso": 7648.6,
+     "alto": 11702.77
     },
-    "sogliaSpese": 1060.96
+    "sogliaSpese": 1065.19
    },
    {
     "mese": "2027-06",
     "entrate": {
-     "centrale": 2139.82,
-     "basso": 1325.64,
-     "alto": 2954.01
+     "centrale": 2149.64,
+     "basso": 1335.45,
+     "alto": 2963.83
     },
     "spese": {
      "centrale": 686.77,
@@ -1236,23 +1236,23 @@
     "primarieFrequenti": 259.7,
     "weekend": 4,
     "avanzo": {
-     "centrale": 1453.05,
-     "basso": 625.5,
-     "alto": 2280.6
+     "centrale": 1462.87,
+     "basso": 635.31,
+     "alto": 2290.42
     },
     "avanzoCumulato": {
-     "centrale": 11071.79,
-     "basso": 8882.31,
-     "alto": 13261.27
+     "centrale": 11138.55,
+     "basso": 8949.04,
+     "alto": 13328.05
     },
-    "sogliaSpese": 1069.91
+    "sogliaSpese": 1074.82
    },
    {
     "mese": "2027-07",
     "entrate": {
-     "centrale": 2752.82,
-     "basso": 1938.63,
-     "alto": 3567.0
+     "centrale": 2762.1,
+     "basso": 1947.91,
+     "alto": 3576.3
     },
     "spese": {
      "centrale": 681.42,
@@ -1262,23 +1262,23 @@
     "primarieFrequenti": 274.55,
     "weekend": 5,
     "avanzo": {
-     "centrale": 2071.4,
-     "basso": 1243.85,
-     "alto": 2898.94
+     "centrale": 2080.68,
+     "basso": 1253.13,
+     "alto": 2908.24
     },
     "avanzoCumulato": {
-     "centrale": 13143.19,
-     "basso": 10802.54,
-     "alto": 15483.84
+     "centrale": 13219.23,
+     "basso": 10878.55,
+     "alto": 15559.91
     },
-    "sogliaSpese": 1376.41
+    "sogliaSpese": 1381.05
    },
    {
     "mese": "2027-08",
     "entrate": {
-     "centrale": 2122.84,
-     "basso": 1308.66,
-     "alto": 2937.03
+     "centrale": 2133.36,
+     "basso": 1319.17,
+     "alto": 2947.55
     },
     "spese": {
      "centrale": 1087.82,
@@ -1288,23 +1288,23 @@
     "primarieFrequenti": 270.08,
     "weekend": 4,
     "avanzo": {
-     "centrale": 1035.02,
-     "basso": 207.47,
-     "alto": 1862.57
+     "centrale": 1045.53,
+     "basso": 217.98,
+     "alto": 1873.09
     },
     "avanzoCumulato": {
-     "centrale": 14178.21,
-     "basso": 11695.57,
-     "alto": 16660.85
+     "centrale": 14264.77,
+     "basso": 11782.1,
+     "alto": 16747.43
     },
-    "sogliaSpese": 1061.42
+    "sogliaSpese": 1066.68
    },
    {
     "mese": "2027-09",
     "entrate": {
-     "centrale": 2139.63,
-     "basso": 1325.44,
-     "alto": 2953.81
+     "centrale": 2148.71,
+     "basso": 1334.51,
+     "alto": 2962.9
     },
     "spese": {
      "centrale": 651.1,
@@ -1314,23 +1314,23 @@
     "primarieFrequenti": 259.24,
     "weekend": 4,
     "avanzo": {
-     "centrale": 1488.52,
-     "basso": 660.98,
-     "alto": 2316.07
+     "centrale": 1497.6,
+     "basso": 670.05,
+     "alto": 2325.16
     },
     "avanzoCumulato": {
-     "centrale": 15666.73,
-     "basso": 13049.8,
-     "alto": 18283.66
+     "centrale": 15762.37,
+     "basso": 13145.41,
+     "alto": 18379.33
     },
-    "sogliaSpese": 1069.81
+    "sogliaSpese": 1074.35
    },
    {
     "mese": "2027-10",
     "entrate": {
-     "centrale": 2114.07,
-     "basso": 1299.89,
-     "alto": 2928.25
+     "centrale": 2122.53,
+     "basso": 1308.34,
+     "alto": 2936.73
     },
     "spese": {
      "centrale": 610.01,
@@ -1340,23 +1340,23 @@
     "primarieFrequenti": 271.02,
     "weekend": 5,
     "avanzo": {
-     "centrale": 1504.06,
-     "basso": 676.51,
-     "alto": 2331.6
+     "centrale": 1512.52,
+     "basso": 684.97,
+     "alto": 2340.08
     },
     "avanzoCumulato": {
-     "centrale": 17170.79,
-     "basso": 14426.13,
-     "alto": 19915.45
+     "centrale": 17274.89,
+     "basso": 14530.2,
+     "alto": 20019.58
     },
-    "sogliaSpese": 1057.03
+    "sogliaSpese": 1061.27
    },
    {
     "mese": "2027-11",
     "entrate": {
-     "centrale": 2122.3,
-     "basso": 1308.12,
-     "alto": 2936.49
+     "centrale": 2132.2,
+     "basso": 1318.01,
+     "alto": 2946.4
     },
     "spese": {
      "centrale": 664.73,
@@ -1366,16 +1366,16 @@
     "primarieFrequenti": 264.01,
     "weekend": 4,
     "avanzo": {
-     "centrale": 1457.57,
-     "basso": 630.02,
-     "alto": 2285.11
+     "centrale": 1467.47,
+     "basso": 639.91,
+     "alto": 2295.02
     },
     "avanzoCumulato": {
-     "centrale": 18628.36,
-     "basso": 15761.66,
-     "alto": 21495.06
+     "centrale": 18742.36,
+     "basso": 15875.63,
+     "alto": 21609.1
     },
-    "sogliaSpese": 1061.15
+    "sogliaSpese": 1066.1
    }
   ],
   "stipendio": {
@@ -1412,7 +1412,7 @@
   ],
   "affidabilita": {
    "entrate": {
-    "erroreMedio": 400.87,
+    "erroreMedio": 400.9,
     "mesiProvati": 12
    },
    "spese": {
@@ -1420,7 +1420,7 @@
     "mesiProvati": 12
    },
    "avanzo": {
-    "erroreMedio": 438.27,
+    "erroreMedio": 438.21,
     "mesiProvati": 12
    }
   },
@@ -1437,673 +1437,673 @@
     {
      "mese": "2024-01",
      "inCorso": false,
-     "risparmio": 769.3,
+     "risparmio": 776.3,
      "versamenti": 440.0,
      "mercato": 402.05,
      "fondoPensione": 210.0,
      "accantonato": 1013.0,
      "cumulato": {
-      "risparmio": 4269.3,
+      "risparmio": 4276.3,
       "versamenti": 440.0,
       "mercato": 402.05,
       "fondoPensione": 210.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.6343,
+     "tassoRisparmio": 0.6356,
      "tassoRisparmio12": null
     },
     {
      "mese": "2024-02",
      "inCorso": false,
-     "risparmio": 958.75,
+     "risparmio": 967.75,
      "versamenti": 350.0,
      "mercato": 114.08,
      "fondoPensione": 210.0,
      "accantonato": 1126.0,
      "cumulato": {
-      "risparmio": 5228.05,
+      "risparmio": 5244.05,
       "versamenti": 790.0,
       "mercato": 516.13,
       "fondoPensione": 420.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.6856,
+     "tassoRisparmio": 0.6871,
      "tassoRisparmio12": null
     },
     {
      "mese": "2024-03",
      "inCorso": false,
-     "risparmio": 857.79,
+     "risparmio": 868.79,
      "versamenti": 390.0,
      "mercato": 56.3,
      "fondoPensione": 210.0,
      "accantonato": 1239.0,
      "cumulato": {
-      "risparmio": 6085.84,
+      "risparmio": 6112.84,
       "versamenti": 1180.0,
       "mercato": 572.43,
       "fondoPensione": 630.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.6424,
+     "tassoRisparmio": 0.6444,
      "tassoRisparmio12": null
     },
     {
      "mese": "2024-04",
      "inCorso": false,
-     "risparmio": 961.02,
+     "risparmio": 971.02,
      "versamenti": 410.0,
      "mercato": 105.77,
      "fondoPensione": 210.0,
      "accantonato": 1352.0,
      "cumulato": {
-      "risparmio": 7046.86,
+      "risparmio": 7083.86,
       "versamenti": 1590.0,
       "mercato": 678.2,
       "fondoPensione": 840.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.6665,
+     "tassoRisparmio": 0.6681,
      "tassoRisparmio12": null
     },
     {
      "mese": "2024-05",
      "inCorso": false,
-     "risparmio": 994.28,
+     "risparmio": 1002.28,
      "versamenti": 430.0,
      "mercato": -2.54,
      "fondoPensione": 210.0,
      "accantonato": 1465.0,
      "cumulato": {
-      "risparmio": 8041.14,
+      "risparmio": 8086.14,
       "versamenti": 2020.0,
       "mercato": 675.66,
       "fondoPensione": 1050.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.7467,
+     "tassoRisparmio": 0.7477,
      "tassoRisparmio12": null
     },
     {
      "mese": "2024-06",
      "inCorso": false,
-     "risparmio": 2303.66,
+     "risparmio": 2313.66,
      "versamenti": 430.0,
      "mercato": 22.24,
      "fondoPensione": 210.0,
      "accantonato": 1578.0,
      "cumulato": {
-      "risparmio": 10344.8,
+      "risparmio": 10399.8,
       "versamenti": 2450.0,
       "mercato": 697.9,
       "fondoPensione": 1260.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.7905,
-     "tassoRisparmio12": 0.7052
+     "tassoRisparmio": 0.7911,
+     "tassoRisparmio12": 0.7064
     },
     {
      "mese": "2024-07",
      "inCorso": false,
-     "risparmio": 729.56,
+     "risparmio": 738.56,
      "versamenti": 450.0,
      "mercato": -58.89,
      "fondoPensione": 210.0,
      "accantonato": 1691.0,
      "cumulato": {
-      "risparmio": 11074.36,
+      "risparmio": 11138.36,
       "versamenti": 2900.0,
       "mercato": 639.01,
       "fondoPensione": 1470.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.6173,
-     "tassoRisparmio12": 0.6941
+     "tassoRisparmio": 0.6191,
+     "tassoRisparmio12": 0.6954
     },
     {
      "mese": "2024-08",
      "inCorso": false,
-     "risparmio": 325.05,
+     "risparmio": 336.05,
      "versamenti": 390.0,
      "mercato": 56.49,
      "fondoPensione": 210.0,
      "accantonato": 1804.0,
      "cumulato": {
-      "risparmio": 11399.41,
+      "risparmio": 11474.41,
       "versamenti": 3290.0,
       "mercato": 695.5,
       "fondoPensione": 1680.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.3741,
-     "tassoRisparmio12": 0.6581
+     "tassoRisparmio": 0.3777,
+     "tassoRisparmio12": 0.6596
     },
     {
      "mese": "2024-09",
      "inCorso": false,
-     "risparmio": 947.72,
+     "risparmio": 956.72,
      "versamenti": 390.0,
      "mercato": -105.93,
      "fondoPensione": 210.0,
      "accantonato": 1917.0,
      "cumulato": {
-      "risparmio": 12347.13,
+      "risparmio": 12431.13,
       "versamenti": 3680.0,
       "mercato": 589.57,
       "fondoPensione": 1890.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.6906,
-     "tassoRisparmio12": 0.6614
+     "tassoRisparmio": 0.692,
+     "tassoRisparmio12": 0.6629
     },
     {
      "mese": "2024-10",
      "inCorso": false,
-     "risparmio": 976.92,
+     "risparmio": 984.92,
      "versamenti": 350.0,
      "mercato": 98.41,
      "fondoPensione": 210.0,
      "accantonato": 2030.0,
      "cumulato": {
-      "risparmio": 13324.05,
+      "risparmio": 13416.05,
       "versamenti": 4030.0,
       "mercato": 687.98,
       "fondoPensione": 2100.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.6947,
-     "tassoRisparmio12": 0.6645
+     "tassoRisparmio": 0.696,
+     "tassoRisparmio12": 0.6659
     },
     {
      "mese": "2024-11",
      "inCorso": false,
-     "risparmio": 724.09,
+     "risparmio": 734.09,
      "versamenti": 400.0,
      "mercato": 258.76,
      "fondoPensione": 210.0,
      "accantonato": 2143.0,
      "cumulato": {
-      "risparmio": 14048.14,
+      "risparmio": 14150.14,
       "versamenti": 4430.0,
       "mercato": 946.74,
       "fondoPensione": 2310.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.5889,
-     "tassoRisparmio12": 0.6581
+     "tassoRisparmio": 0.5911,
+     "tassoRisparmio12": 0.6597
     },
     {
      "mese": "2024-12",
      "inCorso": false,
-     "risparmio": 2797.71,
+     "risparmio": 2809.71,
      "versamenti": 380.0,
      "mercato": 52.1,
      "fondoPensione": 210.0,
      "accantonato": 2256.0,
      "cumulato": {
-      "risparmio": 16845.85,
+      "risparmio": 16959.85,
       "versamenti": 4810.0,
       "mercato": 998.84,
       "fondoPensione": 2520.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.8079,
-     "tassoRisparmio12": 0.6802
+     "tassoRisparmio": 0.8085,
+     "tassoRisparmio12": 0.6816
     },
     {
      "mese": "2025-01",
      "inCorso": false,
-     "risparmio": 1031.23,
+     "risparmio": 1038.23,
      "versamenti": 370.0,
      "mercato": 287.01,
      "fondoPensione": 211.0,
      "accantonato": 2369.0,
      "cumulato": {
-      "risparmio": 17877.08,
+      "risparmio": 17998.08,
       "versamenti": 5180.0,
       "mercato": 1285.85,
       "fondoPensione": 2731.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.6982,
-     "tassoRisparmio12": 0.6848
+     "tassoRisparmio": 0.6993,
+     "tassoRisparmio12": 0.6862
     },
     {
      "mese": "2025-02",
      "inCorso": false,
-     "risparmio": 955.08,
+     "risparmio": 964.08,
      "versamenti": 450.0,
      "mercato": 196.32,
      "fondoPensione": 211.0,
      "accantonato": 2482.0,
      "cumulato": {
-      "risparmio": 18832.16,
+      "risparmio": 18962.16,
       "versamenti": 5630.0,
       "mercato": 1482.17,
       "fondoPensione": 2942.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.6994,
-     "tassoRisparmio12": 0.6859
+     "tassoRisparmio": 0.7008,
+     "tassoRisparmio12": 0.6872
     },
     {
      "mese": "2025-03",
      "inCorso": false,
-     "risparmio": 1103.72,
+     "risparmio": 1114.72,
      "versamenti": 410.0,
      "mercato": -195.69,
      "fondoPensione": 211.0,
      "accantonato": 2595.0,
      "cumulato": {
-      "risparmio": 19935.88,
+      "risparmio": 20076.88,
       "versamenti": 6040.0,
       "mercato": 1286.48,
       "fondoPensione": 3153.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.7398,
-     "tassoRisparmio12": 0.6931
+     "tassoRisparmio": 0.7412,
+     "tassoRisparmio12": 0.6944
     },
     {
      "mese": "2025-04",
      "inCorso": false,
-     "risparmio": 1189.64,
+     "risparmio": 1199.64,
      "versamenti": 380.0,
      "mercato": 2.71,
      "fondoPensione": 211.0,
      "accantonato": 2708.0,
      "cumulato": {
-      "risparmio": 21125.52,
+      "risparmio": 21276.52,
       "versamenti": 6420.0,
       "mercato": 1289.19,
       "fondoPensione": 3364.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.7274,
-     "tassoRisparmio12": 0.6978
+     "tassoRisparmio": 0.7287,
+     "tassoRisparmio12": 0.6991
     },
     {
      "mese": "2025-05",
      "inCorso": false,
-     "risparmio": 1019.34,
+     "risparmio": 1027.34,
      "versamenti": 360.0,
      "mercato": -23.65,
      "fondoPensione": 211.0,
      "accantonato": 2821.0,
      "cumulato": {
-      "risparmio": 22144.86,
+      "risparmio": 22303.86,
       "versamenti": 6780.0,
       "mercato": 1265.54,
       "fondoPensione": 3575.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.6858,
-     "tassoRisparmio12": 0.6935
+     "tassoRisparmio": 0.6871,
+     "tassoRisparmio12": 0.6948
     },
     {
      "mese": "2025-06",
      "inCorso": false,
-     "risparmio": 2521.67,
+     "risparmio": 2531.67,
      "versamenti": 440.0,
      "mercato": 373.23,
      "fondoPensione": 211.0,
      "accantonato": 2934.0,
      "cumulato": {
-      "risparmio": 24666.53,
+      "risparmio": 24835.53,
       "versamenti": 7220.0,
       "mercato": 1638.77,
       "fondoPensione": 3786.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.8132,
-     "tassoRisparmio12": 0.6972
+     "tassoRisparmio": 0.8137,
+     "tassoRisparmio12": 0.6984
     },
     {
      "mese": "2025-07",
      "inCorso": false,
-     "risparmio": 991.73,
+     "risparmio": 1000.73,
      "versamenti": 420.0,
      "mercato": -218.35,
      "fondoPensione": 211.0,
      "accantonato": 3047.0,
      "cumulato": {
-      "risparmio": 25658.26,
+      "risparmio": 25836.26,
       "versamenti": 7640.0,
       "mercato": 1420.42,
       "fondoPensione": 3997.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.7025,
-     "tassoRisparmio12": 0.7031
+     "tassoRisparmio": 0.7039,
+     "tassoRisparmio12": 0.7044
     },
     {
      "mese": "2025-08",
      "inCorso": false,
-     "risparmio": -12264.99,
+     "risparmio": -12253.99,
      "versamenti": 440.0,
      "mercato": 372.35,
      "fondoPensione": 211.0,
      "accantonato": 1960.0,
      "cumulato": {
-      "risparmio": 13393.27,
+      "risparmio": 13582.27,
       "versamenti": 8080.0,
       "mercato": 1792.77,
       "fondoPensione": 4208.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": -5.8853,
-     "tassoRisparmio12": 0.246
+     "tassoRisparmio": -5.8478,
+     "tassoRisparmio12": 0.2491
     },
     {
      "mese": "2025-09",
      "inCorso": false,
-     "risparmio": 959.91,
+     "risparmio": 968.91,
      "versamenti": 440.0,
      "mercato": 405.03,
      "fondoPensione": 211.0,
      "accantonato": 2073.0,
      "cumulato": {
-      "risparmio": 14353.18,
+      "risparmio": 14551.18,
       "versamenti": 8520.0,
       "mercato": 2197.8,
       "fondoPensione": 4419.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.6866,
-     "tassoRisparmio12": 0.2473
+     "tassoRisparmio": 0.688,
+     "tassoRisparmio12": 0.2504
     },
     {
      "mese": "2025-10",
      "inCorso": false,
-     "risparmio": 1068.18,
+     "risparmio": 1076.18,
      "versamenti": 390.0,
      "mercato": 77.82,
      "fondoPensione": 211.0,
      "accantonato": 2186.0,
      "cumulato": {
-      "risparmio": 15421.36,
+      "risparmio": 15627.36,
       "versamenti": 8910.0,
       "mercato": 2275.62,
       "fondoPensione": 4630.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.7265,
-     "tassoRisparmio12": 0.2512
+     "tassoRisparmio": 0.7276,
+     "tassoRisparmio12": 0.2542
     },
     {
      "mese": "2025-11",
      "inCorso": false,
-     "risparmio": 1155.04,
+     "risparmio": 1165.04,
      "versamenti": 350.0,
      "mercato": 267.74,
      "fondoPensione": 211.0,
      "accantonato": 2299.0,
      "cumulato": {
-      "risparmio": 16576.4,
+      "risparmio": 16792.4,
       "versamenti": 9260.0,
       "mercato": 2543.36,
       "fondoPensione": 4841.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.7487,
-     "tassoRisparmio12": 0.2639
+     "tassoRisparmio": 0.75,
+     "tassoRisparmio12": 0.2669
     },
     {
      "mese": "2025-12",
      "inCorso": false,
-     "risparmio": 2945.2,
+     "risparmio": 2957.2,
      "versamenti": 360.0,
      "mercato": 124.22,
      "fondoPensione": 211.0,
      "accantonato": 2412.0,
      "cumulato": {
-      "risparmio": 19521.6,
+      "risparmio": 19749.6,
       "versamenti": 9620.0,
       "mercato": 2667.58,
       "fondoPensione": 5052.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.7969,
-     "tassoRisparmio12": 0.2664
+     "tassoRisparmio": 0.7975,
+     "tassoRisparmio12": 0.2694
     },
     {
      "mese": "2026-01",
      "inCorso": false,
-     "risparmio": 1183.5,
+     "risparmio": 1190.5,
      "versamenti": 440.0,
      "mercato": 114.62,
      "fondoPensione": 212.0,
      "accantonato": 2525.0,
      "cumulato": {
-      "risparmio": 20705.1,
+      "risparmio": 20940.1,
       "versamenti": 10060.0,
       "mercato": 2782.2,
       "fondoPensione": 5264.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.7689,
-     "tassoRisparmio12": 0.2733
+     "tassoRisparmio": 0.7696,
+     "tassoRisparmio12": 0.2763
     },
     {
      "mese": "2026-02",
      "inCorso": false,
-     "risparmio": 1199.66,
+     "risparmio": 1208.66,
      "versamenti": 440.0,
      "mercato": 59.03,
      "fondoPensione": 212.0,
      "accantonato": 2638.0,
      "cumulato": {
-      "risparmio": 21904.76,
+      "risparmio": 22148.76,
       "versamenti": 10500.0,
       "mercato": 2841.23,
       "fondoPensione": 5476.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.7782,
-     "tassoRisparmio12": 0.2807
+     "tassoRisparmio": 0.7791,
+     "tassoRisparmio12": 0.2836
     },
     {
      "mese": "2026-03",
      "inCorso": false,
-     "risparmio": 1082.05,
+     "risparmio": 1093.05,
      "versamenti": 350.0,
      "mercato": 449.45,
      "fondoPensione": 212.0,
      "accantonato": 2751.0,
      "cumulato": {
-      "risparmio": 22986.81,
+      "risparmio": 23241.81,
       "versamenti": 10850.0,
       "mercato": 3290.68,
       "fondoPensione": 5688.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.6698,
-     "tassoRisparmio12": 0.2769
+     "tassoRisparmio": 0.6715,
+     "tassoRisparmio12": 0.2798
     },
     {
      "mese": "2026-04",
      "inCorso": false,
-     "risparmio": 1131.81,
+     "risparmio": 1141.81,
      "versamenti": 420.0,
      "mercato": -105.77,
      "fondoPensione": 212.0,
      "accantonato": 2864.0,
      "cumulato": {
-      "risparmio": 24118.62,
+      "risparmio": 24383.62,
       "versamenti": 11270.0,
       "mercato": 3184.91,
       "fondoPensione": 5900.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.6863,
-     "tassoRisparmio12": 0.2753
+     "tassoRisparmio": 0.6877,
+     "tassoRisparmio12": 0.2781
     },
     {
      "mese": "2026-05",
      "inCorso": false,
-     "risparmio": 1058.58,
+     "risparmio": 1066.58,
      "versamenti": 440.0,
      "mercato": 204.48,
      "fondoPensione": 212.0,
      "accantonato": 2977.0,
      "cumulato": {
-      "risparmio": 25177.2,
+      "risparmio": 25450.2,
       "versamenti": 11710.0,
       "mercato": 3389.39,
       "fondoPensione": 6112.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.7111,
-     "tassoRisparmio12": 0.2785
+     "tassoRisparmio": 0.7122,
+     "tassoRisparmio12": 0.2814
     },
     {
      "mese": "2026-06",
      "inCorso": false,
-     "risparmio": 2658.14,
+     "risparmio": 2668.14,
      "versamenti": 410.0,
      "mercato": 61.77,
      "fondoPensione": 212.0,
      "accantonato": 3090.0,
      "cumulato": {
-      "risparmio": 27835.34,
+      "risparmio": 28118.34,
       "versamenti": 12120.0,
       "mercato": 3451.16,
       "fondoPensione": 6324.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.8026,
-     "tassoRisparmio12": 0.2805
+     "tassoRisparmio": 0.8031,
+     "tassoRisparmio12": 0.2833
     },
     {
      "mese": "2026-07",
      "inCorso": false,
-     "risparmio": 1097.34,
+     "risparmio": 1106.34,
      "versamenti": 450.0,
      "mercato": 452.84,
      "fondoPensione": 212.0,
      "accantonato": 3203.0,
      "cumulato": {
-      "risparmio": 28932.68,
+      "risparmio": 29224.68,
       "versamenti": 12570.0,
       "mercato": 3904.0,
       "fondoPensione": 6536.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.7335,
-     "tassoRisparmio12": 0.2842
+     "tassoRisparmio": 0.7346,
+     "tassoRisparmio12": 0.287
     },
     {
      "mese": "2026-08",
      "inCorso": false,
-     "risparmio": 340.9,
+     "risparmio": 351.9,
      "versamenti": 390.0,
      "mercato": -240.34,
      "fondoPensione": 212.0,
      "accantonato": 3316.0,
      "cumulato": {
-      "risparmio": 29273.58,
+      "risparmio": 29576.58,
       "versamenti": 12960.0,
       "mercato": 3663.66,
       "fondoPensione": 6748.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.3466,
-     "tassoRisparmio12": 0.7166
+     "tassoRisparmio": 0.35,
+     "tassoRisparmio12": 0.7177
     },
     {
      "mese": "2026-09",
      "inCorso": false,
-     "risparmio": 1254.69,
+     "risparmio": 1263.69,
      "versamenti": 360.0,
      "mercato": -207.7,
      "fondoPensione": 212.0,
      "accantonato": 3429.0,
      "cumulato": {
-      "risparmio": 30528.27,
+      "risparmio": 30840.27,
       "versamenti": 13320.0,
       "mercato": 3455.96,
       "fondoPensione": 6960.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.7523,
-     "tassoRisparmio12": 0.7213
+     "tassoRisparmio": 0.7533,
+     "tassoRisparmio12": 0.7224
     },
     {
      "mese": "2026-10",
      "inCorso": false,
-     "risparmio": 1155.39,
+     "risparmio": 1163.39,
      "versamenti": 370.0,
      "mercato": 172.32,
      "fondoPensione": 212.0,
      "accantonato": 3542.0,
      "cumulato": {
-      "risparmio": 31683.66,
+      "risparmio": 32003.66,
       "versamenti": 13690.0,
       "mercato": 3628.28,
       "fondoPensione": 7172.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.7227,
-     "tassoRisparmio12": 0.7211
+     "tassoRisparmio": 0.7237,
+     "tassoRisparmio12": 0.7222
     },
     {
      "mese": "2026-11",
      "inCorso": false,
-     "risparmio": 1156.59,
+     "risparmio": 1166.59,
      "versamenti": 360.0,
      "mercato": -293.98,
      "fondoPensione": 212.0,
      "accantonato": 3655.0,
      "cumulato": {
-      "risparmio": 32840.25,
+      "risparmio": 33170.25,
       "versamenti": 14050.0,
       "mercato": 3334.3,
       "fondoPensione": 7384.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.7196,
-     "tassoRisparmio12": 0.7191
+     "tassoRisparmio": 0.7209,
+     "tassoRisparmio12": 0.7202
     },
     {
      "mese": "2026-12",
      "inCorso": true,
-     "risparmio": 3239.04,
+     "risparmio": 3251.04,
      "versamenti": 370.0,
      "mercato": 558.95,
      "fondoPensione": 212.0,
      "accantonato": 3768.0,
      "cumulato": {
-      "risparmio": 36079.29,
+      "risparmio": 36421.29,
       "versamenti": 14420.0,
       "mercato": 3893.25,
       "fondoPensione": 7596.0,
       "fondoUnicredit": 0
      },
-     "tassoRisparmio": 0.8306,
+     "tassoRisparmio": 0.8311,
      "tassoRisparmio12": null
     }
    ],
    "fondoUnicredit": 0,
    "liquiditaPartenza": 3500.0,
    "ultimi12": {
-    "risparmio": 16263.85,
+    "risparmio": 16377.85,
     "versamenti": 4790.0,
     "mercato": 790.94,
     "fondoPensione": 2543.0,
-    "totale": 24387.79,
-    "liquiditaInizio": 16576.4,
-    "liquiditaFine": 32840.25
+    "totale": 24501.79,
+    "liquiditaInizio": 16792.4,
+    "liquiditaFine": 33170.25
    }
   },
   "oggi": {
-   "totale": 68188.54,
-   "liquidita": 36079.29,
+   "totale": 68530.54,
+   "liquidita": 36421.29,
    "investimenti": 24513.25,
    "fondoPensione": 7596.0,
    "impegnato": 3768.0,
-   "liquiditaLibera": 32311.29,
+   "liquiditaLibera": 32653.29,
    "speseMedieMensili": 685.42,
-   "mesiAutonomia": 47.1,
+   "mesiAutonomia": 47.6,
    "anniDiSpese": 8.3
   },
   "allocazione": {
@@ -2115,20 +2115,20 @@
    "punti": [
     {
      "mese": "2027-03",
-     "p10": 63527.32,
-     "p25": 64530.66,
-     "p50": 65581.51,
-     "p75": 66618.75,
-     "p90": 67473.59,
-     "soloVersamenti": 65275.17,
+     "p10": 63896.76,
+     "p25": 64900.09,
+     "p50": 65950.96,
+     "p75": 66988.2,
+     "p90": 67843.04,
+     "soloVersamenti": 65645.67,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6094,
-       "importo": 39963.64
+       "quota": 0.6116,
+       "importo": 40333.18
       },
       "investimenti": {
-       "quota": 0.3906,
-       "importo": 25617.86
+       "quota": 0.3884,
+       "importo": 25617.78
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2138,20 +2138,20 @@
     },
     {
      "mese": "2027-06",
-     "p10": 67452.92,
-     "p25": 68836.89,
-     "p50": 70337.36,
-     "p75": 71822.8,
-     "p90": 73076.46,
-     "soloVersamenti": 69957.81,
+     "p10": 67850.52,
+     "p25": 69234.51,
+     "p50": 70734.99,
+     "p75": 72220.43,
+     "p90": 73474.07,
+     "soloVersamenti": 70356.81,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.621,
-       "importo": 43679.35
+       "quota": 0.6231,
+       "importo": 44077.03
       },
       "investimenti": {
-       "quota": 0.379,
-       "importo": 26658.01
+       "quota": 0.3769,
+       "importo": 26657.96
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2161,20 +2161,20 @@
     },
     {
      "mese": "2027-09",
-     "p10": 71720.32,
-     "p25": 73450.27,
-     "p50": 75228.53,
-     "p75": 77054.26,
-     "p90": 78760.2,
-     "soloVersamenti": 74640.44,
+     "p10": 72146.81,
+     "p25": 73876.76,
+     "p50": 75655.07,
+     "p75": 77480.78,
+     "p90": 79186.73,
+     "soloVersamenti": 75067.94,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6315,
-       "importo": 47508.13
+       "quota": 0.6336,
+       "importo": 47934.6
       },
       "investimenti": {
-       "quota": 0.3685,
-       "importo": 27720.4
+       "quota": 0.3664,
+       "importo": 27720.47
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2184,20 +2184,20 @@
     },
     {
      "mese": "2027-12",
-     "p10": 76450.5,
-     "p25": 78400.09,
-     "p50": 80565.1,
-     "p75": 82760.22,
-     "p90": 84790.44,
-     "soloVersamenti": 79323.07,
+     "p10": 76906.47,
+     "p25": 78856.08,
+     "p50": 81021.11,
+     "p75": 83216.23,
+     "p90": 85246.43,
+     "soloVersamenti": 79779.07,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6426,
-       "importo": 51770.72
+       "quota": 0.6446,
+       "importo": 52226.68
       },
       "investimenti": {
-       "quota": 0.3574,
-       "importo": 28794.38
+       "quota": 0.3554,
+       "importo": 28794.43
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2207,20 +2207,20 @@
     },
     {
      "mese": "2028-03",
-     "p10": 80829.64,
-     "p25": 83045.69,
-     "p50": 85585.38,
-     "p75": 87962.43,
-     "p90": 90240.87,
-     "soloVersamenti": 84005.7,
+     "p10": 81313.04,
+     "p25": 83529.12,
+     "p50": 86068.81,
+     "p75": 88445.88,
+     "p90": 90724.32,
+     "soloVersamenti": 84490.2,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6506,
-       "importo": 55685.76
+       "quota": 0.6526,
+       "importo": 56169.27
       },
       "investimenti": {
-       "quota": 0.3494,
-       "importo": 29899.62
+       "quota": 0.3474,
+       "importo": 29899.55
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2230,20 +2230,20 @@
     },
     {
      "mese": "2028-06",
-     "p10": 85258.18,
-     "p25": 87598.06,
-     "p50": 90299.95,
-     "p75": 93106.25,
-     "p90": 95658.55,
-     "soloVersamenti": 88688.34,
+     "p10": 85769.73,
+     "p25": 88109.69,
+     "p50": 90811.6,
+     "p75": 93617.92,
+     "p90": 96170.16,
+     "soloVersamenti": 89201.34,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6572,
-       "importo": 59344.63
+       "quota": 0.6591,
+       "importo": 59856.09
       },
       "investimenti": {
-       "quota": 0.3428,
-       "importo": 30955.32
+       "quota": 0.3409,
+       "importo": 30955.5
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2253,19 +2253,19 @@
     },
     {
      "mese": "2028-09",
-     "p10": 89814.3,
-     "p25": 92378.92,
-     "p50": 95380.38,
-     "p75": 98281.02,
-     "p90": 101184.36,
-     "soloVersamenti": 93370.97,
+     "p10": 90354.74,
+     "p25": 92919.43,
+     "p50": 95920.89,
+     "p75": 98821.52,
+     "p90": 101724.87,
+     "soloVersamenti": 93912.47,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.663,
-       "importo": 63239.43
+       "quota": 0.6649,
+       "importo": 63779.92
       },
       "investimenti": {
-       "quota": 0.337,
+       "quota": 0.3351,
        "importo": 32140.96
       },
       "fondoPensione": {
@@ -2276,20 +2276,20 @@
     },
     {
      "mese": "2028-12",
-     "p10": 94566.01,
-     "p25": 97607.39,
-     "p50": 100874.66,
-     "p75": 103979.59,
-     "p90": 107054.19,
-     "soloVersamenti": 98053.6,
+     "p10": 95135.99,
+     "p25": 98177.35,
+     "p50": 101444.65,
+     "p75": 104549.65,
+     "p90": 107624.19,
+     "soloVersamenti": 98623.6,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6696,
-       "importo": 67545.83
+       "quota": 0.6715,
+       "importo": 68115.88
       },
       "investimenti": {
-       "quota": 0.3304,
-       "importo": 33328.83
+       "quota": 0.3285,
+       "importo": 33328.77
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2299,20 +2299,20 @@
     },
     {
      "mese": "2029-03",
-     "p10": 99128.73,
-     "p25": 102185.39,
-     "p50": 105782.44,
-     "p75": 109143.47,
-     "p90": 112468.87,
-     "soloVersamenti": 102736.23,
+     "p10": 99726.11,
+     "p25": 102782.83,
+     "p50": 106379.9,
+     "p75": 109740.91,
+     "p90": 113066.37,
+     "soloVersamenti": 103334.73,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6748,
-       "importo": 71379.51
+       "quota": 0.6766,
+       "importo": 71976.95
       },
       "investimenti": {
-       "quota": 0.3252,
-       "importo": 34402.93
+       "quota": 0.3234,
+       "importo": 34402.95
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2322,20 +2322,20 @@
     },
     {
      "mese": "2029-06",
-     "p10": 103638.65,
-     "p25": 106847.16,
-     "p50": 110673.61,
-     "p75": 114483.91,
-     "p90": 118053.54,
-     "soloVersamenti": 107418.87,
+     "p10": 104264.25,
+     "p25": 107472.76,
+     "p50": 111299.22,
+     "p75": 115109.58,
+     "p90": 118679.19,
+     "soloVersamenti": 108045.87,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6788,
-       "importo": 75126.39
+       "quota": 0.6806,
+       "importo": 75751.96
       },
       "investimenti": {
-       "quota": 0.3212,
-       "importo": 35547.22
+       "quota": 0.3194,
+       "importo": 35547.27
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2345,20 +2345,20 @@
     },
     {
      "mese": "2029-09",
-     "p10": 107967.45,
-     "p25": 111529.79,
-     "p50": 115511.0,
-     "p75": 119623.08,
-     "p90": 123476.4,
-     "soloVersamenti": 112101.5,
+     "p10": 108621.91,
+     "p25": 112184.29,
+     "p50": 116165.5,
+     "p75": 120277.62,
+     "p90": 124130.95,
+     "soloVersamenti": 112757.0,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6825,
-       "importo": 78839.47
+       "quota": 0.6843,
+       "importo": 79493.66
       },
       "investimenti": {
-       "quota": 0.3175,
-       "importo": 36671.53
+       "quota": 0.3157,
+       "importo": 36671.84
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2368,20 +2368,20 @@
     },
     {
      "mese": "2029-12",
-     "p10": 112975.31,
-     "p25": 116613.36,
-     "p50": 121184.12,
-     "p75": 125358.28,
-     "p90": 129251.02,
-     "soloVersamenti": 116784.13,
+     "p10": 113659.26,
+     "p25": 117297.33,
+     "p50": 121868.11,
+     "p75": 126042.33,
+     "p90": 129935.03,
+     "soloVersamenti": 117468.13,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6869,
-       "importo": 83243.85
+       "quota": 0.6887,
+       "importo": 83927.94
       },
       "investimenti": {
-       "quota": 0.3131,
-       "importo": 37940.27
+       "quota": 0.3113,
+       "importo": 37940.18
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2391,20 +2391,20 @@
     },
     {
      "mese": "2030-03",
-     "p10": 117782.63,
-     "p25": 121536.99,
-     "p50": 126046.3,
-     "p75": 130502.17,
-     "p90": 134626.79,
-     "soloVersamenti": 121466.76,
+     "p10": 118494.04,
+     "p25": 122248.37,
+     "p50": 126757.7,
+     "p75": 131213.62,
+     "p90": 135338.23,
+     "soloVersamenti": 122179.26,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6901,
-       "importo": 86986.92
+       "quota": 0.6919,
+       "importo": 87698.1
       },
       "investimenti": {
-       "quota": 0.3099,
-       "importo": 39059.39
+       "quota": 0.3081,
+       "importo": 39059.6
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2414,20 +2414,20 @@
     },
     {
      "mese": "2030-06",
-     "p10": 122199.08,
-     "p25": 126357.6,
-     "p50": 130995.78,
-     "p75": 135947.86,
-     "p90": 140192.06,
-     "soloVersamenti": 126149.4,
+     "p10": 122938.71,
+     "p25": 127097.25,
+     "p50": 131735.4,
+     "p75": 136687.51,
+     "p90": 140931.76,
+     "soloVersamenti": 126890.4,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6926,
-       "importo": 90729.19
+       "quota": 0.6943,
+       "importo": 91468.42
       },
       "investimenti": {
-       "quota": 0.3074,
-       "importo": 40266.6
+       "quota": 0.3057,
+       "importo": 40266.97
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2437,20 +2437,20 @@
     },
     {
      "mese": "2030-09",
-     "p10": 126917.06,
-     "p25": 131017.96,
-     "p50": 136065.35,
-     "p75": 140968.26,
-     "p90": 146022.96,
-     "soloVersamenti": 130832.03,
+     "p10": 127685.54,
+     "p25": 131786.48,
+     "p50": 136833.84,
+     "p75": 141736.71,
+     "p90": 146791.51,
+     "soloVersamenti": 131601.53,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6948,
-       "importo": 94543.77
+       "quota": 0.6966,
+       "importo": 95311.95
       },
       "investimenti": {
-       "quota": 0.3052,
-       "importo": 41521.58
+       "quota": 0.3034,
+       "importo": 41521.89
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2460,20 +2460,20 @@
     },
     {
      "mese": "2030-12",
-     "p10": 131776.76,
-     "p25": 136149.94,
-     "p50": 141849.23,
-     "p75": 146941.52,
-     "p90": 151702.75,
-     "soloVersamenti": 135514.66,
+     "p10": 132574.73,
+     "p25": 136947.95,
+     "p50": 142647.29,
+     "p75": 147739.52,
+     "p90": 152500.76,
+     "soloVersamenti": 136312.66,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6981,
-       "importo": 99029.04
+       "quota": 0.6998,
+       "importo": 99827.21
       },
       "investimenti": {
-       "quota": 0.3019,
-       "importo": 42820.19
+       "quota": 0.3002,
+       "importo": 42820.08
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2483,20 +2483,20 @@
     },
     {
      "mese": "2031-03",
-     "p10": 136272.14,
-     "p25": 141022.74,
-     "p50": 146758.73,
-     "p75": 152309.07,
-     "p90": 157360.87,
-     "soloVersamenti": 140197.29,
+     "p10": 137097.58,
+     "p25": 141848.17,
+     "p50": 147584.17,
+     "p75": 153134.55,
+     "p90": 158186.3,
+     "soloVersamenti": 141023.79,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7003,
-       "importo": 102768.39
+       "quota": 0.7019,
+       "importo": 103593.58
       },
       "investimenti": {
-       "quota": 0.2997,
-       "importo": 43990.34
+       "quota": 0.2981,
+       "importo": 43990.59
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2506,20 +2506,20 @@
     },
     {
      "mese": "2031-06",
-     "p10": 141089.54,
-     "p25": 146031.93,
-     "p50": 151903.27,
-     "p75": 157397.06,
-     "p90": 162934.48,
-     "soloVersamenti": 144879.93,
+     "p10": 141943.07,
+     "p25": 146885.59,
+     "p50": 152756.85,
+     "p75": 158250.73,
+     "p90": 163788.17,
+     "soloVersamenti": 145734.93,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7018,
-       "importo": 106612.44
+       "quota": 0.7035,
+       "importo": 107466.03
       },
       "investimenti": {
-       "quota": 0.2982,
-       "importo": 45290.83
+       "quota": 0.2965,
+       "importo": 45290.82
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2529,20 +2529,20 @@
     },
     {
      "mese": "2031-09",
-     "p10": 146094.67,
-     "p25": 150631.64,
-     "p50": 156890.77,
-     "p75": 162645.48,
-     "p90": 168447.89,
-     "soloVersamenti": 149562.56,
+     "p10": 146977.06,
+     "p25": 151514.16,
+     "p50": 157773.21,
+     "p75": 163527.97,
+     "p90": 169330.56,
+     "soloVersamenti": 150446.06,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.703,
-       "importo": 110296.95
+       "quota": 0.7047,
+       "importo": 111179.11
       },
       "investimenti": {
-       "quota": 0.297,
-       "importo": 46593.82
+       "quota": 0.2953,
+       "importo": 46594.11
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2552,20 +2552,20 @@
     },
     {
      "mese": "2031-12",
-     "p10": 150933.8,
-     "p25": 156004.33,
-     "p50": 162437.8,
-     "p75": 168362.22,
-     "p90": 174538.09,
-     "soloVersamenti": 154245.19,
+     "p10": 151845.76,
+     "p25": 156916.32,
+     "p50": 163349.78,
+     "p75": 169274.27,
+     "p90": 175450.1,
+     "soloVersamenti": 155157.19,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7051,
-       "importo": 114530.25
+       "quota": 0.7067,
+       "importo": 115441.91
       },
       "investimenti": {
-       "quota": 0.2949,
-       "importo": 47907.55
+       "quota": 0.2933,
+       "importo": 47907.87
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2575,20 +2575,20 @@
     },
     {
      "mese": "2032-03",
-     "p10": 155474.41,
-     "p25": 160968.36,
-     "p50": 167528.53,
-     "p75": 173666.21,
-     "p90": 180355.74,
-     "soloVersamenti": 158927.82,
+     "p10": 156413.87,
+     "p25": 161907.74,
+     "p50": 168467.91,
+     "p75": 174605.65,
+     "p90": 181295.26,
+     "soloVersamenti": 159868.32,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7061,
-       "importo": 118298.4
+       "quota": 0.7078,
+       "importo": 119237.35
       },
       "investimenti": {
-       "quota": 0.2939,
-       "importo": 49230.14
+       "quota": 0.2922,
+       "importo": 49230.56
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2598,20 +2598,20 @@
     },
     {
      "mese": "2032-06",
-     "p10": 160202.7,
-     "p25": 165925.99,
-     "p50": 172762.86,
-     "p75": 179247.85,
-     "p90": 186105.04,
-     "soloVersamenti": 163610.46,
+     "p10": 161170.29,
+     "p25": 166893.62,
+     "p50": 173730.51,
+     "p75": 180215.41,
+     "p90": 187072.67,
+     "soloVersamenti": 164579.46,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7069,
-       "importo": 122133.5
+       "quota": 0.7086,
+       "importo": 123100.85
       },
       "investimenti": {
-       "quota": 0.2931,
-       "importo": 50629.36
+       "quota": 0.2914,
+       "importo": 50629.67
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2621,20 +2621,20 @@
     },
     {
      "mese": "2032-09",
-     "p10": 165197.46,
-     "p25": 171026.51,
-     "p50": 178115.03,
-     "p75": 185002.7,
-     "p90": 191827.53,
-     "soloVersamenti": 168293.09,
+     "p10": 166193.93,
+     "p25": 172022.98,
+     "p50": 179111.58,
+     "p75": 185999.17,
+     "p90": 192824.03,
+     "soloVersamenti": 169290.59,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7074,
-       "importo": 126005.86
+       "quota": 0.7091,
+       "importo": 127002.13
       },
       "investimenti": {
-       "quota": 0.2926,
-       "importo": 52109.17
+       "quota": 0.2909,
+       "importo": 52109.45
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2644,20 +2644,20 @@
     },
     {
      "mese": "2032-12",
-     "p10": 170158.67,
-     "p25": 176204.92,
-     "p50": 183654.2,
-     "p75": 190890.69,
-     "p90": 198258.9,
-     "soloVersamenti": 172975.72,
+     "p10": 171184.65,
+     "p25": 177230.89,
+     "p50": 184680.18,
+     "p75": 191916.64,
+     "p90": 199284.94,
+     "soloVersamenti": 174001.72,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7088,
-       "importo": 130181.57
+       "quota": 0.7105,
+       "importo": 131207.11
       },
       "investimenti": {
-       "quota": 0.2912,
-       "importo": 53472.62
+       "quota": 0.2895,
+       "importo": 53473.07
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2667,20 +2667,20 @@
     },
     {
      "mese": "2033-03",
-     "p10": 174983.25,
-     "p25": 181122.83,
-     "p50": 188627.34,
-     "p75": 196253.96,
-     "p90": 204005.16,
-     "soloVersamenti": 177658.35,
+     "p10": 176036.64,
+     "p25": 182176.24,
+     "p50": 189680.81,
+     "p75": 197307.47,
+     "p90": 205058.7,
+     "soloVersamenti": 178712.85,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7095,
-       "importo": 133835.23
+       "quota": 0.7111,
+       "importo": 134887.77
       },
       "investimenti": {
-       "quota": 0.2905,
-       "importo": 54792.11
+       "quota": 0.2889,
+       "importo": 54793.04
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2690,20 +2690,20 @@
     },
     {
      "mese": "2033-06",
-     "p10": 179545.91,
-     "p25": 186302.97,
-     "p50": 193521.72,
-     "p75": 201501.29,
-     "p90": 209600.49,
-     "soloVersamenti": 182340.99,
+     "p10": 180627.57,
+     "p25": 187384.61,
+     "p50": 194603.32,
+     "p75": 202582.96,
+     "p90": 210682.09,
+     "soloVersamenti": 183423.99,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7101,
-       "importo": 137415.66
+       "quota": 0.7117,
+       "importo": 138496.03
       },
       "investimenti": {
-       "quota": 0.2899,
-       "importo": 56106.06
+       "quota": 0.2883,
+       "importo": 56107.29
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2713,20 +2713,20 @@
     },
     {
      "mese": "2033-09",
-     "p10": 183992.33,
-     "p25": 190984.7,
-     "p50": 198723.19,
-     "p75": 206663.19,
-     "p90": 215501.79,
-     "soloVersamenti": 187023.62,
+     "p10": 185102.7,
+     "p25": 192095.16,
+     "p50": 199833.73,
+     "p75": 207773.67,
+     "p90": 216612.43,
+     "soloVersamenti": 188135.12,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.711,
-       "importo": 141296.39
+       "quota": 0.7126,
+       "importo": 142405.78
       },
       "investimenti": {
-       "quota": 0.289,
-       "importo": 57426.8
+       "quota": 0.2874,
+       "importo": 57427.96
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2736,20 +2736,20 @@
     },
     {
      "mese": "2033-12",
-     "p10": 189710.27,
-     "p25": 196248.42,
-     "p50": 204383.75,
-     "p75": 213006.55,
-     "p90": 221930.91,
-     "soloVersamenti": 191706.25,
+     "p10": 190850.3,
+     "p25": 197388.42,
+     "p50": 205523.75,
+     "p75": 214146.6,
+     "p90": 223070.92,
+     "soloVersamenti": 192846.25,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.712,
-       "importo": 145521.67
+       "quota": 0.7136,
+       "importo": 146660.36
       },
       "investimenti": {
-       "quota": 0.288,
-       "importo": 58862.08
+       "quota": 0.2864,
+       "importo": 58863.38
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2759,20 +2759,20 @@
     },
     {
      "mese": "2034-03",
-     "p10": 194111.3,
-     "p25": 201437.61,
-     "p50": 209677.36,
-     "p75": 218455.18,
-     "p90": 227910.61,
-     "soloVersamenti": 196388.88,
+     "p10": 195278.67,
+     "p25": 202605.03,
+     "p50": 210844.82,
+     "p75": 219622.67,
+     "p90": 229078.02,
+     "soloVersamenti": 197557.38,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7124,
-       "importo": 149379.47
+       "quota": 0.714,
+       "importo": 150545.71
       },
       "investimenti": {
-       "quota": 0.2876,
-       "importo": 60297.88
+       "quota": 0.286,
+       "importo": 60299.12
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2782,20 +2782,20 @@
     },
     {
      "mese": "2034-06",
-     "p10": 199061.12,
-     "p25": 206457.06,
-     "p50": 214974.46,
-     "p75": 223647.19,
-     "p90": 233175.75,
-     "soloVersamenti": 201071.52,
+     "p10": 200256.75,
+     "p25": 207652.7,
+     "p50": 216170.21,
+     "p75": 224842.82,
+     "p90": 234371.44,
+     "soloVersamenti": 202268.52,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7128,
-       "importo": 153229.36
+       "quota": 0.7144,
+       "importo": 154424.05
       },
       "investimenti": {
-       "quota": 0.2872,
-       "importo": 61745.1
+       "quota": 0.2856,
+       "importo": 61746.17
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2805,20 +2805,20 @@
     },
     {
      "mese": "2034-09",
-     "p10": 204330.15,
-     "p25": 211346.85,
-     "p50": 219894.76,
-     "p75": 229130.51,
-     "p90": 238408.98,
-     "soloVersamenti": 205754.15,
+     "p10": 205554.62,
+     "p25": 212571.38,
+     "p50": 221119.27,
+     "p75": 230355.11,
+     "p90": 239633.63,
+     "soloVersamenti": 206979.65,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7133,
-       "importo": 156856.41
+       "quota": 0.7149,
+       "importo": 158079.36
       },
       "investimenti": {
-       "quota": 0.2867,
-       "importo": 63038.34
+       "quota": 0.2851,
+       "importo": 63039.91
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2828,20 +2828,20 @@
     },
     {
      "mese": "2034-12",
-     "p10": 209184.33,
-     "p25": 216647.33,
-     "p50": 225623.13,
-     "p75": 234941.76,
-     "p90": 244957.27,
-     "soloVersamenti": 210436.78,
+     "p10": 210438.29,
+     "p25": 217901.31,
+     "p50": 226877.05,
+     "p75": 236195.76,
+     "p90": 246211.41,
+     "soloVersamenti": 211690.78,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.714,
-       "importo": 161101.99
+       "quota": 0.7156,
+       "importo": 162354.35
       },
       "investimenti": {
-       "quota": 0.286,
-       "importo": 64521.14
+       "quota": 0.2844,
+       "importo": 64522.7
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2851,20 +2851,20 @@
     },
     {
      "mese": "2035-03",
-     "p10": 213806.98,
-     "p25": 221887.32,
-     "p50": 230778.66,
-     "p75": 240645.22,
-     "p90": 251505.32,
-     "soloVersamenti": 215119.41,
+     "p10": 215088.44,
+     "p25": 223168.8,
+     "p50": 232060.12,
+     "p75": 241926.71,
+     "p90": 252786.83,
+     "soloVersamenti": 216401.91,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7141,
-       "importo": 164804.84
+       "quota": 0.7157,
+       "importo": 166084.29
       },
       "investimenti": {
-       "quota": 0.2859,
-       "importo": 65973.83
+       "quota": 0.2843,
+       "importo": 65975.83
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2874,20 +2874,20 @@
     },
     {
      "mese": "2035-06",
-     "p10": 218922.27,
-     "p25": 227294.0,
-     "p50": 236021.6,
-     "p75": 246444.02,
-     "p90": 257460.4,
-     "soloVersamenti": 219802.05,
+     "p10": 220231.8,
+     "p25": 228603.62,
+     "p50": 237331.26,
+     "p75": 247753.63,
+     "p90": 258770.12,
+     "soloVersamenti": 221113.05,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7136,
-       "importo": 168435.02
+       "quota": 0.7152,
+       "importo": 169742.4
       },
       "investimenti": {
-       "quota": 0.2864,
-       "importo": 67586.59
+       "quota": 0.2848,
+       "importo": 67588.86
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2897,20 +2897,20 @@
     },
     {
      "mese": "2035-09",
-     "p10": 223296.27,
-     "p25": 232213.4,
-     "p50": 241285.85,
-     "p75": 252056.78,
-     "p90": 263236.25,
-     "soloVersamenti": 224484.68,
+     "p10": 224634.77,
+     "p25": 233551.89,
+     "p50": 242624.35,
+     "p75": 253395.38,
+     "p90": 264574.86,
+     "soloVersamenti": 225824.18,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7135,
-       "importo": 172161.01
+       "quota": 0.7151,
+       "importo": 173497.07
       },
       "investimenti": {
-       "quota": 0.2865,
-       "importo": 69124.83
+       "quota": 0.2849,
+       "importo": 69127.28
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2920,20 +2920,20 @@
     },
     {
      "mese": "2035-12",
-     "p10": 229173.17,
-     "p25": 237745.42,
-     "p50": 247068.93,
-     "p75": 258070.3,
-     "p90": 269416.98,
-     "soloVersamenti": 229167.31,
+     "p10": 230541.0,
+     "p25": 239113.36,
+     "p50": 248437.01,
+     "p75": 259438.28,
+     "p90": 270785.05,
+     "soloVersamenti": 230535.31,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.714,
-       "importo": 176411.87
+       "quota": 0.7156,
+       "importo": 177777.38
       },
       "investimenti": {
-       "quota": 0.286,
-       "importo": 70657.07
+       "quota": 0.2844,
+       "importo": 70659.62
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2943,20 +2943,20 @@
     },
     {
      "mese": "2036-03",
-     "p10": 233933.66,
-     "p25": 242539.42,
-     "p50": 252477.08,
-     "p75": 264120.88,
-     "p90": 276166.53,
-     "soloVersamenti": 233849.94,
+     "p10": 235329.06,
+     "p25": 243934.83,
+     "p50": 253872.63,
+     "p75": 265516.31,
+     "p90": 277562.06,
+     "soloVersamenti": 235246.44,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7139,
-       "importo": 180238.16
+       "quota": 0.7154,
+       "importo": 181631.02
       },
       "investimenti": {
-       "quota": 0.2861,
-       "importo": 72238.92
+       "quota": 0.2846,
+       "importo": 72241.62
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2966,20 +2966,20 @@
     },
     {
      "mese": "2036-06",
-     "p10": 238747.01,
-     "p25": 247768.44,
-     "p50": 257884.39,
-     "p75": 269464.66,
-     "p90": 282268.78,
-     "soloVersamenti": 238532.58,
+     "p10": 240170.56,
+     "p25": 249192.04,
+     "p50": 259307.94,
+     "p75": 270888.41,
+     "p90": 283692.46,
+     "soloVersamenti": 239957.58,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7134,
-       "importo": 183964.68
+       "quota": 0.7149,
+       "importo": 185385.47
       },
       "investimenti": {
-       "quota": 0.2866,
-       "importo": 73919.71
+       "quota": 0.2851,
+       "importo": 73922.47
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -2989,20 +2989,20 @@
     },
     {
      "mese": "2036-09",
-     "p10": 243991.47,
-     "p25": 252538.34,
-     "p50": 263318.21,
-     "p75": 275447.52,
-     "p90": 288918.56,
-     "soloVersamenti": 243215.21,
+     "p10": 245443.76,
+     "p25": 253990.8,
+     "p50": 264770.69,
+     "p75": 276900.03,
+     "p90": 290371.24,
+     "soloVersamenti": 244668.71,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7128,
-       "importo": 187682.98
+       "quota": 0.7143,
+       "importo": 189132.53
       },
       "investimenti": {
-       "quota": 0.2872,
-       "importo": 75635.23
+       "quota": 0.2857,
+       "importo": 75638.16
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3012,20 +3012,20 @@
     },
     {
      "mese": "2036-12",
-     "p10": 248955.42,
-     "p25": 258216.23,
-     "p50": 269586.68,
-     "p75": 281405.5,
-     "p90": 295449.69,
-     "soloVersamenti": 247897.84,
+     "p10": 250437.37,
+     "p25": 259698.22,
+     "p50": 271068.61,
+     "p75": 282887.55,
+     "p90": 296931.79,
+     "soloVersamenti": 249379.84,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7128,
-       "importo": 192171.5
+       "quota": 0.7144,
+       "importo": 193650.95
       },
       "investimenti": {
-       "quota": 0.2872,
-       "importo": 77415.17
+       "quota": 0.2856,
+       "importo": 77417.66
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3035,20 +3035,20 @@
     },
     {
      "mese": "2037-03",
-     "p10": 253864.14,
-     "p25": 262933.87,
-     "p50": 275043.21,
-     "p75": 287301.67,
-     "p90": 302357.71,
-     "soloVersamenti": 252580.47,
+     "p10": 255373.58,
+     "p25": 264443.26,
+     "p50": 276552.69,
+     "p75": 288811.1,
+     "p90": 303867.15,
+     "soloVersamenti": 254090.97,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7127,
-       "importo": 196012.95
+       "quota": 0.7142,
+       "importo": 197519.87
       },
       "investimenti": {
-       "quota": 0.2873,
-       "importo": 79030.26
+       "quota": 0.2858,
+       "importo": 79032.82
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3058,20 +3058,20 @@
     },
     {
      "mese": "2037-06",
-     "p10": 258646.24,
-     "p25": 268366.41,
-     "p50": 280234.09,
-     "p75": 292899.91,
-     "p90": 308511.81,
-     "soloVersamenti": 257263.11,
+     "p10": 260183.84,
+     "p25": 269904.03,
+     "p50": 281771.76,
+     "p75": 294437.45,
+     "p90": 310049.41,
+     "soloVersamenti": 258802.11,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7123,
-       "importo": 199614.45
+       "quota": 0.7139,
+       "importo": 201149.18
       },
       "investimenti": {
-       "quota": 0.2877,
-       "importo": 80619.64
+       "quota": 0.2861,
+       "importo": 80622.58
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3081,20 +3081,20 @@
     },
     {
      "mese": "2037-09",
-     "p10": 263279.65,
-     "p25": 273304.84,
-     "p50": 285640.39,
-     "p75": 298875.94,
-     "p90": 315907.15,
-     "soloVersamenti": 261945.74,
+     "p10": 264846.03,
+     "p25": 274871.29,
+     "p50": 287206.95,
+     "p75": 300442.61,
+     "p90": 317473.7,
+     "soloVersamenti": 263513.24,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.712,
-       "importo": 203388.02
+       "quota": 0.7136,
+       "importo": 204951.45
       },
       "investimenti": {
-       "quota": 0.288,
-       "importo": 82252.37
+       "quota": 0.2864,
+       "importo": 82255.49
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3104,20 +3104,20 @@
     },
     {
      "mese": "2037-12",
-     "p10": 268848.5,
-     "p25": 278540.75,
-     "p50": 291481.69,
-     "p75": 304988.47,
-     "p90": 321666.7,
-     "soloVersamenti": 266628.37,
+     "p10": 270444.41,
+     "p25": 280136.69,
+     "p50": 293077.78,
+     "p75": 306584.49,
+     "p90": 323262.78,
+     "soloVersamenti": 268224.37,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7123,
-       "importo": 207631.61
+       "quota": 0.7139,
+       "importo": 209224.47
       },
       "investimenti": {
-       "quota": 0.2877,
-       "importo": 83850.08
+       "quota": 0.2861,
+       "importo": 83853.31
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3127,20 +3127,20 @@
     },
     {
      "mese": "2038-03",
-     "p10": 273793.73,
-     "p25": 283704.5,
-     "p50": 296852.79,
-     "p75": 311192.72,
-     "p90": 327895.89,
-     "soloVersamenti": 271311.0,
+     "p10": 275417.12,
+     "p25": 285327.95,
+     "p50": 298476.22,
+     "p75": 312816.13,
+     "p90": 329519.55,
+     "soloVersamenti": 272935.5,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.712,
-       "importo": 211365.15
+       "quota": 0.7136,
+       "importo": 212985.13
       },
       "investimenti": {
-       "quota": 0.288,
-       "importo": 85487.64
+       "quota": 0.2864,
+       "importo": 85491.09
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3150,20 +3150,20 @@
     },
     {
      "mese": "2038-06",
-     "p10": 278813.62,
-     "p25": 288749.72,
-     "p50": 302268.84,
-     "p75": 318144.7,
-     "p90": 333586.24,
-     "soloVersamenti": 275993.64,
+     "p10": 280465.25,
+     "p25": 290401.35,
+     "p50": 303920.49,
+     "p75": 319796.39,
+     "p90": 335238.0,
+     "soloVersamenti": 277646.64,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7113,
-       "importo": 215002.81
+       "quota": 0.7129,
+       "importo": 216650.82
       },
       "investimenti": {
-       "quota": 0.2887,
-       "importo": 87266.03
+       "quota": 0.2871,
+       "importo": 87269.67
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3173,20 +3173,20 @@
     },
     {
      "mese": "2038-09",
-     "p10": 283410.82,
-     "p25": 294220.44,
-     "p50": 307467.5,
-     "p75": 323694.97,
-     "p90": 340220.19,
-     "soloVersamenti": 280676.27,
+     "p10": 285091.19,
+     "p25": 295900.91,
+     "p50": 309147.98,
+     "p75": 325375.59,
+     "p90": 341900.74,
+     "soloVersamenti": 282357.77,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7111,
-       "importo": 218632.86
+       "quota": 0.7126,
+       "importo": 220309.22
       },
       "investimenti": {
-       "quota": 0.2889,
-       "importo": 88834.64
+       "quota": 0.2874,
+       "importo": 88838.76
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3196,20 +3196,20 @@
     },
     {
      "mese": "2038-12",
-     "p10": 288753.65,
-     "p25": 299667.39,
-     "p50": 313242.31,
-     "p75": 329493.61,
-     "p90": 347723.19,
-     "soloVersamenti": 285358.9,
+     "p10": 290463.59,
+     "p25": 301377.27,
+     "p50": 314952.24,
+     "p75": 331203.62,
+     "p90": 349433.18,
+     "soloVersamenti": 287068.9,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7113,
-       "importo": 222805.74
+       "quota": 0.7128,
+       "importo": 224511.45
       },
       "investimenti": {
-       "quota": 0.2887,
-       "importo": 90436.57
+       "quota": 0.2872,
+       "importo": 90440.79
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3219,20 +3219,20 @@
     },
     {
      "mese": "2039-03",
-     "p10": 293625.58,
-     "p25": 304733.77,
-     "p50": 319026.44,
-     "p75": 335495.59,
-     "p90": 353560.79,
-     "soloVersamenti": 290041.53,
+     "p10": 295363.08,
+     "p25": 306471.16,
+     "p50": 320763.89,
+     "p75": 337232.91,
+     "p90": 355298.28,
+     "soloVersamenti": 291780.03,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7109,
-       "importo": 226787.23
+       "quota": 0.7124,
+       "importo": 228520.66
       },
       "investimenti": {
-       "quota": 0.2891,
-       "importo": 92239.21
+       "quota": 0.2876,
+       "importo": 92243.23
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3242,20 +3242,20 @@
     },
     {
      "mese": "2039-06",
-     "p10": 298463.25,
-     "p25": 310091.39,
-     "p50": 323925.81,
-     "p75": 341268.53,
-     "p90": 360617.67,
-     "soloVersamenti": 294724.17,
+     "p10": 300228.75,
+     "p25": 311856.95,
+     "p50": 325691.45,
+     "p75": 343034.23,
+     "p90": 362383.37,
+     "soloVersamenti": 296491.17,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7101,
-       "importo": 230029.86
+       "quota": 0.7117,
+       "importo": 231790.31
       },
       "investimenti": {
-       "quota": 0.2899,
-       "importo": 93895.95
+       "quota": 0.2883,
+       "importo": 93901.14
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3265,20 +3265,20 @@
     },
     {
      "mese": "2039-09",
-     "p10": 303661.8,
-     "p25": 315541.75,
-     "p50": 329671.65,
-     "p75": 348058.33,
-     "p90": 367317.47,
-     "soloVersamenti": 299406.8,
+     "p10": 305456.33,
+     "p25": 317336.31,
+     "p50": 331466.12,
+     "p75": 349852.83,
+     "p90": 369111.97,
+     "soloVersamenti": 301202.3,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.709,
-       "importo": 233748.88
+       "quota": 0.7106,
+       "importo": 235537.81
       },
       "investimenti": {
-       "quota": 0.291,
-       "importo": 95922.77
+       "quota": 0.2894,
+       "importo": 95928.31
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3288,20 +3288,20 @@
     },
     {
      "mese": "2039-12",
-     "p10": 308856.96,
-     "p25": 321572.81,
-     "p50": 335740.1,
-     "p75": 354553.42,
-     "p90": 373933.26,
-     "soloVersamenti": 304089.43,
+     "p10": 310680.86,
+     "p25": 323396.77,
+     "p50": 337564.16,
+     "p75": 356377.45,
+     "p90": 375757.23,
+     "soloVersamenti": 305913.43,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7086,
-       "importo": 237921.98
+       "quota": 0.7102,
+       "importo": 239740.23
       },
       "investimenti": {
-       "quota": 0.2914,
-       "importo": 97818.12
+       "quota": 0.2898,
+       "importo": 97823.93
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3311,20 +3311,20 @@
     },
     {
      "mese": "2040-03",
-     "p10": 313882.39,
-     "p25": 326383.56,
-     "p50": 341396.03,
-     "p75": 360640.24,
-     "p90": 382188.47,
-     "soloVersamenti": 308772.06,
+     "p10": 315733.81,
+     "p25": 328235.03,
+     "p50": 343247.39,
+     "p75": 362491.66,
+     "p90": 384040.06,
+     "soloVersamenti": 310624.56,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7081,
-       "importo": 241751.96
+       "quota": 0.7097,
+       "importo": 243597.43
       },
       "investimenti": {
-       "quota": 0.2919,
-       "importo": 99644.07
+       "quota": 0.2903,
+       "importo": 99649.96
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3334,20 +3334,20 @@
     },
     {
      "mese": "2040-06",
-     "p10": 319477.54,
-     "p25": 331373.83,
-     "p50": 346819.32,
-     "p75": 367255.38,
-     "p90": 388426.95,
-     "soloVersamenti": 313454.7,
+     "p10": 321357.15,
+     "p25": 333253.36,
+     "p50": 348698.92,
+     "p75": 369135.03,
+     "p90": 390306.64,
+     "soloVersamenti": 315335.7,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7072,
-       "importo": 245275.64
+       "quota": 0.7088,
+       "importo": 247148.9
       },
       "investimenti": {
-       "quota": 0.2928,
-       "importo": 101543.69
+       "quota": 0.2912,
+       "importo": 101550.02
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3357,20 +3357,20 @@
     },
     {
      "mese": "2040-09",
-     "p10": 323883.74,
-     "p25": 336995.14,
-     "p50": 353049.63,
-     "p75": 373186.35,
-     "p90": 393685.68,
-     "soloVersamenti": 318137.33,
+     "p10": 325792.2,
+     "p25": 338903.52,
+     "p50": 354958.21,
+     "p75": 375094.89,
+     "p90": 395594.15,
+     "soloVersamenti": 320046.83,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7064,
-       "importo": 249409.9
+       "quota": 0.708,
+       "importo": 251312.8
       },
       "investimenti": {
-       "quota": 0.2936,
-       "importo": 103639.73
+       "quota": 0.292,
+       "importo": 103645.41
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3380,20 +3380,20 @@
     },
     {
      "mese": "2040-12",
-     "p10": 329278.24,
-     "p25": 342521.09,
-     "p50": 359137.08,
-     "p75": 379513.03,
-     "p90": 400048.26,
-     "soloVersamenti": 322819.96,
+     "p10": 331216.11,
+     "p25": 344459.13,
+     "p50": 361075.07,
+     "p75": 381451.16,
+     "p90": 401986.24,
+     "soloVersamenti": 324757.96,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.706,
-       "importo": 253559.65
+       "quota": 0.7076,
+       "importo": 255491.66
       },
       "investimenti": {
-       "quota": 0.294,
-       "importo": 105577.42
+       "quota": 0.2924,
+       "importo": 105583.41
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3403,20 +3403,20 @@
     },
     {
      "mese": "2041-03",
-     "p10": 333630.66,
-     "p25": 347508.38,
-     "p50": 364685.35,
-     "p75": 385783.26,
-     "p90": 407489.08,
-     "soloVersamenti": 327502.59,
+     "p10": 335596.06,
+     "p25": 349473.82,
+     "p50": 366650.87,
+     "p75": 387748.81,
+     "p90": 409454.59,
+     "soloVersamenti": 329469.09,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7055,
-       "importo": 257271.36
+       "quota": 0.707,
+       "importo": 259230.62
       },
       "investimenti": {
-       "quota": 0.2945,
-       "importo": 107413.99
+       "quota": 0.293,
+       "importo": 107420.25
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3426,20 +3426,20 @@
     },
     {
      "mese": "2041-06",
-     "p10": 338182.06,
-     "p25": 352094.28,
-     "p50": 370578.39,
-     "p75": 391692.17,
-     "p90": 415306.79,
-     "soloVersamenti": 332185.23,
+     "p10": 340175.73,
+     "p25": 354087.97,
+     "p50": 372572.0,
+     "p75": 393685.75,
+     "p90": 417300.49,
+     "soloVersamenti": 334180.23,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.705,
-       "importo": 261244.83
+       "quota": 0.7065,
+       "importo": 263232.78
       },
       "investimenti": {
-       "quota": 0.295,
-       "importo": 109333.56
+       "quota": 0.2935,
+       "importo": 109339.22
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3449,20 +3449,20 @@
     },
     {
      "mese": "2041-09",
-     "p10": 343314.91,
-     "p25": 357753.56,
-     "p50": 376232.69,
-     "p75": 397820.3,
-     "p90": 421039.95,
-     "soloVersamenti": 336867.86,
+     "p10": 345337.35,
+     "p25": 359776.06,
+     "p50": 378255.21,
+     "p75": 399842.72,
+     "p90": 423062.51,
+     "soloVersamenti": 338891.36,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.704,
-       "importo": 264852.47
+       "quota": 0.7055,
+       "importo": 266868.92
       },
       "investimenti": {
-       "quota": 0.296,
-       "importo": 111380.21
+       "quota": 0.2945,
+       "importo": 111386.29
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3472,20 +3472,20 @@
     },
     {
      "mese": "2041-12",
-     "p10": 349372.26,
-     "p25": 363051.41,
-     "p50": 382691.27,
-     "p75": 404560.13,
-     "p90": 429696.94,
-     "soloVersamenti": 341550.49,
+     "p10": 351424.24,
+     "p25": 365103.31,
+     "p50": 384743.29,
+     "p75": 406612.18,
+     "p90": 431748.89,
+     "soloVersamenti": 343602.49,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7035,
-       "importo": 269216.28
+       "quota": 0.705,
+       "importo": 271262.37
       },
       "investimenti": {
-       "quota": 0.2965,
-       "importo": 113474.99
+       "quota": 0.295,
+       "importo": 113480.92
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3495,20 +3495,20 @@
     },
     {
      "mese": "2042-03",
-     "p10": 353981.32,
-     "p25": 368391.86,
-     "p50": 387860.7,
-     "p75": 411267.66,
-     "p90": 438029.53,
-     "soloVersamenti": 346233.12,
+     "p10": 356060.8,
+     "p25": 370471.24,
+     "p50": 389940.12,
+     "p75": 413347.12,
+     "p90": 440109.05,
+     "soloVersamenti": 348313.62,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7026,
-       "importo": 272506.82
+       "quota": 0.7042,
+       "importo": 274579.07
       },
       "investimenti": {
-       "quota": 0.2974,
-       "importo": 115353.88
+       "quota": 0.2958,
+       "importo": 115361.05
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3518,20 +3518,20 @@
     },
     {
      "mese": "2042-06",
-     "p10": 359272.01,
-     "p25": 373899.49,
-     "p50": 393242.73,
-     "p75": 417340.88,
-     "p90": 444377.62,
-     "soloVersamenti": 350915.76,
+     "p10": 361379.71,
+     "p25": 376007.1,
+     "p50": 395350.48,
+     "p75": 419448.39,
+     "p90": 446485.32,
+     "soloVersamenti": 353024.76,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7017,
-       "importo": 275951.2
+       "quota": 0.7033,
+       "importo": 278050.94
       },
       "investimenti": {
-       "quota": 0.2983,
-       "importo": 117291.53
+       "quota": 0.2967,
+       "importo": 117299.54
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3541,20 +3541,20 @@
     },
     {
      "mese": "2042-09",
-     "p10": 364319.78,
-     "p25": 378525.97,
-     "p50": 399494.95,
-     "p75": 424148.19,
-     "p90": 451116.13,
-     "soloVersamenti": 355598.39,
+     "p10": 366456.24,
+     "p25": 380662.46,
+     "p50": 401631.43,
+     "p75": 426284.64,
+     "p90": 453252.66,
+     "soloVersamenti": 357735.89,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7005,
-       "importo": 279853.24
+       "quota": 0.7021,
+       "importo": 281981.92
       },
       "investimenti": {
-       "quota": 0.2995,
-       "importo": 119641.71
+       "quota": 0.2979,
+       "importo": 119649.5
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3564,20 +3564,20 @@
     },
     {
      "mese": "2042-12",
-     "p10": 369581.98,
-     "p25": 384709.06,
-     "p50": 406129.2,
-     "p75": 431729.07,
-     "p90": 458625.91,
-     "soloVersamenti": 360281.02,
+     "p10": 371747.87,
+     "p25": 386875.07,
+     "p50": 408295.42,
+     "p75": 433895.19,
+     "p90": 460791.93,
+     "soloVersamenti": 362447.02,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.7001,
-       "importo": 284328.01
+       "quota": 0.7017,
+       "importo": 286486.79
       },
       "investimenti": {
-       "quota": 0.2999,
-       "importo": 121801.19
+       "quota": 0.2983,
+       "importo": 121808.64
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3587,20 +3587,20 @@
     },
     {
      "mese": "2043-03",
-     "p10": 374680.51,
-     "p25": 390560.13,
-     "p50": 411769.33,
-     "p75": 438840.39,
-     "p90": 464763.34,
-     "soloVersamenti": 364963.65,
+     "p10": 376873.85,
+     "p25": 392753.38,
+     "p50": 413962.88,
+     "p75": 441033.8,
+     "p90": 466956.85,
+     "soloVersamenti": 367158.15,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6989,
-       "importo": 287805.98
+       "quota": 0.7005,
+       "importo": 289991.21
       },
       "investimenti": {
-       "quota": 0.3011,
-       "importo": 123963.35
+       "quota": 0.2995,
+       "importo": 123971.66
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3610,20 +3610,20 @@
     },
     {
      "mese": "2043-06",
-     "p10": 380246.25,
-     "p25": 395678.0,
-     "p50": 417540.83,
-     "p75": 444346.66,
-     "p90": 472401.75,
-     "soloVersamenti": 369646.29,
+     "p10": 382467.82,
+     "p25": 397899.61,
+     "p50": 419762.49,
+     "p75": 446568.21,
+     "p90": 474623.4,
+     "soloVersamenti": 371869.29,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.698,
-       "importo": 291431.28
+       "quota": 0.6995,
+       "importo": 293644.22
       },
       "investimenti": {
-       "quota": 0.302,
-       "importo": 126109.55
+       "quota": 0.3005,
+       "importo": 126118.27
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3633,20 +3633,20 @@
     },
     {
      "mese": "2043-09",
-     "p10": 385523.92,
-     "p25": 401687.36,
-     "p50": 423250.62,
-     "p75": 450548.49,
-     "p90": 481163.31,
-     "soloVersamenti": 374328.92,
+     "p10": 387774.36,
+     "p25": 403937.94,
+     "p50": 425501.13,
+     "p75": 452798.96,
+     "p90": 483413.83,
+     "soloVersamenti": 376580.42,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.697,
-       "importo": 295018.59
+       "quota": 0.6986,
+       "importo": 297259.73
       },
       "investimenti": {
-       "quota": 0.303,
-       "importo": 128232.03
+       "quota": 0.3014,
+       "importo": 128241.4
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3656,20 +3656,20 @@
     },
     {
      "mese": "2043-12",
-     "p10": 389896.28,
-     "p25": 407947.07,
-     "p50": 429826.62,
-     "p75": 457933.66,
-     "p90": 487273.96,
-     "soloVersamenti": 379011.55,
+     "p10": 392176.2,
+     "p25": 410227.05,
+     "p50": 432106.62,
+     "p75": 460213.68,
+     "p90": 489554.0,
+     "soloVersamenti": 381291.55,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6967,
-       "importo": 299441.16
+       "quota": 0.6982,
+       "importo": 301712.12
       },
       "investimenti": {
-       "quota": 0.3033,
-       "importo": 130385.46
+       "quota": 0.3018,
+       "importo": 130394.49
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3679,20 +3679,20 @@
     },
     {
      "mese": "2044-03",
-     "p10": 395816.77,
-     "p25": 413233.64,
-     "p50": 436285.65,
-     "p75": 463699.68,
-     "p90": 495109.76,
-     "soloVersamenti": 383694.18,
+     "p10": 398124.17,
+     "p25": 415540.97,
+     "p50": 438593.14,
+     "p75": 466007.06,
+     "p90": 497417.12,
+     "soloVersamenti": 386002.68,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.696,
-       "importo": 303659.83
+       "quota": 0.6976,
+       "importo": 305958.93
       },
       "investimenti": {
-       "quota": 0.304,
-       "importo": 132625.83
+       "quota": 0.3024,
+       "importo": 132634.21
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3702,20 +3702,20 @@
     },
     {
      "mese": "2044-06",
-     "p10": 400468.54,
-     "p25": 418450.48,
-     "p50": 441795.09,
-     "p75": 470171.51,
-     "p90": 501570.5,
-     "soloVersamenti": 388376.82,
+     "p10": 402804.09,
+     "p25": 420786.17,
+     "p50": 444130.7,
+     "p75": 472507.13,
+     "p90": 503906.18,
+     "soloVersamenti": 390713.82,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6948,
-       "importo": 306945.92
+       "quota": 0.6964,
+       "importo": 309272.16
       },
       "investimenti": {
-       "quota": 0.3052,
-       "importo": 134849.18
+       "quota": 0.3036,
+       "importo": 134858.54
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3725,20 +3725,20 @@
     },
     {
      "mese": "2044-09",
-     "p10": 406101.55,
-     "p25": 424047.81,
-     "p50": 447359.89,
-     "p75": 477789.48,
-     "p90": 508572.16,
-     "soloVersamenti": 393059.45,
+     "p10": 408466.02,
+     "p25": 426412.39,
+     "p50": 449724.39,
+     "p75": 480153.98,
+     "p90": 510936.78,
+     "soloVersamenti": 395424.95,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6937,
-       "importo": 310330.55
+       "quota": 0.6953,
+       "importo": 312684.57
       },
       "investimenti": {
-       "quota": 0.3063,
-       "importo": 137029.35
+       "quota": 0.3047,
+       "importo": 137039.83
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3748,20 +3748,20 @@
     },
     {
      "mese": "2044-12",
-     "p10": 411300.27,
-     "p25": 429720.89,
-     "p50": 453427.41,
-     "p75": 484643.39,
-     "p90": 518489.62,
-     "soloVersamenti": 397742.08,
+     "p10": 413694.15,
+     "p25": 432114.93,
+     "p50": 455821.39,
+     "p75": 487037.33,
+     "p90": 520883.6,
+     "soloVersamenti": 400136.08,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6932,
-       "importo": 314314.2
+       "quota": 0.6948,
+       "importo": 316697.06
       },
       "investimenti": {
-       "quota": 0.3068,
-       "importo": 139113.21
+       "quota": 0.3052,
+       "importo": 139124.34
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3771,20 +3771,20 @@
     },
     {
      "mese": "2045-03",
-     "p10": 416890.91,
-     "p25": 434343.4,
-     "p50": 460535.32,
-     "p75": 491484.65,
-     "p90": 525140.69,
-     "soloVersamenti": 402424.71,
+     "p10": 419312.4,
+     "p25": 436764.87,
+     "p50": 462956.79,
+     "p75": 493906.12,
+     "p90": 527562.28,
+     "soloVersamenti": 404847.21,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6921,
-       "importo": 318756.09
+       "quota": 0.6937,
+       "importo": 321167.68
       },
       "investimenti": {
-       "quota": 0.3079,
-       "importo": 141779.23
+       "quota": 0.3063,
+       "importo": 141789.11
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3794,20 +3794,20 @@
     },
     {
      "mese": "2045-06",
-     "p10": 421975.82,
-     "p25": 440336.98,
-     "p50": 466315.39,
-     "p75": 497815.64,
-     "p90": 531519.69,
-     "soloVersamenti": 407107.35,
+     "p10": 424425.49,
+     "p25": 442786.53,
+     "p50": 468765.0,
+     "p75": 500265.33,
+     "p90": 533969.34,
+     "soloVersamenti": 409558.35,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6912,
-       "importo": 322339.91
+       "quota": 0.6928,
+       "importo": 324779.18
       },
       "investimenti": {
-       "quota": 0.3088,
-       "importo": 143975.48
+       "quota": 0.3072,
+       "importo": 143985.82
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3817,20 +3817,20 @@
     },
     {
      "mese": "2045-09",
-     "p10": 426577.72,
-     "p25": 445371.71,
-     "p50": 472398.45,
-     "p75": 504777.06,
-     "p90": 539388.09,
-     "soloVersamenti": 411789.98,
+     "p10": 429056.2,
+     "p25": 447850.23,
+     "p50": 474877.18,
+     "p75": 507255.59,
+     "p90": 541866.52,
+     "soloVersamenti": 414269.48,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6902,
-       "importo": 326045.86
+       "quota": 0.6918,
+       "importo": 328513.8
       },
       "investimenti": {
-       "quota": 0.3098,
-       "importo": 146352.59
+       "quota": 0.3082,
+       "importo": 146363.38
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3840,20 +3840,20 @@
     },
     {
      "mese": "2045-12",
-     "p10": 432931.44,
-     "p25": 451329.49,
-     "p50": 479463.72,
-     "p75": 512823.1,
-     "p90": 548359.58,
-     "soloVersamenti": 416472.61,
+     "p10": 435439.46,
+     "p25": 453837.47,
+     "p50": 481971.71,
+     "p75": 515331.03,
+     "p90": 550867.65,
+     "soloVersamenti": 418980.61,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.689,
-       "importo": 330353.78
+       "quota": 0.6906,
+       "importo": 332851.1
       },
       "investimenti": {
-       "quota": 0.311,
-       "importo": 149109.94
+       "quota": 0.3094,
+       "importo": 149120.61
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3863,20 +3863,20 @@
     },
     {
      "mese": "2046-03",
-     "p10": 437298.38,
-     "p25": 456235.66,
-     "p50": 485313.79,
-     "p75": 520959.14,
-     "p90": 554306.93,
-     "soloVersamenti": 421155.24,
+     "p10": 439833.79,
+     "p25": 458771.18,
+     "p50": 487849.26,
+     "p75": 523494.56,
+     "p90": 556842.34,
+     "soloVersamenti": 423691.74,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6879,
-       "importo": 333863.57
+       "quota": 0.6895,
+       "importo": 336387.53
       },
       "investimenti": {
-       "quota": 0.3121,
-       "importo": 151450.22
+       "quota": 0.3105,
+       "importo": 151461.73
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3886,20 +3886,20 @@
     },
     {
      "mese": "2046-06",
-     "p10": 443417.72,
-     "p25": 462240.83,
-     "p50": 491587.67,
-     "p75": 527303.3,
-     "p90": 564521.85,
-     "soloVersamenti": 425837.88,
+     "p10": 445981.23,
+     "p25": 464804.43,
+     "p50": 494151.32,
+     "p75": 529867.07,
+     "p90": 567085.57,
+     "soloVersamenti": 428402.88,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6866,
-       "importo": 337524.25
+       "quota": 0.6882,
+       "importo": 340076.17
       },
       "investimenti": {
-       "quota": 0.3134,
-       "importo": 154063.42
+       "quota": 0.3118,
+       "importo": 154075.15
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3909,20 +3909,20 @@
     },
     {
      "mese": "2046-09",
-     "p10": 448808.99,
-     "p25": 468314.71,
-     "p50": 497390.34,
-     "p75": 533059.82,
-     "p90": 570160.01,
-     "soloVersamenti": 430520.51,
+     "p10": 451401.5,
+     "p25": 470907.27,
+     "p50": 499982.87,
+     "p75": 535652.38,
+     "p90": 572752.51,
+     "soloVersamenti": 433114.01,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.6855,
-       "importo": 340936.63
+       "quota": 0.6871,
+       "importo": 343516.38
       },
       "investimenti": {
-       "quota": 0.3145,
-       "importo": 156453.71
+       "quota": 0.3129,
+       "importo": 156466.49
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3932,20 +3932,20 @@
     },
     {
      "mese": "2046-12",
-     "p10": 454487.31,
-     "p25": 474048.4,
-     "p50": 504707.12,
-     "p75": 541623.25,
-     "p90": 582609.26,
-     "soloVersamenti": 435203.14,
+     "p10": 457109.36,
+     "p25": 476670.46,
+     "p50": 507329.12,
+     "p75": 544245.21,
+     "p90": 585231.33,
+     "soloVersamenti": 437825.14,
      "ripartizione": {
       "liquidita": {
-       "quota": 0.684,
-       "importo": 345197.13
+       "quota": 0.6856,
+       "importo": 347806.22
       },
       "investimenti": {
-       "quota": 0.316,
-       "importo": 159509.99
+       "quota": 0.3144,
+       "importo": 159522.9
       },
       "fondoPensione": {
        "quota": 0.0,
@@ -3958,11 +3958,11 @@
    "pacMensile": 250.0,
    "ripartizioneOggi": {
     "liquidita": {
-     "quota": 0.5954,
-     "importo": 36079.29
+     "quota": 0.5977,
+     "importo": 36421.29
     },
     "investimenti": {
-     "quota": 0.4046,
+     "quota": 0.4023,
      "importo": 24513.25
     },
     "fondoPensione": {
@@ -3970,14 +3970,14 @@
      "importo": 0.0
     }
    },
-   "partenza": 60592.54,
+   "partenza": 60934.54,
    "fondoIncluso": false,
    "pacNonCoperto": {
     "probabilita": 0.0,
     "meseProbabile": null
    },
    "fondoMensile": 210.0,
-   "avanzoMedioMensile": 1560.88,
+   "avanzoMedioMensile": 1570.38,
    "obiettivo": {
     "importo": 50000.0,
     "perAnno": [

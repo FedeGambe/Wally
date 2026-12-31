@@ -74,11 +74,12 @@ function Demo() {
 }
 
 // Nella demo non si aggiungono dati (non c'è un foglio collegato): via il pulsante "Aggiungi".
+// I pannelli laterali (role=dialog) stanno allo stesso livello z e devono restare.
 const stile = document.createElement('style');
 // Qui scorre la finestra, non <main> come nell'app, e l'header (64px, sticky)
 // scorre insieme alla pagina: la barra delle schede fissa si ferma sotto l'header
 // invece che al top negativo pensato per <main>.
-stile.textContent = 'body > button.fixed.rounded-full,body .fixed.z-\\[60\\]{display:none} .barra-schede-fissa{top:56px !important}';
+stile.textContent = 'body > button.fixed.rounded-full,body .fixed.z-\\[60\\]:not([role=dialog]){display:none} .barra-schede-fissa{top:56px !important}';
 document.head.appendChild(stile);
 
 createRoot(document.getElementById('root')!).render(
