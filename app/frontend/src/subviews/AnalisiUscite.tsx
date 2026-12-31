@@ -13,6 +13,7 @@ import { useIsMobile } from '../hooks/useIsMobile';
 import { formatAxisCompact, formatEuro, formatPercent } from '../utils/format';
 import { FILTRI_USCITE_VUOTI, FiltriUscite, filtraUscite } from '../utils/filtriUscite';
 import Segmentato from '../components/Segmentato';
+import AnalisiUsciteTelefono from '../components/telefono/AnalisiUsciteTelefono';
 
 /**
  * Scheda "Analisi" di Uscite: le uscite su un periodo intero invece che sul
@@ -33,6 +34,7 @@ interface AnalisiUsciteProps {
 
 export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
   const isMobile = useIsMobile();
+  const isPhone = useIsMobile(768);
   const [vista, setVista] = useState<'tipologia' | 'categoria'>('tipologia');
   const [escluse, setEscluse] = useState<string[]>([]);
   const d = useAnalisiUsciteData();
@@ -44,6 +46,8 @@ export default function AnalisiUscite({ soglie }: AnalisiUsciteProps) {
     categoria: unici(filtraUscite(d.transazioniPeriodo, filtri, ['categoria']).map(t => t.categoria || 'Altro')),
     conto: unici(filtraUscite(d.transazioniPeriodo, filtri, ['conto']).map(t => t.conto))
   }), [d.transazioniPeriodo, filtri]);
+
+  if (isPhone) return <AnalisiUsciteTelefono d={d} opzioni={opzioni} />;
 
   const altriFiltri = [filtri.macro, filtri.categoria, filtri.conto, filtri.testo ? `“${filtri.testo}”` : ''].filter(Boolean).join(' · ');
   const conFiltri = JSON.stringify(filtri) !== JSON.stringify(FILTRI_USCITE_VUOTI);

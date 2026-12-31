@@ -25,6 +25,10 @@ export function importoConto(conto: ContoPatrimonio, filtro: FiltroCapitale): nu
   return conto.capitaleTotale;
 }
 
+/** Di quanto il conto supera la soglia del foglio (allarme oltre il 100%); null se è nei limiti o senza soglia. */
+export const eccessoSoglia = (conto: ContoPatrimonio): number | null =>
+  Number(conto.allarmeSoglia) > 100 && Number.isFinite(conto.rimanenteSoglia) ? Math.abs(conto.rimanenteSoglia!) : null;
+
 interface PatrimonioContoCardProps {
   conto: ContoPatrimonio;
   isSelected: boolean;

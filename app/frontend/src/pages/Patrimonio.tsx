@@ -35,6 +35,9 @@ import { formatEuro, formatPercent } from '../utils/format';
 import Segmentato from '../components/Segmentato';
 import { usePatrimonioData } from '../hooks/usePatrimonioData';
 import StatoVuoto from '../components/StatoVuoto';
+import PatrimonioTelefono from '../components/telefono/PatrimonioTelefono';
+import { useIsMobile } from '../hooks/useIsMobile';
+import { useVariazionePatrimonio } from '../hooks/usePanoramicaData';
 
 // Colori dei pulsanti della Sintesi conti, gli stessi delle 4 card in alto
 const COLORI_FILTRO = { totale: 'slate', disponibile: 'emerald', investito: 'sky', accantonato: 'amber' } as const;
@@ -57,6 +60,9 @@ export default function Patrimonio({ schedaIniziale, onAperta }: { schedaInizial
     onAperta?.();
   }, []);
 
+  const isPhone = useIsMobile(768);
+  const variazione = useVariazionePatrimonio();
+  const dati = usePatrimonioData();
   const {
     selectedConto, setSelectedConto,
     visibleLines, setVisibleLines,
@@ -65,7 +71,7 @@ export default function Patrimonio({ schedaIniziale, onAperta }: { schedaInizial
     schedaAccantonato,
     sortedRisparmio,
     cumulativeRisparmioData
-  } = usePatrimonioData();
+  } = dati;
 
   const isContoSelected = (conto: typeof localConti[number]) =>
     selectedConto ? (conto.id && selectedConto.id === conto.id) || selectedConto.categoria === conto.categoria : false;
@@ -85,6 +91,15 @@ export default function Patrimonio({ schedaIniziale, onAperta }: { schedaInizial
   // Con Totale restano i primi 4 a sinistra come prima; filtrati, metà e metà
   const meta = filtro === 'totale' ? 4 : Math.ceil(contiFiltrati.length / 2);
   const colonne = [contiFiltrati.slice(0, meta), contiFiltrati.slice(meta)];
+
+  if (isPhone) {
+    return (
+      <>
+        <h1 className="sr-only">Patrimonio</h1>
+        <PatrimonioTelefono p={dati} variazione={variazione} interessiAperti={schedaIniziale === 'interessi'} />
+      </>
+    );
+  }
 
   return (
     <div className="space-y-6">

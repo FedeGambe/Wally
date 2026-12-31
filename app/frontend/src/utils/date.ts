@@ -107,3 +107,6 @@ export function dataTransazioneMs(data: string | undefined): number {
   if (a < 100) a += 2000;
   return new Date(a, m - 1, g).getTime();
 }
+
+/** "a dicembre", "ad agosto": con la d eufonica davanti alla a. */
+export const aMese = (mese: string) => `${/^a/i.test(mese) ? 'ad' : 'a'} ${mese.toLowerCase()}`;

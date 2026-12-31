@@ -2,6 +2,7 @@ import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import EuroAmount from '../EuroAmount';
 import { formatEuro } from '../../utils/format';
+import { aMese } from '../../utils/date';
 
 interface PanoramicaPatrimonioCardProps {
   capitaleDisponibile: number;
@@ -47,7 +48,7 @@ export default function PanoramicaPatrimonioCard({ capitaleDisponibile, capitale
             <strong className={`font-bold tabular-nums ${variazione.importo < 0 ? 'text-down' : 'text-up'}`}>
               {variazione.stima && '~ '}{variazione.importo < 0 ? '−' : '+'}{formatEuro(Math.abs(variazione.importo))}
             </strong>
-            {` a ${variazione.mese.toLowerCase()}`}{variazione.stima && ' (stima)'}
+            {` ${aMese(variazione.mese)}`}{variazione.stima && ' (stima)'}
           </span>
         )}
         <span className="flex gap-[3px] h-2 mt-4" aria-hidden="true">

@@ -12,6 +12,8 @@ import { MESI_ABBREVIATI } from '../utils/date';
 interface SelettorePeriodoProps {
   p: ReturnType<typeof usePeriodoAnalisi>;
   accent: DropdownAccent;
+  /** Solo il valore nel bottone, senza "Periodo:" (telefono). */
+  senzaNome?: boolean;
 }
 
 /** Campo "AAAA-MM": tutto il box apre la griglia dei mesi, con le frecce per l'anno. */
@@ -54,7 +56,7 @@ function CampoMese({ etichetta, valore, min, max, accent, onChange }: {
   );
 }
 
-export default function SelettorePeriodo({ p, accent }: SelettorePeriodoProps) {
+export default function SelettorePeriodo({ p, accent, senzaNome = false }: SelettorePeriodoProps) {
   const etichetta = (id: string) => p.periodi.find(([x]) => x === id)?.[1] ?? id;
   // Con un anno scelto, le frecce passano all'anno prima/dopo tra quelli con dati
   // (p.anni è dal più recente al più vecchio).
@@ -76,6 +78,8 @@ export default function SelettorePeriodo({ p, accent }: SelettorePeriodoProps) {
         accent={accent}
         widthClass="w-48"
         label="Periodo"
+        hideLabel={senzaNome}
+        ariaLabel={senzaNome ? `Periodo: ${etichetta(p.periodo)}` : undefined}
         value={p.periodo}
         displayValue={etichetta(p.periodo)}
         options={p.periodi.map(([id]) => id)}

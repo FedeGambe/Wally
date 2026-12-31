@@ -20,13 +20,14 @@
 //     e accanto UsciteResocontoAnno (totali, primarie, secondarie dell'anno)
 //  3. UsciteTransazioniTable: archivio del mese, dal più recente, con
 //     ordinamento per colonna e un filtro per ogni colonna
-//     (su telefono 1b e 3 sono bottoni che aprono un popup)
+//  Su telefono la scheda del mese è UsciteMeseTelefono (src/components/telefono/):
+//  da lì 1b e 3 si aprono in un popup.
 //  4. Drawer laterale con il dettaglio movimenti quando si apre un mese
 // La scheda "Analisi periodo" (subviews/AnalisiUscite.tsx) mostra invece le
 // uscite su un periodo intero (anno, ultimi 12 mesi, tutto, da/a).
 // ============================================================================
 import React, { useState } from 'react';
-import { Search, ZoomIn, ZoomOut, CalendarDays, ChartColumn, ChevronRight, Receipt, TriangleAlert } from 'lucide-react';
+import { Search, ZoomIn, ZoomOut, CalendarDays, ChartColumn, ChevronRight, TriangleAlert } from 'lucide-react';
 import Drawer from '../components/Drawer';
 import BarraSchede from '../components/BarraSchede';
 import Modal from '../components/Modal';
@@ -42,6 +43,7 @@ import AggiungiUscitaForm from '../components/uscite/AggiungiUscitaForm';
 import UsciteResocontoAnno from '../components/uscite/UsciteResocontoAnno';
 import SpeseFuoriNormaCard from '../components/uscite/SpeseFuoriNormaCard';
 import UsciteTransazioniTable from '../components/uscite/UsciteTransazioniTable';
+import UsciteMeseTelefono from '../components/telefono/UsciteMeseTelefono';
 import AnalisiUscite from '../subviews/AnalisiUscite';
 import type { SpesaFuoriNorma } from '../utils/speseFuoriNorma';
 import { useUsciteData } from '../hooks/useUsciteData';
@@ -60,7 +62,7 @@ interface UsciteProps {
 const temaPopup = () => (document.documentElement.classList.contains('dark') ? 'glass-theme' : undefined);
 
 /** Bottone compatto che apre un popup: su telefono sta al posto di un'intera sezione. */
-function PulsantePopup({ icona: Icona, onClick, children }: { icona: typeof Receipt; onClick: () => void; children: React.ReactNode }) {
+function PulsantePopup({ icona: Icona, onClick, children }: { icona: typeof TriangleAlert; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" onClick={onClick} aria-haspopup="dialog"
       className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-hairline dark:border-white/10 bg-canvas dark:bg-white/5 text-xs font-bold text-ink dark:text-slate-100 cursor-pointer">
@@ -77,6 +79,7 @@ export default function Uscite({
   selectedMonth,
   setSelectedMonth
 }: UsciteProps) {
+  const dati = useUsciteData(selectedYear, setSelectedYear, selectedMonth, setSelectedMonth);
   const {
     localSelectedMonth,
     searchTerm, setSearchTerm,
@@ -93,7 +96,7 @@ export default function Uscite({
     activeMonthAllTransactions, prevMonthTransactions,
     fuoriNorma,
     handleChartClick, handleOpenMonthDetail
-  } = useUsciteData(selectedYear, setSelectedYear, selectedMonth, setSelectedMonth);
+  } = dati;
 
   const isPhone = useIsMobile(768);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -160,8 +163,20 @@ export default function Uscite({
         setActiveChartFilter(f.tipo || 'all');
       }}
       soglie={dynamicThresholds}
-      pagina={isPhone ? 10 : undefined}
     />
+  );
+
+  const graficoPassato = (
+    <UsciteAndamentoMese
+        tipo={tipoGrafico}
+        transazioni={activeMonthAllTransactions}
+        precedenti={prevMonthTransactions}
+        mese={selectedRecord.mese}
+        anno={selectedRecord.anno}
+        meseprec={prevRecord ? `${prevRecord.mese} ${prevRecord.anno}` : null}
+        entrate={selectedRecord.entrate}
+        soglie={{ totale: dynamicThresholds.totali, primarie: dynamicThresholds.primarie, secondarie: dynamicThresholds.secondarie }}
+      />
   );
 
   return (
@@ -185,6 +200,18 @@ export default function Uscite({
 
       {scheda === 'analisi' ? (
         <AnalisiUscite />
+      ) : isPhone ? (
+        <UsciteMeseTelefono
+          u={dati}
+          meseInCorso={meseInCorso}
+          graficoPassato={graficoPassato}
+          onTutti={() => setPopup('archivio')}
+          fuoriNorma={fuoriNorma.length > 0 ? (
+            <PulsantePopup icona={TriangleAlert} onClick={() => setPopup('fuoriNorma')}>Fuori dal normale ({fuoriNorma.length})</PulsantePopup>
+          ) : (
+            <SpeseFuoriNormaCard spese={[]} periodo={periodo} categoriaScelta="" onScegli={scegliFuoriNorma} vuoto="Niente fuori dal normale questo mese." />
+          )}
+        />
       ) : (
       <>
       <UsciteKpiCards
@@ -198,29 +225,12 @@ export default function Uscite({
         dynamicThresholds={dynamicThresholds}
       />
 
-      {isPhone && fuoriNorma.length > 0 ? (
-        <PulsantePopup icona={TriangleAlert} onClick={() => setPopup('fuoriNorma')}>
-          Fuori dal normale ({fuoriNorma.length})
-        </PulsantePopup>
-      ) : (
-        <SpeseFuoriNormaCard spese={fuoriNorma} periodo={periodo} categoriaScelta={selectedMicroCat} onScegli={scegliFuoriNorma} />
-      )}
+      <SpeseFuoriNormaCard spese={fuoriNorma} periodo={periodo} categoriaScelta={selectedMicroCat} onScegli={scegliFuoriNorma} />
 
       {/* Come sta andando il mese: grafico guidato dalle card sopra + torta per categoria */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2 min-w-0">
-          {meseInCorso
-            ? <UsciteChiusuraMese tipo={tipoGrafico} />
-            : <UsciteAndamentoMese
-                tipo={tipoGrafico}
-                transazioni={activeMonthAllTransactions}
-                precedenti={prevMonthTransactions}
-                mese={selectedRecord.mese}
-                anno={selectedRecord.anno}
-                meseprec={prevRecord ? `${prevRecord.mese} ${prevRecord.anno}` : null}
-                entrate={selectedRecord.entrate}
-                soglie={{ totale: dynamicThresholds.totali, primarie: dynamicThresholds.primarie, secondarie: dynamicThresholds.secondarie }}
-              />}
+          {meseInCorso ? <UsciteChiusuraMese tipo={tipoGrafico} /> : graficoPassato}
         </div>
         <UsciteCategorieCard
           transazioni={activeChartFilter === 'all' ? activeMonthAllTransactions : activeMonthAllTransactions.filter(t => !!t.primaria === (activeChartFilter === 'primarie'))}
@@ -298,11 +308,6 @@ export default function Uscite({
 
       {/* Archivio del mese: ordinamento e filtri per colonna (macro e categoria
           sono gli stessi delle torte sopra, il testo è la ricerca qui accanto) */}
-      {isPhone ? (
-        <PulsantePopup icona={Receipt} onClick={() => setPopup('archivio')}>
-          Archivio transazioni ({activeMonthAllTransactions.length})
-        </PulsantePopup>
-      ) : (
       <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5 intense-search-bar">
           <div>
@@ -318,7 +323,6 @@ export default function Uscite({
 
         {tabella}
       </div>
-      )}
 
       </>
       )}

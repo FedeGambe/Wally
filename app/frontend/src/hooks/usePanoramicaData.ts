@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
-import { Transaction } from '../data/mockData';
+import type { RisparmioMese, Transaction } from '../data/mockData';
 import { useFinanceData } from '../context/FinanceDataContext';
 import { INTESTAZIONI_RISPARMIO } from '../config/sheetsConfig';
 import { getThresholdsDelMese } from '../utils/thresholds';
@@ -8,6 +8,31 @@ import { variazionePatrimonio } from '../utils/variazionePatrimonio';
 import { spendibileDaFormula, stipendioMediano } from '../utils/stipendioStimato';
 
 const DEFAULT_RISPARMIO_HEADERS = INTESTAZIONI_RISPARMIO;
+
+/** Righe del foglio Risparmio in ordine di tempo, senza i mesi futuri, con risparmio e investito in cifre. */
+function mesiInOrdine(risparmio: RisparmioMese[]) {
+  const chiave = (r: RisparmioMese) => r.anno * 12 + Math.max(0, MESI_ITALIANI.indexOf(r.mese));
+  return risparmio
+    .filter(r => !isMeseAnnoFuturo(r.mese, r.anno))
+    .sort((a, b) => chiave(a) - chiave(b))
+    .map(r => ({ ...r, investito: Number(r.investiti ?? r.investito ?? 0), risparmioNetto: Number(r.risparmio ?? r.risparmioNetto ?? 0) }));
+}
+
+/**
+ * Di quanto cambia il patrimonio nell'ultimo mese del foglio: la stessa cifra in Home e in Patrimonio.
+ * Stipendio del mese in corso non ancora arrivato: conta il mediano, come in stimaStipendio.
+ */
+export function useVariazionePatrimonio() {
+  const { data } = useFinanceData();
+  return useMemo(() => {
+    const oggi = new Date();
+    const mesi = mesiInOrdine(data.risparmio);
+    const ultimo = mesi[mesi.length - 1];
+    const eMeseInCorso = ultimo && getMonthIndex(ultimo.mese) === oggi.getMonth() && ultimo.anno === oggi.getFullYear();
+    const atteso = eMeseInCorso ? stipendioMediano(data.entrate, oggi) ?? 0 : 0;
+    return variazionePatrimonio(mesi, data.rendimentiInvestimenti, atteso);
+  }, [data.risparmio, data.rendimentiInvestimenti, data.entrate]);
+}
 
 /**
  * Hook usato dalla pagina Panoramica (src/pages/Panoramica.tsx), la dashboard
@@ -52,25 +77,12 @@ export function usePanoramicaData(
 
   // Filter data based on selected year
   const chronologicalData = useMemo(() => {
-    const localRisparmio = data.risparmio;
-    const baseSorted = [...localRisparmio]
-      .filter(r => !isMeseAnnoFuturo(r.mese, r.anno))
-      .sort((a, b) => {
-        const idxA = MESI_ITALIANI.indexOf(a.mese);
-        const idxB = MESI_ITALIANI.indexOf(b.mese);
-        const valA = a.anno * 12 + (idxA !== -1 ? idxA : 0);
-        const valB = b.anno * 12 + (idxB !== -1 ? idxB : 0);
-        return valA - valB;
-      });
-
-    return baseSorted.map(r => {
+    return mesiInOrdine(data.risparmio).map(r => {
       const entrate = Number(r.entrate || 0);
       const spesePrimarie = Number(r.spesePrimarie || 0);
       const speseSecondarie = Number(r.speseSecondarie || 0);
       const speseTotali = Number(r.speseTotali || (spesePrimarie + speseSecondarie));
 
-      const investito = Number(r.investiti !== undefined ? r.investiti : (r.investito !== undefined ? r.investito : 0));
-      const risparmioNetto = Number(r.risparmio !== undefined ? r.risparmio : (r.risparmioNetto !== undefined ? r.risparmioNetto : 0));
       // Spendibile con la formula del foglio e le soglie di quel mese (sul
       // foglio le percentuali sono scritte a mano in ogni riga e possono restare indietro).
       const soglie = soglieDelMese(r.mese, r.anno);
@@ -83,8 +95,6 @@ export function usePanoramicaData(
         spesePrimarie,
         speseSecondarie,
         speseTotali,
-        investito,
-        risparmioNetto,
         spendibile
       };
     });
@@ -228,14 +238,7 @@ export function usePanoramicaData(
   const capitaleImpegnato = localConti.reduce((sum, item) => sum + (item.capitaleImpegnato || 0), 0);
 
   // Sempre sull'ultimo mese del foglio, come i saldi qui sopra: non segue il mese scelto.
-  // Stipendio del mese in corso non ancora arrivato: conta il mediano, come in stimaStipendio.
-  const variazione = useMemo(() => {
-    const oggi = new Date();
-    const ultimo = chronologicalData[chronologicalData.length - 1];
-    const eMeseInCorso = ultimo && getMonthIndex(ultimo.mese) === oggi.getMonth() && ultimo.anno === oggi.getFullYear();
-    const atteso = eMeseInCorso ? stipendioMediano(data.entrate, oggi) ?? 0 : 0;
-    return variazionePatrimonio(chronologicalData, data.rendimentiInvestimenti, atteso);
-  }, [chronologicalData, data.rendimentiInvestimenti, data.entrate]);
+  const variazione = useVariazionePatrimonio();
 
   // Selezione mese cliccabile dal grafico, sincronizzata col selettore globale in header.
   // Recharts v3 non passa più `activePayload` all'onClick del chart: usiamo `activeLabel`

@@ -25,7 +25,7 @@ function Numero({ titolo, valore, nota }: { titolo: string; valore: string; nota
   return (
     <div className="min-w-0">
       <p className="text-2xs font-bold uppercase tracking-wider text-ink-soft">{titolo}</p>
-      <p className="text-lg font-extrabold text-ink tabular-nums truncate">{valore}</p>
+      <p className="text-lg font-extrabold text-ink tabular-nums md:truncate">{valore}</p>
       {nota && <p className="text-2xs text-ink-soft">{nota}</p>}
     </div>
   );
@@ -81,13 +81,13 @@ export default function EntrateApprofondimentiCard({ d, onSelectCategoria }: Pro
     const max = v.punti.reduce((m: number, q: any) => Math.max(m, q.entrate, q.spese ?? 0), 0);
     corpo = v.mesiConSpese === 0 ? <Vuoto>Nel foglio Risparmio non ci sono spese per questo periodo.</Vuoto> : (
       <>
-        <div className="grid grid-cols-3 gap-4 mb-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
           <Numero titolo="Tasso di risparmio" valore={v.tasso === null ? '—' : formatPercent(v.tasso)} nota="di quanto entra resta" />
           <Numero titolo="Spese al mese" valore={v.speseMedie === null ? '—' : formatEuro(v.speseMedie)} nota={`su ${v.mesiConSpese} ${v.mesiConSpese === 1 ? 'mese' : 'mesi'}`} />
           <Numero titolo="Mesi in rosso" valore={String(v.mesiInRosso)} nota="spese sopra le entrate" />
         </div>
         <Legenda voci={[{ nome: 'Entrate', colore: VERDE }, { nome: 'Spese', colore: ARANCIO }, { nome: 'Tasso di risparmio', colore: FUCSIA }]} />
-        <Grafico className="flex-1 min-h-[15rem]" data={v.punti} margin={margin}>
+        <Grafico className="flex-1 min-h-[15rem] max-md:flex-none max-md:h-60" data={v.punti} margin={margin}>
           <CartesianGrid {...GRIGLIA} />
           <XAxis {...ASSE_X} dataKey="etichetta" minTickGap={isMobile ? 8 : 4} />
           {asseY(max)}
@@ -104,7 +104,7 @@ export default function EntrateApprofondimentiCard({ d, onSelectCategoria }: Pro
           <Bar dataKey="entrate" name="Entrate" fill={VERDE} maxBarSize={22} radius={[4, 4, 0, 0]} />
           <Bar dataKey="spese" name="Spese" fill={ARANCIO} maxBarSize={22} radius={[4, 4, 0, 0]} />
         </Grafico>
-        <p className="text-2xs text-ink-soft mt-2">Tutte le entrate del periodo, senza i filtri categoria e conto; spese dal foglio Risparmio.</p>
+        <p className="text-2xs text-ink-soft mt-2">Tutte le entrate del periodo, senza i filtri categoria e conto<span className="max-md:hidden">; spese dal foglio Risparmio</span>.</p>
       </>
     );
   } else if (scheda === 'stipendio') {
@@ -113,12 +113,12 @@ export default function EntrateApprofondimentiCard({ d, onSelectCategoria }: Pro
     const max = f ? f.serie.reduce((m: number, q: any) => Math.max(m, q.valore), 0) : 0;
     corpo = !f ? <Vuoto>Nessuna entrata nel periodo.</Vuoto> : (
       <>
-        <div className="grid grid-cols-3 gap-4 mb-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
           <Numero titolo="Fonte principale" valore={f.categoria} nota={`${formatPercent(f.quota)} del totale`} />
           <Numero titolo="Regolarità" valore={regolarita} nota={`media ${formatEuro(f.media)} al mese`} />
           <Numero titolo="Dal primo all'ultimo" valore={f.primo !== null && f.ultimo !== null ? `${formatEuro(f.primo)} → ${formatEuro(f.ultimo)}` : '—'} nota="cifra mensile" />
         </div>
-        <Grafico className="flex-1 min-h-[15rem]" data={f.serie} margin={margin}>
+        <Grafico className="flex-1 min-h-[15rem] max-md:flex-none max-md:h-60" data={f.serie} margin={margin}>
           <CartesianGrid {...GRIGLIA} />
           <XAxis {...ASSE_X} dataKey="etichetta" minTickGap={isMobile ? 8 : 4} />
           {asseY(max)}
@@ -132,14 +132,14 @@ export default function EntrateApprofondimentiCard({ d, onSelectCategoria }: Pro
     const max = a.punti.reduce((m: number, q: any) => Math.max(m, q.corrente, q.prima), 0);
     corpo = !a.haPrima ? <Vuoto>Non ci sono entrate nello stesso periodo dell'anno prima.</Vuoto> : (
       <>
-        <div className="grid grid-cols-3 gap-4 mb-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
           <Numero titolo="Nel periodo" valore={formatEuro(a.corrente)} />
           <Numero titolo="Un anno prima" valore={formatEuro(a.prima)} />
           <Numero titolo="Differenza" valore={`${a.differenza >= 0 ? '+' : '−'}${formatEuro(Math.abs(a.differenza))}`}
             nota={a.percentuale === null ? undefined : formatPercent(a.percentuale, { signed: true })} />
         </div>
         <Legenda voci={[{ nome: 'Quest\'anno', colore: VERDE }, { nome: 'Un anno prima', colore: GRIGIO }]} />
-        <Grafico className="flex-1 min-h-[15rem]" data={a.punti} margin={margin}>
+        <Grafico className="flex-1 min-h-[15rem] max-md:flex-none max-md:h-60" data={a.punti} margin={margin}>
           <CartesianGrid {...GRIGLIA} />
           <XAxis {...ASSE_X} dataKey="etichetta" minTickGap={isMobile ? 8 : 4} />
           {asseY(max)}

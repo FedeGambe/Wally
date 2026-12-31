@@ -12,6 +12,7 @@
 //  3. EntratePieCard — ripartizione per categoria, affiancata all'andamento
 //  4. EntrateMovimentiTable — dettaglio dei singoli movimenti del mese selezionato
 //  5. Drawer laterale con l'elenco delle transazioni quando si clicca un punto
+// Su telefono la scheda del mese è EntrateMeseTelefono (src/components/telefono/).
 // In alto la barra delle schede: il mese scelto oppure "Analisi periodo"
 // (subviews/AnalisiEntrate.tsx), le entrate su un periodo intero.
 // ============================================================================
@@ -28,6 +29,7 @@ import EntrateBentoCards from '../components/entrate/EntrateBentoCards';
 import EntrateTrendChart from '../components/entrate/EntrateTrendChart';
 import EntratePieCard from '../components/entrate/EntratePieCard';
 import EntrateMovimentiTable from '../components/entrate/EntrateMovimentiTable';
+import EntrateMeseTelefono from '../components/telefono/EntrateMeseTelefono';
 import { useEntrateData } from '../hooks/useEntrateData';
 
 interface EntrateProps {
@@ -47,8 +49,10 @@ export default function Entrate({
   onApriInteressi
 }: EntrateProps) {
   const isMobile = useIsMobile();
+  const isPhone = useIsMobile(768);
   // Card scelta in alto: la torta e i movimenti riguardano il mese (default) o tutto l'anno.
   const [periodo, setPeriodo] = useState<'mese' | 'anno'>('mese');
+  const dati = useEntrateData(selectedYear, setSelectedYear, selectedMonth, setSelectedMonth, isPhone ? 'mese' : periodo);
   const {
     localSelectedMonth,
     drawerOpen, setDrawerOpen,
@@ -60,7 +64,7 @@ export default function Entrate({
     categoryData,
     activeMonthEntries,
     handlePointClick
-  } = useEntrateData(selectedYear, setSelectedYear, selectedMonth, setSelectedMonth, periodo);
+  } = dati;
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [scheda, setScheda] = useState<'mese' | 'analisi'>('mese');
@@ -86,6 +90,9 @@ export default function Entrate({
 
       {scheda === 'analisi' ? (
         <AnalisiEntrate onApriInteressi={onApriInteressi} />
+      ) : isPhone ? (
+        <EntrateMeseTelefono e={dati} onAggiungi={() => setShowAddModal(true)}
+          onMese={(mese, anno) => { setSelectedMonth(mese); setSelectedYear(String(anno)); }} />
       ) : (
       <>
       <EntrateBentoCards

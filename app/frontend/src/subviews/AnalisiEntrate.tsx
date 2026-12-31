@@ -11,6 +11,7 @@ import { FILTRI_ENTRATE_VUOTI, FiltriEntrate, filtraEntrate, useAnalisiEntrateDa
 import { useIsMobile } from '../hooks/useIsMobile';
 import { formatAxisCompact, formatEuro, formatPercent } from '../utils/format';
 import Segmentato from '../components/Segmentato';
+import AnalisiEntrateTelefono from '../components/telefono/AnalisiEntrateTelefono';
 
 /**
  * Scheda "Analisi periodo" di Entrate: le entrate su un periodo intero invece
@@ -27,6 +28,7 @@ const unici = (valori: string[]) => Array.from(new Set(valori.filter(Boolean))).
 /** `onApriInteressi`: porta agli interessi in Patrimonio; senza, il bottone non c'è. */
 export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: () => void } = {}) {
   const isMobile = useIsMobile();
+  const isPhone = useIsMobile(768);
   const d = useAnalisiEntrateData();
   const { filtri, setFiltri } = d;
   const set = (patch: Partial<FiltriEntrate>) => setFiltri({ ...filtri, ...patch });
@@ -99,6 +101,8 @@ export default function AnalisiEntrate({ onApriInteressi }: { onApriInteressi?: 
       </div>
     );
   };
+
+  if (isPhone) return <AnalisiEntrateTelefono d={d} opzioni={opzioni} />;
 
   return (
     <div className="space-y-6">
