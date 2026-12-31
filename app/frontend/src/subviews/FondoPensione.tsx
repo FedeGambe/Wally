@@ -6,6 +6,7 @@ import EuroAmount from '../components/EuroAmount';
 import BarreCategorie from '../components/BarreCategorie';
 import RigheTelefono from '../components/RigheTelefono';
 import { useIsMobile } from '../hooks/useIsMobile';
+import FondoPensioneTelefono from '../components/telefono/FondoPensioneTelefono';
 import { formatAxisCompact } from '../utils/format';
 
 // Sotto-vista "Fondo Pensione" della pagina Investimenti: mostra l'andamento del
@@ -89,6 +90,7 @@ export default function FondoPensione({
   selectedYearStr,
 }: FondoPensioneProps) {
   const isMobile = useIsMobile();
+  const isPhone = useIsMobile(768);
 
   // Normalize data to support both mock keys and Google Sheets keys dynamically
   // Questo blocco "appiattisce" le righe grezze in una forma unica (mese, tfr, contrBase,
@@ -301,6 +303,8 @@ export default function FondoPensione({
       </div>
     );
   }
+
+  if (isPhone) return <FondoPensioneTelefono righe={descendingData} mese={resolvedRecord} media={avgMonthly} quote={pieData} />;
 
   return (
     <div className="space-y-6 text-left animate-fadeIn">

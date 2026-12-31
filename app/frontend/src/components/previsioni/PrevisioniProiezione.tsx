@@ -22,12 +22,8 @@ interface Props {
  * ipotesi e rifanno la simulazione.
  */
 export default function PrevisioniProiezione({ patrimonio, ipotesi, setIpotesi, ripristina, bloccati, inCaricamento }: Props) {
-  const { proiezione, oggi } = patrimonio;
-  const [avanzate, setAvanzate] = useState(false);
+  const { proiezione } = patrimonio;
   const imposta = <K extends keyof IpotesiPrevisioni>(chiave: K, valore: IpotesiPrevisioni[K]) => setIpotesi(i => ({ ...i, [chiave]: valore }));
-  const impostaRendimento = (classe: keyof IpotesiPrevisioni['rendimenti'], campo: 'medio' | 'volatilita', valore: number) =>
-    setIpotesi(i => ({ ...i, rendimenti: { ...i.rendimenti, [classe]: { ...i.rendimenti[classe], [campo]: valore } } }));
-
   const partenza = proiezione.partenza;
   const punti = useMemo(() => [
     { mese: 'oggi', p50: partenza, esterna: [partenza, partenza], interna: [partenza, partenza], soloVersamenti: partenza },
@@ -40,12 +36,6 @@ export default function PrevisioniProiezione({ patrimonio, ipotesi, setIpotesi, 
     ? proiezione.punti.find(p => p.mese === aggiungiMesi(proiezione.punti[0].mese, anniIntermedi * 12 - 3))
     : undefined;
   const reale = ipotesi.inflazione > 0;
-  // Cifre di oggi, ricavate dalla risposta (non dai cursori): così non si spostano mentre si ricalcola.
-  const pacBase = proiezione.pacMensile - patrimonio.ipotesi.pacExtra;
-  const avanzoBase = proiezione.avanzoMedioMensile - patrimonio.ipotesi.risparmioExtra;
-  const avanzo = avanzoBase + ipotesi.risparmioExtra;
-  const pac = pacBase + ipotesi.pacExtra;
-  const restano = avanzo - pac;
   // Mese della torta: quello cliccato sul grafico, altrimenti la fine del periodo.
   const [meseScelto, setMeseScelto] = useState<string | null>(null);
   const puntoScelto = proiezione.punti.find(p => p.mese === meseScelto) ?? fine;
@@ -134,67 +124,7 @@ export default function PrevisioniProiezione({ patrimonio, ipotesi, setIpotesi, 
           </div>
         </div>
 
-        <div className="space-y-5">
-          <div className="flex items-center justify-between">
-            <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft">E se…</div>
-            {!bloccati && (
-              <button onClick={ripristina} className="flex items-center gap-1 text-2xs font-semibold text-ink-soft hover:text-ink cursor-pointer">
-                <RotateCcw className="w-3 h-3" /> ripristina
-              </button>
-            )}
-          </div>
-          {bloccati && <p className="text-xs text-ink-soft">Nella demo le ipotesi non si possono cambiare.</p>}
-          <Gruppo titolo="Quanto metti da parte ogni mese">
-            <Cursore etichetta="Avanzo (entrate − spese)" valore={ipotesi.risparmioExtra} min={-500} max={1000} passo={25}
-              mostra={v => `~ ${euroStima(avanzoBase + v)}`} onChange={v => imposta('risparmioExtra', v)} bloccato={bloccati}
-              nota={`previsto ~ ${euroStima(avanzoBase)}${ipotesi.risparmioExtra ? ` · ${ipotesi.risparmioExtra > 0 ? '+' : '−'}${euroEsatto(Math.abs(ipotesi.risparmioExtra))} per tua scelta` : ''}`} />
-            <Cursore etichetta="PAC (dai conti agli investimenti)" valore={ipotesi.pacExtra} min={-pacBase} max={1000} passo={25}
-              mostra={v => euroEsatto(pacBase + v)} onChange={v => imposta('pacExtra', v)} bloccato={bloccati}
-              nota={`oggi ${euroEsatto(pacBase)} al mese`} />
-            <div className={`rounded-2xl border p-3 text-xs ${restano >= 0
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-200'
-              : 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-400/30 dark:bg-rose-400/10 dark:text-rose-200'}`}>
-              <div className="font-semibold">Un mese tipo: {euroStima(avanzo)} di avanzo − {euroEsatto(pac)} di PAC = {restano >= 0 ? '+' : '−'}{euroStima(Math.abs(restano))}</div>
-              <p className="mt-1 leading-relaxed">
-                {restano >= 0
-                  ? `Dopo il PAC restano ~ ${euroStima(restano)} al mese sui conti.`
-                  : `Il PAC supera l'avanzo di ~ ${euroStima(-restano)} al mese: la differenza esce dai conti.`}
-                {proiezione.pacNonCoperto.meseProbabile && <> I conti si svuotano verso <strong>{meseLungo(proiezione.pacNonCoperto.meseProbabile)}</strong>; da lì si investe solo quello che avanza.</>}
-              </p>
-              <p className="mt-1 opacity-80">Alzare il PAC non aggiunge soldi: li sposta dai conti agli investimenti.</p>
-            </div>
-            <Cursore etichetta="Aumento delle entrate all'anno" valore={ipotesi.crescitaEntrate} min={0} max={8} passo={0.5} mostra={v => `${v.toLocaleString('it-IT')}%`} onChange={v => imposta('crescitaEntrate', v)} bloccato={bloccati} />
-          </Gruppo>
-          <Gruppo titolo="Orizzonte">
-            <Cursore etichetta="Anni" valore={ipotesi.anni} min={1} max={40} passo={1} mostra={v => `${v}`} onChange={v => imposta('anni', v)} bloccato={bloccati} />
-            <Cursore etichetta="Togli l'inflazione (euro di oggi)" valore={ipotesi.inflazione} min={0} max={5} passo={0.5} mostra={v => (v ? `${v.toLocaleString('it-IT')}%` : 'no')} onChange={v => imposta('inflazione', v)} bloccato={bloccati} />
-            <Interruttore
-              acceso={ipotesi.includiFondoPensione}
-              onChange={v => imposta('includiFondoPensione', v)}
-              bloccato={bloccati}
-              etichetta="Fondo pensione (TFR)"
-              stato={ipotesi.includiFondoPensione ? 'Incluso' : 'Escluso'}
-              nota={`${euroEsatto(oggi.fondoPensione)} oggi, ~ ${euroStima(proiezione.fondoMensile)} al mese. Di solito escluso: non si può usare fino alla pensione.`}
-            />
-          </Gruppo>
-
-          <button onClick={() => setAvanzate(a => !a)} className="text-2xs font-semibold text-violet-600 dark:text-violet-300 cursor-pointer">
-            {avanzate ? 'Nascondi' : 'Mostra'} i rendimenti ipotizzati
-          </button>
-          {avanzate && (
-            <div className="space-y-2">
-              {(['azioni', 'obbligazioni', 'monetari', 'fondoPensione'] as const).map(c => (
-                <div key={c} className="grid grid-cols-[1fr_auto_auto] gap-2 items-center text-xs">
-                  <span className="text-ink">{{ azioni: 'Azioni', obbligazioni: 'Obbligazioni', monetari: 'Monetari', fondoPensione: 'Fondo pensione' }[c]}
-                    {c !== 'fondoPensione' && <span className="text-ink-soft"> · {percentuale(patrimonio.allocazione[c])}</span>}</span>
-                  <NumeroPiccolo valore={ipotesi.rendimenti[c].medio} onChange={v => impostaRendimento(c, 'medio', v)} suffisso="% anno" bloccato={bloccati} />
-                  <NumeroPiccolo valore={ipotesi.rendimenti[c].volatilita} onChange={v => impostaRendimento(c, 'volatilita', v)} suffisso="± %" bloccato={bloccati} />
-                </div>
-              ))}
-              <p className="text-2xs text-ink-soft">Rendimento medio e oscillazione annua. Sono ipotesi prudenti di lungo periodo: i tuoi anni di storia sono troppo pochi per stimarli.</p>
-            </div>
-          )}
-        </div>
+        <Ipotesi patrimonio={patrimonio} ipotesi={ipotesi} setIpotesi={setIpotesi} ripristina={ripristina} bloccati={bloccati} />
       </div>
 
       <Nota>
@@ -205,6 +135,85 @@ export default function PrevisioniProiezione({ patrimonio, ipotesi, setIpotesi, 
         Non sono previste spese straordinarie (casa, auto) né prelievi.
       </Nota>
     </Riquadro>
+  );
+}
+
+/** I cursori "E se…": colonna del riquadro su computer, pannello dal basso su telefono. */
+export function Ipotesi({ patrimonio, ipotesi, setIpotesi, ripristina, bloccati }: Omit<Props, 'inCaricamento'>) {
+  const { proiezione, oggi } = patrimonio;
+  const [avanzate, setAvanzate] = useState(false);
+  const imposta = <K extends keyof IpotesiPrevisioni>(chiave: K, valore: IpotesiPrevisioni[K]) => setIpotesi(i => ({ ...i, [chiave]: valore }));
+  const impostaRendimento = (classe: keyof IpotesiPrevisioni['rendimenti'], campo: 'medio' | 'volatilita', valore: number) =>
+    setIpotesi(i => ({ ...i, rendimenti: { ...i.rendimenti, [classe]: { ...i.rendimenti[classe], [campo]: valore } } }));
+  // Cifre di oggi, ricavate dalla risposta (non dai cursori): così non si spostano mentre si ricalcola.
+  const pacBase = proiezione.pacMensile - patrimonio.ipotesi.pacExtra;
+  const avanzoBase = proiezione.avanzoMedioMensile - patrimonio.ipotesi.risparmioExtra;
+  const avanzo = avanzoBase + ipotesi.risparmioExtra;
+  const pac = pacBase + ipotesi.pacExtra;
+  const restano = avanzo - pac;
+
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center justify-between">
+        <div className="text-2xs font-bold uppercase tracking-wider text-ink-soft max-md:hidden">E se…</div>
+        {!bloccati && (
+          <button onClick={ripristina} className="flex items-center gap-1 text-2xs font-semibold text-ink-soft hover:text-ink cursor-pointer">
+            <RotateCcw className="w-3 h-3" /> ripristina
+          </button>
+        )}
+      </div>
+      {bloccati && <p className="text-xs text-ink-soft">Nella demo le ipotesi non si possono cambiare.</p>}
+      <Gruppo titolo="Quanto metti da parte ogni mese">
+        <Cursore etichetta="Avanzo (entrate − spese)" valore={ipotesi.risparmioExtra} min={-500} max={1000} passo={25}
+          mostra={v => `~ ${euroStima(avanzoBase + v)}`} onChange={v => imposta('risparmioExtra', v)} bloccato={bloccati}
+          nota={`previsto ~ ${euroStima(avanzoBase)}${ipotesi.risparmioExtra ? ` · ${ipotesi.risparmioExtra > 0 ? '+' : '−'}${euroEsatto(Math.abs(ipotesi.risparmioExtra))} per tua scelta` : ''}`} />
+        <Cursore etichetta="PAC (dai conti agli investimenti)" valore={ipotesi.pacExtra} min={-pacBase} max={1000} passo={25}
+          mostra={v => euroEsatto(pacBase + v)} onChange={v => imposta('pacExtra', v)} bloccato={bloccati}
+          nota={`oggi ${euroEsatto(pacBase)} al mese`} />
+        <div className={`rounded-2xl border p-3 text-xs ${restano >= 0
+          ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-200'
+          : 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-400/30 dark:bg-rose-400/10 dark:text-rose-200'}`}>
+          <div className="font-semibold">Un mese tipo: {euroStima(avanzo)} di avanzo − {euroEsatto(pac)} di PAC = {restano >= 0 ? '+' : '−'}{euroStima(Math.abs(restano))}</div>
+          <p className="mt-1 leading-relaxed">
+            {restano >= 0
+              ? `Dopo il PAC restano ~ ${euroStima(restano)} al mese sui conti.`
+              : `Il PAC supera l'avanzo di ~ ${euroStima(-restano)} al mese: la differenza esce dai conti.`}
+            {proiezione.pacNonCoperto.meseProbabile && <> I conti si svuotano verso <strong>{meseLungo(proiezione.pacNonCoperto.meseProbabile)}</strong>; da lì si investe solo quello che avanza.</>}
+          </p>
+          <p className="mt-1 opacity-80">Alzare il PAC non aggiunge soldi: li sposta dai conti agli investimenti.</p>
+        </div>
+        <Cursore etichetta="Aumento delle entrate all'anno" valore={ipotesi.crescitaEntrate} min={0} max={8} passo={0.5} mostra={v => `${v.toLocaleString('it-IT')}%`} onChange={v => imposta('crescitaEntrate', v)} bloccato={bloccati} />
+      </Gruppo>
+      <Gruppo titolo="Orizzonte">
+        <Cursore etichetta="Anni" valore={ipotesi.anni} min={1} max={40} passo={1} mostra={v => `${v}`} onChange={v => imposta('anni', v)} bloccato={bloccati} />
+        <Cursore etichetta="Togli l'inflazione (euro di oggi)" valore={ipotesi.inflazione} min={0} max={5} passo={0.5} mostra={v => (v ? `${v.toLocaleString('it-IT')}%` : 'no')} onChange={v => imposta('inflazione', v)} bloccato={bloccati} />
+        <Interruttore
+          acceso={ipotesi.includiFondoPensione}
+          onChange={v => imposta('includiFondoPensione', v)}
+          bloccato={bloccati}
+          etichetta="Fondo pensione (TFR)"
+          stato={ipotesi.includiFondoPensione ? 'Incluso' : 'Escluso'}
+          nota={`${euroEsatto(oggi.fondoPensione)} oggi, ~ ${euroStima(proiezione.fondoMensile)} al mese. Di solito escluso: non si può usare fino alla pensione.`}
+        />
+      </Gruppo>
+
+      <button onClick={() => setAvanzate(a => !a)} className="text-2xs font-semibold text-violet-600 dark:text-violet-300 cursor-pointer">
+        {avanzate ? 'Nascondi' : 'Mostra'} i rendimenti ipotizzati
+      </button>
+      {avanzate && (
+        <div className="space-y-2">
+          {(['azioni', 'obbligazioni', 'monetari', 'fondoPensione'] as const).map(c => (
+            <div key={c} className="grid grid-cols-[1fr_auto_auto] gap-2 items-center text-xs">
+              <span className="text-ink">{{ azioni: 'Azioni', obbligazioni: 'Obbligazioni', monetari: 'Monetari', fondoPensione: 'Fondo pensione' }[c]}
+                {c !== 'fondoPensione' && <span className="text-ink-soft"> · {percentuale(patrimonio.allocazione[c])}</span>}</span>
+              <NumeroPiccolo valore={ipotesi.rendimenti[c].medio} onChange={v => impostaRendimento(c, 'medio', v)} suffisso="% anno" bloccato={bloccati} />
+              <NumeroPiccolo valore={ipotesi.rendimenti[c].volatilita} onChange={v => impostaRendimento(c, 'volatilita', v)} suffisso="± %" bloccato={bloccati} />
+            </div>
+          ))}
+          <p className="text-2xs text-ink-soft">Rendimento medio e oscillazione annua. Sono ipotesi prudenti di lungo periodo: i tuoi anni di storia sono troppo pochi per stimarli.</p>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -275,7 +284,7 @@ function Scenario({ etichetta, p }: { etichetta: string; p: { p10: number; p50: 
   );
 }
 
-function Obiettivo({ obiettivo }: { obiettivo: NonNullable<Patrimonio['proiezione']['obiettivo']> }) {
+export function Obiettivo({ obiettivo }: { obiettivo: NonNullable<Patrimonio['proiezione']['obiettivo']> }) {
   if (obiettivo.giaRaggiunto) return <p className="text-xs text-ink mt-2">Già raggiunto oggi.</p>;
   const anni = obiettivo.perAnno.filter((_, i) => i % Math.max(1, Math.ceil(obiettivo.perAnno.length / 10)) === 0 || i === obiettivo.perAnno.length - 1);
   return (
@@ -345,7 +354,7 @@ function Cursore({ etichetta, valore, min, max, passo, mostra, onChange, bloccat
         <span className="font-semibold text-ink">{mostra(valore)}</span>
       </div>
       <input type="range" min={min} max={max} step={passo} value={valore} disabled={bloccato}
-        onChange={e => onChange(Number(e.target.value))} className="w-full mt-1 accent-violet-600 disabled:opacity-50" />
+        onChange={e => onChange(Number(e.target.value))} className="w-full mt-1 max-md:h-9 accent-violet-600 disabled:opacity-50" />
       {nota && <div className="text-2xs text-ink-soft">{nota}</div>}
     </label>
   );

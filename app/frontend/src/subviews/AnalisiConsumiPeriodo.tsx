@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Bar, CartesianGrid, Line, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../components/grafici/struttura';
 import SelettorePeriodo from '../components/SelettorePeriodo';
-import { useAnalisiConsumiPeriodo, Scomposizione } from '../hooks/useAnalisiConsumiPeriodo';
+import { ConsumiPeriodoTelefono } from '../components/telefono/ConsumiTelefono';
+import { useAnalisiConsumiPeriodo, vociScomposizione, Scomposizione } from '../hooks/useAnalisiConsumiPeriodo';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { formatAxisCompact, formatEuro, formatPercent } from '../utils/format';
 import { fmtNum, TOOLTIP_BOX, TOOLTIP_LABEL } from '../components/consumi/ConsumiChartHelpers';
@@ -27,6 +28,7 @@ const variazione = (ora: number, prima: number) => (prima > 0 ? ((ora - prima) /
 
 export default function AnalisiConsumiPeriodo() {
   const isMobile = useIsMobile();
+  const isPhone = useIsMobile(768);
   const d = useAnalisiConsumiPeriodo();
   const t = d.totali;
   const m = d.alMese;
@@ -38,6 +40,8 @@ export default function AnalisiConsumiPeriodo() {
   // L'elenco mostra 100 righe per volta; si riparte da 100 quando cambia il periodo.
   const [mostrate, setMostrate] = useState(PAGINA);
   useEffect(() => setMostrate(PAGINA), [d.righe]);
+
+  if (isPhone) return <ConsumiPeriodoTelefono d={d} />;
 
   const confronto = (ora: number, ex: number | undefined, aumentoEPeggio: boolean | null) => {
     if (ex === undefined) return null;
@@ -207,11 +211,7 @@ export default function AnalisiConsumiPeriodo() {
 // Le tre parti della differenza di spesa, ciascuna con una barra proporzionale:
 // rossa se ha fatto spendere di più, verde se ha fatto risparmiare.
 function ScomposizioneSpesa({ s, spesaPrima, etichettaPrima }: { s: Scomposizione; spesaPrima: number; etichettaPrima: string }) {
-  const voci = [
-    { nome: 'Km percorsi', valore: s.km, piu: 'hai guidato di più', meno: 'hai guidato di meno' },
-    { nome: 'Prezzo del carburante', valore: s.prezzo, piu: 'il carburante costava di più', meno: 'il carburante costava di meno' },
-    { nome: 'Consumo (guida)', valore: s.consumo, piu: 'hai fatto meno km con un litro', meno: 'hai fatto più km con un litro' }
-  ];
+  const voci = vociScomposizione(s);
   const max = Math.max(...voci.map(v => Math.abs(v.valore)), 0.01);
   const segno = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${formatEuro(Math.abs(v))}`;
   return (
@@ -225,7 +225,7 @@ function ScomposizioneSpesa({ s, spesaPrima, etichettaPrima }: { s: Scomposizion
           <div key={v.nome} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] sm:grid-cols-[12rem_1fr_6rem] items-center gap-3">
             <div className="min-w-0">
               <p className="text-xs font-bold text-ink dark:text-slate-200 truncate">{v.nome}</p>
-              <p className="text-2xs text-ink-soft truncate">{Math.abs(v.valore) < 0.5 ? 'quasi nessun effetto' : v.valore > 0 ? v.piu : v.meno}</p>
+              <p className="text-2xs text-ink-soft truncate">{v.testo}</p>
             </div>
             <div className="h-2.5 rounded-full bg-canvas dark:bg-slate-800/60 overflow-hidden">
               <div

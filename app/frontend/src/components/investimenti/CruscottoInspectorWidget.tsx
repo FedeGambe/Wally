@@ -1,4 +1,5 @@
 import React from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { MotivoWally } from '../LogoWally';
 
 // Estratto da CruscottoGenerale.tsx: contenuto del widget "Filtro Mese
@@ -8,9 +9,18 @@ interface CruscottoInspectorWidgetProps {
   record: any;
   formatEuro: (val: any) => string;
   formatPercent: (val: any) => string;
+  /** Da telefono: frecce ai lati del mese. Senza funzione la freccia è spenta (primo o ultimo mese). */
+  frecce?: { prima?: () => void; dopo?: () => void };
 }
 
-export default function CruscottoInspectorWidget({ record, formatEuro, formatPercent }: CruscottoInspectorWidgetProps) {
+function Freccia({ nome, onClick, children }: { nome: string; onClick?: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" aria-label={nome} disabled={!onClick} onClick={onClick}
+      className="w-11 h-11 grid place-items-center rounded-xl bg-[rgb(148_163_184/0.18)] text-sky-700 dark:text-sky-400 cursor-pointer disabled:opacity-35 disabled:cursor-default">{children}</button>
+  );
+}
+
+export default function CruscottoInspectorWidget({ record, formatEuro, formatPercent, frecce }: CruscottoInspectorWidgetProps) {
   if (!record) {
     return (
       <div className="flex items-center justify-center h-full text-xs text-ink-soft">
@@ -21,11 +31,17 @@ export default function CruscottoInspectorWidget({ record, formatEuro, formatPer
 
   return (
     <>
-      <MotivoWally />
+      <MotivoWally sfumato={!!frecce} />
       <div>
         <span className="text-3xs text-slate-450 font-bold uppercase tracking-wider block">Filtro Mese Selezionato</span>
         <h2 className="text-xl font-bold font-display text-ink capitalize mt-2 flex items-center justify-between">
-          <span>{record.mese}</span>
+          {frecce ? (
+            <span className="flex items-center gap-1.5">
+              <Freccia nome="Mese prima" onClick={frecce.prima}><ChevronLeft className="w-5.5 h-5.5" /></Freccia>
+              <span className="min-w-19 text-center" aria-live="polite">{record.mese}</span>
+              <Freccia nome="Mese dopo" onClick={frecce.dopo}><ChevronRight className="w-5.5 h-5.5" /></Freccia>
+            </span>
+          ) : <span>{record.mese}</span>}
           <span className={`text-xs font-bold px-2 py-1 rounded-lg ${record.rendimentoMensileEuro >= 0 ? 'bg-up/15 text-up' : 'bg-down/15 text-down'
             }`}>
             {formatPercent(record.rendimentoMensilePerc)}

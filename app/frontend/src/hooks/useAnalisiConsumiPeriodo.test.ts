@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { scomponi, totali } from './useAnalisiConsumiPeriodo';
+import { scomponi, totali, vociScomposizione } from './useAnalisiConsumiPeriodo';
 import type { Rifornimento } from './useAnalisiConsumiData';
 
 const rif = (costo: number, litri: number, km: number): Rifornimento => ({
@@ -30,5 +30,12 @@ describe('scomponi', () => {
   });
   it('null se un periodo non ha km o litri', () => {
     expect(scomponi(totali([]), totali([rif(36, 20, 400)]))).toBeNull();
+  });
+});
+
+describe('vociScomposizione', () => {
+  it('dice a parole da che parte ha spinto ogni voce, e tace sotto i 50 centesimi', () => {
+    expect(vociScomposizione({ differenza: 4.8, km: 10, prezzo: -5, consumo: -0.2 }).map(v => v.testo))
+      .toEqual(['hai guidato di più', 'il carburante costava di meno', 'quasi nessun effetto']);
   });
 });

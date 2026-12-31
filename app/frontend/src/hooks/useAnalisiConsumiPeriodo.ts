@@ -70,6 +70,13 @@ export function scomponi(prima: TotaliConsumi, dopo: TotaliConsumi): Scomposizio
   return { differenza: dopo.spesa - prima.spesa, km: effettoKm, prezzo: effettoPrezzo, consumo: effettoConsumo };
 }
 
+/** Le tre parti con il nome e, a parole, da che parte hanno spinto la spesa. */
+export const vociScomposizione = (s: Scomposizione) => ([
+  ['Km percorsi', s.km, 'hai guidato di più', 'hai guidato di meno'],
+  ['Prezzo del carburante', s.prezzo, 'il carburante costava di più', 'il carburante costava di meno'],
+  ['Consumo (guida)', s.consumo, 'hai fatto meno km con un litro', 'hai fatto più km con un litro'],
+] as const).map(([nome, valore, piu, meno]) => ({ nome, valore, testo: Math.abs(valore) < 0.5 ? 'quasi nessun effetto' : valore > 0 ? piu : meno }));
+
 export interface PuntoConsumi {
   etichetta: string;
   spesa: number;

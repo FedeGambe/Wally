@@ -656,7 +656,7 @@ export function useInvestimentiData(globalSelectedMonth: string, globalSelectedY
     chartData, globalInspectorRecord, cruscottoRows,
     formatPercent,
     lastValidRendimento,
-    investitoMeseCorrente, portafoglioStimatoAttuale, contributoMeseCorrente,
+    investitoMeseCorrente, portafoglioStimatoAttuale, contributoMeseCorrente, meseContributo: rigaMeseCorrente?.mese as string | undefined,
     accountKPIs,
     localScalableInstruments, localTradeRepublicInstruments,
     sortedFilteredRecords,

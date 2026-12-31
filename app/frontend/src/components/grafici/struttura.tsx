@@ -41,6 +41,12 @@ export const MARGINI = { top: 10, right: 10, left: 0, bottom: 0 } as const;
 export const TOOLTIP_STILE = { background: '#1e293b', border: 'none', borderRadius: 16, color: '#fff', fontSize: 12 } as const;
 
 /**
+ * Recharts rimanda il movimento al fotogramma dopo: col dito, movimento e clic arrivano insieme
+ * e il clic sceglierebbe il punto toccato la volta prima. Qui il movimento è letto subito.
+ */
+const SENZA_ATTESA: [] = [];
+
+/**
  * Contenitore del grafico: altezza fissa, ResponsiveContainer e margini.
  * Gli assi, la griglia e le serie restano figli diretti (Recharts li cerca lì):
  * usare `{...GRIGLIA}`, `{...ASSE_X}` e `{...ASSE_Y}`.
@@ -51,7 +57,7 @@ export function Grafico({ children, className = 'h-72', classeGrafico, margin = 
   return (
     <div className={className}>
       <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart margin={margin} className={classeGrafico} {...resto}>{children}</ComposedChart>
+        <ComposedChart margin={margin} className={classeGrafico} throttledEvents={SENZA_ATTESA} {...resto}>{children}</ComposedChart>
       </ResponsiveContainer>
     </div>
   );

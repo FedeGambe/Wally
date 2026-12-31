@@ -27,7 +27,7 @@ const BROKER = [
 type Id = typeof BROKER[number]['id'];
 type Broker = { id: Id; nome: string; colore: string };
 
-const TIPI = [
+export const TIPI = [
   { tipo: 'Azioni', colore: COLORI_ASSET.Azioni },
   { tipo: 'Obbligazioni', colore: COLORI_ASSET.Obbligazioni },
   { tipo: 'Monetari', colore: COLORI_ASSET.Monetari },

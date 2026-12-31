@@ -15,9 +15,13 @@ import Rendimenti from '../subviews/Rendimenti';
 import Conti from '../subviews/Conti';
 import FondoPensione from '../subviews/FondoPensione';
 import { formatEuro } from '../utils/format';
-import { useInvestimentiData } from '../hooks/useInvestimentiData';
+import { parseMeseStringToMonthYear, useInvestimentiData } from '../hooks/useInvestimentiData';
 import AggiungiDatoBubbles, { type Voce } from '../components/AggiungiDatoBubbles';
 import { useIsMobile } from '../hooks/useIsMobile';
+import CruscottoTelefono from '../components/telefono/CruscottoTelefono';
+import RendimentiTelefono from '../components/telefono/RendimentiTelefono';
+import ContiTelefono from '../components/telefono/ContiTelefono';
+import { MESI_ITALIANI } from '../utils/date';
 import AggiungiInvestimentoModal, { type TipoInvestimento } from '../components/investimenti/AggiungiInvestimentoModal';
 
 // Pallini del "+" su tre posti dell'arco (dritto in su, diagonale, dritto a sinistra).
@@ -50,6 +54,8 @@ export default function Investimenti({
   selectedYear: globalSelectedYear = '2026',
   activeTab: activeTabProp,
   setActiveTab: setActiveTabProp,
+  setSelectedMonth,
+  setSelectedYear,
   theme = 'light',
 }: InvestimentiProps = {}) {
   const [activeTabLocale, setActiveTabLocale] = useState<InvestimentiTab>('cruscotto');
@@ -57,6 +63,7 @@ export default function Investimenti({
   const setActiveTab = setActiveTabProp ?? setActiveTabLocale;
 
   // Tutta la logica (filtri, aggregazioni, KPI) è calcolata dall'hook: qui prendiamo solo i risultati.
+  const dati = useInvestimentiData(globalSelectedMonth, globalSelectedYear);
   const {
     activeConto, setActiveConto,
     selectedMacroCategories, setSelectedMacroCategories,
@@ -74,10 +81,17 @@ export default function Investimenti({
     localScalableMonthly, localTradeRepublicMonthly,
     localFondoPensione,
     localRendimenti, activeRendimenti
-  } = useInvestimentiData(globalSelectedMonth, globalSelectedYear);
+  } = dati;
   const [showAddModal, setShowAddModal] = useState(false);
   const [tipoDaPallini, setTipoDaPallini] = useState<TipoInvestimento>(null);
   const isPhone = useIsMobile(768);
+  // Rendimenti da telefono: frecce e barre cambiano il mese di tutta l'app, quello scritto in alto.
+  const scegliMese = (mese: string) => {
+    const p = parseMeseStringToMonthYear(mese);
+    if (!p) return;
+    setSelectedYear?.(String(p.year));
+    setSelectedMonth?.(MESI_ITALIANI[p.month - 1]);
+  };
 
   return (
     <div className="space-y-6">
@@ -113,7 +127,8 @@ export default function Investimenti({
       />
 
       {/* TAB 1: Cruscotto */}
-      {activeTab === 'cruscotto' && (
+      {activeTab === 'cruscotto' && isPhone && <CruscottoTelefono d={dati} anno={globalSelectedYear} />}
+      {activeTab === 'cruscotto' && !isPhone && (
         <CruscottoGenerale
           CRUSCOTTO_GENERALE={CRUSCOTTO_GENERALE}
           CRUSCOTTO_ANNO={CRUSCOTTO_ANNO}
@@ -141,7 +156,8 @@ export default function Investimenti({
       )}
 
       {/* TAB 1.5: Rendimenti */}
-      {activeTab === 'rendimenti' && (
+      {activeTab === 'rendimenti' && isPhone && <RendimentiTelefono righe={activeRendimenti} scelto={globalInspectorRecord} onScegli={scegliMese} />}
+      {activeTab === 'rendimenti' && !isPhone && (
         <Rendimenti
           localRendimenti={localRendimenti}
           activeRendimenti={activeRendimenti}
@@ -153,7 +169,8 @@ export default function Investimenti({
       )}
 
       {/* TAB 2: Conti details */}
-      {activeTab === 'conti' && (
+      {activeTab === 'conti' && isPhone && <ContiTelefono scalableMensile={localScalableMonthly} tradeMensile={localTradeRepublicMonthly} />}
+      {activeTab === 'conti' && !isPhone && (
         <Conti
           activeConto={activeConto}
           setActiveConto={setActiveConto}

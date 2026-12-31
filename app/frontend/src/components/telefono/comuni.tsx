@@ -10,6 +10,9 @@ export const CARD_TELEFONO = 'bg-white border border-hairline rounded-3xl shadow
 export const EROE = {
   uscite: 'bg-linear-to-br from-orange-700 to-orange-900 border-orange-500/50 light:from-orange-100 light:to-orange-50 light:border-orange-300',
   entrate: 'bg-linear-to-br from-emerald-700 to-emerald-900 border-emerald-500/50 light:from-emerald-100 light:to-emerald-50 light:border-emerald-300',
+  previsioni: 'bg-linear-to-br from-violet-800 to-violet-950 border-violet-400/50 light:from-violet-100 light:to-violet-50 light:border-violet-300',
+  consumi: 'bg-linear-to-br from-rose-800 to-rose-950 border-rose-400/50 light:from-rose-100 light:to-rose-50 light:border-rose-300',
+  investimenti: 'bg-linear-to-br from-sky-800 to-sky-950 border-sky-500/50 light:from-sky-100 light:to-sky-50 light:border-sky-300',
 };
 
 /** Tinta (grafici, tema chiaro) e versione piena, su cui il testo bianco si legge a 4,5:1 (tema scuro). */
@@ -173,12 +176,13 @@ export function ColonneMesi({ mesi, colori, scelto, onScegli }: {
   );
 }
 
-/** Coppia di cifre sotto il totale della card piena. */
-export function CifreEroe({ voci }: { voci: [string, React.ReactNode][] }) {
+/** Cifre a due a due sotto il totale della card piena; `conRighe` mette una linea fra una fila e l'altra. */
+export function CifreEroe({ voci, conRighe = false }: { voci: [string, React.ReactNode][]; conRighe?: boolean }) {
+  const linea = 'border-t border-white/20 light:border-ink/10';
   return (
-    <span className="grid grid-cols-2 gap-4 mt-4 pt-3.5 border-t border-white/20 light:border-ink/10">
+    <span className={`grid grid-cols-2 mt-4 ${conRighe ? '' : `gap-4 pt-3.5 ${linea}`}`}>
       {voci.map(([nome, valore]) => (
-        <span key={nome} className="block min-w-0">
+        <span key={nome} className={`block min-w-0 ${conRighe ? `py-3 pr-2 ${linea}` : ''}`}>
           <span className="block text-xs font-semibold text-white/85 light:text-ink-soft">{nome}</span>
           <span className="block mt-1.5 text-lg font-bold font-display leading-none tabular-nums">{valore}</span>
         </span>

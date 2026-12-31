@@ -24,6 +24,8 @@ import ConsumiPercorrenzaPrezzo from '../components/consumi/ConsumiPercorrenzaPr
 import ConsumiCostoExtraKmPersi from '../components/consumi/ConsumiCostoExtraKmPersi';
 import AggiungiConsumoForm from '../components/consumi/AggiungiConsumoForm';
 import { TimeRangeToggle } from '../components/consumi/ConsumiChartHelpers';
+import { ConsumiSettimanaTelefono } from '../components/telefono/ConsumiTelefono';
+import { useIsMobile } from '../hooks/useIsMobile';
 import { useAnalisiConsumiData } from '../hooks/useAnalisiConsumiData';
 
 export type SchedaConsumi = 'settimana' | 'analisi';
@@ -36,6 +38,8 @@ interface AnalisiConsumiProps {
 }
 
 export default function AnalisiConsumi({ goToTodaySignal, activeTab, setActiveTab }: AnalisiConsumiProps) {
+  const isPhone = useIsMobile(768);
+  const dati = useAnalisiConsumiData(goToTodaySignal);
   const {
     consumiRecords,
     selectedWeek, setSelectedWeekState,
@@ -46,7 +50,7 @@ export default function AnalisiConsumi({ goToTodaySignal, activeTab, setActiveTa
     previousWeek, kmDelta, litriDelta, prezzoDelta,
     deltaClass, kpiCardStyle, kpiTextStyle,
     handleChartClick
-  } = useAnalisiConsumiData(goToTodaySignal);
+  } = dati;
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [schedaLocale, setSchedaLocale] = useState<SchedaConsumi>('settimana');
@@ -78,6 +82,8 @@ export default function AnalisiConsumi({ goToTodaySignal, activeTab, setActiveTa
 
       {scheda === 'analisi' ? (
         <AnalisiConsumiPeriodo />
+      ) : isPhone ? (
+        <ConsumiSettimanaTelefono d={dati} />
       ) : (
       <>
 

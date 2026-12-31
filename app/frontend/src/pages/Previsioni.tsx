@@ -12,7 +12,7 @@
  *    PrevisioniProiezione (dove può arrivare, con i cursori "E se…")
  *  - Auto: PrevisioniAuto, km e costi dell'auto nei prossimi 12 mesi
  * Su telefono la barra delle schede non c'è: si scelgono da Altro (pages/Altro),
- * il titolo dice quale è aperta e le quattro card stanno solo in "Questo mese".
+ * il titolo dice quale è aperta e ogni scheda ha la sua versione da telefono (components/telefono).
  */
 import { CaricamentoWally } from '../components/LogoWally';
 import React, { useState } from 'react';
@@ -26,6 +26,8 @@ import PrevisioniCrescita from '../components/previsioni/PrevisioniCrescita';
 import PrevisioniProiezione from '../components/previsioni/PrevisioniProiezione';
 import PrevisioniAuto from '../components/previsioni/PrevisioniAuto';
 import PrevisioniKpiCards, { type SchedaPrevisioni } from '../components/previsioni/PrevisioniKpiCards';
+import { AutoTelefono, FineMeseTelefono, ProssimiMesiTelefono } from '../components/telefono/PrevisioniTelefono';
+import PatrimonioPrevistoTelefono from '../components/telefono/PatrimonioPrevistoTelefono';
 import { NonDisponibile, Riquadro } from '../components/previsioni/comune';
 
 /** Colore della pagina (voce attiva della barra laterale: violet-600). */
@@ -71,9 +73,20 @@ export default function Previsioni({ activeTab, setActiveTab }: { activeTab?: Sc
 
       {!risposta && !errore && <CaricamentoWally />}
 
-      {risposta && (
+      {risposta && suTelefono && (
         <>
-          {(!senzaBarra || scheda === 'mese') && <PrevisioniKpiCards risposta={risposta} anni={ipotesi.anni} scheda={scheda} setScheda={setScheda} />}
+          {errore && <p className="px-1 text-xs text-down">Ultimo ricalcolo non riuscito: {errore}</p>}
+          {scheda === 'mese' && <FineMeseTelefono dati={risposta.fineMese} />}
+          {scheda === 'prossimi' && <ProssimiMesiTelefono dati={risposta.flussi} />}
+          {scheda === 'auto' && <AutoTelefono dati={risposta.auto} />}
+          {scheda === 'patrimonio' && <PatrimonioPrevistoTelefono dati={risposta.patrimonio} ipotesi={ipotesi} setIpotesi={setIpotesi}
+            ripristina={ripristinaIpotesi} bloccati={cursoriBloccati} inCaricamento={inCaricamento} />}
+        </>
+      )}
+
+      {risposta && !suTelefono && (
+        <>
+          <PrevisioniKpiCards risposta={risposta} anni={ipotesi.anni} scheda={scheda} setScheda={setScheda} />
 
           <p className="text-xs text-ink-soft">
             Le stime sono sempre una fascia, non una cifra: nei grafici la linea tratteggiata viola è la più probabile, l'area viola è dove il valore cade 8 volte su 10.
