@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TrendingUp, ChevronRight } from 'lucide-react';
+import { TrendingUp } from 'lucide-react';
 import { Area, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { ASSE_X, ASSE_Y, GRIGLIA , Grafico } from '../grafici/struttura';
 import { formatEuro } from '../../utils/format';
@@ -13,8 +13,6 @@ interface PanoramicaTrendChartProps {
   isMobile: boolean;
   handleChartClick: (e: any) => void;
   handleOpenMonthDetail: (mese: string, anno: number) => void;
-  /** Solo telefono: apre la tabella "Bilancio Storico Mensile", che lì non sta nella Home. */
-  onApriStorico?: () => void;
 }
 
 // Tooltip custom del grafico Trend Risparmio: nome della variabile in grassetto
@@ -37,7 +35,7 @@ function renderTrendTooltip({ active, payload, label }: any) {
 /**
  * Grafico ad area "Trend Risparmio: investimenti e risparmi", con toggle
  * Mensile/Cumulato. I punti sono cliccabili (handleChartClick/handleOpenMonthDetail)
- * per aprire il drawer di dettaglio del mese.
+ * per aprire il drawer di dettaglio del mese. Su telefono al suo posto c'è PanoramicaRisparmioCard.
  */
 export default function PanoramicaTrendChart({
   chartData,
@@ -46,8 +44,7 @@ export default function PanoramicaTrendChart({
   selectedYear,
   isMobile,
   handleChartClick,
-  handleOpenMonthDetail,
-  onApriStorico
+  handleOpenMonthDetail
 }: PanoramicaTrendChartProps) {
   // Vista del grafico: mensile (aree separate, come sempre) o cumulato (le
   // stesse due aree impilate una sopra l'altra con stackId).
@@ -59,14 +56,13 @@ export default function PanoramicaTrendChart({
         <div>
           <h2 className="font-bold text-ink font-display text-base flex items-center gap-1.5">
             <TrendingUp className="w-5 h-5 text-accent-strong dark:text-accent" />
-            <span className="md:hidden">Trend Risparmio</span>
-            <span className="hidden md:inline">Trend Risparmio: investimenti e risparmi</span>
+            Trend Risparmio: investimenti e risparmi
           </h2>
           <p className="text-xs text-ink-soft mt-1">Confronto tra flussi di risparmio e quota investimenti</p>
         </div>
 
         {/* Toggle Mensile/Cumulato + legenda sotto: colore della pagina Panoramica (verde acqua di marca) */}
-        <div className="flex flex-col max-md:flex-row max-md:items-center max-md:justify-between items-end gap-2 shrink-0">
+        <div className="flex flex-col items-end gap-2 shrink-0">
           <Segmentato accento="teal" etichetta="Vista del grafico" attiva={trendChartMode} onChange={setTrendChartMode}
             voci={[['mensile', 'Mensile'], ['cumulato', 'Cumulato']]} />
 
@@ -84,7 +80,7 @@ export default function PanoramicaTrendChart({
 
       {/* Altezza fissa: il grafico (height 100%) ha bisogno di un'altezza definita,
           con il solo min-h restava a 0px ora che la card è da sola nella sua riga. */}
-      <Grafico className="h-[240px] md:h-[320px] pointer-events-none md:pointer-events-auto" data={trendChartMode === 'cumulato' ? cumulativeChartData : chartData}
+      <Grafico className="h-[320px]" data={trendChartMode === 'cumulato' ? cumulativeChartData : chartData}
             margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}
             onClick={handleChartClick}>
         <defs>
@@ -178,17 +174,6 @@ export default function PanoramicaTrendChart({
         />
       
       </Grafico>
-
-      {onApriStorico && (
-        <button
-          type="button"
-          onClick={onApriStorico}
-          className="md:hidden mt-4 pt-3 w-full flex items-center justify-between gap-3 border-t border-hairline text-sm font-semibold text-accent-strong dark:text-accent cursor-pointer"
-        >
-          Storico mesi
-          <ChevronRight className="w-4 h-4 shrink-0" />
-        </button>
-      )}
     </div>
   );
 }

@@ -181,11 +181,14 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 
 | Cartella | File | A cosa serve |
 |---|---|---|
-| `panoramica/` | `PanoramicaRendicontoWidget.tsx` | Card "Questo mese": spendibile residuo, entrate e spese, poi investito e risparmio con il loro obiettivo |
+| `panoramica/` | `PanoramicaRendicontoWidget.tsx` | Card "Questo mese": spendibile residuo con la barra del ritmo (quanto è andato, a che punto è il mese, quanto resta al giorno), entrate e spese, poi investito e risparmio con il loro obiettivo |
 | | `PanoramicaUsciteCard.tsx` | Solo telefono: totale delle uscite del mese (con la stima di chiusura se è in corso) e le cinque macro categorie più pesanti, una barra ciascuna con la linea della spesa tipica |
-| | `PanoramicaWealthCards.tsx` | Le 4 card patrimonio (Disponibile, Investito, Accantonato, Totale libero) |
+| | `PanoramicaWealthCards.tsx` | Da tablet in su: le 4 card patrimonio (Disponibile, Investito, Accantonato, Totale libero) |
+| | `PanoramicaPatrimonioCard.tsx` | Solo telefono: patrimonio totale, accantonato compreso, e le tre parti con la loro quota |
+| | `PanoramicaInArrivoCard.tsx` | Solo telefono, sul mese in corso: spese fisse non ancora registrate nei prossimi 30 giorni (`speseInArrivo` in `utils/speseFisse.ts`) |
+| | `PanoramicaRisparmioCard.tsx` | Solo telefono: risparmio degli ultimi mesi a barre; al tocco apre il dettaglio del mese, "Storico mesi" apre la tabella storica |
 | | `PanoramicaMeseCorrenteStrip.tsx` | Riepilogo del mese con scostamenti dalle soglie (solo computer) |
-| | `PanoramicaTrendChart.tsx` | Grafico Risparmio/Investito, mensile o cumulato |
+| | `PanoramicaTrendChart.tsx` | Da tablet in su: grafico Risparmio/Investito, mensile o cumulato |
 | | `PanoramicaFunnelChart.tsx` | Grafico "Flusso del Mese": dalle entrate a investimenti e spese (più "Vendite investimenti" se nel mese hai venduto e "Da esterno" se non basta) |
 | | `PanoramicaBilancioStorico.tsx` | Tabella storica mese per mese, colorata rispetto alle soglie |
 | | `PanoramicaConsumiCard.tsx` | Card consumi auto nella Home (solo telefono) |
@@ -221,7 +224,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | | `AggiungiInvestimentiRicorrentiForm.tsx` | Scrive i PAC del mese dai preset |
 | | `AggiungiInvestimentoUnaTantumForm.tsx` | Investimento singolo (anche su uno strumento nuovo), vendita e ribilanciamento |
 | | `VerificaMensileForm.tsx` | Valori di fine mese da riportare dai broker; per il saveback chiede lo strumento in cui è investito (di default l'ultimo usato) |
-| `banca/` | `MovimentiBancaCard.tsx` | "Dalla banca", in Panoramica da tablet in su e nelle Notifiche su telefono: registrati in automatico, da confermare, consensi in scadenza |
+| `banca/` | `MovimentiBancaCard.tsx` | "Dalla banca", in Panoramica da tablet in su e nelle Notifiche su telefono (la Home mostra solo la riga "N movimenti da confermare", che le apre): registrati in automatico, da confermare, consensi in scadenza |
 | | `RegistraMovimentoModal.tsx` | Registra un movimento da confermare con i moduli di "Aggiungi Dato" già compilati |
 | `previsioni/` | `comune.tsx` | Pezzi comuni e la regola della pagina: una stima si arrotonda, ha la fascia, l'etichetta "stima" ed è tratteggiata; le cifre vere restano esatte |
 | | `PrevisioniFineMese.tsx` | Chiusura del mese: stima, soglie con probabilità di superarle, curva giorno per giorno |

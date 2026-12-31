@@ -38,6 +38,19 @@ const scriviCache = (daConfermare: MovimentoDaConfermare[], collegamenti: Colleg
   }
 };
 
+/** Quanti movimenti aspettano conferma, letti dalla cache tenuta aggiornata da Notifiche:
+ *  per la riga in Home, senza rifare le chiamate al backend. */
+export function useQuantiDaConfermare(): number {
+  const { accessToken, spreadsheetId, isIncognito } = useFinanceData();
+  const [quanti, setQuanti] = useState(() => leggiCache().daConfermare.length);
+  useEffect(() => {
+    const rileggi = () => setQuanti(leggiCache().daConfermare.length);
+    window.addEventListener(EVENTO_CACHE, rileggi);
+    return () => window.removeEventListener(EVENTO_CACHE, rileggi);
+  }, []);
+  return accessToken && spreadsheetId && !isIncognito ? quanti : 0;
+}
+
 /**
  * Movimenti scaricati dalle banche (scheda "Movimenti Banca"). Il lavoro lo
  * fa il backend (POST /api/banca/elabora, backend/routes/banca.py): classifica

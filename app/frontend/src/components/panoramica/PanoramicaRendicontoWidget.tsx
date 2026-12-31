@@ -20,8 +20,8 @@ interface PanoramicaRendicontoWidgetProps {
 }
 
 /**
- * Card "Questo mese", la prima della Home su telefono e su computer: l'ancora
- * spendibile come cifra principale, sotto entrate e spese dal foglio Risparmio e
+ * Card "Questo mese" della Home, su telefono e su computer: l'ancora spendibile
+ * come cifra principale con la barra del ritmo, sotto entrate e spese dal foglio Risparmio e
  * in fondo i due risultati, investito e risparmio, ognuno col suo obiettivo. Al tocco/clic apre il dettaglio del mese.
  */
 export default function PanoramicaRendicontoWidget({ currentMonthData, sogliaRisparmio, sogliaInvestito, spendibileResiduo, stimaStipendio, onOpenDetail }: PanoramicaRendicontoWidgetProps) {
@@ -35,6 +35,15 @@ export default function PanoramicaRendicontoWidget({ currentMonthData, sogliaRis
   const spendibileMancante = !spendibileMese || spendibileResiduo === undefined;
   const asterisco = stimaStipendio ? '*' : '';
   const sforato = !spendibileMancante && spendibileResiduo! < 0;
+
+  // Ritmo: quanto dello spendibile è andato e, nel mese in corso, a che punto è il mese e
+  // quanto resta al giorno (oggi compreso). Senza rosso prima dello sforamento: spendere
+  // di più a inizio mese è normale, la stima di chiusura sta nella card Uscite.
+  const quotaSpesa = spendibileMancante ? 0 : Math.min(100, Math.max(0, (1 - spendibileResiduo! / spendibileMese) * 100));
+  const giorniMese = new Date(oggi.getFullYear(), oggi.getMonth() + 1, 0).getDate();
+  const giorniRimasti = giorniMese - oggi.getDate() + 1;
+  const quotaMese = (oggi.getDate() / giorniMese) * 100;
+  const alGiorno = eMeseInCorso && !spendibileMancante && !sforato ? spendibileResiduo! / giorniRimasti : null;
 
   const obiettivo = (soglia: number) => (stimaStipendio ? stimaStipendio.entrate : currentMonthData.entrate) * soglia / 100;
 
@@ -72,7 +81,24 @@ export default function PanoramicaRendicontoWidget({ currentMonthData, sogliaRis
         <span className={`block mt-1.5 text-4xl font-black font-display leading-none tabular-nums ${sforato ? 'text-rose-600 dark:text-rose-400' : 'text-ink dark:text-white'}`}>
           {spendibileMancante ? '—' : <><EuroAmount value={Math.abs(spendibileResiduo!)} />{asterisco}</>}
         </span>
-        <span className="block mt-2 text-xs text-ink-soft dark:text-slate-400">
+        {alGiorno !== null && (
+          <span className="block mt-2 text-sm text-ink dark:text-white">
+            {giorniRimasti === 1 ? 'fino a stasera' : <>
+              {alGiorno < 1 ? 'meno di ' : 'circa '}<strong className="font-bold">{Math.max(1, Math.round(alGiorno)).toLocaleString('it-IT')} €{asterisco} al giorno</strong> fino al {giorniMese}
+            </>}
+          </span>
+        )}
+        {!spendibileMancante && (
+          <span aria-hidden="true" className={`relative block h-3 rounded-full bg-ink/10 dark:bg-white/10 ${eMeseInCorso ? 'mt-7' : 'mt-4'}`}>
+            <span className={`absolute inset-y-0 left-0 rounded-full ${sforato ? 'bg-down' : 'bg-accent'}`} style={{ width: `${quotaSpesa}%` }} />
+            {eMeseInCorso && (
+              <span className="absolute -inset-y-1 w-0.5 -ml-px rounded-full bg-ink dark:bg-white" style={{ left: `${quotaMese}%` }}>
+                <span className={`absolute bottom-full mb-0.5 text-2xs font-semibold leading-none ${quotaMese > 90 ? 'right-0' : quotaMese < 10 ? 'left-0' : 'left-1/2 -translate-x-1/2'}`}>oggi</span>
+              </span>
+            )}
+          </span>
+        )}
+        <span className="block mt-2.5 text-xs text-ink-soft dark:text-slate-400">
           {spendibileMancante
             ? 'Spendibile del mese non impostato nel foglio Risparmio.'
             : `su ${formatEuro(spendibileMese)}${asterisco} del mese, tolte le spese secondarie`}

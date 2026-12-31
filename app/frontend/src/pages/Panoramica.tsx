@@ -16,12 +16,13 @@
 //  6. Drawer laterale con il dettaglio movimenti quando si apre un mese
 //
 // Su telefono l'ordine non è quello del codice: lo decidono le classi order-*
-// (patrimonio, mese, uscite, grafico, consumi; i movimenti dalla banca stanno nelle
-// Notifiche dell'Header); da md in su order-none rimette l'ordine del codice. Da lg la pagina è una griglia a 3
+// (patrimonio, movimenti da confermare, mese, uscite, spese in arrivo, risparmio,
+// consumi; la conferma dei movimenti sta nelle Notifiche dell'Header); da md in su order-none rimette l'ordine del codice. Da lg la pagina è una griglia a 3
 // colonne: "Questo mese" a sinistra, a destra una colonna con le card patrimonio
 // in 2×2 e sotto "Dalla banca"; tutto il resto a tutta larghezza (lg:col-span-3).
 // ============================================================================
 import React, { useState } from 'react';
+import { ChevronRight, Landmark } from 'lucide-react';
 import { useIsMobile } from '../hooks/useIsMobile';
 import AggiungiDatoModal, { type TipoDato } from '../components/AggiungiDatoModal';
 import AggiungiDatoBubbles from '../components/AggiungiDatoBubbles';
@@ -37,6 +38,12 @@ import { usePanoramicaData } from '../hooks/usePanoramicaData';
 import { useFinanceData } from '../context/FinanceDataContext';
 import MovimentiBancaCard from '../components/banca/MovimentiBancaCard';
 import PanoramicaUsciteCard from '../components/panoramica/PanoramicaUsciteCard';
+import PanoramicaPatrimonioCard from '../components/panoramica/PanoramicaPatrimonioCard';
+import PanoramicaInArrivoCard from '../components/panoramica/PanoramicaInArrivoCard';
+import PanoramicaRisparmioCard from '../components/panoramica/PanoramicaRisparmioCard';
+import { apriNotifiche } from '../components/Notifiche';
+import { useQuantiDaConfermare } from '../hooks/useMovimentiBanca';
+import { MESI_ITALIANI } from '../utils/date';
 import PanoramicaConsumiCard from '../components/panoramica/PanoramicaConsumiCard';
 
 interface PanoramicaProps {
@@ -78,6 +85,9 @@ export default function Panoramica({
   // Tipo scelto dai pallini: il popup si apre direttamente sul form giusto.
   const [tipoDaPallini, setTipoDaPallini] = useState<TipoDato>(null);
   const isPhone = useIsMobile(768);
+  const daConfermare = useQuantiDaConfermare();
+  const oggi = new Date();
+  const eMeseInCorso = currentMonthData.anno === oggi.getFullYear() && currentMonthData.mese?.toLowerCase() === MESI_ITALIANI[oggi.getMonth()].toLowerCase();
   // Popup "Storico mesi": su telefono la tabella storica non sta nella Home.
   const [storicoAperto, setStoricoAperto] = useState(false);
 
@@ -89,7 +99,7 @@ export default function Panoramica({
 
       {/* "Questo mese": su telefono dopo il patrimonio; da lg a sinistra, alta
           quanto la colonna di destra */}
-      <div className="order-2 md:order-none">
+      <div className="order-3 md:order-none">
         <PanoramicaRendicontoWidget
           currentMonthData={currentMonthData}
           sogliaRisparmio={dynamicThresholds.risparmio}
@@ -105,14 +115,23 @@ export default function Panoramica({
           patrimonio crescono (flex-1) fino all'altezza di "Questo mese" quando
           la banca è corta o assente. */}
       <div className="order-1 md:order-none lg:col-span-2 flex flex-col gap-6">
-        <div className="lg:flex-1">
-          <PanoramicaWealthCards
+        {isPhone ? (
+          <PanoramicaPatrimonioCard
             capitaleDisponibile={capitaleDisponibile}
             capitaleInvestito={capitaleInvestito}
             capitaleImpegnato={capitaleImpegnato}
-            patrimonioTotale={patrimonioTotale}
+            onOpen={() => setActiveView?.('patrimonio')}
           />
-        </div>
+        ) : (
+          <div className="lg:flex-1">
+            <PanoramicaWealthCards
+              capitaleDisponibile={capitaleDisponibile}
+              capitaleInvestito={capitaleInvestito}
+              capitaleImpegnato={capitaleImpegnato}
+              patrimonioTotale={patrimonioTotale}
+            />
+          </div>
+        )}
 
         {/* Movimenti scaricati dalle banche: compare solo con una banca collegata.
             Il wrapper vuoto non lascia spazi: in un flex con gap un div vuoto conta,
@@ -124,16 +143,36 @@ export default function Panoramica({
         )}
       </div>
 
+      {/* Movimenti della banca in attesa: solo se ce ne sono; apre le Notifiche dell'Header */}
+      {isPhone && daConfermare > 0 && (
+        <button
+          type="button"
+          onClick={apriNotifiche}
+          className="order-2 flex items-center gap-3 w-full min-h-13 px-4 py-2.5 rounded-2xl border border-accent/40 bg-accent/10 dark:bg-accent/20 text-left text-sm font-semibold text-ink cursor-pointer active:scale-[0.99] transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <Landmark className="w-5 h-5 shrink-0 text-accent-strong dark:text-accent" />
+          <span className="flex-1">{daConfermare === 1 ? '1 movimento da confermare' : `${daConfermare} movimenti da confermare`}</span>
+          <ChevronRight className="w-4.5 h-4.5 shrink-0 text-ink-soft" />
+        </button>
+      )}
+
       {/* Uscite del mese per categoria: su computer ci sono già striscia e Flusso del Mese */}
       {setActiveView && isPhone && (
-        <div className="order-3">
+        <div className="order-4">
           <PanoramicaUsciteCard mese={currentMonthData.mese} anno={currentMonthData.anno} onOpen={() => setActiveView('uscite')} />
+        </div>
+      )}
+
+      {/* Spese fisse dei prossimi 30 giorni: partono da oggi, quindi solo sul mese in corso */}
+      {isPhone && eMeseInCorso && (
+        <div className="order-5 empty:hidden">
+          <PanoramicaInArrivoCard />
         </div>
       )}
 
       {/* Analisi consumi: su telefono si apre da qui o da Altro nella barra in basso */}
       {setActiveView && (
-        <div className="order-5 md:hidden">
+        <div className="order-7 md:hidden">
           <PanoramicaConsumiCard onOpen={() => setActiveView('consumi')} />
         </div>
       )}
@@ -161,17 +200,21 @@ export default function Panoramica({
 
       {/* Trend Risparmio a tutta larghezza (la card "Disponibilità Netta" che
           gli stava accanto ripeteva le cifre della striscia) */}
-      <div className="order-4 md:order-none lg:col-span-3">
-        <PanoramicaTrendChart
-          chartData={chartData}
-          cumulativeChartData={cumulativeChartData}
-          localSelectedMonth={localSelectedMonth}
-          selectedYear={selectedYear}
-          isMobile={isMobile}
-          handleChartClick={handleChartClick}
-          handleOpenMonthDetail={handleOpenMonthDetail}
-          onApriStorico={() => setStoricoAperto(true)}
-        />
+      <div className="order-6 md:order-none lg:col-span-3">
+        {isPhone ? (
+          <PanoramicaRisparmioCard mesi={chartData} meseScelto={localSelectedMonth}
+            onApriMese={handleOpenMonthDetail} onApriStorico={() => setStoricoAperto(true)} />
+        ) : (
+          <PanoramicaTrendChart
+            chartData={chartData}
+            cumulativeChartData={cumulativeChartData}
+            localSelectedMonth={localSelectedMonth}
+            selectedYear={selectedYear}
+            isMobile={isMobile}
+            handleChartClick={handleChartClick}
+            handleOpenMonthDetail={handleOpenMonthDetail}
+          />
+        )}
       </div>
 
       {/* Flusso del Mese (Sankey): solo desktop, su schermo stretto è illeggibile */}
@@ -184,7 +227,7 @@ export default function Panoramica({
         />
       </div>
 
-      {/* Su telefono lo storico si apre da "Storico mesi" nel grafico */}
+      {/* Su telefono lo storico si apre da "Storico mesi" nella card Risparmio */}
       <div className="hidden md:block lg:col-span-3">
         <PanoramicaBilancioStorico
           filteredRisparmio={filteredRisparmio}

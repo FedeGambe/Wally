@@ -10,6 +10,8 @@ import { euroStima } from '../previsioni/comune';
 
 // Gli stessi della torta di Uscite (SECTOR_COLORS in useUsciteData), nello stesso ordine.
 const COLORI = ['#3b82f6', '#f59e0b', '#10b981', '#ec4899', '#8b5cf6'];
+// Le stesse tinte più scure, per le barre piene del tema scuro: il testo bianco ci sta sopra a 4,5:1.
+const COLORI_PIENI = ['#2563eb', '#b45309', '#047857', '#db2777', '#7c3aed'];
 
 /** Mese in corso: a quanto si chiude secondo Previsioni. Componente a parte perché
  *  la stima si chiede al backend solo quando serve. */
@@ -58,10 +60,10 @@ export default function PanoramicaUsciteCard({ mese, anno, onOpen }: { mese: str
         <span className="block mt-4 space-y-3">
           {maggiori.map((v, i) => (
             <span key={v.nome} className="block">
-              {/* Barra in tinta tenue: il testo ci sta sopra e può uscirne restando leggibile. */}
+              {/* Piena nel tema scuro; in chiaro in tinta tenue, perché il testo scuro ci sta sopra e può uscirne. */}
               <span className="relative flex items-center justify-between gap-3 h-10 px-3 rounded-xl overflow-hidden bg-canvas">
-                <span aria-hidden="true" className="absolute inset-y-0 left-0 rounded-xl opacity-35 dark:opacity-45"
-                  style={{ width: `${(v.valore / scala) * 100}%`, backgroundColor: COLORI[i] }} />
+                <span aria-hidden="true" className="absolute inset-y-0 left-0 rounded-xl bg-(--colore) opacity-35 dark:bg-(--pieno) dark:opacity-100"
+                  style={{ width: `${(v.valore / scala) * 100}%`, '--colore': COLORI[i], '--pieno': COLORI_PIENI[i] } as React.CSSProperties} />
                 <span className="relative min-w-0 truncate text-sm font-semibold text-ink">{v.nome}</span>
                 <span className="relative shrink-0 text-sm font-bold text-ink tabular-nums">{formatEuro(v.valore)}</span>
               </span>

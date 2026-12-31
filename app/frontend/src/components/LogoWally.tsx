@@ -80,16 +80,16 @@ export function CimeWally({ className = '' }: { className?: string }) {
 /**
  * Il motivo di marca (le barre ingrandite) come fondo di una card, scura o chiara: fermo, tenue, dietro ai contenuti.
  * Uno solo per pagina, mai sotto tabelle e grafici. La card deve essere `relative overflow-hidden isolate`.
- * Con `sfumato` le barre sono più accese in alto e quasi spariscono da metà in giù, dietro alle righe di cifre.
+ * Con `sfumato` le barre sono più accese e si attenuano verso il basso, dietro alle righe di cifre.
  */
 export function MotivoWally({ sfumato = false }: { sfumato?: boolean }) {
   return (
     <svg viewBox="0 0 500 620" preserveAspectRatio="xMaxYMin slice" aria-hidden="true"
-      className={`absolute inset-0 -z-10 w-full h-full pointer-events-none ${sfumato ? 'light:opacity-60 mask-[linear-gradient(#000_34%,rgb(0_0_0/0.12)_50%)]' : 'light:opacity-50'}`}>
+      className={`absolute inset-0 -z-10 w-full h-full pointer-events-none ${sfumato ? 'light:opacity-40 mask-[linear-gradient(#000_40%,rgb(0_0_0/0.4)_75%)]' : 'light:opacity-50'}`}>
       {[[150, 290], [235, 330], [60, 210], [95, 300], [190, 290]].map(([y, livello], i) => (
         <g key={i} fill={BARRE[i].pieno}>
-          <polygon points={`${i * 100},${y} ${i * 100 + 100},${y + 61.7} ${i * 100 + 100},620 ${i * 100},620`} fillOpacity={sfumato ? 0.17 : 0.1} />
-          <polygon points={`${i * 100},${livello} ${i * 100 + 100},${livello + 61.7} ${i * 100 + 100},620 ${i * 100},620`} fillOpacity={sfumato ? 0.17 : 0.09} />
+          <polygon points={`${i * 100},${y} ${i * 100 + 100},${y + 61.7} ${i * 100 + 100},620 ${i * 100},620`} fillOpacity={sfumato ? 0.3 : 0.1} />
+          <polygon points={`${i * 100},${livello} ${i * 100 + 100},${livello + 61.7} ${i * 100 + 100},620 ${i * 100},620`} fillOpacity={sfumato ? 0.3 : 0.09} />
         </g>
       ))}
     </svg>

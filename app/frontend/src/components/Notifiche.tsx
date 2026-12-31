@@ -12,6 +12,10 @@ import { MESI_ITALIANI } from '../utils/date';
 // restano nell'elenco per tutto il mese ma non contano più sulla campanella.
 const CHIAVE_VISTE = 'sf_fuori_norma_viste';
 
+// La Home apre le notifiche dalla riga "da confermare" (il popup sta nell'Header).
+const EVENTO_APRI = 'wally-apri-notifiche';
+export const apriNotifiche = () => window.dispatchEvent(new Event(EVENTO_APRI));
+
 function leggiViste(): string[] {
   try {
     const viste = JSON.parse(localStorage.getItem(CHIAVE_VISTE) || '[]');
@@ -32,6 +36,12 @@ export default function Notifiche({ theme, onApriUscite }: { theme: 'dark' | 'li
   const banca = useMovimentiBanca();
   // Di ritorno dal consenso della banca (?banca=...) si apre da solo per mostrare l'esito.
   const [aperto, setAperto] = useState(() => new URLSearchParams(window.location.search).has('banca'));
+
+  useEffect(() => {
+    const apri = () => setAperto(true);
+    window.addEventListener(EVENTO_APRI, apri);
+    return () => window.removeEventListener(EVENTO_APRI, apri);
+  }, []);
 
   const { data } = useFinanceData();
   const oggi = new Date();
