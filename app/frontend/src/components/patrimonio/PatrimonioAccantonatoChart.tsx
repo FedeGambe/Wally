@@ -38,7 +38,7 @@ export default function PatrimonioAccantonatoChart({ dati, serie }: Props) {
               </button>
             ))}
           </div>
-          <Grafico className="flex-1 min-h-72" data={dati}>
+          <Grafico className="flex-1 min-h-72 max-md:flex-none max-md:h-72" data={dati}>
             <CartesianGrid {...GRIGLIA} />
             <XAxis {...ASSE_X} dataKey="uniqueKey" tickFormatter={toMeseCompatto} minTickGap={24} />
             <YAxis {...ASSE_Y} tickFormatter={euroAsse} width={56} />
