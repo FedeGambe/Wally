@@ -58,6 +58,7 @@ import { useIsMobile } from './hooks/useIsMobile';
 import AggiungiDatoBubbles from './components/AggiungiDatoBubbles';
 import AggiungiDatoModal, { type TipoDato } from './components/AggiungiDatoModal';
 import { initAuth, logout, silentTokenRefresh } from './lib/googleAuth';
+import { dimenticaSessionePasskey, eSessionePasskey, sessionePasskey } from './lib/passkey';
 import { cancellaDatiSincronizzati } from './lib/datiLocali';
 import { getExportableData, isIncognitoModeEnabled } from './data/mockData';
 import { FinanceDataProvider, useFinanceData } from './context/FinanceDataContext';
@@ -279,8 +280,19 @@ export default function App() {
       localStorage.setItem('sf_spreadsheet_initialized', 'true');
     }
 
+    // Entrato con la passkey: la sessione vale per conto suo, Google qui non serve.
+    const sessione = sessionePasskey();
+    if (sessione) {
+      setUserEmail(sessione.email);
+      setAccessToken(sessione.token);
+      setIsLoggedIn(true);
+      return;
+    }
+
+    // Se nel frattempo si entra con la passkey, le risposte tardive di Google non contano.
     const unsubscribe = initAuth(
       (user, token) => {
+        if (sessionePasskey()) return;
         setUserEmail(user.email || '');
         setUserPhoto(user.photoURL || localStorage.getItem('sf_device_remembered_photo'));
         setUserDisplayName(user.displayName || localStorage.getItem('sf_device_remembered_name'));
@@ -288,6 +300,7 @@ export default function App() {
         setIsLoggedIn(true);
       },
       () => {
+        if (sessionePasskey()) return;
         setIsLoggedIn(false);
         setAccessToken(null);
         setUserPhoto(null);
@@ -321,6 +334,7 @@ export default function App() {
 
   const handleLogout = async () => {
     setIsDemo(false);
+    dimenticaSessionePasskey();
     if (!isDemo) await logout();
     setIsLoggedIn(false);
     setUserEmail('');
@@ -347,7 +361,8 @@ export default function App() {
   // sessione continua senza che l'utente se ne accorga, altrimenti si
   // procede con il logout come prima.
   const handleAuthError = async () => {
-    const freshToken = await silentTokenRefresh();
+    // La sessione della passkey non si rinnova da sola: si rientra con volto o impronta.
+    const freshToken = eSessionePasskey(accessToken) ? null : await silentTokenRefresh();
     if (freshToken) {
       setAccessToken(freshToken);
     } else {
@@ -363,7 +378,7 @@ export default function App() {
   // al primo click dopo ~40 minuti dall'ultimo rinnovo, la richiesta eredita
   // l'activation del click e il rinnovo può riuscire davvero in silenzio.
   useEffect(() => {
-    if (!isLoggedIn || isDemo) return; // demo: nessun account Google da rinnovare
+    if (!isLoggedIn || isDemo || eSessionePasskey(accessToken)) return; // demo e passkey: nessun token Google da rinnovare
     let refreshInFlight = false;
     const REFRESH_AFTER_MS = 40 * 60 * 1000;
     const onUserGesture = () => {
@@ -379,7 +394,7 @@ export default function App() {
     };
     document.addEventListener('click', onUserGesture, true);
     return () => document.removeEventListener('click', onUserGesture, true);
-  }, [isLoggedIn, isDemo]);
+  }, [isLoggedIn, isDemo, accessToken]);
 
   // Il login usa sempre lo sfondo scuro dell'app (logo bianco), anche col tema chiaro.
   const sfondoScuro = theme === 'dark' || !isLoggedIn;

@@ -9,12 +9,16 @@
  * l'effect in App.tsx che chiama silentTokenRefresh). Se il dispositivo resta inattivo/la
  * scheda chiusa per più di ~50 minuti, al ritorno serve un nuovo click di login (vedi
  * googleAuth.ts per i dettagli e il perché).
+ *
+ * In alternativa si entra con Face ID o impronta (src/lib/passkey.ts), dopo averli attivati una
+ * volta in Impostazioni: lì la sessione dura 12 ore e Google non serve.
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
-import { ShieldCheck } from 'lucide-react';
+import { Fingerprint, ShieldCheck } from 'lucide-react';
 import LogoWally from '../components/LogoWally';
 import { googleSignIn } from '../lib/googleAuth';
+import { entraConPasskey, messaggioPasskey, passkeyAttiva, passkeyDisponibile, preparaIngresso } from '../lib/passkey';
 import { dispositivoRicordato, ricordaDispositivo } from '../lib/datiLocali';
 
 interface LoginProps {
@@ -22,9 +26,30 @@ interface LoginProps {
   onDemo: () => void;
 }
 
+const PRINCIPALE = 'bg-accent-strong hover:brightness-110 text-white';
+const SECONDARIO = 'border border-white/15 text-slate-50 hover:bg-white/5';
+
 export default function Login({ onLogin, onDemo }: LoginProps) {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [errMessage, setErrMessage] = useState<string | null>(null);
+
+  // Dove la passkey è già stata usata il suo pulsante è quello in evidenza, altrove lo è Google.
+  const [prima] = useState(() => passkeyDisponibile() && passkeyAttiva());
+  useEffect(() => { if (passkeyDisponibile()) preparaIngresso(); }, []);
+
+  const handlePasskeyClick = async () => {
+    setIsLoggingIn(true);
+    setErrMessage(null);
+    try {
+      const s = await entraConPasskey();
+      onLogin(s.email, s.token);
+    } catch (e) {
+      setErrMessage(messaggioPasskey(e));
+      preparaIngresso();
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
 
   // Avvia il popup di login Google (Firebase). googleSignIn() ritorna null se l'utente chiude/annulla
   // il popup (non è un errore), altrimenti restituisce l'utente Firebase + l'accessToken OAuth di
@@ -79,11 +104,23 @@ export default function Login({ onLogin, onDemo }: LoginProps) {
               </div>
             )}
 
+            {passkeyDisponibile() && (
+              <button
+                type="button"
+                onClick={handlePasskeyClick}
+                disabled={isLoggingIn}
+                className={`w-full disabled:opacity-50 text-sm font-semibold py-3.5 px-4 rounded-xl transition flex items-center justify-center gap-2.5 cursor-pointer disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${prima ? PRINCIPALE : SECONDARIO}`}
+              >
+                <Fingerprint className="w-4.5 h-4.5" aria-hidden="true" />
+                Entra con Face ID o impronta
+              </button>
+            )}
+
             <button
               type="button"
               onClick={handleLoginClick}
               disabled={isLoggingIn}
-              className="w-full bg-accent-strong hover:brightness-110 disabled:opacity-50 text-white text-sm font-semibold py-3.5 px-4 rounded-xl transition flex items-center justify-center gap-2.5 cursor-pointer disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className={`w-full disabled:opacity-50 text-sm font-semibold py-3.5 px-4 rounded-xl transition flex items-center justify-center gap-2.5 cursor-pointer disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${prima ? SECONDARIO : PRINCIPALE}`}
             >
               {isLoggingIn ? (
                 <>

@@ -15,6 +15,7 @@ from pydantic import BaseModel
 
 from backend.domain.previsioni import calcola_previsioni
 from backend.security.accesso import da_proprietario, non_autorizzato, token_bearer
+from backend.security.sessione import e_sessione
 
 router = APIRouter(prefix="/api")
 
@@ -41,6 +42,8 @@ def _autorizzato(request: Request) -> bool:
     controllo ogni volta.
     """
     token = token_bearer(request)
+    if e_sessione(token):  # non passa da Google: si controlla ogni volta
+        return da_proprietario(request)
     adesso = time.time()
     if token and _token_controllati.get(token, 0) > adesso:
         return True

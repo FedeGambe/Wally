@@ -2,7 +2,7 @@
  * Cosa resta nel browser quando si esce o si cambia account. I dati finanziari
  * sono in localStorage in chiaro (chiavi `sf_*`, vedi mockData.ts).
  */
-const PREFERENZE = ['sf_theme', 'sf_sidebar_collapsed', 'sf_incognito_mode', 'sf_ricorda_dispositivo', 'sf_account'];
+const PREFERENZE = ['sf_theme', 'sf_sidebar_collapsed', 'sf_incognito_mode', 'sf_ricorda_dispositivo', 'sf_account', 'sf_passkey'];
 const COLLEGAMENTI = ['sf_spreadsheet_id', 'sf_config_spreadsheet_id', 'sf_spreadsheet_initialized'];
 // Copiati sul foglio di configurazione: senza quello esistono solo qui.
 const DATI_BASE = [
@@ -36,5 +36,5 @@ export const dispositivoRicordato = () => localStorage.getItem('sf_ricorda_dispo
 export const ricordaDispositivo = (si: boolean) => {
   localStorage.setItem('sf_ricorda_dispositivo', String(si));
   // Via anche il token e il profilo salvati da un login precedente.
-  if (!si) Object.keys(localStorage).filter(k => k.startsWith('sf_device_')).forEach(k => localStorage.removeItem(k));
+  if (!si) Object.keys(localStorage).filter(k => k.startsWith('sf_device_') || k === 'sf_sessione_passkey').forEach(k => localStorage.removeItem(k));
 };

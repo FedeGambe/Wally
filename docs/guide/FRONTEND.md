@@ -60,6 +60,7 @@ Anno e mese selezionati **non** stanno nel contesto dei dati: li tiene `App.tsx`
 | File | A cosa serve |
 |---|---|
 | `googleAuth.ts` | Login con Google tramite Firebase e gestione del token per Google Sheets. Il token scade dopo circa un'ora: `silentTokenRefresh` lo rinnova senza popup, ma funziona solo dopo un vero clic dell'utente. "Ricorda questo dispositivo" lo salva in `localStorage` |
+| `passkey.ts` | Accesso con Face ID o impronta: attivazione, ingresso, sessione di 12 ore, elenco dei dispositivi. Il token della sessione prende il posto di quello Google |
 | `backend.ts` | `chiamaBackend`: chiama le rotte `/api/*` mandando il token dell'utente. Un 401 diventa un errore `UNAUTHENTICATED` (l'app rinnova il login) |
 | `sheetsService.tsx` | Le funzioni che l'app usa per il foglio, ognuna una chiamata al backend: `fetchSpreadsheetData` (legge tutto), `fetchDatiBaseFromConfigSheet`, `appendRowToSheet` (aggiunge una riga), `updatePortafoglioRawCounts`, `writeInvestimentiRicorrentiToSheet`, `addStrumentoBrokerColumn`, `writeVerificaMensileToSheet`, `pushDatiBaseToConfigSheet`, `createSpreadsheet`. `pushSpreadsheetData` (riscrittura completa) è spenta e dà sempre errore |
 | `previsioniService.ts` | Tipi della risposta di `POST /api/previsioni`, ipotesi predefinite dei cursori e la chiamata |
@@ -126,7 +127,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 
 | File | Cosa mostra |
 |---|---|
-| `Login.tsx` | Schermata di accesso con Google |
+| `Login.tsx` | Schermata di accesso con Google, oppure con Face ID o impronta |
 | `Panoramica.tsx` | La Home: "Questo mese", patrimonio, card "Dalla banca", andamento, flusso del mese, storico mensile |
 | `Entrate.tsx` | Entrate del mese e dell'anno, andamento, ripartizioni, elenco movimenti |
 | `Uscite.tsx` | Spese primarie e secondarie, soglie, andamento, ripartizione per categoria, elenco filtrabile |

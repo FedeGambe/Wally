@@ -22,11 +22,13 @@ import {
   ChevronDown,
   Tags,
   Repeat,
-  Landmark
+  Landmark,
+  Fingerprint
 } from 'lucide-react';
 import { FirmaWally } from '../components/ScrittaWally';
 import DatiBaseSettings from '../components/impostazioni/DatiBaseSettings';
 import PresetRicorrentiSettings from '../components/impostazioni/PresetRicorrentiSettings';
+import AccessoRapidoSettings from '../components/impostazioni/AccessoRapidoSettings';
 import BancheCollegateSettings from '../components/impostazioni/BancheCollegateSettings';
 import { useIsMobile } from '../hooks/useIsMobile';
 
@@ -322,6 +324,7 @@ export default function Impostazioni({
       titolo: 'Sistema',
       voci: [
         { id: 'tema', label: 'Aspetto', icon: theme === 'dark' ? Moon : Sun, iconColor: theme === 'dark' ? 'text-accent' : 'text-amber-500', content: temaContent },
+        { id: 'accesso', label: 'Face ID e impronta', icon: Fingerprint, iconColor: 'text-accent', content: <AccessoRapidoSettings compatto /> },
       ],
     },
     {
@@ -417,6 +420,7 @@ export default function Impostazioni({
             <DatiBaseSettings />
             <PresetRicorrentiSettings />
             <BancheCollegateSettings />
+            <AccessoRapidoSettings />
           </div>
         </>
       )}

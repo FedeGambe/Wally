@@ -97,7 +97,7 @@ export function FinanceDataProvider({ accessToken, onAuthError, forceIncognito =
     if (!savedId) return;
 
     if (!accessToken) {
-      setSyncError('L\'accesso a Google è scaduto: provo a ricollegarti da solo…');
+      setSyncError('L\'accesso è scaduto: provo a ricollegarti da solo…');
       setTimeout(() => setSyncError(null), 5000);
       onAuthError();
       return;
@@ -135,7 +135,7 @@ export function FinanceDataProvider({ accessToken, onAuthError, forceIncognito =
                        err?.message?.toLowerCase().includes('authentication credentials') ||
                        err?.message?.includes('401');
       if (isUnauth) {
-        setSyncError('L\'accesso a Google è scaduto: provo a ricollegarti da solo…');
+        setSyncError('L\'accesso è scaduto: provo a ricollegarti da solo…');
         setTimeout(() => setSyncError(null), 8000);
         onAuthError();
       } else {
@@ -156,7 +156,7 @@ export function FinanceDataProvider({ accessToken, onAuthError, forceIncognito =
       return false;
     }
     if (!accessToken) {
-      setSyncError('L\'accesso a Google è scaduto: provo a ricollegarti da solo…');
+      setSyncError('L\'accesso è scaduto: provo a ricollegarti da solo…');
       setTimeout(() => setSyncError(null), 5000);
       onAuthError();
       return false;
@@ -177,7 +177,7 @@ export function FinanceDataProvider({ accessToken, onAuthError, forceIncognito =
                        err?.message?.toLowerCase().includes('authentication credentials') ||
                        err?.message?.includes('401');
       if (isUnauth) {
-        setSyncError('L\'accesso a Google è scaduto: provo a ricollegarti da solo…');
+        setSyncError('L\'accesso è scaduto: provo a ricollegarti da solo…');
         setTimeout(() => setSyncError(null), 8000);
         onAuthError();
       } else {

@@ -74,16 +74,19 @@ class GoogleSheets:
     chiamata all'API: leggere schede e celle, scrivere celle, aggiungere righe,
     creare schede.
     """
-    def __init__(self, token: str):
-        """Tiene il token con cui fare tutte le chiamate."""
+    def __init__(self, token: str, solo: tuple[str, ...] | None = None):
+        """Tiene il token con cui fare tutte le chiamate. `solo`: gli unici fogli
+        che si possono aprire (None = decide Google in base al token).
+        """
         self._token = token
+        self._solo = solo
 
     @classmethod
-    def service_account(cls) -> "GoogleSheets":
+    def service_account(cls, solo: tuple[str, ...] | None = None) -> "GoogleSheets":
         """Un GoogleSheets che lavora con il service account wally-sync invece che
         con l'utente.
         """
-        return cls(_token_service_account())
+        return cls(_token_service_account(), solo)
 
     def _chiama(self, metodo: str, foglio: str, percorso: str, body=None, params=None) -> dict:
         """Una chiamata all'API di Google Sheets sul foglio dato.
@@ -96,6 +99,8 @@ class GoogleSheets:
         # L'id arriva dal browser e finisce nell'indirizzo: niente "/", "?" o "..".
         if not re.fullmatch(r"[A-Za-z0-9_-]+", foglio):
             raise ErroreSheets("ID del foglio Google non valido", 404)
+        if self._solo is not None and foglio not in self._solo:
+            raise ErroreSheets("con Face ID o impronta Wally apre solo i suoi due fogli: per questo entra con Google", 403)
         res = requests.request(
             metodo,
             f"{API}/{foglio}{percorso}",
@@ -160,6 +165,8 @@ class GoogleSheets:
 
     def crea_foglio(self, titolo: str, schede: list[str]) -> str:
         """Nuovo foglio Google con le schede indicate; restituisce il suo ID."""
+        if self._solo is not None:
+            raise ErroreSheets("per creare un foglio nuovo entra con Google", 403)
         res = requests.post(API, json={"properties": {"title": titolo},
                                        "sheets": [{"properties": {"title": t}} for t in schede]},
                             headers={"Authorization": f"Bearer {self._token}"}, timeout=30)

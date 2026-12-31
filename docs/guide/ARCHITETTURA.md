@@ -102,6 +102,10 @@ Il token scade dopo circa un'ora. Prima di chiedere di nuovo il login, l'app pro
 
 Risultato: mentre usi l'app la sessione non scade; se la scheda resta chiusa più di circa 50 minuti, al ritorno serve un clic di login (veloce, senza password). Per restare collegati per giorni servirebbe un refresh token, che Google dà solo con un flusso lato server: con il backend si potrebbe fare, ma non è stato fatto.
 
+### Face ID e impronta (passkey)
+
+Dopo un primo accesso con Google, da **Impostazioni → Face ID e impronta** si attiva una passkey sul dispositivo. Da lì in poi si entra con il volto o l'impronta: il telefono firma un numero casuale, il backend controlla la firma con la chiave pubblica salvata sul foglio di configurazione e apre una sessione di 12 ore. Google resta come riserva, e serve per attivare altri dispositivi e per creare fogli nuovi. Dettagli in [BACKEND.md](BACKEND.md).
+
 ## Configurazione
 
 Tutte le variabili stanno in `.env.local` dentro `app/` (mai su git), condiviso da frontend e backend. Su Vercel si impostano come Environment Variables. L'elenco completo con spiegazione è in `.env.example`.

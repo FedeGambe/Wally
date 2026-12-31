@@ -124,6 +124,17 @@ La sincronizzazione **scarica e basta**: la classificazione la fa `elabora` quan
 
 Il controllo del proprietario (`da_proprietario`) costa una chiamata a Google: un token già controllato vale 10 minuti, così spostare i cursori non consuma la quota. In incognito l'app manda i dati finti, quindi le previsioni sono finte anche loro.
 
+### `passkey.py` — accesso con Face ID o impronta
+
+| Rotta | Cosa fa |
+|---|---|
+| `POST /api/passkey/entra/sfida` | Dà il numero casuale (la "sfida") che il telefono deve firmare. È l'unica aperta a tutti |
+| `POST /api/passkey/entra` | Controlla la firma e apre una sessione di 12 ore |
+| `POST /api/passkey/registra/sfida`, `POST /api/passkey/registra` | Attivano un dispositivo. Serve essere entrati con **Google** |
+| `GET /api/passkey`, `DELETE /api/passkey` | Elenco dei dispositivi e rimozione |
+
+Chi entra così non ha un token Google: `con_utente` riconosce la sessione e usa il service account `wally-sync`, limitato ai due fogli di Wally. Le modifiche nella cronologia del foglio risultano quindi fatte da `wally-sync`. Una passkey vale solo per il dominio in cui è stata creata (quello di `EB_REDIRECT_URL`; in locale `localhost:3000`).
+
 ### `comune.py` — parti in comune
 
 `con_utente(request, cosa, lavoro)` è usata da quasi tutte le rotte: prende il token dell'utente, esegue il lavoro e traduce gli errori in risposte che l'app sa mostrare:
@@ -140,6 +151,7 @@ Il controllo del proprietario (`da_proprietario`) costa una chiamata a Google: u
 |---|---|
 | `google_sheets.py` | Classe `GoogleSheets`: tutte le chiamate all'API di Google Sheets (leggere intervalli, scrivere celle, aggiungere righe, creare schede e fogli). Funziona con il token dell'utente oppure con il service account (`GoogleSheets.service_account()`). Gli errori di Google diventano `ErroreSheets` con lo stato HTTP |
 | `scritture.py` | Le procedure di scrittura: leggono dal foglio quello che serve, chiedono a `domain/scrittura.py` quali celle scrivere e scrivono solo quelle. Le usano le rotte di `routes/scritture.py` e la registrazione automatica della banca |
+| `passkey.py` | Le passkey registrate, sulla scheda "Passkey" del foglio di configurazione. L'elenco si rilegge al massimo ogni minuto: un dispositivo tolto smette di funzionare entro un minuto |
 | `enable_banking.py` | Client di Enable Banking (open banking PSD2): firma ogni chiamata con un JWT, scarica i movimenti seguendo le pagine, passa alla banca le intestazioni "utente presente" (`intestazioni_psu`) per evitare il limite di 4 letture al giorno |
 
 ## `app/backend/domain/` — logica pura
@@ -184,12 +196,15 @@ I fatti che i numeri non dicono (inizio del tirocinio, assunzione, mensilità ex
 |---|---|
 | `foglio.py` | **La mappa del foglio Google**, l'unica: per ogni scheda dice nome, celle da leggere, campi, intestazioni, quali colonne sono numeri, date, mesi o formule. Per aggiungere o cambiare una colonna si modifica **solo qui**. Contiene anche le soglie di default e l'elenco dei broker |
 | `banca.py` | Le due schede della banca: "Banca Collegamenti" (foglio di configurazione, un conto per riga) e "Movimenti Banca" (foglio principale, un movimento per riga). La classe `Collegamento` legge e scrive una riga |
+| `passkey.py` | La scheda "Passkey": un dispositivo per riga, con la sola chiave pubblica. Ogni riga è firmata: una aggiunta a mano sul foglio viene ignorata |
 
 ## `app/backend/security/` — chi può chiamare
 
 | File | A cosa serve |
 |---|---|
 | `accesso.py` | `token_bearer`: legge il token dalla richiesta. `da_proprietario`: è autorizzato chi ha un token Google emesso per Wally con un'email elencata in `WALLY_EMAIL_PROPRIETARI`. `da_cron`: controlla `CRON_SECRET`. `crea_state` / `leggi_state`: firmano il collegamento con la banca, valido un'ora, così il ritorno dalla banca accetta solo collegamenti partiti da Wally |
+| `sessione.py` | Le sessioni di 12 ore di chi entra con la passkey e le "sfide" da firmare (valide 5 minuti). Sono testi firmati: il server non deve ricordarli |
+| `firma.py` | Le firme di Wally, ricavate da `CRON_SECRET`. Se cambi `CRON_SECRET`, le passkey vanno attivate di nuovo |
 
 ## `app/backend/tests/` — test
 
@@ -210,6 +225,7 @@ Un file di test per modulo. Le rotte si provano con Google Sheets ed Enable Bank
 | `test_elabora.py` | `POST /api/banca/elabora` completo |
 | `test_banca.py` | Le altre rotte `/api/banca/*` |
 | `test_accesso.py` | Firma e scadenza dello `state` della banca |
+| `test_passkey.py` | Accesso con la passkey: un telefono finto firma davvero; firme false, sfide scadute, altri siti e dispositivi tolti vengono rifiutati |
 | `test_previsioni.py` | Serie pulite, modello mensile, fine mese, storico e proiezione del patrimonio (con conti fatti a mano), rotta `/api/previsioni` |
 | `test_allineamento_frontend.py` | Le due cose che esistono sia nel frontend sia nel backend (nome dei campi degli strumenti, intestazioni del Risparmio) restano uguali |
 

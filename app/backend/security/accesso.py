@@ -4,6 +4,7 @@ Chi può chiamare le rotte /api/banca/*:
    token e per quale app è stato emesso, e l'email deve essere in
    WALLY_EMAIL_PROPRIETARI. Non basta saper leggere il foglio Finanza: queste
    rotte lavorano con il service account, che può anche scriverci;
+ - Wally, con la sessione di chi è entrato con la passkey (security/sessione.py);
  - il cron di Vercel, che manda "Authorization: Bearer <CRON_SECRET>".
 CRON_SECRET firma anche lo `state` del collegamento banca, così il ritorno
 dalla banca (/api/banca/callback) accetta solo collegamenti partiti da Wally.
@@ -21,6 +22,8 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 from backend.config import env
+from backend.security.sessione import e_sessione, leggi_sessione
+from backend.services import passkey
 
 VALIDITA_STATE_MS = 3600_000  # 1 ora
 
@@ -42,26 +45,56 @@ def da_cron(request: Request) -> bool:
     return _uguali(token_bearer(request), env("CRON_SECRET"))
 
 
-def da_proprietario(request: Request) -> bool:
-    """True se la richiesta arriva dal proprietario di Wally.
+def email_ammessa(email: str) -> bool:
+    """True se l'email è in WALLY_EMAIL_PROPRIETARI (separate da virgola)."""
+    ammesse = {e.strip().lower() for e in env("WALLY_EMAIL_PROPRIETARI").split(",") if e.strip()}
+    return email.lower() in ammesse
+
+
+def email_google(request: Request) -> str | None:
+    """L'email del proprietario entrato con Google, o None se non è lui.
 
     Controllo: il token deve essere stato emesso per Wally (aud = il nostro
     client OAuth, non un'altra app) e appartenere a un'email verificata elencata
-    in WALLY_EMAIL_PROPRIETARI (separate da virgola). Costa una chiamata a Google.
+    in WALLY_EMAIL_PROPRIETARI. Costa una chiamata a Google.
     """
     token = token_bearer(request)
-    if not token:
-        return False
-    ammesse = {e.strip().lower() for e in env("WALLY_EMAIL_PROPRIETARI").split(",") if e.strip()}
+    if not token or e_sessione(token):
+        return None
+    env("WALLY_EMAIL_PROPRIETARI")  # senza elenco dei proprietari si ferma qui
     client_id = env("VITE_GOOGLE_OAUTH_CLIENT_ID")
     # POST: il token sta nel corpo e non finisce nei log come parte dell'indirizzo.
     res = requests.post("https://oauth2.googleapis.com/tokeninfo", data={"access_token": token}, timeout=15)
     if not res.ok:
-        return False
+        return None
     info = res.json()
-    return (info.get("aud") == client_id
-            and str(info.get("email_verified")).lower() == "true"
-            and str(info.get("email", "")).lower() in ammesse)
+    email = str(info.get("email", "")).lower()
+    ammessa = (info.get("aud") == client_id
+               and str(info.get("email_verified")).lower() == "true"
+               and email_ammessa(email))
+    return email if ammessa else None
+
+
+def email_sessione(token: str) -> str | None:
+    """L'email di chi è entrato con la passkey, o None se la sessione non vale più:
+    scaduta, falsa, email tolta dai proprietari o dispositivo tolto dalle Impostazioni.
+    """
+    sessione = leggi_sessione(token)
+    if sessione is None or not email_ammessa(sessione.email):
+        return None
+    p = passkey.trova(sessione.passkey)
+    return sessione.email if p and p.email == sessione.email else None
+
+
+def email_proprietario(request: Request) -> str | None:
+    """L'email del proprietario, entrato con la passkey o con Google; None se non è lui."""
+    token = token_bearer(request)
+    return email_sessione(token) if e_sessione(token) else email_google(request)
+
+
+def da_proprietario(request: Request) -> bool:
+    """True se la richiesta arriva dal proprietario di Wally (passkey o Google)."""
+    return email_proprietario(request) is not None
 
 
 def non_autorizzato() -> JSONResponse:

@@ -2,7 +2,7 @@
  * Chiamate al backend Python (rotte /api/*, cartella backend/ del progetto).
  * In locale le serve `npm run api`, a cui Vite inoltra /api; online Vercel.
  *
- * Il token Google dell'utente viaggia in "Authorization: Bearer": il backend
+ * Il token dell'utente (di Google, o della sessione aperta con la passkey) viaggia in "Authorization: Bearer": il backend
  * lo usa per leggere e scrivere i fogli al posto del browser. Un 401 diventa
  * un errore che inizia per "UNAUTHENTICATED", come quelli che l'app già
  * riconosce per rinnovare la sessione (vedi refreshData in FinanceDataContext).
@@ -11,7 +11,7 @@
 export const chiamaBackend = async <T = any>(
   percorso: string,
   accessToken: string,
-  opzioni: { metodo?: 'GET' | 'POST' | 'PUT'; corpo?: unknown } = {}
+  opzioni: { metodo?: 'GET' | 'POST' | 'PUT' | 'DELETE'; corpo?: unknown } = {}
 ): Promise<T> => {
   const { metodo = 'GET', corpo } = opzioni;
   let res: Response;
@@ -19,7 +19,7 @@ export const chiamaBackend = async <T = any>(
     res = await fetch(`/api/${percorso}`, {
       method: metodo,
       headers: {
-        Authorization: `Bearer ${accessToken}`,
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
         ...(corpo !== undefined ? { 'Content-Type': 'application/json' } : {})
       },
       body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
