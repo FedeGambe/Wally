@@ -1,20 +1,24 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import EuroAmount from '../EuroAmount';
+import { formatEuro } from '../../utils/format';
 
 interface PanoramicaPatrimonioCardProps {
   capitaleDisponibile: number;
   capitaleInvestito: number;
   capitaleImpegnato: number;
+  /** Cambio del patrimonio nel mese; `stima` finché manca la verifica degli investimenti. */
+  variazione: { mese: string; importo: number; stima: boolean } | null;
   onOpen: () => void;
 }
 
 /**
  * Card "Patrimonio" della Home, solo su telefono (da tablet in su ci sono le 4 di
- * PanoramicaWealthCards): il totale, accantonato compreso, e sotto le tre parti che lo
+ * PanoramicaWealthCards): il totale, accantonato compreso, di quanto è
+ * cambiato nel mese e sotto le tre parti che lo
  * compongono con la loro quota. Al tocco apre la pagina Patrimonio.
  */
-export default function PanoramicaPatrimonioCard({ capitaleDisponibile, capitaleInvestito, capitaleImpegnato, onOpen }: PanoramicaPatrimonioCardProps) {
+export default function PanoramicaPatrimonioCard({ capitaleDisponibile, capitaleInvestito, capitaleImpegnato, variazione, onOpen }: PanoramicaPatrimonioCardProps) {
   // Gli stessi colori delle card su computer. L'azzurro chiaro è scritto in esadecimale perché
   // .glass-theme .bg-sky-500 (pulsanti) lo sostituirebbe con una sfumatura scura.
   const parti = [
@@ -38,6 +42,14 @@ export default function PanoramicaPatrimonioCard({ capitaleDisponibile, capitale
         <span className="block mt-2 text-4xl font-black font-display leading-none tabular-nums text-ink">
           <EuroAmount value={capitaleDisponibile + capitaleInvestito + capitaleImpegnato} />
         </span>
+        {variazione && (
+          <span className="block mt-2 text-sm text-ink-soft">
+            <strong className={`font-bold tabular-nums ${variazione.importo < 0 ? 'text-down' : 'text-up'}`}>
+              {variazione.stima && '~ '}{variazione.importo < 0 ? '−' : '+'}{formatEuro(Math.abs(variazione.importo))}
+            </strong>
+            {` a ${variazione.mese.toLowerCase()}`}{variazione.stima && ' (stima)'}
+          </span>
+        )}
         <span className="flex gap-[3px] h-2 mt-4" aria-hidden="true">
           {parti.filter(p => p.valore > 0).map(p => (
             <span key={p.nome} className={`rounded-full min-w-1 ${p.fondo}`} style={{ flexGrow: p.valore, flexBasis: 0 }} />

@@ -74,7 +74,7 @@ export default function Panoramica({
     cumulativeChartData,
     dynamicThresholds, soglieDelMese, sogliePannello,
     currentMonthData, prevMonthData,
-    patrimonioTotale, capitaleDisponibile, capitaleInvestito, capitaleImpegnato,
+    variazione, patrimonioTotale, capitaleDisponibile, capitaleInvestito, capitaleImpegnato,
     handleChartClick, handleOpenMonthDetail,
     dettaglioPrecedente, dettaglioSuccessivo,
     entrateDelta, speseDelta, spesePrimDelta, speseSecDelta,
@@ -120,6 +120,7 @@ export default function Panoramica({
             capitaleDisponibile={capitaleDisponibile}
             capitaleInvestito={capitaleInvestito}
             capitaleImpegnato={capitaleImpegnato}
+            variazione={variazione}
             onOpen={() => setActiveView?.('patrimonio')}
           />
         ) : (

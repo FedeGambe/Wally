@@ -4,6 +4,7 @@ import { useFinanceData } from '../context/FinanceDataContext';
 import { INTESTAZIONI_RISPARMIO } from '../config/sheetsConfig';
 import { getThresholdsDelMese } from '../utils/thresholds';
 import { MESI_ITALIANI, getMonthIndex, isMeseAnnoFuturo } from '../utils/date';
+import { variazionePatrimonio } from '../utils/variazionePatrimonio';
 import { spendibileDaFormula, stipendioMediano } from '../utils/stipendioStimato';
 
 const DEFAULT_RISPARMIO_HEADERS = INTESTAZIONI_RISPARMIO;
@@ -226,6 +227,12 @@ export function usePanoramicaData(
   const capitaleInvestito = localConti.reduce((sum, item) => sum + (item.capitaleInvestito || 0), 0);
   const capitaleImpegnato = localConti.reduce((sum, item) => sum + (item.capitaleImpegnato || 0), 0);
 
+  // Sempre sull'ultimo mese del foglio, come i saldi qui sopra: non segue il mese scelto.
+  const variazione = useMemo(
+    () => variazionePatrimonio(chronologicalData, data.rendimentiInvestimenti),
+    [chronologicalData, data.rendimentiInvestimenti]
+  );
+
   // Selezione mese cliccabile dal grafico, sincronizzata col selettore globale in header.
   // Recharts v3 non passa più `activePayload` all'onClick del chart: usiamo `activeLabel`
   // (qui: uniqueKey, già univoco mese+anno) per risalire al record cliccato.
@@ -333,7 +340,7 @@ export function usePanoramicaData(
     cumulativeChartData,
     dynamicThresholds, soglieDelMese, sogliePannello,
     currentMonthData, prevMonthData,
-    patrimonioTotale, capitaleDisponibile, capitaleInvestito, capitaleImpegnato,
+    variazione, patrimonioTotale, capitaleDisponibile, capitaleInvestito, capitaleImpegnato,
     handleChartClick, handleOpenMonthDetail,
     dettaglioPrecedente, dettaglioSuccessivo,
     entrateDelta, speseDelta, spesePrimDelta, speseSecDelta,

@@ -184,7 +184,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | `panoramica/` | `PanoramicaRendicontoWidget.tsx` | Card "Questo mese": spendibile residuo con la barra del ritmo (quanto è andato, a che punto è il mese, quanto resta al giorno), entrate e spese, poi investito e risparmio con il loro obiettivo |
 | | `PanoramicaUsciteCard.tsx` | Solo telefono: totale delle uscite del mese (con la stima di chiusura se è in corso) e le cinque macro categorie più pesanti, una barra ciascuna con la linea della spesa tipica |
 | | `PanoramicaWealthCards.tsx` | Da tablet in su: le 4 card patrimonio (Disponibile, Investito, Accantonato, Totale libero) |
-| | `PanoramicaPatrimonioCard.tsx` | Solo telefono: patrimonio totale, accantonato compreso, e le tre parti con la loro quota |
+| | `PanoramicaPatrimonioCard.tsx` | Solo telefono: patrimonio totale, accantonato compreso, di quanto è cambiato nel mese (`utils/variazionePatrimonio.ts`; con "~" finché manca la verifica degli investimenti) e le tre parti con la loro quota |
 | | `PanoramicaInArrivoCard.tsx` | Solo telefono, sul mese in corso: spese fisse non ancora registrate nei prossimi 30 giorni (`speseInArrivo` in `utils/speseFisse.ts`) |
 | | `PanoramicaRisparmioCard.tsx` | Solo telefono: risparmio degli ultimi mesi a barre; al tocco apre il dettaglio del mese, "Storico mesi" apre la tabella storica |
 | | `PanoramicaMeseCorrenteStrip.tsx` | Riepilogo del mese con scostamenti dalle soglie (solo computer) |
