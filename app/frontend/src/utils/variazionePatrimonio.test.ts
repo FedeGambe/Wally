@@ -24,6 +24,11 @@ describe('variazionePatrimonio', () => {
       .toEqual({ mese: 'Gennaio', importo: 300, stima: true });
   });
 
+  it('con lo stipendio non ancora arrivato conta quello atteso, ed è una stima', () => {
+    expect(variazionePatrimonio(mesi, [r('Nov 26', 300, 10000), r('Dic 26', 400, 10350)], 2000))
+      .toEqual({ mese: 'Dicembre', importo: 3350, stima: true });
+  });
+
   it('senza un mese prima non c\'è confronto', () => {
     expect(variazionePatrimonio(mesi.slice(1), [])).toBeNull();
   });

@@ -228,10 +228,14 @@ export function usePanoramicaData(
   const capitaleImpegnato = localConti.reduce((sum, item) => sum + (item.capitaleImpegnato || 0), 0);
 
   // Sempre sull'ultimo mese del foglio, come i saldi qui sopra: non segue il mese scelto.
-  const variazione = useMemo(
-    () => variazionePatrimonio(chronologicalData, data.rendimentiInvestimenti),
-    [chronologicalData, data.rendimentiInvestimenti]
-  );
+  // Stipendio del mese in corso non ancora arrivato: conta il mediano, come in stimaStipendio.
+  const variazione = useMemo(() => {
+    const oggi = new Date();
+    const ultimo = chronologicalData[chronologicalData.length - 1];
+    const eMeseInCorso = ultimo && getMonthIndex(ultimo.mese) === oggi.getMonth() && ultimo.anno === oggi.getFullYear();
+    const atteso = eMeseInCorso ? stipendioMediano(data.entrate, oggi) ?? 0 : 0;
+    return variazionePatrimonio(chronologicalData, data.rendimentiInvestimenti, atteso);
+  }, [chronologicalData, data.rendimentiInvestimenti, data.entrate]);
 
   // Selezione mese cliccabile dal grafico, sincronizzata col selettore globale in header.
   // Recharts v3 non passa più `activePayload` all'onClick del chart: usiamo `activeLabel`

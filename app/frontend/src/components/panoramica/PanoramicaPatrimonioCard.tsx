@@ -7,7 +7,7 @@ interface PanoramicaPatrimonioCardProps {
   capitaleDisponibile: number;
   capitaleInvestito: number;
   capitaleImpegnato: number;
-  /** Cambio del patrimonio nel mese; `stima` finché manca la verifica degli investimenti. */
+  /** Cambio del patrimonio nel mese; `stima` finché manca la verifica degli investimenti o lo stipendio. */
   variazione: { mese: string; importo: number; stima: boolean } | null;
   onOpen: () => void;
 }
