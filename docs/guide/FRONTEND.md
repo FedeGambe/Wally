@@ -225,7 +225,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | | `AggiungiInvestimentoUnaTantumForm.tsx` | Investimento singolo (anche su uno strumento nuovo), vendita e ribilanciamento |
 | | `VerificaMensileForm.tsx` | Valori di fine mese da riportare dai broker; per il saveback chiede lo strumento in cui è investito (di default l'ultimo usato) |
 | `banca/` | `MovimentiBancaCard.tsx` | "Dalla banca", in Panoramica da tablet in su e nelle Notifiche su telefono (la Home mostra solo la riga "N movimenti da confermare", che le apre): registrati in automatico, da confermare, consensi in scadenza |
-| | `RegistraMovimentoModal.tsx` | Registra un movimento da confermare con i moduli di "Aggiungi Dato" già compilati |
+| | `RegistraMovimentoModal.tsx` | Registra un movimento da confermare con i moduli di "Aggiungi Dato" già compilati; se sembra già inserito a mano, prima mostra la spesa o entrata trovata accanto al movimento |
 | `previsioni/` | `comune.tsx` | Pezzi comuni e la regola della pagina: una stima si arrotonda, ha la fascia, l'etichetta "stima" ed è tratteggiata; le cifre vere restano esatte |
 | | `PrevisioniFineMese.tsx` | Chiusura del mese: stima, soglie con probabilità di superarle, curva giorno per giorno |
 | | `PrevisioniProssimiMesi.tsx` | Avanzo, entrate o spese dei prossimi 12 mesi, con fascia |

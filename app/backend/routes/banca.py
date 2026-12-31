@@ -409,10 +409,14 @@ def _registra(sheets: GoogleSheets, r: RichiestaElabora, righe: list[dict], rego
     return descrizioni, errore
 
 
+# Campi della spesa o entrata trovata che l'app mostra accanto al movimento.
+CAMPI_RECORD = ("data", "mese", "anno", "descrizione", "macroCategoria", "categoria", "conto", "importo", "dettagli")
+
+
 def _da_confermare(righe: list[dict], regole: list[dict], uscite: list[dict], entrate: list[dict],
                    conti: list[str]) -> list[dict]:
     """La lista "Da confermare", dal movimento più recente, con i suggerimenti per
-    il modulo: spesa o entrata già inserita a mano, data probabile, descrizione breve,
+    il modulo: spesa o entrata già inserita a mano (testo e record), data probabile, descrizione breve,
     conto nominato nella causale."""
     lista = [c for c in _classificati(righe, regole) if c["esito"] == "da-confermare"]
     # I movimenti già registrati passano per primi: i loro record non vanno
@@ -425,7 +429,8 @@ def _da_confermare(righe: list[dict], regole: list[dict], uscite: list[dict], en
         m = c["movimento"]
         voce = {**c, "dataProbabile": data_probabile(m), "descrizioneBreve": descrizione_breve(m["descrizione"])}
         if m["id"] in gia_inseriti:
-            voce["giaInserito"] = gia_inseriti[m["id"]]
+            voce["giaInserito"], record = gia_inseriti[m["id"]]
+            voce["recordInserito"] = {k: record[k] for k in CAMPI_RECORD if k in record}
         altro = conto_nella_causale(m["descrizione"], conti, m["conto"])
         if altro:
             voce["contoNellaCausale"] = altro

@@ -44,6 +44,9 @@ export interface MovimentoDaConfermare {
   regola?: string;             // nome della regola che l'ha riconosciuto
   riga: number;
   giaInserito?: string;        // spesa o entrata inserita a mano che sembra già questa (es. "Spesa del 10/10", "Stipendio di novembre")
+  // Il record di giaInserito, per il confronto. Un'uscita ha data e descrizione, un'entrata mese, anno e
+  // dettagli. Manca nei movimenti rimasti nella cache da prima che il backend lo mandasse.
+  recordInserito?: { data?: string; mese?: string; anno?: number; descrizione?: string; macroCategoria?: string; categoria?: string; conto?: string; importo?: number; dettagli?: string };
   dataProbabile: string;       // data del pagamento (Trade Republic contabilizza il giorno dopo)
   descrizioneBreve: string;    // la parte della causale dopo "PER", '' se non c'è
   contoNellaCausale?: string;  // altro conto di Wally nominato nella causale

@@ -217,7 +217,7 @@ def _entrata_gia_inserita(m: dict, entrate: list[dict], usati: set) -> tuple[dic
     return scelta, f"{scelta.get('categoria')} di {str(scelta.get('mese')).lower()}"
 
 
-def trova_gia_inseriti(classificati: list[dict], uscite: list[dict], entrate: list[dict] | None = None) -> dict[str, str]:
+def trova_gia_inseriti(classificati: list[dict], uscite: list[dict], entrate: list[dict] | None = None) -> dict[str, tuple[str, dict]]:
     """
     Per i movimenti da confermare, il record inserito a mano che sembra già
     corrispondere. È solo un suggerimento: lo conferma l'utente. Ogni record
@@ -225,11 +225,11 @@ def trova_gia_inseriti(classificati: list[dict], uscite: list[dict], entrate: li
 
     Riceve: i movimenti (prima quelli già registrati, che così "consumano" il
     loro record), le uscite e le entrate del foglio.
-    Restituisce: {id del movimento: testo da mostrare}.
+    Restituisce: {id del movimento: (testo da mostrare, record trovato)}.
     Esempio: stipendio di 1.689,28 € su Unicredit il 12/11/2026, e in Entrate
-    "Stipendio, Unicredit, 1.689,28 €, novembre 2026" → "Stipendio di novembre".
+    "Stipendio, Unicredit, 1.689,28 €, novembre 2026" → ("Stipendio di novembre", quell'entrata).
     """
-    trovati: dict[str, str] = {}
+    trovati: dict[str, tuple[str, dict]] = {}
     usati: set = set()
     for c in classificati:
         if c["esito"] != "da-confermare":
@@ -241,5 +241,5 @@ def trova_gia_inseriti(classificati: list[dict], uscite: list[dict], entrate: li
             scelta, testo = _entrata_gia_inserita(m, entrate or [], usati)
         if scelta:
             usati.add(scelta.get("id"))
-            trovati[m["id"]] = testo
+            trovati[m["id"]] = (testo, scelta)
     return trovati

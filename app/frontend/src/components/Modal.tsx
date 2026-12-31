@@ -54,12 +54,16 @@ export default function Modal({ isOpen, onClose, title, children, fullScreen: fu
   const inizio = useRef<string | null>(null);
   const ultimo = useRef({ onClose, conferma });
   ultimo.current = { onClose, conferma };
-  const valori = () => Array.from(
-    panelRef.current?.querySelectorAll<HTMLElement>('input, textarea, select, [aria-haspopup="listbox"], [aria-checked]') ?? []
-  ).map(el => {
-    if (el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio')) return el.checked;
-    return 'value' in el && el.tagName !== 'BUTTON' ? el.value : el.getAttribute('aria-checked') ?? el.textContent;
-  }).join('|');
+  // Null se non ci sono ancora campi (es. una scelta prima del modulo): si riparte dal tocco dopo.
+  const valori = () => {
+    const campi = Array.from(
+      panelRef.current?.querySelectorAll<HTMLElement>('input, textarea, select, [aria-haspopup="listbox"], [aria-checked]') ?? []
+    );
+    return campi.length === 0 ? null : campi.map(el => {
+      if (el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio')) return el.checked;
+      return 'value' in el && el.tagName !== 'BUTTON' ? el.value : el.getAttribute('aria-checked') ?? el.textContent;
+    }).join('|');
+  };
   const segnaInizio = () => { if (mobileFull && !consultazione && inizio.current === null) inizio.current = valori(); };
   const chiudiConControllo = useCallback(() => {
     if (ultimo.current.conferma) setConferma(false);

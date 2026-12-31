@@ -104,6 +104,15 @@ export function ContenutoBanca({ banca, inPopup = false, vuoto = null }: { banca
     }
   };
 
+  const segnaRegistrato = async (m: MovimentoDaConfermare) => {
+    setAperto(null);
+    try {
+      await segna([m.riga], STATO_REGISTRATO);
+    } catch (e: any) {
+      setMessaggio({ ok: false, testo: e?.message || 'Movimento non segnato come inserito: controlla la connessione e riprova.' });
+    }
+  };
+
   const annullaIgnora = async () => {
     if (!ignorato) return;
     const { riga } = ignorato;
@@ -212,10 +221,10 @@ export function ContenutoBanca({ banca, inPopup = false, vuoto = null }: { banca
                 {m.giaInserito && (
                   <button
                     type="button"
-                    onClick={() => segna([m.riga], STATO_REGISTRATO)}
+                    onClick={() => segnaRegistrato(m)}
                     aria-label="Già inserito"
                     title={`Già inserito (${m.giaInserito}): non aggiungere niente`}
-                    className="p-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white cursor-pointer shrink-0"
+                    className="w-9 h-9 flex items-center justify-center rounded-lg bg-orange-600 hover:bg-orange-700 text-white cursor-pointer shrink-0"
                   >
                     <Check className="w-4 h-4" strokeWidth={3} />
                   </button>
@@ -225,7 +234,7 @@ export function ContenutoBanca({ banca, inPopup = false, vuoto = null }: { banca
                   onClick={() => ignora(m)}
                   aria-label="Ignora movimento"
                   title="Ignora (non registrarlo)"
-                  className="w-9 h-9 ml-1 flex items-center justify-center rounded-lg text-ink-soft dark:text-slate-400 hover:text-down dark:hover:text-down hover:bg-canvas dark:hover:bg-white/10 cursor-pointer shrink-0"
+                  className="w-9 h-9 flex items-center justify-center rounded-lg text-ink-soft dark:text-slate-400 hover:text-down dark:hover:text-down hover:bg-canvas dark:hover:bg-white/10 cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -243,7 +252,7 @@ export function ContenutoBanca({ banca, inPopup = false, vuoto = null }: { banca
       <RegistraMovimentoModal
         movimento={aperto}
         onClose={() => setAperto(null)}
-        onRegistrato={m => { segna([m.riga], STATO_REGISTRATO); setAperto(null); }}
+        onRegistrato={segnaRegistrato}
       />
     </div>
   );

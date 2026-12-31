@@ -63,6 +63,11 @@ def test_movimenti_da_confermare_ignorati():
     assert pianifica([cl(1, "a", "Unicredit", "2026-11-11", 1600, "da-confermare", {"tipo": "entrata", "categoria": "Stipendio"})]) == []
 
 
+def gia_inseriti(*args):
+    """Solo i testi da mostrare, senza i record."""
+    return {k: testo for k, (testo, _) in trova_gia_inseriti(*args).items()}
+
+
 def uscita(id_, data, importo, conto="Trade Republic"):
     return {"id": id_, "data": data, "mese": "Ottobre", "descrizione": f"Spesa {id_}", "conto": conto, "importo": importo}
 
@@ -72,19 +77,19 @@ def da_confermare(id_, data, importo, conto="Trade Republic"):
 
 
 def test_gia_inserito_stesso_conto_e_importo_a_pochi_giorni():
-    trovati = trova_gia_inseriti([da_confermare("m1", "2026-10-11", -60.7), da_confermare("m2", "2026-10-11", -55)],
+    trovati = gia_inseriti([da_confermare("m1", "2026-10-11", -60.7), da_confermare("m2", "2026-10-11", -55)],
                                  [uscita("a", "10/10/2026", 60.7), uscita("b", "09/10/2026", 55)])
     assert trovati == {"m1": "Spesa a del 10/10", "m2": "Spesa b del 09/10"}
 
 
 def test_niente_suggerimento_con_altro_conto_importo_o_data_lontana():
-    assert trova_gia_inseriti([da_confermare("m1", "2026-10-11", -55)],
+    assert gia_inseriti([da_confermare("m1", "2026-10-11", -55)],
                               [uscita("a", "10/10/2026", 55, "Unicredit"), uscita("b", "10/10/2026", 54),
                                uscita("c", "01/10/2026", 55)]) == {}
 
 
 def test_un_record_vale_per_un_solo_movimento():
-    trovati = trova_gia_inseriti([da_confermare("m1", "2026-10-11", -55), da_confermare("m2", "2026-10-11", -55)],
+    trovati = gia_inseriti([da_confermare("m1", "2026-10-11", -55), da_confermare("m2", "2026-10-11", -55)],
                                  [uscita("a", "11/10/2026", 55)])
     assert len(trovati) == 1
 
@@ -94,7 +99,7 @@ def entrata(id_, mese, anno, importo, conto="Unicredit", categoria="Stipendio"):
 
 
 def test_entrata_gia_inserita_stesso_conto_importo_e_mese():
-    trovati = trova_gia_inseriti([da_confermare("m1", "2026-11-12", 1689.28, "Unicredit"),
+    trovati = gia_inseriti([da_confermare("m1", "2026-11-12", 1689.28, "Unicredit"),
                                   da_confermare("m2", "2026-12-01", 3.13)],
                                  [], [entrata("e1", "Novembre", 2026, 1689.28),
                                       entrata("e2", "Dicembre", 2026, 3.13, "Trade Republic", "Interessi")])
@@ -103,15 +108,15 @@ def test_entrata_gia_inserita_stesso_conto_importo_e_mese():
 
 def test_entrata_nel_mese_vicino_vince_lo_stesso_mese():
     # Stipendio arrivato il 27 e imputato al mese dopo.
-    assert trova_gia_inseriti([da_confermare("m1", "2026-10-27", 1800, "Unicredit")], [],
+    assert gia_inseriti([da_confermare("m1", "2026-10-27", 1800, "Unicredit")], [],
                               [entrata("e1", "Novembre", 2026, 1800)]) == {"m1": "Stipendio di novembre"}
-    assert trova_gia_inseriti([da_confermare("m1", "2026-10-27", 1800, "Unicredit")], [],
+    assert gia_inseriti([da_confermare("m1", "2026-10-27", 1800, "Unicredit")], [],
                               [entrata("e1", "Novembre", 2026, 1800, categoria="Altro"),
                                entrata("e2", "Ottobre", 2026, 1800)]) == {"m1": "Stipendio di ottobre"}
 
 
 def test_entrata_niente_con_altro_conto_importo_o_mese_lontano():
-    assert trova_gia_inseriti([da_confermare("m1", "2026-11-12", 1689.28, "Unicredit")], [],
+    assert gia_inseriti([da_confermare("m1", "2026-11-12", 1689.28, "Unicredit")], [],
                               [entrata("a", "Novembre", 2026, 1689.28, "Trade Republic"),
                                entrata("b", "Novembre", 2026, 1689.29),
                                entrata("c", "Settembre", 2026, 1689.28),
@@ -119,5 +124,5 @@ def test_entrata_niente_con_altro_conto_importo_o_mese_lontano():
 
 
 def test_entrata_non_confusa_con_una_uscita():
-    assert trova_gia_inseriti([da_confermare("m1", "2026-10-27", 1800, "Unicredit")],
+    assert gia_inseriti([da_confermare("m1", "2026-10-27", 1800, "Unicredit")],
                               [uscita("a", "27/10/2026", 1800, "Unicredit")]) == {}

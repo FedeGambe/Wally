@@ -57,6 +57,7 @@ def test_senza_registra_solo_la_lista(foglio):
     assert voce["movimento"]["id"] == "spesa"
     # Suggerimenti per il modulo: spesa già inserita e data probabile (Trade Republic: il giorno prima).
     assert voce["giaInserito"] == "Pizza del 05/10"
+    assert voce["recordInserito"] == {"data": "05/10/2026", "descrizione": "Pizza", "conto": "Trade Republic", "importo": 12.5}
     assert voce["dataProbabile"] == "2026-10-05"
 
 

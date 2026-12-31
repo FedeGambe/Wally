@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, ArrowLeftRight } from 'lucide-react';
+import { Check, ArrowDownRight, ArrowUpRight, ArrowLeftRight } from 'lucide-react';
 import Modal from '../Modal';
 import AggiungiUscitaForm from '../uscite/AggiungiUscitaForm';
 import AggiungiEntrataForm from '../entrate/AggiungiEntrataForm';
@@ -27,10 +27,13 @@ const TIPI: { id: Tipo; label: string; icon: React.ComponentType<{ className?: s
  * "Aggiungi Dato", precompilati con data, conto e importo della banca: resta
  * da scegliere categoria e descrizione. Il tipo proposto segue il segno (o la
  * regola che l'ha riconosciuto, es. Stipendio → Entrata) e si può cambiare.
+ * Se sembra già inserito a mano, prima mostra il record trovato accanto al
+ * movimento: "È la stessa" lo segna senza aggiungere niente, altrimenti si
+ * passa ai moduli.
  */
 export default function RegistraMovimentoModal({ movimento, onClose, onRegistrato }: RegistraMovimentoModalProps) {
   return (
-    <Modal isOpen={Boolean(movimento)} onClose={onClose} title="Registra movimento" borderless fullScreenOnMobile>
+    <Modal isOpen={Boolean(movimento)} onClose={onClose} title={movimento?.giaInserito ? 'Già inserito?' : 'Registra movimento'} borderless fullScreenOnMobile>
       {/* key: il contenuto riparte da zero per ogni movimento aperto */}
       {movimento && <Contenuto key={movimento.movimento.id} m={movimento} onRegistrato={() => onRegistrato(movimento)} />}
     </Modal>
@@ -47,6 +50,8 @@ function Contenuto({ m, onRegistrato }: { m: MovimentoDaConfermare; onRegistrato
   const tipoProposto: Tipo = proposta?.tipo === 'trasferimento' ? 'trasferimento'
     : proposta?.tipo === 'entrata' || movimento.importo > 0 ? 'entrata' : 'uscita';
   const [tipo, setTipo] = useState<Tipo>(tipoProposto);
+
+  const [confronto, setConfronto] = useState(Boolean(m.giaInserito));
 
   const [anno, mese] = movimento.data.split('-').map(Number);
   const importo = Math.abs(movimento.importo);
@@ -66,6 +71,7 @@ function Contenuto({ m, onRegistrato }: { m: MovimentoDaConfermare; onRegistrato
         {movimento.descrizione || 'La banca non indica la causale (pagamento con carta).'}
       </div>
 
+      {confronto ? <Confronto m={m} onStessa={onRegistrato} onDiversa={() => setConfronto(false)} /> : <>
       <div className="grid grid-cols-3 gap-2" role="tablist">
         {TIPI.map(t => {
           const Icon = t.icon;
@@ -112,6 +118,50 @@ function Contenuto({ m, onRegistrato }: { m: MovimentoDaConfermare; onRegistrato
           }}
         />
       )}
+      </>}
     </div>
+  );
+}
+
+/** Il record inserito a mano che sembra già questo movimento, e la scelta. */
+function Confronto({ m, onStessa, onDiversa }: { m: MovimentoDaConfermare; onStessa: () => void; onDiversa: () => void }) {
+  const r = m.recordInserito;
+  const entrata = m.movimento.importo > 0;
+  const righe: [string, string | undefined][] = r ? [
+    [r.data ? 'Data' : 'Mese', r.data || [r.mese, r.anno].filter(Boolean).join(' ')],
+    ['Categoria', [r.macroCategoria, r.categoria].filter(Boolean).join(' · ')],
+    ['Conto', r.conto],
+    ['Dettagli', r.dettagli]
+  ] : [];
+  return (
+    <>
+      <section className="p-4 rounded-2xl bg-orange-50 dark:bg-orange-500/10">
+        <h3 className="text-xs font-semibold text-orange-700 dark:text-orange-400">{entrata ? 'Entrata' : 'Spesa'} già in Wally</h3>
+        <div className="mt-1 flex items-baseline justify-between gap-3 text-base font-bold text-ink dark:text-slate-100">
+          <span className="min-w-0 break-words">{r?.descrizione || r?.categoria || m.giaInserito}</span>
+          {r?.importo !== undefined && <span className="shrink-0 tabular-nums">{formatEuro(r.importo)}</span>}
+        </div>
+        <dl className="mt-3 space-y-1.5 text-sm">
+          {righe.filter(([, valore]) => valore).map(([nome, valore]) => (
+            <div key={nome} className="flex justify-between gap-3">
+              <dt className="text-ink-soft dark:text-slate-400">{nome}</dt>
+              <dd className="min-w-0 text-right font-semibold text-ink dark:text-slate-200 break-words">{valore}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <p className="text-xs text-ink-soft dark:text-slate-400">
+        Abbinata perché ha lo stesso conto, lo stesso importo e {entrata ? 'un mese uguale o vicino' : 'una data vicina'}.
+      </p>
+      <div className="grid gap-2">
+        <button type="button" onClick={onStessa} className="flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded-xl bg-orange-700 hover:bg-orange-800 text-white text-sm font-bold cursor-pointer">
+          <Check className="w-4 h-4" strokeWidth={3} />
+          È la stessa, non aggiungere niente
+        </button>
+        <button type="button" onClick={onDiversa} className="min-h-11 px-4 py-2.5 rounded-xl bg-canvas dark:bg-white/10 text-ink dark:text-slate-200 text-sm font-bold cursor-pointer">
+          È un'altra, registrala
+        </button>
+      </div>
+    </>
   );
 }
