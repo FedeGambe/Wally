@@ -27,7 +27,7 @@ Stanno nella cartella `docs/`, accanto a questa cartella `guide/`.
 | `documentazione.html` | Rimando a `index.html`, per i vecchi link |
 | `demo/` | La demo con dati finti, generata da `npm run build:demo`. Non si modifica a mano |
 | `img/` | Copertine, banner e favicon del sito |
-| `progetto.json` | La scheda del progetto per il sito progetti.federicogamberini.it |
+| `progetto.json` | La scheda del progetto per il sito www.federicogamberini.it |
 
 ## Cos'è Wally in due righe
 
