@@ -20,7 +20,7 @@
  * variabili elencate nell'array delle dipendenze `[...]` alla fine.
  * Vedi docs/guide/GUIDA-REACT-TS.md per una spiegazione più estesa.
  */
-import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { CheckCircle2, RefreshCw } from 'lucide-react';
@@ -559,6 +559,14 @@ function DashboardShell({
 
   // Su telefono: tirando giù la pagina quando è già in cima si risincronizzano i fogli.
   const mainRef = useRef<HTMLElement>(null);
+  // Cambiando scheda nella stessa pagina (es. Cruscotto → Rendimenti dalla barra in basso) si
+  // riparte dall'alto. Fra pagine diverse succede già da sé, quando la vecchia esce.
+  const vistaPrima = useRef({ activeView, schedaAperta });
+  useLayoutEffect(() => {
+    const prima = vistaPrima.current;
+    vistaPrima.current = { activeView, schedaAperta };
+    if (prima.activeView === activeView && prima.schedaAperta !== schedaAperta) mainRef.current?.scrollTo(0, 0);
+  }, [activeView, schedaAperta]);
   const pull = usePullToRefresh(mainRef, handleRefreshData, isRefreshing);
   // Dopo un aggiornamento finito bene, l'indicatore mostra una spunta per un attimo.
   const [pullDone, setPullDone] = useState(false);
@@ -575,6 +583,21 @@ function DashboardShell({
   const showPullIndicator = pull > 0 || isRefreshing || pullDone;
   // Di quanto scende il contenuto: segue il dito, poi resta aperto finché si aggiorna.
   const pullOffset = pull > 0 ? pull : (isRefreshing || pullDone ? 48 : 0);
+
+  // Primo accesso su un dispositivo: il mese scelto all'avvio viene dai dati di esempio. Quando
+  // arrivano quelli veri si passa al mese in corso, a meno che nel frattempo non ne sia stato scelto un altro.
+  const meseIniziale = useRef<string | null>(`${selectedMonth} ${selectedYear}`);
+  useEffect(() => {
+    if (meseIniziale.current === null) return;
+    const oggi = new Date();
+    const anno = oggi.getFullYear(), mese = MESI_ITALIANI[oggi.getMonth()];
+    if (!data.risparmio.some(r => r.anno === anno && r.mese?.toLowerCase().trim() === mese.toLowerCase())) return;
+    if (meseIniziale.current === `${selectedMonth} ${selectedYear}`) {
+      setSelectedYear(String(anno));
+      setSelectedMonth(mese);
+    }
+    meseIniziale.current = null;
+  }, [data, selectedMonth, selectedYear]);
 
   // Auto-correct selectedMonth when selectedYear or the live finance data changes
   useEffect(() => {

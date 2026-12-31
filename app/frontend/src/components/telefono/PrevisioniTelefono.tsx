@@ -108,10 +108,10 @@ export function ProssimiMesiTelefono({ dati: f }: { dati: Flussi | NonDisponibil
   const punti = [
     // Il primo mese previsto si attacca all'ultimo vero, così la linea è continua.
     ...storico.map((s, i) => ({
-      x: s.mese, vero: s[serie], fuori: s.straordinarieEntrate + s.straordinarieUscite, soglia: conSoglia ? s.sogliaSpese : undefined,
+      x: s.mese, vero: s[serie], fuoriEntrate: s.straordinarieEntrate, fuoriUscite: s.straordinarieUscite, soglia: conSoglia ? s.sogliaSpese : undefined,
       ...(i === storico.length - 1 ? { centrale: s[serie], fascia: [s[serie], s[serie]] as [number, number] } : {}),
     })),
-    ...previsti.map(p => ({ x: p.mese, vero: undefined, fuori: 0, centrale: p[serie].centrale, fascia: [p[serie].basso, p[serie].alto] as [number, number], soglia: conSoglia ? p.sogliaSpese : undefined })),
+    ...previsti.map(p => ({ x: p.mese, vero: undefined, fuoriEntrate: 0, fuoriUscite: 0, centrale: p[serie].centrale, fascia: [p[serie].basso, p[serie].alto] as [number, number], soglia: conSoglia ? p.sogliaSpese : undefined })),
   ];
   const totale = (s: 'entrate' | 'spese') => {
     const t = previsti.reduce((x, p) => x + p[s].centrale, 0);
@@ -127,7 +127,9 @@ export function ProssimiMesiTelefono({ dati: f }: { dati: Flussi | NonDisponibil
         <Titolo destra={<Segmenti voci={SERIE} attiva={serie} onChange={setSerie} etichetta="Cosa vedere" />}>Mese per mese</Titolo>
         <GraficoStima punti={punti} colore={COLORE[serie]} iniziale={previsti[0].mese} asseX={mese} asseY={euroAsse}
           lettura={p => <><span className="capitalize">{meseLungo(p.x)}</span>: {p.vero !== undefined
-            ? <><strong>{euroEsatto(p.vero)}</strong>{p.fuori > 0 && <span className="block text-xs">Senza voci straordinarie: {euroEsatto(p.fuori)}</span>}</>
+            ? <><strong>{euroEsatto(p.vero)}</strong>
+                {p.fuoriEntrate > 0 && <span className="block text-xs">Entrate straordinarie escluse: {euroEsatto(p.fuoriEntrate)}</span>}
+                {p.fuoriUscite > 0 && <span className="block text-xs">Uscite straordinarie escluse: {euroEsatto(p.fuoriUscite)}</span>}</>
             : <><strong>{stimaEuro(p.centrale!)}</strong>, {traEuro({ basso: p.fascia![0], alto: p.fascia![1] })}</>}
             {p.soglia !== undefined && <span className="block text-xs">Soglia {euroIntero(p.soglia)}</span>}</>}
           legenda={[{ nome: SERIE[serie], colore: COLORE[serie] }, ...VOCI_STIMA, ...(punti.some(p => p.soglia !== undefined) ? [{ nome: 'Soglia', colore: COLORI.soglia, forma: 'puntini' as const }] : [])]} />

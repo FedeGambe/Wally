@@ -267,7 +267,7 @@ export default function DropdownMenu({
         aria-label={ariaLabel ?? (hideLabel || hideLabelOnMobile ? `${label}: ${typeof displayValue === 'string' && displayValue ? displayValue : value || placeholder}` : undefined)}
         className={`flex items-center gap-1 sm:gap-1.5 bg-canvas dark:bg-slate-400/10 hover:bg-hairline/60 dark:hover:bg-slate-400/20 rounded-xl text-xs font-bold text-ink-soft dark:text-slate-300 transition-all cursor-pointer outline-none focus-visible:ring-2 ${accentCls.ring} ${open ? 'ring-2' : ''} ${
           borderless ? '' : 'border border-hairline dark:border-white/10 dark:hover:border-white/20'
-        } ${fullWidth ? 'w-full justify-between px-3 py-2.5' : compatto ? "tocco-libero relative px-2.5 py-1.5 whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']" : 'px-2.5 py-1.5'}`}
+        } ${fullWidth ? 'w-full justify-between px-3 py-2.5' : compatto ? "tocco-libero relative px-2.5 py-1.5 whitespace-nowrap after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']" : "relative px-2.5 py-1.5 max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-1 max-md:after:content-['']"}`}
       >
         {Icon && <Icon className={`w-3.5 h-3.5 text-ink-soft shrink-0 ${hideLabelOnMobile ? 'max-md:hidden' : ''}`} />}
         <span className={`truncate ${fullWidth ? 'flex-1 text-left' : 'max-w-[10rem]'}`}>

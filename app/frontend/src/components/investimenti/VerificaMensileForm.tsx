@@ -1,4 +1,5 @@
 import CampiMancanti from '../CampiMancanti';
+import PiedeModulo from '../PiedeModulo';
 import React, { useEffect, useState } from 'react';
 import { Calendar, LineChart } from 'lucide-react';
 import { useFinanceData } from '../../context/FinanceDataContext';
@@ -194,16 +195,17 @@ export default function VerificaMensileForm({ onSaved }: VerificaMensileFormProp
         </div>
       ))}
 
-      {error && <p className="text-xs text-down font-semibold">{error}</p>}
-
-      <CampiMancanti campi={[[daScrivere.length > 0, 'almeno un valore'], [!mancaProdotto, 'strumento del saveback'], [daScrivere.every(v => v.ammetteNegativi || Number(valori[v.id]) >= 0), 'valori non negativi']]} />
-      <button
-        type="submit"
-        disabled={!isValid || isSaving}
-        className="w-full py-3 bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-      >
-        {isSaving ? 'Salvataggio...' : `Salva verifica${daScrivere.length > 0 ? ` (${daScrivere.length} valor${daScrivere.length === 1 ? 'e' : 'i'})` : ''}`}
-      </button>
+      <PiedeModulo>
+        {error && <p className="text-xs text-down font-semibold">{error}</p>}
+        <CampiMancanti campi={[[daScrivere.length > 0, 'almeno un valore'], [!mancaProdotto, 'strumento del saveback'], [daScrivere.every(v => v.ammetteNegativi || Number(valori[v.id]) >= 0), 'valori non negativi']]} />
+        <button
+          type="submit"
+          disabled={!isValid || isSaving}
+          className="w-full py-3 bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        >
+          {isSaving ? 'Salvataggio...' : `Salva verifica${daScrivere.length > 0 ? ` (${daScrivere.length} valor${daScrivere.length === 1 ? 'e' : 'i'})` : ''}`}
+        </button>
+      </PiedeModulo>
     </form>
   );
 }

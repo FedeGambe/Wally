@@ -56,14 +56,14 @@ export default function PanoramicaPatrimonioCard({ capitaleDisponibile, capitale
             <span key={p.nome} className={`rounded-full min-w-1 ${p.fondo}`} style={{ flexGrow: p.valore, flexBasis: 0 }} />
           ))}
         </span>
-        <span className="grid grid-cols-3 gap-2 mt-3">
+        <span className="grid grid-cols-3 gap-2 max-[359px]:grid-cols-[auto_auto_auto] max-[359px]:justify-between max-[359px]:gap-1 mt-3">
           {parti.map(p => (
             <span key={p.nome} className="block min-w-0">
-              <span className="flex items-center gap-1.5 text-2xs font-semibold text-ink-soft">
+              <span className="flex items-center gap-1.5 max-[359px]:gap-1 text-2xs font-semibold text-ink-soft">
                 <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full shrink-0 ${p.fondo}`} />
                 {p.nome}
               </span>
-              <span className="block mt-1 text-[0.9375rem] font-bold font-display leading-none tabular-nums text-ink"><EuroAmount value={p.valore} /></span>
+              <span className="block mt-1 text-[0.9375rem] max-[359px]:text-[0.8125rem] font-bold font-display leading-none tabular-nums text-ink"><EuroAmount value={p.valore} /></span>
             </span>
           ))}
         </span>

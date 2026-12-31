@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { LiquidNavbar } from './ui/liquid-glass-navbar';
 
 /**
@@ -58,6 +58,14 @@ interface BarraSchedeProps<T extends string> {
 }
 
 export default function BarraSchede<T extends string>({ schede, attiva, onChange, ariaLabel, compatta, accento = '#0284c7', fissa = false, classeAttiva, variante = 'piatta', className = '' }: BarraSchedeProps<T>) {
+  // Cambiando scheda si riparte dall'alto, non dal punto in cui era arrivata quella prima.
+  const precedente = useRef(attiva);
+  useLayoutEffect(() => {
+    if (precedente.current === attiva) return;
+    precedente.current = attiva;
+    document.getElementById('main-content')?.scrollTo(0, 0);
+  }, [attiva]);
+
   const contenitore = `flex justify-center ${
     fissa ? 'barra-schede-fissa sticky top-[-16px] md:top-[-32px] z-30 -mt-4 pt-4 pb-1 pointer-events-none [&>*]:pointer-events-auto' : ''
   } ${className}`;
@@ -91,7 +99,7 @@ export default function BarraSchede<T extends string>({ schede, attiva, onChange
               aria-selected={scelta}
               onClick={() => onChange(s.id)}
               style={scelta && !classeAttiva ? { backgroundColor: pieno } : undefined}
-              className={`inline-flex items-center justify-center gap-2 h-9 px-3 sm:px-4 text-xs sm:text-sm font-bold rounded-full whitespace-nowrap transition-colors cursor-pointer ${
+              className={`relative max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-1 max-md:after:content-[''] inline-flex items-center justify-center gap-2 h-9 px-3 sm:px-4 text-xs sm:text-sm font-bold rounded-full whitespace-nowrap transition-colors cursor-pointer ${
                 scelta
                   ? `${classeAttiva ?? 'text-white'} shadow-xs`
                   : 'text-ink-soft dark:text-slate-400 hover:text-ink dark:hover:text-white hover:bg-canvas dark:hover:bg-slate-800/30'

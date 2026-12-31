@@ -99,14 +99,14 @@ export default function PatrimonioTelefono({ p, variazione, interessiAperti }: {
         <span className="flex gap-[3px] h-2 mt-4" aria-hidden="true">
           {PARTI.filter(x => importi[x] > 0).map(x => <span key={x} className={`rounded-full min-w-1 ${FONDI[x]}`} style={{ flexGrow: importi[x], flexBasis: 0 }} />)}
         </span>
-        <div role="group" aria-label="Conti da mostrare" className="grid grid-cols-3 gap-1 mt-2 -mx-2">
+        <div role="group" aria-label="Conti da mostrare" className="grid grid-cols-3 max-[359px]:grid-cols-[auto_auto_auto] max-[359px]:justify-between gap-1 max-[359px]:gap-0 mt-2 -mx-2 max-[359px]:-mx-1">
           {PARTI.map(x => (
             <button key={x} type="button" onClick={() => setFiltro(f => (f === x ? 'totale' : x))} aria-pressed={filtro === x}
-              className={`min-w-0 min-h-14 px-2 py-1.5 rounded-xl text-left cursor-pointer ${filtro === x ? 'bg-canvas dark:bg-[rgb(255_255_255/0.1)]' : ''}`}>
-              <span className="flex items-center gap-1.5 text-2xs font-semibold text-ink-soft">
+              className={`min-w-0 min-h-14 px-2 max-[359px]:px-1 py-1.5 rounded-xl text-left cursor-pointer ${filtro === x ? 'bg-canvas dark:bg-[rgb(255_255_255/0.1)]' : ''}`}>
+              <span className="flex items-center gap-1.5 max-[359px]:gap-1 text-2xs font-semibold text-ink-soft">
                 <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full shrink-0 ${FONDI[x]}`} />{NOMI_FILTRO[x]}
               </span>
-              <span className="block mt-1 text-[0.9375rem] font-bold font-display leading-none tabular-nums text-ink"><EuroAmount value={importi[x]} /></span>
+              <span className="block mt-1 text-[0.9375rem] max-[359px]:text-[0.8125rem] font-bold font-display leading-none tabular-nums text-ink"><EuroAmount value={importi[x]} /></span>
             </button>
           ))}
         </div>

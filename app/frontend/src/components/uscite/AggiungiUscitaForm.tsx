@@ -9,6 +9,7 @@ import { MESI_ITALIANI } from '../../utils/date';
 import { formatEuro } from '../../utils/format';
 import { creaSuggeritore } from '../../utils/suggerisciCategoria';
 import CampiMancanti from '../CampiMancanti';
+import PiedeModulo from '../PiedeModulo';
 import DropdownMenu from '../DropdownMenu';
 import AmountHero from '../AmountHero';
 import ContantiBreakdown, { EMPTY_CONTANTI_COUNTS, contantiTotal, type ContantiCounts } from '../ContantiBreakdown';
@@ -402,16 +403,17 @@ export default function AggiungiUscitaForm({ onSaved, iniziale }: AggiungiUscita
         </div>
       </div>
 
-      {error && <p className="text-xs text-down font-semibold">{error}</p>}
-
-      <CampiMancanti campi={[[Number(importo) > 0, 'importo'], [dataStr, 'data'], [descrizione.trim(), 'descrizione'], [macroCategoria, 'macro categoria'], [categoria, 'categoria'], [conto, 'conto']]} />
-      <button
-        type="submit"
-        disabled={!isValid || isSaving}
-        className="w-full py-3 bg-orange-700 hover:bg-orange-800 text-white font-bold text-sm rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-      >
-        {isSaving ? 'Salvataggio...' : 'Aggiungi Uscita'}
-      </button>
+      <PiedeModulo>
+        {error && <p className="text-xs text-down font-semibold">{error}</p>}
+        <CampiMancanti campi={[[Number(importo) > 0, 'importo'], [dataStr, 'data'], [descrizione.trim(), 'descrizione'], [macroCategoria, 'macro categoria'], [categoria, 'categoria'], [conto, 'conto']]} />
+        <button
+          type="submit"
+          disabled={!isValid || isSaving}
+          className="w-full py-3 bg-orange-700 hover:bg-orange-800 text-white font-bold text-sm rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        >
+          {isSaving ? 'Salvataggio...' : 'Aggiungi Uscita'}
+        </button>
+      </PiedeModulo>
     </form>
   );
 }

@@ -170,6 +170,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | `BarreCategorie.tsx` | Versione da telefono delle ciambelle: una barra per categoria |
 | `FinanceKpiCard.tsx` | Card con un indicatore (titolo, cifra, icona, dettaglio) |
 | `EuroAmount.tsx` | Cifra in euro con i decimali più piccoli |
+| `PiedeModulo.tsx` | Fondo dei moduli: errore, campi mancanti e pulsante di conferma; su telefono resta fisso in basso |
 | `AmountHero.tsx` | Campo importo grande in cima ai moduli di inserimento |
 | `ContantiBreakdown.tsx` | Scelta di quante banconote per taglio quando il conto è Contanti |
 | `FloatingAddButton.tsx` | Bottone "+" fisso: in basso a destra, su telefono al centro della barra in basso |

@@ -6,6 +6,7 @@ import { useSaveAndPush } from '../../hooks/useSaveAndPush';
 import { saveToLocalStorage, EntrataRecord } from '../../data/mockData';
 import { MESI_ITALIANI } from '../../utils/date';
 import CampiMancanti from '../CampiMancanti';
+import PiedeModulo from '../PiedeModulo';
 import DropdownMenu from '../DropdownMenu';
 import AmountHero from '../AmountHero';
 import ContantiBreakdown, { EMPTY_CONTANTI_COUNTS, contantiTotal, type ContantiCounts } from '../ContantiBreakdown';
@@ -229,16 +230,17 @@ export default function AggiungiEntrataForm({ onSaved, iniziale }: AggiungiEntra
         )
       )}
 
-      {error && <p className="text-xs text-down font-semibold">{error}</p>}
-
-      <CampiMancanti campi={[[Number(importo) > 0, 'importo'], [categoria, 'categoria'], [conto, 'conto']]} />
-      <button
-        type="submit"
-        disabled={!isValid || isSaving}
-        className="w-full py-3 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-      >
-        {isSaving ? 'Salvataggio...' : 'Aggiungi Entrata'}
-      </button>
+      <PiedeModulo>
+        {error && <p className="text-xs text-down font-semibold">{error}</p>}
+        <CampiMancanti campi={[[Number(importo) > 0, 'importo'], [categoria, 'categoria'], [conto, 'conto']]} />
+        <button
+          type="submit"
+          disabled={!isValid || isSaving}
+          className="w-full py-3 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        >
+          {isSaving ? 'Salvataggio...' : 'Aggiungi Entrata'}
+        </button>
+      </PiedeModulo>
     </form>
   );
 }

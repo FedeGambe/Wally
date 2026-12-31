@@ -101,11 +101,6 @@ export default function FondoPensione({
 
     // Check if the data comes from Google Sheets. Google Sheets maps fields like 'contrVolontaria' or 'totAccumulato'.
     const isFromSheets = rawList.some((item: any) => 'contrVolontaria' in item || 'totAccumulato' in item);
-    console.log("FONDO_PENSIONE_DATA length:", rawList.length, "isFromSheets:", isFromSheets);
-    if (rawList.length > 0) {
-      console.log("First raw item keys/values:", JSON.stringify(rawList[0]));
-    }
-    
     if (isFromSheets && rawList.length > 0) {
       // Skip the second row of the Google Sheet, which is at index 0 of the parsed data
       // (This is the calculations/percentage row)
@@ -113,7 +108,7 @@ export default function FondoPensione({
     }
 
     return rawList
-      .map((item: any, index: number) => {
+      .map((item: any) => {
         const tfr = Number(item.tfr) || 0;
         const contrBase = Number(item.contrBase) || 0;
         
@@ -140,24 +135,14 @@ export default function FondoPensione({
         }
         let totCumulativo = 0;
 
-        // Debugging totAccumulato mapping
-        console.log(`[FondoPensione Map Item ${index}] Month: "${item.mese}"`);
-        console.log(contrVolont)
-        console.log(` - item.totAccumulato:`, item.totAccumulato, `(type: ${typeof item.totAccumulato})`);
-        console.log(` - item.totCumulativo:`, item.totCumulativo, `(type: ${typeof item.totCumulativo})`);
-        console.log(` - keys in item:`, Object.keys(item));
-
         // totAccumulato è il nome della colonna sul foglio Google, totCumulativo quello usato
         // dai dati mock: si prova prima la colonna del foglio, poi quella mock, poi si resta a 0.
         if (item.totAccumulato !== undefined && item.totAccumulato !== null && item.totAccumulato !== '') {
           totCumulativo = Number(item.totAccumulato);
-          console.log(` - Selected totAccumulato -> Number:`, totCumulativo);
         } else if (item.totCumulativo !== undefined && item.totCumulativo !== null && item.totCumulativo !== '') {
           totCumulativo = Number(item.totCumulativo);
-          console.log(` - Selected totCumulativo -> Number:`, totCumulativo);
         }
         if (isNaN(totCumulativo)) {
-          console.log(` - totCumulativo is NaN! Resetting to 0`);
           totCumulativo = 0;
         }
         

@@ -72,7 +72,7 @@ export default function CruscottoInspectorWidget({ record, formatEuro, formatPer
       </div>
 
       <div className="text-3xs text-ink-soft font-medium">
-        * Mostra il mese selezionato globalmente o quello precedente se è selezionato il mese corrente.
+        * Mostra il mese scelto in alto; se non è ancora compilato, l'ultimo mese con i dati.
       </div>
     </>
   );

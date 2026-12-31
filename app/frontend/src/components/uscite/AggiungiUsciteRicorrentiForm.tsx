@@ -1,4 +1,5 @@
 import CampiMancanti from '../CampiMancanti';
+import PiedeModulo from '../PiedeModulo';
 import React, { useState } from 'react';
 import { CheckCircle2, Circle, ArrowLeftRight, PartyPopper, Repeat } from 'lucide-react';
 import { useFinanceData } from '../../context/FinanceDataContext';
@@ -202,8 +203,6 @@ export default function AggiungiUsciteRicorrentiForm({ onSaved }: AggiungiUscite
         </div>
       )}
 
-      {error && <p className="text-xs text-down font-semibold">{error}</p>}
-
       {presetMancanti.length > 0 && (
         <div className="pt-1 space-y-3">
           <div className="flex items-center justify-between text-sm pt-3">
@@ -214,14 +213,17 @@ export default function AggiungiUsciteRicorrentiForm({ onSaved }: AggiungiUscite
             <span className="font-bold text-ink dark:text-slate-200 tabular-nums">{formatEuro(totaleSelezionato)}</span>
           </div>
 
-          <CampiMancanti campi={[[isValid, 'almeno un\'uscita']]} />
-          <button
-            type="submit"
-            disabled={!isValid || isSaving}
-            className="w-full py-3 bg-orange-700 hover:bg-orange-800 text-white font-bold text-sm rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-          >
-            {isSaving ? 'Salvataggio...' : `Aggiungi ${presetSelezionati.length} uscit${presetSelezionati.length === 1 ? 'a' : 'e'} ricorrent${presetSelezionati.length === 1 ? 'e' : 'i'}`}
-          </button>
+          <PiedeModulo>
+            {error && <p className="text-xs text-down font-semibold">{error}</p>}
+            <CampiMancanti campi={[[isValid, 'almeno un\'uscita']]} />
+            <button
+              type="submit"
+              disabled={!isValid || isSaving}
+              className="w-full py-3 bg-orange-700 hover:bg-orange-800 text-white font-bold text-sm rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            >
+              {isSaving ? 'Salvataggio...' : `Aggiungi ${presetSelezionati.length} uscit${presetSelezionati.length === 1 ? 'a' : 'e'} ricorrent${presetSelezionati.length === 1 ? 'e' : 'i'}`}
+            </button>
+          </PiedeModulo>
         </div>
       )}
     </form>

@@ -1,4 +1,5 @@
 import CampiMancanti from '../CampiMancanti';
+import PiedeModulo from '../PiedeModulo';
 import React, { useId, useState } from 'react';
 import { CreditCard } from 'lucide-react';
 import { useFinanceData } from '../../context/FinanceDataContext';
@@ -292,28 +293,29 @@ export default function AggiungiConsumoForm({ onSaved, daUscita }: AggiungiConsu
         dal foglio Google (stessa formula della riga precedente) al prossimo aggiornamento.
       </p>
 
-      {error && <p className="text-xs text-down font-semibold">{error}</p>}
-
-<CampiMancanti campi={[[Number(costo) > 0, 'costo'], [dataStr, 'data'], [num(quantitaLitri) > 0, 'litri'], [num(prezzoAlLitro) > 0, 'prezzo al litro'], [num(kmFinali) > 0, 'km finali'], [!kmAlLitroAuto || kmAlLitroNum > 0, 'km/litro valido']]} />
-      <div className={daUscita ? 'grid grid-cols-2 gap-3' : ''}>
-        {daUscita && (
+      <PiedeModulo>
+        {error && <p className="text-xs text-down font-semibold">{error}</p>}
+        <CampiMancanti campi={[[Number(costo) > 0, 'costo'], [dataStr, 'data'], [num(quantitaLitri) > 0, 'litri'], [num(prezzoAlLitro) > 0, 'prezzo al litro'], [num(kmFinali) > 0, 'km finali'], [!kmAlLitroAuto || kmAlLitroNum > 0, 'km/litro valido']]} />
+        <div className={daUscita ? 'grid grid-cols-2 gap-3' : ''}>
+          {daUscita && (
+            <button
+              type="button"
+              onClick={onSaved}
+              disabled={isSaving}
+              className="py-3 bg-canvas dark:bg-white/10 text-ink dark:text-slate-200 font-bold text-sm rounded-xl transition-all disabled:opacity-50 cursor-pointer"
+            >
+              No, grazie
+            </button>
+          )}
           <button
-            type="button"
-            onClick={onSaved}
-            disabled={isSaving}
-            className="py-3 bg-canvas dark:bg-white/10 text-ink dark:text-slate-200 font-bold text-sm rounded-xl transition-all disabled:opacity-50 cursor-pointer"
+            type="submit"
+            disabled={!isValid || isSaving}
+            className="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
-            No, grazie
+            {isSaving ? 'Salvataggio...' : 'Aggiungi Consumo'}
           </button>
-        )}
-        <button
-          type="submit"
-          disabled={!isValid || isSaving}
-          className="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-        >
-          {isSaving ? 'Salvataggio...' : 'Aggiungi Consumo'}
-        </button>
-      </div>
+        </div>
+      </PiedeModulo>
     </form>
   );
 }

@@ -1,4 +1,5 @@
 import CampiMancanti from '../CampiMancanti';
+import PiedeModulo from '../PiedeModulo';
 import { annunciaSalvato } from '../../hooks/useSaveAndPush';
 import React, { useState } from 'react';
 import { CheckCircle2, Circle, PartyPopper, TrendingUp } from 'lucide-react';
@@ -186,8 +187,6 @@ export default function AggiungiInvestimentiRicorrentiForm({ onSaved }: Aggiungi
         </div>
       )}
 
-      {error && <p className="text-xs text-down font-semibold">{error}</p>}
-
       {presetMancanti.length > 0 && (
         <div className="pt-1 space-y-3">
           <div className="flex items-center justify-between text-sm pt-3">
@@ -197,14 +196,17 @@ export default function AggiungiInvestimentiRicorrentiForm({ onSaved }: Aggiungi
             <span className="font-bold text-ink dark:text-slate-200 tabular-nums">{formatEuro(totaleSelezionato)}</span>
           </div>
 
-          <CampiMancanti campi={[[presetSelezionati.length > 0, 'almeno un investimento']]} />
-          <button
-            type="submit"
-            disabled={presetSelezionati.length === 0 || isSaving}
-            className="w-full py-3 bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-          >
-            {isSaving ? 'Salvataggio...' : `Aggiungi ${presetSelezionati.length} investiment${presetSelezionati.length === 1 ? 'o' : 'i'} ricorrent${presetSelezionati.length === 1 ? 'e' : 'i'}`}
-          </button>
+          <PiedeModulo>
+            {error && <p className="text-xs text-down font-semibold">{error}</p>}
+            <CampiMancanti campi={[[presetSelezionati.length > 0, 'almeno un investimento']]} />
+            <button
+              type="submit"
+              disabled={presetSelezionati.length === 0 || isSaving}
+              className="w-full py-3 bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            >
+              {isSaving ? 'Salvataggio...' : `Aggiungi ${presetSelezionati.length} investiment${presetSelezionati.length === 1 ? 'o' : 'i'} ricorrent${presetSelezionati.length === 1 ? 'e' : 'i'}`}
+            </button>
+          </PiedeModulo>
         </div>
       )}
     </form>

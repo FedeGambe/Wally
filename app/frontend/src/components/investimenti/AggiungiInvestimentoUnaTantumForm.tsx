@@ -1,4 +1,5 @@
 import CampiMancanti from '../CampiMancanti';
+import PiedeModulo from '../PiedeModulo';
 import React, { useState } from 'react';
 import { Landmark, LineChart, Layers } from 'lucide-react';
 import { useFinanceData } from '../../context/FinanceDataContext';
@@ -262,15 +263,17 @@ export default function AggiungiInvestimentoUnaTantumForm({ onSaved }: AggiungiI
           </p>
         )
       )}
-      {error && <p className="text-xs text-down font-semibold">{error}</p>}
-      <CampiMancanti campi={[[broker, 'broker'], [strumento.trim(), 'strumento'], [!nomeGiaEsistente, 'un nome non già usato'], [incasso > 0, 'importo'], [!ribilancia || (daComprare && daComprare !== strumento), 'strumento da comprare'], [!ribilancia || acquisto > 0, 'importo da comprare'], [!trasferisci || (contoA && contoA !== ordinante), 'conto di arrivo']]} />
-      <button
-        type="submit"
-        disabled={!isValid || isSaving}
-        className="w-full py-3 bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-      >
-        {isSaving ? 'Salvataggio...' : vendita ? 'Registra vendita' : ribilancia ? 'Registra ribilanciamento' : nuovo ? 'Crea strumento e aggiungi' : 'Aggiungi investimento'}
-      </button>
+      <PiedeModulo>
+        {error && <p className="text-xs text-down font-semibold">{error}</p>}
+        <CampiMancanti campi={[[broker, 'broker'], [strumento.trim(), 'strumento'], [!nomeGiaEsistente, 'un nome non già usato'], [incasso > 0, 'importo'], [!ribilancia || (daComprare && daComprare !== strumento), 'strumento da comprare'], [!ribilancia || acquisto > 0, 'importo da comprare'], [!trasferisci || (contoA && contoA !== ordinante), 'conto di arrivo']]} />
+        <button
+          type="submit"
+          disabled={!isValid || isSaving}
+          className="w-full py-3 bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        >
+          {isSaving ? 'Salvataggio...' : vendita ? 'Registra vendita' : ribilancia ? 'Registra ribilanciamento' : nuovo ? 'Crea strumento e aggiungi' : 'Aggiungi investimento'}
+        </button>
+      </PiedeModulo>
     </form>
   );
 }
