@@ -585,56 +585,11 @@ export function useInvestimentiData(globalSelectedMonth: string, globalSelectedY
     return { macroData, detailData };
   }, [data, CRUSCOTTO_GENERALE, globalSelectedMonth, globalSelectedYear]);
 
-  const localScalableInstruments = data.scalableInstruments;
-  const localTradeRepublicInstruments = data.tradeRepublicInstruments;
-
   // Serie mensili dei broker: solo dal foglio (in demo e incognito, dai dati demo).
   const localScalableMonthly = data.scalable;
   const localTradeRepublicMonthly = data.tradeRepublic;
 
   const localFondoPensione = data.fondoPensione;
-
-  // Record del conto attivo (Scalable o Trade Republic) filtrati per l'anno selezionato.
-  // Prova prima a interpretare "mese" con parseMeseStringToMonthYear; se fallisce,
-  // ripiega sul campo "anno" o su un controllo testuale grezzo sulle ultime 2 cifre
-  // dell'anno dentro la stringa mese (tollera dati sporchi/formati vecchi).
-  const filteredMonthlyRecords = useMemo(() => {
-    const list = activeConto === 'trade' ? localTradeRepublicMonthly : localScalableMonthly;
-    return list.filter((row: any) => {
-      const parsed = parseMeseStringToMonthYear(row.mese);
-      if (parsed && isMeseAnnoFuturo(row.mese, parsed.year)) return false;
-      if (parsed) {
-        return parsed.year === Number(globalSelectedYear);
-      }
-      return Number(row.anno) === Number(globalSelectedYear) || String(row.mese).includes(String(globalSelectedYear).slice(-2));
-    });
-  }, [activeConto, localScalableMonthly, localTradeRepublicMonthly, globalSelectedYear]);
-
-  const sortedFilteredRecords = useMemo(() => {
-    return [...filteredMonthlyRecords].sort((a, b) => {
-      const pA = parseMeseStringToMonthYear(a.mese);
-      const pB = parseMeseStringToMonthYear(b.mese);
-      if (pA && pB) {
-        return pA.month - pB.month;
-      }
-      return 0;
-    });
-  }, [filteredMonthlyRecords]);
-
-  const accountKPIs = useMemo(() => {
-    const sSaldo = localScalableInstruments.reduce((acc: number, item: any) => acc + (item.saldoConto || item.importoInvestito || 0), 0);
-    const sInvestito = localScalableInstruments.reduce((acc: number, item: any) => acc + (item.importoInvestito || 0), 0);
-    const sPlusvalenza = localScalableInstruments.reduce((acc: number, item: any) => acc + (item.rendimentoCumulativoEuro || 0), 0) || (sSaldo - sInvestito);
-
-    const tSaldo = localTradeRepublicInstruments.reduce((acc: number, item: any) => acc + (item.saldoConto || item.importoInvestito || 0), 0);
-    const tInvestito = localTradeRepublicInstruments.reduce((acc: number, item: any) => acc + (item.importoInvestito || 0), 0);
-    const tPlusvalenza = localTradeRepublicInstruments.reduce((acc: number, item: any) => acc + (item.rendimentoCumulativoEuro || 0), 0) || (tSaldo - tInvestito);
-
-    return {
-      scalable: { saldo: sSaldo, investito: sInvestito, plusvalenza: sPlusvalenza, topContributor: 'STOXX Europe 600' },
-      trade: { saldo: tSaldo, investito: tInvestito, plusvalenza: tPlusvalenza, topContributor: 'S&P 500 InfoTech' }
-    };
-  }, [localScalableInstruments, localTradeRepublicInstruments]);
 
   // Somma delle fette: base delle percentuali, che così fanno 100%.
   const totalAssetAllocation = useMemo(() => nestedPieData.macroData.reduce((acc, m) => acc + m.value, 0), [nestedPieData]);
@@ -661,9 +616,6 @@ export function useInvestimentiData(globalSelectedMonth: string, globalSelectedY
     formatPercent,
     lastValidRendimento,
     investitoMeseCorrente, portafoglioStimatoAttuale, contributoMeseCorrente, meseContributo: rigaMeseCorrente?.mese as string | undefined,
-    accountKPIs,
-    localScalableInstruments, localTradeRepublicInstruments,
-    sortedFilteredRecords,
     localScalableMonthly, localTradeRepublicMonthly,
     localFondoPensione,
     localRendimenti, activeRendimenti

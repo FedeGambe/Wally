@@ -46,7 +46,7 @@ export const conChiave = (mensile: any[]) => mensile.flatMap(r => {
 
 const card = 'bg-white dark:bg-[#0c1425]/45 p-5 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm';
 
-function Riquadro({ titolo, nota, comando, className = '', children }: { titolo: string; nota: string; comando?: ReactNode; className?: string; children: ReactNode }) {
+export function Riquadro({ titolo, nota, comando, className = '', children }: { titolo: string; nota: string; comando?: ReactNode; className?: string; children: ReactNode }) {
   return (
     <section className={`${card} ${className}`}>
       <div className="flex items-start justify-between gap-3 mb-3">

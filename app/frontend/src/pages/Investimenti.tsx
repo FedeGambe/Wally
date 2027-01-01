@@ -75,9 +75,6 @@ export default function Investimenti({
     formatPercent,
     lastValidRendimento,
     investitoMeseCorrente, portafoglioStimatoAttuale,
-    accountKPIs,
-    localScalableInstruments, localTradeRepublicInstruments,
-    sortedFilteredRecords,
     localScalableMonthly, localTradeRepublicMonthly,
     localFondoPensione,
     localRendimenti, activeRendimenti
@@ -173,15 +170,8 @@ export default function Investimenti({
         <Conti
           activeConto={activeConto}
           setActiveConto={setActiveConto}
-          accountKPIs={accountKPIs}
-          localScalableInstruments={localScalableInstruments}
-          localTradeRepublicInstruments={localTradeRepublicInstruments}
-          sortedFilteredRecords={sortedFilteredRecords}
           scalableMensile={localScalableMonthly}
           tradeMensile={localTradeRepublicMonthly}
-          globalSelectedYear={globalSelectedYear}
-          formatEuro={formatEuro}
-          formatPercent={formatPercent}
         />
       )}
 
