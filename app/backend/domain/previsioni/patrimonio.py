@@ -127,7 +127,7 @@ def storico(risparmio: list[dict], rendimenti: list[dict], fondo_pensione: list[
                  investimenti, rendimento di mercato, fondo pensione, i loro
                  totali accumulati e il tasso di risparmio (del mese e sui 12 mesi).
                  In più "accantonato": i soldi sui conti impegnati (Santander e BBVA) a fine mese,
-                 una parte della liquidità (non va sommato al resto).
+                 in più della liquidità (le rate sono già tra le uscite).
                  Il "risparmio" accumulato parte dai soldi che c'erano già sui
                  conti il primo mese, così è la liquidità di quel mese secondo
                  il foglio (come la colonna "Andamento Risparmio").
@@ -171,7 +171,7 @@ def storico(risparmio: list[dict], rendimenti: list[dict], fondo_pensione: list[
         tasso = (r["entrate"] - r["spese"]) / r["entrate"] if r["entrate"] else None
         mesi.append({"mese": chiave_mese(m), "inCorso": m == corrente,
                      **{k: round(v, 2) for k, v in voce.items()},
-                     # Valore a fine mese (non si somma): è già dentro la liquidità, non un pezzo in più.
+                     # Valore a fine mese, non si accumula: sta fuori dalla liquidità, perché le rate sono già tra le uscite.
                      "accantonato": round(r["accantonato"], 2),
                      "cumulato": {k: round(v, 2) for k, v in cumulato.items()},
                      "tassoRisparmio": None if tasso is None else round(tasso, 4)})

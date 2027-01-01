@@ -43,7 +43,16 @@ Va scritta per intero, con le quattro somme: una sola somma con la lista `{"Sant
 
 L'ultimo mese è 1.378,50 €: i 1.375,25 € della scheda **Capitale Impegnato** (che conta solo Santander) più 3,25 € che risultano ancora su BBVA Impegnato. L'app la legge dal campo `andamentoAccantonato` e la mostra in due posti:
 - come linea "Accantonato" nel grafico "Andamento del capitale" di Patrimonio;
-- come area impilata "Accantonato" nel grafico "Patrimonio costruito, per origine" di Previsioni → Patrimonio. L'accantonato è già dentro la liquidità, quindi quando è incluso la liquidità del grafico diventa **liquidità libera** (liquidità − accantonato): il totale impilato non cambia e nulla è contato due volte.
+- come area impilata "Accantonato" nel grafico "Patrimonio costruito, per origine" di Previsioni → Patrimonio. Quando è incluso si aggiunge sopra la **liquidità libera**, e il totale cresce.
+
+**L'accantonato non è dentro l'Andamento Risparmio.** Ogni rata è segnata due volte: in Uscite (quindi il Risparmio del mese scende) e in Trasferimenti verso Santander Impegnato (i soldi sono ancora sul conto). Perciò nei mesi passati:
+
+```
+soldi sui conti = Andamento Risparmio + accantonato
+patrimonio      = Andamento Risparmio + accantonato + investimenti + 1.500 € fissi
+```
+
+Nel grafico di Patrimonio il mese in corso usa invece i saldi veri della scheda Patrimonio. Lì la liquidità comprende l'accantonato, che va tolto per avere la liquidità libera.
 
 Nei mesi futuri la cella resta vuota. Nella demo la linea non compare perché il foglio demo non ha la colonna.
 
@@ -62,7 +71,7 @@ Di solito la differenza è di qualche centinaio di euro. Se diventa grande, manc
 
 ## 2. Fondo pensione
 
-In cima alla card c'è **Includi:** con due caselle, **Fondo pensione** e **Accantonato**. Di default sono entrambe spente, cioè fondo pensione e accantonato esclusi (l'accantonato c'è solo se il foglio ha la colonna "Andamento Accantonato"). La casella Accantonato aggiunge o toglie l'area "Accantonato" dal grafico (con il resto della liquidità che diventa "Liquidità libera"); la casella Fondo pensione fa quanto segue. Con il fondo escluso:
+In cima alla card c'è **Includi:** con due caselle, **Fondo pensione** e **Accantonato**. Di default sono entrambe spente, cioè fondo pensione e accantonato esclusi (l'accantonato c'è solo se il foglio ha la colonna "Andamento Accantonato"). La casella Accantonato aggiunge o toglie l'area "Accantonato" dal grafico (la liquidità del grafico è sempre "Liquidità libera"); la casella Fondo pensione fa quanto segue. Con il fondo escluso:
 - il patrimonio di oggi non conta il fondo (la nota dice quanto vale);
 - sparisce la voce "Versamenti nel fondo pensione" dagli ultimi 12 mesi e dal grafico;
 - il totale dei 12 mesi, la quota "da te / dal mercato" e gli anni di spese si ricalcolano senza il fondo.

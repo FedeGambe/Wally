@@ -112,7 +112,7 @@ def serie_risparmio(righe: list[dict], oggi: date) -> list[dict]:
       mese (indice), entrate, spese, primarie, secondarie, investito, risparmio,
       liquidita (la colonna "Andamento Risparmio": i soldi sui conti a fine
       mese secondo il foglio, 0 se manca), accantonato (la colonna "Andamento
-      Accantonato": quanti di quei soldi sono su Santander Impegnato, 0 se manca).
+      Accantonato": i soldi messi da parte, in più della liquidità, 0 se manca).
     Restano fuori i mesi futuri e quelli tutti a zero (il foglio ha righe già
     pronte per gli anni dopo).
     """
@@ -136,7 +136,7 @@ def serie_risparmio(righe: list[dict], oggi: date) -> list[dict]:
             # Soldi rimasti sui conti: il foglio lo calcola già ("Risparmio").
             "risparmio": numero(r.get("risparmioNetto", r.get("risparmio"))),
             "liquidita": numero(r.get("andamentoRisparmio")),
-            # Soldi sui conti impegnati (Santander e BBVA) a fine mese ("Andamento Accantonato"): una parte della liquidità.
+            # Soldi sui conti impegnati (Santander e BBVA) a fine mese. Le rate sono già tra le uscite: la liquidità è senza.
             "accantonato": numero(r.get("andamentoAccantonato")),
         }
     return [per_mese[k] for k in sorted(per_mese)]

@@ -98,7 +98,7 @@ const VARIABILI: Voce[] = [
 const icona = (macro: string) => MACRO_CATEGORIE_USCITE_SEED.find(m => m.nome === macro)?.icon || '💸';
 
 let liquidita = 3500;      // soldi sui conti prima del primo mese
-let accantonato = 900;     // parte della liquidità su Santander (rate di assicurazione, bollo, gomme)
+let accantonato = 900;     // soldi su Santander oltre alla liquidità (rate di assicurazione, bollo, gomme)
 let valore = 6500;         // portafoglio titoli
 let investitoCum = 6200;
 let guadagno = valore - investitoCum;
@@ -276,7 +276,7 @@ const conto = (id: number, categoria: string, disponibile: number, investito = 0
   capitaleInvestito: investito, capitaleImpegnato: euro(impegnato), sogliaAllarme: 5000,
 });
 export const DEMO_CONTI_PATRIMONIO: ContoPatrimonio[] = [
-  { ...conto(1, 'Unicredit', liquidita - accantonato - 3900, 0, 0), sogliaAllarme: 3000 },
+  { ...conto(1, 'Unicredit', liquidita - 3900, 0, 0), sogliaAllarme: 3000 },
   { ...conto(2, 'Santander', 600, 0, accantonato), allarmeSoglia: 60, rimanenteSoglia: 1200 },
   { ...conto(3, 'Santander Vincolato', 1500), sogliaAllarme: 1000 },
   conto(4, 'Trade Republic', 900, tradeRepublic),

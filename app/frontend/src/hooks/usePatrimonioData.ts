@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { ContoPatrimonio } from '../data/mockData';
 import { useFinanceData } from '../context/FinanceDataContext';
+import { chiudiSulSaldoVero } from '../utils/andamentoPatrimonio';
 import { movimentiAccantonato } from '../utils/accantonato';
 import { MESI_ITALIANI, getMonthIndex, isMeseAnnoFuturo } from '../utils/date';
 
@@ -124,7 +125,9 @@ export function usePatrimonioData() {
         ? r.andamentoRisparmio
         : (runningSavings + BASE);
 
-      const andamentoNettoValue = risparmioCumulativo + (investitoValue || 0) + 1500;
+      // Le rate accantonate sono già tra le uscite, quindi "Andamento Risparmio" è senza: i soldi però sono ancora sui conti.
+      const accantonato = r.andamentoAccantonato ?? 0;
+      const andamentoNettoValue = risparmioCumulativo + accantonato + (investitoValue || 0) + 1500;
 
       return {
         mese: r.mese,
@@ -133,8 +136,8 @@ export function usePatrimonioData() {
         risparmioCumulativo,
         investito: investitoValue,
         andamentoNetto: andamentoNettoValue,
-        // Progressione dei soldi sui conti impegnati (Santander e BBVA), dalla colonna "Andamento Accantonato" del foglio Risparmio.
-        accantonato: r.andamentoAccantonato ?? 0
+        // Soldi sui conti impegnati a fine mese, dalla scheda "Capitale Accantonato".
+        accantonato
       };
     });
 
@@ -159,7 +162,7 @@ export function usePatrimonioData() {
 
     // Oltre l'ultimo dato reale il valore investito (e quindi il netto, che lo somma) manca sempre (sheet non ancora aggiornato):
     // stimiamo due scenari tratteggiati (ottimistico/pessimistico) applicando il range storico dei rendimenti %
-    return rawData.map((d, idx) => {
+    const conStime = rawData.map((d, idx) => {
       if (idx < lastValidIndex) return d;
       if (idx === lastValidIndex) {
         // punto di raccordo: la stima parte esattamente dall'ultimo valore reale
@@ -179,11 +182,14 @@ export function usePatrimonioData() {
         andamentoNetto: undefined,
         investitoStimaOttimistica: runningOttimistica,
         investitoStimaPessimistica: runningPessimistica,
-        andamentoNettoStimaOttimistica: d.risparmioCumulativo + runningOttimistica + 1500,
-        andamentoNettoStimaPessimistica: d.risparmioCumulativo + runningPessimistica + 1500
+        andamentoNettoStimaOttimistica: d.risparmioCumulativo + d.accantonato + runningOttimistica + 1500,
+        andamentoNettoStimaPessimistica: d.risparmioCumulativo + d.accantonato + runningPessimistica + 1500
       };
     });
-  }, [sortedRisparmio, localRendimenti]);
+    const oggi = new Date();
+    return chiudiSulSaldoVero(conStime, { disponibile: totalDisponibile, accantonato: totalImpegnato, totale: totalWealth },
+      (mese, anno) => getMonthIndex(mese) === oggi.getMonth() && anno === oggi.getFullYear());
+  }, [sortedRisparmio, localRendimenti, totalDisponibile, totalImpegnato, totalWealth]);
 
   return {
     selectedConto, setSelectedConto,

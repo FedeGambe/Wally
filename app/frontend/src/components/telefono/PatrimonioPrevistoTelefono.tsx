@@ -134,14 +134,17 @@ function Passato({ patrimonio }: { patrimonio: Patrimonio }) {
   const [scelto, setScelto] = useState<string | null>(null);
   const totale = oggi.totale - oggi.fondoPensione;
   const u = storico.ultimi12;
-  const voci = [['Rimasti sui conti', u.risparmio, COLORI.risparmio], ['Messi negli investimenti', u.versamenti, COLORI.versamenti], ['Guadagno dal mercato', u.mercato, COLORI.mercato]] as const;
-  const crescita = u.risparmio + u.versamenti + u.mercato;
+  // Il risparmio del foglio è senza le rate accantonate, che però sono ancora sui conti.
+  const mesiChiusi = storico.mesi.filter(m => !m.inCorso);
+  const suiConti = u.risparmio + (mesiChiusi.at(-1)?.accantonato ?? 0) - (mesiChiusi.at(-13)?.accantonato ?? 0);
+  const voci = [['Rimasti sui conti', suiConti, COLORI.risparmio], ['Messi negli investimenti', u.versamenti, COLORI.versamenti], ['Guadagno dal mercato', u.mercato, COLORI.mercato]] as const;
+  const crescita = suiConti + u.versamenti + u.mercato;
 
   const righe = periodo === '12' ? storico.mesi.slice(-12) : storico.mesi;
   // L'ultimo punto è oggi: il saldo vero dei conti, come nel grafico da computer.
   const punti = righe.map(m => ({
     ...m, unicredit: m.cumulato.fondoUnicredit ?? 0, mercato: m.cumulato.mercato, versamenti: m.cumulato.versamenti,
-    conti: m === storico.mesi[storico.mesi.length - 1] ? oggi.liquidita : m.cumulato.risparmio,
+    conti: m === storico.mesi[storico.mesi.length - 1] ? oggi.liquidita : m.cumulato.risparmio + (m.accantonato ?? 0),
     tassoMese: m.inCorso ? null : m.tassoRisparmio,
   }));
   const SERIE = ([['mercato', 'Mercato', COLORI.mercato], ['unicredit', 'Fondo Unicredit', COLORI.fondoUnicredit], ['versamenti', 'Versati', COLORI.versamenti], ['conti', 'Conti', COLORI.risparmio]] as const)
@@ -202,7 +205,7 @@ function Passato({ patrimonio }: { patrimonio: Patrimonio }) {
       </section>
 
       <Spiega>
-        Sono cifre vere, nessuna stima. I conti partono da {euroEsatto(storico.liquiditaPartenza)} e ogni mese si muovono di entrate meno spese meno investiti.
+        Sono cifre vere, nessuna stima. I conti partono da {euroEsatto(storico.liquiditaPartenza)} e ogni mese si muovono di entrate meno spese meno investiti, più le rate messe da parte.
         L'ultimo punto è il saldo di oggi: se fa un salto, nei mesi passati ci sono movimenti non registrati. Il fondo pensione resta sempre a parte.
       </Spiega>
     </>

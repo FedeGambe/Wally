@@ -35,7 +35,7 @@ interface VisibleLines {
 /** Serie del grafico: la legenda le accende e spegne. */
 const SERIE = [
   { id: 'netto', nome: 'Patrimonio', colore: '#94a3b8' },
-  { id: 'risparmio', nome: 'Risparmio', colore: '#10b981' },
+  { id: 'risparmio', nome: 'Disponibile', colore: '#10b981' },
   { id: 'investito', nome: 'Investito', colore: '#0284c7' },
   { id: 'accantonato', nome: 'Accantonato', colore: '#f59e0b' },
 ] as const;
@@ -282,7 +282,7 @@ export default function PatrimonioTrendChart({
             <Area
               type="monotone"
               yAxisId="left"
-              name="Andamento Risparmio"
+              name="Disponibile"
               dataKey="risparmioCumulativo"
               stroke="#10b981"
               strokeWidth={2.5}

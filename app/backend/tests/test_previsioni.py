@@ -232,7 +232,7 @@ def test_storico_parte_dalla_liquidita_del_foglio():
 
 
 def test_storico_accantonato_a_fine_mese_senza_sommarlo():
-    # "Andamento Accantonato" è un valore di fine mese, già dentro la liquidità: non entra nei cumulati.
+    # "Andamento Accantonato" è un valore di fine mese, a parte dalla liquidità: non entra nei cumulati.
     risparmio = righe_risparmio(3)
     for r, valore in zip(risparmio[:3], (100, 250, 250)):
         r["andamentoAccantonato"] = valore
