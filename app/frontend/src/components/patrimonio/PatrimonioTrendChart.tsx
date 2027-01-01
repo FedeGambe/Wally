@@ -17,6 +17,8 @@ interface CumulativeDatum {
   uniqueKey: string;
   risparmioCumulativo: number;
   accantonato?: number;
+  fondoUnicredit: number;
+  fondoPensione: number;
   investito?: number | null;
   andamentoNetto?: number;
   investitoStimaOttimistica?: number | null;
@@ -30,6 +32,8 @@ interface VisibleLines {
   risparmio: boolean;
   investito: boolean;
   accantonato: boolean;
+  fondoUnicredit: boolean;
+  fondoPensione: boolean;
 }
 
 /** Serie del grafico: la legenda le accende e spegne. */
@@ -38,19 +42,22 @@ const SERIE = [
   { id: 'risparmio', nome: 'Disponibile', colore: '#10b981' },
   { id: 'investito', nome: 'Investito', colore: '#0284c7' },
   { id: 'accantonato', nome: 'Accantonato', colore: '#f59e0b' },
+  { id: 'fondoUnicredit', nome: 'Fondo Unicredit', colore: '#6366f1' },
+  { id: 'fondoPensione', nome: 'Fondo pensione', colore: '#a855f7' },
 ] as const;
 
 /** Mesi mostrati (uno in più, per vedere da dove si parte); 0 = tutti. */
 const PERIODI = [['13', '1 anno'], ['37', '3 anni'], ['0', 'Tutto']] as const;
 
 type Coppia = [number, number];
-/** Il dato con le stime come fascia [peggiore, migliore] e il loro centro. */
-const conFasce = (d: CumulativeDatum) => {
+/** Il dato con le stime come fascia [peggiore, migliore] e il loro centro. Il fondo pensione entra nel patrimonio solo se acceso. */
+const conFasce = (d: CumulativeDatum, conPensione: boolean) => {
+  const piu = (v?: number) => (v == null ? undefined : v + (conPensione ? d.fondoPensione : 0));
   const fascia = (a?: number | null, b?: number | null): Coppia | undefined => (a == null || b == null ? undefined : [a, b]);
   const centro = (c?: Coppia) => c && (c[0] + c[1]) / 2;
-  const stimaNetto = fascia(d.andamentoNettoStimaPessimistica, d.andamentoNettoStimaOttimistica);
+  const stimaNetto = fascia(piu(d.andamentoNettoStimaPessimistica), piu(d.andamentoNettoStimaOttimistica));
   const stimaInvestito = fascia(d.investitoStimaPessimistica, d.investitoStimaOttimistica);
-  return { ...d, stimaNetto, stimaInvestito, centroNetto: centro(stimaNetto), centroInvestito: centro(stimaInvestito) };
+  return { ...d, andamentoNetto: piu(d.andamentoNetto), stimaNetto, stimaInvestito, centroNetto: centro(stimaNetto), centroInvestito: centro(stimaInvestito) };
 };
 /** Patrimonio del mese: quello vero, o il centro della stima. */
 const patrimonioDi = (d: ReturnType<typeof conFasce>) => d.andamentoNetto ?? d.centroNetto;
@@ -78,7 +85,9 @@ export default function PatrimonioTrendChart({
   const [zoomSelection, setZoomSelection] = useState<{ left?: string; right?: string }>({});
   const [tabella, setTabella] = useState(false);
   const [periodo, setPeriodo] = useState<'13' | '37' | '0'>('0');
-  const serie = useMemo(() => cumulativeRisparmioData.map(conFasce), [cumulativeRisparmioData]);
+  const serie = useMemo(() => cumulativeRisparmioData.map(d => conFasce(d, visibleLines.fondoPensione)), [cumulativeRisparmioData, visibleLines.fondoPensione]);
+  // I due fondi ci sono solo se hanno un valore.
+  const serieMostrate = SERIE.filter(v => (v.id !== 'fondoUnicredit' && v.id !== 'fondoPensione') || serie.some(d => d[v.id]));
 
   // Mesi mostrati: il tratto scelto col mouse, altrimenti il periodo.
   const chartData = useMemo(() => {
@@ -134,8 +143,10 @@ export default function PatrimonioTrendChart({
       risparmio: formatEuro(d.risparmioCumulativo),
       investito: d.investito != null ? formatEuro(d.investito) : d.stimaInvestito && fascia(d.stimaInvestito),
       accantonato: d.accantonato != null ? formatEuro(d.accantonato) : undefined,
+      fondoUnicredit: formatEuro(d.fondoUnicredit),
+      fondoPensione: formatEuro(d.fondoPensione),
     };
-    const righe: { nome: string; valore: string; colore: string }[] = SERIE.filter(v => visibleLines[v.id] && valori[v.id]).map(v => ({ nome: v.nome, valore: valori[v.id]!, colore: v.colore }));
+    const righe: { nome: string; valore: string; colore: string }[] = serieMostrate.filter(v => visibleLines[v.id] && valori[v.id]).map(v => ({ nome: v.nome, valore: valori[v.id]!, colore: v.colore }));
     if (visibleLines.netto && d.andamentoNetto != null && prima?.andamentoNetto != null)
       righe.push({ nome: 'Sul mese prima', valore: conSegno(d.andamentoNetto - prima.andamentoNetto), colore: '#fff' });
     return righe.length ? <Suggerimento titolo={`${d.mese} ${d.anno}${d.andamentoNetto == null ? ' (stima)' : ''}`} righe={righe} /> : null;
@@ -208,7 +219,7 @@ export default function PatrimonioTrendChart({
       ) : (
         <div className="min-w-0 flex-1 flex flex-col">
           <div role="group" aria-label="Serie da mostrare" className="flex flex-wrap items-center justify-center gap-1 mb-3">
-            {SERIE.map(v => (
+            {serieMostrate.map(v => (
               <button key={v.id} type="button" aria-pressed={visibleLines[v.id]}
                 onClick={() => setVisibleLines(prima => ({ ...prima, [v.id]: !prima[v.id] }))}
                 className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-2xs font-semibold text-ink-soft hover:bg-canvas dark:hover:bg-[rgb(255_255_255/0.05)] cursor-pointer ${visibleLines[v.id] ? '' : 'opacity-40 line-through'}`}>
@@ -270,7 +281,7 @@ export default function PatrimonioTrendChart({
               name="Patrimonio"
               dataKey="andamentoNetto"
               stroke="#94a3b8"
-              strokeWidth={2.5}
+              strokeWidth={1.25}
               fillOpacity={1}
               fill="url(#colorNettoPatrimonio)"
               dot={false}
@@ -324,10 +335,15 @@ export default function PatrimonioTrendChart({
               hide={!visibleLines.accantonato}
             />
 
+            {/* I due fondi: solo la linea */}
+            {serieMostrate.filter(v => v.id === 'fondoUnicredit' || v.id === 'fondoPensione').map(v => (
+              <Line key={v.id} type="monotone" yAxisId="left" name={v.nome} dataKey={v.id} stroke={v.colore} strokeWidth={2.5} dot={false} activeDot={false} hide={!visibleLines[v.id]} />
+            ))}
+
             {/* Mesi senza verifica: fascia tra i due casi e il centro tratteggiato, del colore della serie */}
             {([['stimaNetto', 'centroNetto', '#94a3b8', 'netto'], ['stimaInvestito', 'centroInvestito', '#0284c7', 'investito']] as const).flatMap(([fascia, centro, colore, id]) => [
               <Area key={fascia} type="monotone" yAxisId="left" dataKey={fascia} stroke="none" fill={colore} fillOpacity={0.2} dot={false} activeDot={false} hide={!visibleLines[id]} />,
-              <Line key={centro} type="monotone" yAxisId="left" dataKey={centro} stroke={colore} strokeWidth={2.5} strokeDasharray="6 4" dot={false} activeDot={false} hide={!visibleLines[id]} />,
+              <Line key={centro} type="monotone" yAxisId="left" dataKey={centro} stroke={colore} strokeWidth={id === 'netto' ? 1.25 : 2.5} strokeDasharray="6 4" dot={false} activeDot={false} hide={!visibleLines[id]} />,
             ])}
 
             {zoomSelection.left && zoomSelection.right && (

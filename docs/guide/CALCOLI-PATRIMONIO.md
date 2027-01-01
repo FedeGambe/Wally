@@ -52,6 +52,8 @@ soldi sui conti = Andamento Risparmio + accantonato
 patrimonio      = Andamento Risparmio + accantonato + investimenti + 1.500 € fissi
 ```
 
+Le linee dei due fondi sono spente all'inizio e si accendono dalla legenda. Il Fondo Unicredit non ha uno storico, quindi vale quanto oggi in tutti i mesi, ed è già nel patrimonio; il fondo pensione, se lo accendi, si aggiunge anche al patrimonio.
+
 Nel grafico di Patrimonio il mese in corso usa invece i saldi veri della scheda Patrimonio. Lì la liquidità comprende l'accantonato, che va tolto per avere la liquidità libera.
 
 Nei mesi futuri la cella resta vuota. Nella demo la linea non compare perché il foglio demo non ha la colonna.

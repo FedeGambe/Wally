@@ -1,3 +1,5 @@
+import { getMonthIndex } from './date';
+
 /** I campi di un mese del grafico Patrimonio che il saldo vero dei conti sostituisce. */
 interface MeseAndamento {
   mese: string;
@@ -28,4 +30,24 @@ export function chiudiSulSaldoVero<T extends MeseAndamento>(
       andamentoNettoStimaOttimistica: conti.totale, andamentoNettoStimaPessimistica: conti.totale,
     }),
   }];
+}
+
+/**
+ * Quanto c'era nel fondo pensione mese per mese: { anno * 12 + mese: euro }.
+ * Nel foglio il mese può essere solo il nome ("maggio"): l'anno si ricava andando a ritroso da oggi.
+ * Due righe di fila con lo stesso nome sono lo stesso mese, e vale l'ultima.
+ * Esempio: a gennaio 2027 le righe "ottobre, novembre" sono ottobre e novembre 2026.
+ */
+export function fondoPensionePerMese(righe: { mese?: string; totAccumulato?: unknown; totCumulativo?: unknown }[], oggi = new Date()): Map<number, number> {
+  const perMese = new Map<number, number>();
+  let dopo = oggi.getFullYear() * 12 + oggi.getMonth();
+  for (const r of [...righe].reverse()) {
+    const mese = getMonthIndex(r.mese ?? ''), totale = Number(r.totAccumulato || r.totCumulativo) || 0;
+    if (mese === -1 || !totale) continue;
+    const anno = /\b(?:20)?(\d{2})\b/.exec(r.mese ?? '');
+    const k = anno ? (2000 + Number(anno[1])) * 12 + mese : dopo - ((dopo - mese) % 12);
+    if (!perMese.has(k)) perMese.set(k, totale);
+    dopo = k;
+  }
+  return perMese;
 }

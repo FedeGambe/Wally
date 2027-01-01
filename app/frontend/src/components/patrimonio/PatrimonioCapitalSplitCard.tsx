@@ -10,13 +10,18 @@ import StatoVuoto from '../StatoVuoto';
 
 // Torta doppia "Suddivisione Capitale", come quella delle Uscite: un
 // interruttore sceglie cosa sta dentro (anello spesso, con la lista), le
-// tipologie o i conti; fuori c'è l'altra suddivisione, negli stessi angoli.
+// tipologie o i conti. Fuori: per tipologia, i conti di ognuna negli stessi
+// angoli; per conto, le tre tipologie in totale (angoli indipendenti dai conti).
+// Ogni conto ha un colore suo, diverso da quelli delle tipologie.
 
 const TIPI = [
   { nome: 'Disponibile', campo: 'capitaleDisponibile', colore: '#10b981' },
   { nome: 'Investito', campo: 'capitaleInvestito', colore: '#0ea5e9' },
   { nome: 'Accantonato', campo: 'capitaleImpegnato', colore: '#f59e0b' },
 ] as const;
+
+/** Colori dei conti, dal più grande: lontani da verde, azzurro e giallo, che sono le tipologie. */
+const COLORI_CONTI = ['#8b5cf6', '#ec4899', '#ef4444', '#94a3b8', '#4f46e5', '#fda4af', '#9f1239', '#c4b5fd', '#64748b', '#f5d0fe'];
 
 type Livello = 'tipologia' | 'conto';
 
@@ -56,7 +61,7 @@ export default function PatrimonioCapitalSplitCard({
   totalImpegnato,
   localConti
 }: PatrimonioCapitalSplitCardProps) {
-  const [livello, setLivello] = useState<Livello>('conto'); // le tipologie sono già nelle card in alto
+  const [livello, setLivello] = useState<Livello>('tipologia');
   const [scelta, setScelta] = useState<string | null>(null);
   const perTipo = livello === 'tipologia';
 
@@ -64,31 +69,21 @@ export default function PatrimonioCapitalSplitCard({
   const totali = [totalDisponibile, totalInvestito, totalImpegnato];
   const tipi = TIPI.map((t, i) => ({ name: t.nome, campo: t.campo, value: totali[i], color: t.colore }))
     .filter(t => t.value > 0);
-  // Solo verde, azzurro e giallo: ogni conto prende il colore della sua
-  // tipologia più grossa, sempre più chiaro dal conto maggiore al minore.
-  const base = localConti
-    .map(c => ({
-      name: c.categoria,
-      conto: c,
-      value: TIPI.reduce((s, t) => s + Math.max(c[t.campo], 0), 0),
-      tipo: TIPI.reduce((a, b) => (c[b.campo] > c[a.campo] ? b : a)),
-    }))
+  const conti = localConti
+    .map(c => ({ name: c.categoria, conto: c, value: TIPI.reduce((s, t) => s + Math.max(c[t.campo], 0), 0) }))
     .filter(c => c.value > 0)
-    .sort((a, b) => b.value - a.value);
-  const conti = base.map(c => {
-    const stessi = base.filter(x => x.tipo === c.tipo);
-    return { ...c, color: shadeHex(c.tipo.colore, stessi.indexOf(c) / stessi.length * 0.7) };
-  });
+    .sort((a, b) => b.value - a.value)
+    .map((c, i) => ({ ...c, color: COLORI_CONTI[i % COLORI_CONTI.length] }));
 
-  const interno = perTipo ? tipi : conti;
-  // Anello esterno: ogni fetta interna divisa nell'altra dimensione, a tonalità più chiare.
-  const esterno = perTipo
+  const interno: { name: string; value: number; color: string }[] = perTipo ? tipi : conti;
+  // Anello esterno. Per tipologia: ogni fetta divisa nei suoi conti, nelle tonalità del suo colore.
+  // Per conto: tre zone, il totale di ogni tipologia. `di` sono le fette interne a cui si riferisce.
+  const esterno: { name: string; di: string[]; value: number; color: string }[] = perTipo
     ? tipi.flatMap(t => conti.filter(c => c.conto[t.campo] > 0).map((c, i, tutti) => (
-        { name: `${c.name} · ${t.name}`, di: t.name, value: c.conto[t.campo], color: shadeHex(t.color, i / tutti.length * 0.7) })))
-    : conti.flatMap(c => tipi.filter(t => c.conto[t.campo] > 0).map(t => (
-        { name: `${t.name} · ${c.name}`, di: c.name, value: c.conto[t.campo], color: t.color })));
+        { name: `${c.name} · ${t.name}`, di: [t.name], value: c.conto[t.campo], color: shadeHex(t.color, i / tutti.length * 0.7) })))
+    : tipi.map(t => ({ name: t.name, di: conti.filter(c => c.conto[t.campo] > 0).map(c => c.name), value: t.value, color: t.color }));
   const totale = interno.reduce((s, v) => s + v.value, 0);
-  const attenua = (nome: string) => (scelta === null || scelta === nome ? 1 : 0.35);
+  const attenua = (...nomi: string[]) => (scelta === null || nomi.includes(scelta) ? 1 : 0.35);
   const tocca = (nome: string) => setScelta(s => (s === nome ? null : nome));
 
   return (
@@ -102,7 +97,7 @@ export default function PatrimonioCapitalSplitCard({
           </div>
         </div>
         <Segmentato menu accento="amber" etichetta="Cosa mostrare dentro" attiva={livello} onChange={l => { setLivello(l); setScelta(null); }}
-          voci={[['conto', 'Conto'], ['tipologia', 'Tipologia']]} />
+          voci={[['tipologia', 'Tipologia'], ['conto', 'Conto']]} />
       </div>
 
       {interno.length === 0 ? (
@@ -117,7 +112,7 @@ export default function PatrimonioCapitalSplitCard({
               <PieChart>
                 <Tooltip wrapperStyle={{ zIndex: 50 }} content={renderPieTooltip} />
                 <Pie data={esterno} cx="50%" cy="50%" innerRadius="88%" outerRadius="95%" paddingAngle={1} stroke="none" dataKey="value" isAnimationActive={false}>
-                  {esterno.map(e => <Cell key={e.name} fill={e.color} opacity={attenua(e.di)} />)}
+                  {esterno.map(e => <Cell key={e.name} fill={e.color} opacity={attenua(...e.di)} />)}
                 </Pie>
                 <Pie data={interno} cx="50%" cy="50%" innerRadius="55%" outerRadius="85%" paddingAngle={0} stroke="none" dataKey="value" isAnimationActive={false}>
                   {interno.map(e => (
@@ -138,9 +133,9 @@ export default function PatrimonioCapitalSplitCard({
                 <button type="button" onClick={() => tocca(v.name)} aria-pressed={scelta === v.name}
                   className={`w-full flex items-center gap-2 text-xs p-1.5 rounded-lg cursor-pointer ${scelta === v.name ? 'bg-amber-500/10' : 'hover:bg-canvas dark:hover:bg-[rgb(255_255_255/0.05)]'}`}>
                   <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: v.color }} />
-                  <span className="font-semibold text-ink-soft truncate flex-1 text-left">{v.name}</span>
-                  <span className="text-ink-soft">{formatPercent((v.value / totale) * 100)}</span>
-                  <span className="font-bold text-ink">{formatEuro(v.value)}</span>
+                  <span className="font-semibold text-ink-soft min-w-0 flex-1 text-left">{v.name}</span>
+                  <span className="text-ink-soft whitespace-nowrap">{formatPercent((v.value / totale) * 100)}</span>
+                  <span className="font-bold text-ink whitespace-nowrap">{formatEuro(v.value)}</span>
                 </button>
               </li>
             ))}

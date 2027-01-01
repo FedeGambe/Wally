@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { ContoPatrimonio } from '../data/mockData';
 import { useFinanceData } from '../context/FinanceDataContext';
-import { chiudiSulSaldoVero } from '../utils/andamentoPatrimonio';
+import { chiudiSulSaldoVero, fondoPensionePerMese } from '../utils/andamentoPatrimonio';
 import { movimentiAccantonato } from '../utils/accantonato';
 import { MESI_ITALIANI, getMonthIndex, isMeseAnnoFuturo } from '../utils/date';
 
@@ -24,6 +24,9 @@ export function usePatrimonioData() {
     risparmio: true,
     investito: true,
     accantonato: true,
+    // I due fondi si accendono dalla legenda
+    fondoUnicredit: false,
+    fondoPensione: false,
   });
 
   const localConti = data.patrimonio;
@@ -100,7 +103,10 @@ export function usePatrimonioData() {
     // di partenza non tracciati nello sheet) per far combaciare il grafico coi valori
     // reali dei conti; non sono derivati da alcun calcolo, sono costanti "a mano".
     const BASE = 5560.86;
-    let runningSavings = 0;
+    // Il Fondo Unicredit non ha uno storico: vale quanto oggi in tutti i mesi, come in Previsioni.
+    const fondoUnicredit = localConti.filter(c => c.categoria.toLowerCase().includes('fondo')).reduce((s, c) => s + c.capitaleTotale, 0);
+    const pensionePerMese = fondoPensionePerMese(data.fondoPensione || []);
+    let runningSavings = 0, fondoPensione = 0;
     const rawData = sortedRisparmio.map(r => {
       runningSavings += (r.risparmioNetto || r.risparmio || 0);
 
@@ -125,6 +131,8 @@ export function usePatrimonioData() {
         ? r.andamentoRisparmio
         : (runningSavings + BASE);
 
+      fondoPensione = pensionePerMese.get(r.anno * 12 + getMonthIndex(r.mese)) ?? fondoPensione;
+
       // Le rate accantonate sono già tra le uscite, quindi "Andamento Risparmio" è senza: i soldi però sono ancora sui conti.
       const accantonato = r.andamentoAccantonato ?? 0;
       const andamentoNettoValue = risparmioCumulativo + accantonato + (investitoValue || 0) + 1500;
@@ -137,7 +145,9 @@ export function usePatrimonioData() {
         investito: investitoValue,
         andamentoNetto: andamentoNettoValue,
         // Soldi sui conti impegnati a fine mese, dalla scheda "Capitale Accantonato".
-        accantonato
+        accantonato,
+        fondoUnicredit,
+        fondoPensione // fuori da andamentoNetto: il grafico lo aggiunge se acceso
       };
     });
 
@@ -189,7 +199,7 @@ export function usePatrimonioData() {
     const oggi = new Date();
     return chiudiSulSaldoVero(conStime, { disponibile: totalDisponibile, accantonato: totalImpegnato, totale: totalWealth },
       (mese, anno) => getMonthIndex(mese) === oggi.getMonth() && anno === oggi.getFullYear());
-  }, [sortedRisparmio, localRendimenti, totalDisponibile, totalImpegnato, totalWealth]);
+  }, [sortedRisparmio, localRendimenti, localConti, data.fondoPensione, totalDisponibile, totalImpegnato, totalWealth]);
 
   return {
     selectedConto, setSelectedConto,

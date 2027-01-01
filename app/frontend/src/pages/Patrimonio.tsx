@@ -34,7 +34,6 @@ import PatrimonioInteressi from '../components/patrimonio/PatrimonioInteressi';
 import PatrimonioAccantonatoChart from '../components/patrimonio/PatrimonioAccantonatoChart';
 import AccantonatoCategorie from '../components/patrimonio/AccantonatoCategorie';
 import { formatEuro, formatPercent } from '../utils/format';
-import { aMese } from '../utils/date';
 import Segmentato from '../components/Segmentato';
 import { usePatrimonioData } from '../hooks/usePatrimonioData';
 import StatoVuoto from '../components/StatoVuoto';
@@ -183,15 +182,10 @@ export default function Patrimonio({ schedaIniziale, onAperta }: { schedaInizial
       <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm text-left transition-all duration-300 hover:shadow-md">
         <div className="flex flex-col max-md:flex-row max-md:items-start sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h2 className="font-bold text-ink font-display text-base">I tuoi conti</h2>
+            <h2 className="font-bold text-ink font-display text-base">Sintesi Situazione Conti</h2>
             <p className="text-xs text-ink-soft mt-1">
               {contiFiltrati.length} {contiFiltrati.length === 1 ? 'conto' : 'conti'} ·{' '}
               <strong className="text-sm font-bold font-display text-ink">{formatEuro(totaleFiltro)}</strong>
-              {filtro === 'totale' && variazione && (
-                <> · <strong className={`font-bold ${variazione.importo < 0 ? 'text-down' : 'text-up'}`}>
-                  {variazione.stima && '~ '}{variazione.importo > 0 && '+'}{formatEuro(variazione.importo)}
-                </strong> {aMese(variazione.mese)}{variazione.stima && ' (stima)'}</>
-              )}
             </p>
           </div>
           {/* Ogni voce attiva prende il colore della sua card in alto */}
