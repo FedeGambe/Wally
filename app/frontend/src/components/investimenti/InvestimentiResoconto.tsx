@@ -1,6 +1,8 @@
-import { useMemo, type ReactNode } from 'react';
-import { Area, Bar, CartesianGrid, Cell, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Area, Bar, CartesianGrid, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import EuroAmount from '../EuroAmount';
+import Segmentato from '../Segmentato';
+import { coloreSegno, euroSegno, percSegno } from '../telefono/investimenti';
 import SelettorePeriodo from '../SelettorePeriodo';
 import { formatEuro, formatPercent } from '../../utils/format';
 import { isMeseAnnoFuturo } from '../../utils/date';
@@ -13,9 +15,9 @@ import { euroAsse } from '../previsioni/comune';
 
 /**
  * Resoconto della scheda Conti (Investimenti): Scalable e Trade Republic a
- * confronto, quasi tutto in grafici, dalle righe mensili dei due fogli broker.
- * La composizione per tipo mostra quanto ciascun conto è azionario o
- * obbligazionario. Gli interessi sulla liquidità sono in Patrimonio.
+ * confronto, dalle righe mensili dei due fogli broker. Una card per conto (con la
+ * composizione per tipo), due grafici con il selettore, dividendi, saveback e
+ * commissioni. I totali dei due insieme stanno nel Cruscotto. Gli interessi sulla liquidità sono in Patrimonio.
  */
 
 // Il colore di ogni conto è quello dell'asset class che pesa di più nel suo portafoglio;
@@ -44,55 +46,18 @@ export const conChiave = (mensile: any[]) => mensile.flatMap(r => {
 
 const card = 'bg-white dark:bg-[#0c1425]/45 p-5 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm';
 
-function Riquadro({ titolo, nota, className = '', children }: { titolo: string; nota: string; className?: string; children: ReactNode }) {
+function Riquadro({ titolo, nota, comando, className = '', children }: { titolo: string; nota: string; comando?: ReactNode; className?: string; children: ReactNode }) {
   return (
     <section className={`${card} ${className}`}>
-      <h2 className="font-bold text-ink font-display text-base">{titolo}</h2>
-      <p className="text-xs text-ink-soft mt-1 mb-3">{nota}</p>
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <h2 className="font-bold text-ink font-display text-base">{titolo}</h2>
+          <p className="text-xs text-ink-soft mt-1">{nota}</p>
+        </div>
+        {comando}
+      </div>
       {children}
     </section>
-  );
-}
-
-/** Ciambella Scalable / Trade Republic, con cifre e quote sotto. */
-function Torta({ fette }: { fette: { nome: string; colore: string; valore: number }[] }) {
-  const totale = fette.reduce((s, f) => s + f.valore, 0);
-  // Una torta non sa disegnare una perdita: restano le cifre.
-  const disegnabile = totale > 0 && fette.every(f => f.valore >= 0);
-  return (
-    <>
-      {disegnabile ? (
-        <div className="h-36 relative">
-          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <span className="text-3xs text-ink-soft font-bold uppercase">Totale</span>
-            <span className="text-xs font-black font-mono text-ink">{formatEuro(totale)}</span>
-          </div>
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie data={fette} dataKey="valore" nameKey="nome" innerRadius="68%" outerRadius="95%" stroke="none">
-                {fette.map(f => <Cell key={f.nome} fill={f.colore} />)}
-              </Pie>
-              <Tooltip content={({ active, payload }: any) => active && payload?.length
-                ? <Suggerimento titolo={payload[0].name} righe={[{ nome: `${Math.round((payload[0].value / totale) * 100)}%`, valore: formatEuro(payload[0].value), colore: payload[0].payload.colore }]} />
-                : null} />
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
-      ) : (
-        <p className="h-36 flex items-center justify-center text-center text-xs text-ink-soft">Niente torta: un conto è in perdita o mancano i dati.</p>
-      )}
-      <ul className="mt-3 space-y-1.5">
-        {fette.map(f => (
-          <li key={f.nome} className="flex flex-wrap items-center justify-between gap-x-2 text-xs">
-            <span className="flex items-center gap-1.5 font-semibold text-ink">
-              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: f.colore }} />
-              {f.nome}{disegnabile && ` ${Math.round((f.valore / totale) * 100)}%`}
-            </span>
-            <span className="font-mono text-ink-soft">{formatEuro(f.valore)}</span>
-          </li>
-        ))}
-      </ul>
-    </>
   );
 }
 
@@ -174,6 +139,8 @@ interface Props {
 
 export default function InvestimentiResoconto({ scalableMensile, tradeMensile }: Props) {
   const { data } = useFinanceData();
+  const [andamento, setAndamento] = useState<'saldo' | 'perc'>('saldo');
+  const [mensile, setMensile] = useState<'rend' | 'versato'>('rend');
   const righe = useMemo(() => ({ s: conChiave(scalableMensile), t: conChiave(tradeMensile) }), [scalableMensile, tradeMensile]);
 
   const p = usePeriodoAnalisi(useMemo(
@@ -222,69 +189,61 @@ export default function InvestimentiResoconto({ scalableMensile, tradeMensile }:
     colore: b.totale > 0 ? b.tipi.reduce((max, t) => (t.valore > max.valore ? t : max)).colore : b.colore,
   }));
 
-  // Ultimo mese con un saldo, per le cifre in alto
-  const ultimo = (id: Id) => [...righe[id]].reverse().find(x => Number(x.r.saldoConto || 0) !== 0)?.r ?? {};
-  const tutte = [...righe.s, ...righe.t].map(x => x.r);
-  const oggi = broker.map(b => ({ ...b, saldo: Number(ultimo(b.id).saldoConto || 0) }));
-  const valore = oggi.reduce((s, b) => s + b.saldo, 0);
-  const totale = (campo: string) => Number(ultimo('s')[campo] || 0) + Number(ultimo('t')[campo] || 0);
+  // Una card per conto: le cifre dell'ultimo mese con un saldo e i totali di sempre.
+  const conti = broker.map(b => {
+    const r = [...righe[b.id]].reverse().find(x => Number(x.r.saldoConto || 0) !== 0)?.r ?? {};
+    const tutte = righe[b.id].map(x => x.r);
+    return {
+      ...b,
+      ...composizione.find(c => c.id === b.id)!, colore: b.colore,
+      mese: r.mese as string | undefined,
+      saldo: Number(r.saldoConto || 0),
+      versato: Number(r.totaleInvestito || 0),
+      guadagno: Number(r.rendimentoCumulativoEuro || 0),
+      perc: Number(r.rendimentoCumulativoPerc || 0),
+      dividendi: dividendi(tutte),
+      saveback: somma(tutte, 'savebacks'),
+      commissioni: somma(tutte, 'commissioniMensili'),
+    };
+  });
+  const valore = conti.reduce((s, c) => s + c.saldo, 0);
 
-  const fette = (campo: string) => broker.map(b => ({ nome: b.nome, colore: b.colore, valore: Number(ultimo(b.id)[campo] || 0) }));
-  const conTipi = composizione.some(b => b.totale > 0);
-  const lato = conTipi ? '' : 'lg:col-span-2';
-
-  const cifre = [
-    { titolo: 'Valore dei due conti', valore, nota: oggi.map(b => `${b.nome} ${valore > 0 ? Math.round((b.saldo / valore) * 100) : 0}%`).join(' · ') },
-    { titolo: 'Capitale investito', valore: totale('totaleInvestito'), nota: 'Versato netto' },
-    { titolo: 'Plusvalenza', valore: totale('rendimentoCumulativoEuro'), nota: `Commissioni da sempre ${formatEuro(somma(tutte, 'commissioniMensili'))}` },
-    { titolo: 'Dividendi da sempre', valore: dividendi(tutte), nota: `Saveback da sempre ${formatEuro(somma(tutte, 'savebacks'))}` },
-  ];
+  const grafico = { broker, dati: serie, etichetta: etichettaMese };
+  const percentuale = (v: number) => formatPercent(v, { signed: true });
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {cifre.map(c => (
-          <div key={c.titolo} className={card}>
-            <span className="text-3xs text-ink-soft font-bold uppercase tracking-wider block">{c.titolo}</span>
-            <span className="text-2xl font-black font-display text-ink block mt-2"><EuroAmount value={c.valore} /></span>
-            <p className="text-3xs text-ink-soft mt-1.5">{c.nota}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {conTipi && (
-      <Riquadro titolo="Composizione per tipo" nota="Versato netto per tipo di strumento, da sempre" className="sm:col-span-2">
-        <Legenda voci={TIPI.map(t => ({ nome: t.tipo, colore: t.colore }))} className="mb-3" />
-        <div className="space-y-3">
-          {composizione.map(b => (
-            <div key={b.id}>
-              <div className="flex justify-between text-xs font-semibold text-ink mb-1">
-                <span>{b.nome}</span><span className="font-mono">{formatEuro(b.totale)}</span>
-              </div>
-              <div className="flex gap-0.5 h-6 rounded-lg overflow-hidden bg-canvas">
-                {b.tipi.filter(t => t.valore > 0).map(t => {
-                  const quota = Math.round((t.valore / b.totale) * 100);
-                  return (
-                    <div key={t.tipo} title={`${t.tipo}: ${formatEuro(t.valore)} (${quota}%)`}
-                      className="flex items-center justify-center text-3xs font-bold text-white"
-                      style={{ width: `${(t.valore / b.totale) * 100}%`, backgroundColor: t.colore }}>
-                      {quota >= 8 && `${quota}%`}
-                    </div>
-                  );
-                })}
-              </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {conti.map(c => (
+          <section key={c.id} className={card}>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 font-bold text-ink font-display text-base">
+                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: c.colore }} />{c.nome}
+              </h2>
+              {valore > 0 && <span className="text-xs text-ink-soft">{Math.round((c.saldo / valore) * 100)}% del totale</span>}
             </div>
-          ))}
-        </div>
-      </Riquadro>
-      )}
-        <Riquadro titolo="Capitale" nota="Investito in ciascun conto" className={lato}>
-          <Torta fette={fette('totaleInvestito')} />
-        </Riquadro>
-        <Riquadro titolo="Rendimenti" nota="Plusvalenza di ciascun conto" className={lato}>
-          <Torta fette={fette('rendimentoCumulativoEuro')} />
-        </Riquadro>
+            <p className="text-3xl font-black font-display text-ink mt-3"><EuroAmount value={c.saldo} /></p>
+            <p className="text-xs text-ink-soft mt-1">{c.mese ? `Valore a ${c.mese}` : 'Nessun saldo registrato'}</p>
+            <dl className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-hairline dark:border-white/10">
+              <div>
+                <dt className="text-xs text-ink-soft">Guadagno</dt>
+                <dd className={`mt-1 text-base font-bold font-display ${coloreSegno(c.guadagno)}`}>{euroSegno(c.guadagno)} <span className="text-xs font-mono">{percSegno(c.perc)}</span></dd>
+              </div>
+              <div>
+                <dt className="text-xs text-ink-soft">Versato</dt>
+                <dd className="mt-1 text-base font-bold font-display text-ink">{formatEuro(c.versato)}</dd>
+              </div>
+            </dl>
+            {c.totale > 0 && (
+              <div className="mt-4">
+                <div aria-hidden className="flex gap-0.5 h-2.5 rounded-full overflow-hidden">
+                  {c.tipi.filter(t => t.valore > 0).map(t => <span key={t.tipo} style={{ width: `${(t.valore / c.totale) * 100}%`, backgroundColor: t.colore }} />)}
+                </div>
+                <Legenda className="mt-2 justify-start!" voci={c.tipi.filter(t => t.valore > 0).map(t => ({ nome: `${t.tipo} ${Math.round((t.valore / c.totale) * 100)}%`, colore: t.colore }))} />
+              </div>
+            )}
+          </section>
+        ))}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -293,23 +252,39 @@ export default function InvestimentiResoconto({ scalableMensile, tradeMensile }:
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Riquadro titolo="Valore dei conti" nota="Saldo a fine mese">
-          <Confronto broker={broker} dati={serie} campo="saldo" tipo="linee" formato={formatEuro} asse={euroAsse} etichetta={etichettaMese} />
+        <Riquadro titolo="Nel tempo" nota={andamento === 'saldo' ? 'Saldo a fine mese' : 'Guadagno in percentuale sul versato'}
+          comando={<Segmentato accento="sky" etichetta="Cosa vedere nel tempo" attiva={andamento} onChange={setAndamento} voci={[['saldo', 'Valore'], ['perc', 'Guadagno %']]} />}>
+          {andamento === 'saldo'
+            ? <Confronto {...grafico} campo="saldo" tipo="linee" formato={formatEuro} asse={euroAsse} />
+            : <Confronto {...grafico} campo="perc" tipo="linee" formato={percentuale} asse={v => `${v}%`} />}
         </Riquadro>
-        <Riquadro titolo="Rendimento cumulativo" nota="In percentuale, a parità di capitale">
-          <Confronto broker={broker} dati={serie} campo="perc" tipo="linee" formato={v => formatPercent(v, { signed: true })} asse={v => `${v}%`} etichetta={etichettaMese} />
-        </Riquadro>
-        <Riquadro titolo="Versato mese per mese" nota="Sotto zero: vendite">
-          <Confronto broker={broker} dati={serie} campo="versato" tipo="barre" formato={formatEuro} asse={euroAsse} etichetta={etichettaMese} />
-        </Riquadro>
-        <Riquadro titolo="Rendimento mese per mese" nota="Guadagno o perdita del mese in euro">
-          <Confronto broker={broker} dati={serie} campo="rend" tipo="linee" formato={formatEuro} asse={euroAsse} etichetta={etichettaMese} />
+        <Riquadro titolo="Mese per mese" nota={mensile === 'rend' ? 'Guadagno o perdita del mese' : 'Versato nel mese; sotto zero, vendite'}
+          comando={<Segmentato accento="sky" etichetta="Cosa vedere mese per mese" attiva={mensile} onChange={setMensile} voci={[['rend', 'Guadagno'], ['versato', 'Versato']]} />}>
+          <Confronto {...grafico} campo={mensile} tipo="barre" formato={formatEuro} asse={euroAsse} />
         </Riquadro>
       </div>
 
-      <Riquadro titolo="Dividendi e cedole per anno" nota="Su tutti i dati">
-        <Confronto broker={broker} dati={perAnno} campo="div" tipo="barre" formato={formatEuro} asse={euroAsse} etichetta={String} />
-      </Riquadro>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <Riquadro titolo="Dividendi e cedole per anno" nota="Su tutti i dati" className="lg:col-span-2">
+          <Confronto broker={broker} dati={perAnno} campo="div" tipo="barre" formato={formatEuro} asse={euroAsse} etichetta={String} />
+        </Riquadro>
+        <Riquadro titolo="Extra e costi" nota="Da sempre, per conto">
+          <div className="space-y-4">
+            {([['Dividendi e cedole', 'dividendi'], ['Saveback', 'saveback'], ['Commissioni', 'commissioni']] as const)
+              .filter(([, campo]) => conti.some(c => c[campo])).map(([nome, campo]) => (
+              <div key={campo} className="border-t border-hairline dark:border-white/10 pt-3">
+                <p className="flex justify-between gap-3 text-sm font-bold text-ink">{nome}<span className="font-mono">{formatEuro(conti.reduce((s, c) => s + c[campo], 0))}</span></p>
+                {conti.map(c => (
+                  <p key={c.id} className="flex justify-between gap-3 mt-1.5 text-xs text-ink-soft">
+                    <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full" style={{ backgroundColor: c.colore }} />{c.nome}</span>
+                    <span className="font-mono">{formatEuro(c[campo])}</span>
+                  </p>
+                ))}
+              </div>
+            ))}
+          </div>
+        </Riquadro>
+      </div>
     </div>
   );
 }
