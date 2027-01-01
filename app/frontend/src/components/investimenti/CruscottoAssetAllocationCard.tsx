@@ -166,8 +166,9 @@ export default function CruscottoAssetAllocationCard({
   };
 
   return (
-    <>
-      <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm flex flex-col justify-between transition-all duration-300 hover:shadow-md h-auto md:h-[540px]">
+    // Affiancata al grafico (lg) l'altezza della riga la decide il grafico: la card la riempie.
+    <div className="lg:relative">
+      <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm flex flex-col justify-between transition-all duration-300 hover:shadow-md h-auto md:h-[540px] lg:h-auto lg:absolute lg:inset-0">
         <div>
           <h2 className="font-bold text-ink font-display text-base flex items-center gap-1.5 mb-1">
             <Briefcase className="w-5 h-5 text-sky-600" />
@@ -404,6 +405,6 @@ export default function CruscottoAssetAllocationCard({
                 })}
         </div>
       </SlideOverPanel>
-    </>
+    </div>
   );
 }

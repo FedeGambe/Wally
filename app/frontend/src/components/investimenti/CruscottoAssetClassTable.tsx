@@ -5,17 +5,18 @@ import RigheTelefono from '../RigheTelefono';
 interface CruscottoAssetClassTableProps {
   cruscottoRows: any[];
   formatEuro: (val: any) => string;
-  maxHeight?: number;
 }
 
 // Valore assente nel foglio (formatEuro lo mostrerebbe come "***").
 const mancante = (v: any) => v === undefined || v === null || v === '' || isNaN(Number(v));
-export default function CruscottoAssetClassTable({ cruscottoRows, formatEuro, maxHeight }: CruscottoAssetClassTableProps) {
+export default function CruscottoAssetClassTable({ cruscottoRows, formatEuro }: CruscottoAssetClassTableProps) {
   // Importo dell'anno col segno: "+" solo se il dato c'è ed è positivo, niente "+***".
   const conSegno = (v: any) => mancante(v) ? formatEuro(v) : `${Number(v) > 0 ? '+' : ''}${formatEuro(v)}`;
 
   return (
-    <div className="lg:col-span-2 bg-white p-6 rounded-3xl border border-hairline shadow-sm transition-all duration-300 hover:shadow-md flex flex-col">
+    // Su computer l'altezza della riga la decide l'Inspector accanto: la tabella la riempie e scorre dentro.
+    <div className="lg:col-span-2 lg:relative">
+    <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm transition-all duration-300 hover:shadow-md flex flex-col lg:absolute lg:inset-0">
       <h2 className="font-bold text-ink font-display text-base mb-4 shrink-0">Distribuzione Asset Class per Anno</h2>
       {/* Telefono: un anno per riga, valutazione accanto all'anno, asset class in griglia */}
       <RigheTelefono
@@ -38,8 +39,7 @@ export default function CruscottoAssetClassTable({ cruscottoRows, formatEuro, ma
         })}
       />
       <div
-        className="hidden md:block overflow-x-auto lg:overflow-y-auto"
-        style={maxHeight ? { maxHeight } : undefined}
+        className="hidden md:block overflow-x-auto lg:overflow-y-auto lg:min-h-0"
       >
         <table className="w-full text-sm text-left border-collapse">
           <thead>
@@ -90,6 +90,7 @@ export default function CruscottoAssetClassTable({ cruscottoRows, formatEuro, ma
           </tbody>
         </table>
       </div>
+    </div>
     </div>
   );
 }
