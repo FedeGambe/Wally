@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { ContoPatrimonio } from '../data/mockData';
 import { useFinanceData } from '../context/FinanceDataContext';
+import { movimentiAccantonato } from '../utils/accantonato';
 import { MESI_ITALIANI, getMonthIndex, isMeseAnnoFuturo } from '../utils/date';
 
 /**
@@ -34,14 +35,15 @@ export function usePatrimonioData() {
   const totalInvestito = useMemo(() => localConti.reduce((sum, item) => sum + item.capitaleInvestito, 0), [localConti]);
   const totalImpegnato = useMemo(() => localConti.reduce((sum, item) => sum + (item.capitaleImpegnato || 0), 0), [localConti]);
 
-  const COLORS = ['#ef4444', '#f59e0b', '#3b82f6', '#8b5cf6', '#06b6d4', '#10b981'];
+  const COLORS = ['#ef4444', '#f59e0b', '#3b82f6', '#8b5cf6', '#06b6d4', '#10b981', '#ec4899', '#84cc16'];
 
   // Scheda "Capitale accantonato": saldo per categoria dall'omonima scheda del
   // foglio, mese per mese; la torta prende l'ultimo mese.
   const schedaAccantonato = useMemo(() => {
     const storico = data.storicoAccantonato.filter(m => !isMeseAnnoFuturo(m.mese, m.anno));
     const ultimo = storico.at(-1);
-    const serie = Object.keys(ultimo?.categorie ?? {})
+    // Da tutti i mesi: una categoria con la cella vuota nell'ultimo resta nel grafico.
+    const serie = [...new Set(storico.flatMap(m => Object.keys(m.categorie)))]
       .filter(n => storico.some(m => m.categorie[n]))
       .map((nome, i) => ({ chiave: nome, nome, colore: COLORS[i % COLORS.length] }));
     // Nel grafico impilato va alla base chi oscilla meno: somma dei cambi mese su mese.
@@ -51,7 +53,10 @@ export function usePatrimonioData() {
     return {
       serie: [...serie].sort((a, b) => oscillazione(a.chiave) - oscillazione(b.chiave)),
       dati: storico.map(m => ({ uniqueKey: `${m.mese} ${m.anno}`, ...m.categorie })),
-      torta: serie.filter(s => ultimo!.categorie[s.chiave]).map(s => ({ name: s.nome, value: ultimo!.categorie[s.chiave], color: s.colore })),
+      torta: serie.filter(s => ultimo!.categorie[s.chiave]).map(s => ({ name: s.nome, value: ultimo!.categorie[s.chiave], color: s.colore })).sort((a, b) => b.value - a.value),
+      movimenti: movimentiAccantonato(storico),
+      colori: Object.fromEntries(serie.map(s => [s.chiave, s.colore])) as Record<string, string>,
+      mese: ultimo ? `${ultimo.mese} ${ultimo.anno}` : '',
       totale: Object.values(ultimo?.categorie ?? {}).reduce((sum: number, v: number) => sum + v, 0),
     };
   }, [data.storicoAccantonato]);

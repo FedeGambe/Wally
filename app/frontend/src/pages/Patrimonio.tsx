@@ -32,6 +32,7 @@ import PatrimonioEngagedCapitalCard from '../components/patrimonio/PatrimonioEng
 import PatrimonioTrendChart from '../components/patrimonio/PatrimonioTrendChart';
 import PatrimonioInteressi from '../components/patrimonio/PatrimonioInteressi';
 import PatrimonioAccantonatoChart from '../components/patrimonio/PatrimonioAccantonatoChart';
+import AccantonatoCategorie from '../components/patrimonio/AccantonatoCategorie';
 import { formatEuro, formatPercent } from '../utils/format';
 import { aMese } from '../utils/date';
 import Segmentato from '../components/Segmentato';
@@ -260,6 +261,9 @@ export default function Patrimonio({ schedaIniziale, onAperta }: { schedaInizial
           />
           <div className="lg:col-span-2 min-w-0">
             <PatrimonioAccantonatoChart dati={schedaAccantonato.dati} serie={schedaAccantonato.serie} />
+          </div>
+          <div className="lg:col-span-3 min-w-0">
+            <AccantonatoCategorie righe={schedaAccantonato.movimenti} colori={schedaAccantonato.colori} mese={schedaAccantonato.mese} />
           </div>
         </div>
       )}

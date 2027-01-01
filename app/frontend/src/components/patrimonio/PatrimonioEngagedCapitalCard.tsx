@@ -47,8 +47,8 @@ export default function PatrimonioEngagedCapitalCard({
       <div className="flex items-center gap-2">
         <Coins className="w-5 h-5 text-amber-500" />
         <div>
-          <h2 className="font-bold text-ink font-display text-base leading-snug">Capitale Accantonato</h2>
-          <p className="text-xs text-ink-soft mt-0.5">Suddivisione del capitale accantonato per categoria, ultimo mese</p>
+          <h2 className="font-bold text-ink font-display text-base leading-snug">Per cosa sono</h2>
+          <p className="text-xs text-ink-soft mt-0.5">Soldi da parte per categoria, ultimo mese</p>
         </div>
       </div>
 
