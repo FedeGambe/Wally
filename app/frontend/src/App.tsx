@@ -78,7 +78,7 @@ function schedaDaCronologia(view: string) {
 /**
  * Riepilogo del mese precedente: mostrato solo nei primi 5 giorni del mese
  * (finestra "chiusura mese") e solo se non è già stato marcato "visto" per
- * quel mese (flag in localStorage, impostato dal checkbox nel popup).
+ * quel mese (flag in localStorage, impostato dal pulsante "Ho visto, chiudi").
  * Calcolato una sola volta all'avvio (lazy useState init in DashboardShell),
  * non ricalcolato ad ogni refresh dati: altrimenti un pull da Sheets a popup
  * già chiuso (ma non "visto") lo farebbe ricomparire a metà sessione.
@@ -135,10 +135,9 @@ function computeRiepilogoPrecedente(data: ReturnType<typeof getExportableData>) 
   // scarto% * entrate, ma sommando i due delta si evita un secondo calcolo separato).
   const deltaBudgetEuro = deltaPrimarie + deltaSecondarie;
   // Investito/Risparmio: "rispettata" = quota reale >= soglia target (qui più è meglio è,
-  // al contrario delle spese). Usato solo per il pallino verde/rosso nel popup.
+  // al contrario delle spese).
   const quotaInvestito = entrate ? (investito / entrate) * 100 : 0;
   const quotaRisparmio = entrate ? (risparmioNetto / entrate) * 100 : 0;
-  const investitoOk = quotaInvestito >= thresholds.investiti;
   const risparmioOk = quotaRisparmio >= thresholds.risparmio;
 
   let redistribuzione: { risparmio: number; investito: number; primarie: number } | null = null;
@@ -163,7 +162,8 @@ function computeRiepilogoPrecedente(data: ReturnType<typeof getExportableData>) 
       targetSpeseTotali, quotaSpeseTotali, sopraBudget: scarto < 0, deltaEuro: deltaBudgetEuro,
       primarie: { target: thresholds.primarie, quota: quotaPrimarie, deltaEuro: deltaPrimarie },
       secondarie: { target: thresholds.secondarie, quota: quotaSecondarie, deltaEuro: deltaSecondarie },
-      investitoOk, risparmioOk, quotaRisparmio, targetRisparmio: thresholds.risparmio,
+      investito: { target: thresholds.investiti, quota: quotaInvestito, deltaEuro: investito - (entrate * thresholds.investiti / 100) },
+      risparmioOk, quotaRisparmio, targetRisparmio: thresholds.risparmio,
     },
     redistribuzione,
   };

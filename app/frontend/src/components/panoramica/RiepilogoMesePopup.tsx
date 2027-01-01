@@ -1,9 +1,17 @@
 import React, { useState } from 'react';
-import { TrendingUp, TrendingDown, PiggyBank, Share2 } from 'lucide-react';
+import { Check, Share2, X } from 'lucide-react';
 import Modal from '../Modal';
+import EuroAmount from '../EuroAmount';
 import LogoWally from '../LogoWally';
 import { formatEuro, formatPercent } from '../../utils/format';
 import { condividiMese } from '../../utils/immagineMese';
+
+/** Quota sulle entrate, soglia (in %) e margine in euro: positivo = soglia rispettata. */
+interface VoceBudget {
+  target: number;
+  quota: number;
+  deltaEuro: number;
+}
 
 interface RiepilogoMesePopupProps {
   onClose: (visto: boolean) => void;
@@ -21,9 +29,9 @@ interface RiepilogoMesePopupProps {
     quotaSpeseTotali: number;
     sopraBudget: boolean;
     deltaEuro: number;
-    primarie: { target: number; quota: number; deltaEuro: number };
-    secondarie: { target: number; quota: number; deltaEuro: number };
-    investitoOk: boolean;
+    primarie: VoceBudget;
+    secondarie: VoceBudget;
+    investito: VoceBudget;
     risparmioOk: boolean;
     quotaRisparmio: number;
     targetRisparmio: number;
@@ -35,190 +43,148 @@ interface RiepilogoMesePopupProps {
   } | null;
 }
 
+/** Una voce del mese: importo, barra della quota sulle entrate con la tacca della soglia, distanza in euro. */
+function RigaVoce({ label, value, voce, verso, scala }: {
+  label: string;
+  value: number;
+  voce: VoceBudget;
+  /** "sopra": di più è meglio (Investito); "sotto": di meno è meglio (Spese). */
+  verso: 'sopra' | 'sotto';
+  /** Quota % che riempie tutta la barra: la stessa per ogni riga, così le barre si confrontano. */
+  scala: number;
+}) {
+  const ok = verso === 'sopra' ? voce.quota >= voce.target : voce.quota <= voce.target;
+  const sopraSoglia = voce.quota > voce.target;
+  return (
+    <div className="py-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-sm font-medium text-ink dark:text-slate-200">{label}</span>
+        <span className="text-lg font-bold font-display tabular-nums text-ink dark:text-slate-100"><EuroAmount value={value} /></span>
+      </div>
+      <div aria-hidden="true" className="relative h-2 my-2 rounded-full bg-hairline dark:bg-white/10">
+        <div
+          className="h-full rounded-full"
+          style={{ width: `${Math.min(100, Math.max(0, voce.quota / scala * 100))}%`, backgroundColor: ok ? 'var(--anello-up)' : 'var(--anello-down)' }}
+        />
+        <span className="absolute -inset-y-1 w-0.5 -ml-px rounded-full bg-ink dark:bg-slate-100" style={{ left: `${voce.target / scala * 100}%` }} />
+      </div>
+      <div className="flex items-baseline justify-between gap-3 text-xs">
+        <span className="text-ink-soft dark:text-slate-400">{formatPercent(voce.quota)}, soglia {formatPercent(voce.target, { minDecimals: 0 })}</span>
+        <span className={`font-semibold tabular-nums ${ok ? 'text-up' : 'text-down'}`}>
+          {formatEuro(Math.abs(voce.deltaEuro))} {sopraSoglia ? 'sopra' : 'sotto'}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Popup "riepilogo mese precedente", mostrato solo nei primi 5 giorni del mese
- * (vedi computeRiepilogoPrecedente in App.tsx) finché l'utente non spunta
- * "Ho preso visione": solo allora viene salvato il flag che lo nasconde per
- * quel mese in sf_riepilogo_visto_<anno>-<meseIdx> (localStorage).
+ * (vedi computeRiepilogoPrecedente in App.tsx) finché l'utente non preme
+ * "Ho visto, chiudi": solo allora viene salvato il flag che lo nasconde per
+ * quel mese in sf_riepilogo_visto_<anno>-<meseIdx> (localStorage). Con la X
+ * (o Esc, o un tocco fuori) ricompare alla prossima apertura.
  */
 export default function RiepilogoMesePopup({ onClose, mese, anno, record, budget, redistribuzione }: RiepilogoMesePopupProps) {
-  const [visto, setVisto] = useState(false);
   const [erroreImmagine, setErroreImmagine] = useState(false);
 
-  // Spese primarie/secondarie: meno si spende meglio è (higherIsBetter=false), stessa
-  // scala colore continua usata da Drawer.tsx per le card mensili.
-  const speseDinamiche = [
-    { label: 'Spese Primarie', value: record.spesePrimarie, ...budget.primarie },
-    { label: 'Spese Secondarie', value: record.speseSecondarie, ...budget.secondarie },
-  ];
-
-  const tileStatiche = [
-    { label: 'Entrate', value: record.entrate, ok: undefined as boolean | undefined },
-    { label: 'Investito', value: record.investito, ok: budget.investitoOk },
-    { label: 'Risparmio Netto', value: record.risparmioNetto, ok: budget.risparmioOk },
-  ];
-
-  const BudgetIcon = budget.sopraBudget ? TrendingUp : TrendingDown;
+  const { primarie, secondarie, investito, risparmioOk } = budget;
+  const scala = Math.max(1, ...[primarie, secondarie, investito].flatMap(v => [v.quota, v.target])) * 1.1;
+  const mancante = record.entrate * budget.targetRisparmio / 100 - record.risparmioNetto;
+  const EsitoIcon = budget.sopraBudget ? X : Check;
 
   return (
     <Modal
       isOpen={true}
-      onClose={() => onClose(visto)}
+      onClose={() => onClose(false)}
       title={`Riepilogo ${mese} ${anno}`}
       maxWidthClass="max-w-xl"
       blurBackdrop={true}
     >
-      {/* Obiettivo di risparmio centrato: qui e non a mese in corso, dove basterebbe lo stipendio appena arrivato */}
-      {budget.risparmioOk && (
-        <div className="relative isolate overflow-hidden flex items-center gap-4 p-4 sm:py-6 sm:px-5 mb-4 rounded-2xl bg-[#060a13] text-white">
-          {/* Motivo "banconote" di marca, solo a destra del testo: su telefono non c'è posto */}
-          <img src="/icon/banconote-notte.svg" alt="" className="max-sm:hidden absolute inset-0 -z-10 w-full h-full object-cover object-right-bottom mask-[linear-gradient(90deg,transparent_72%,#000_96%)]" />
-          <LogoWally aColori animazione="crescita" className="h-14 sm:h-17 w-auto shrink-0" />
-          <div className="sm:max-w-72">
-            <p className="text-lg font-bold font-display leading-tight">Obiettivo di risparmio raggiunto</p>
-            <p className="text-xs text-slate-300 mt-1">
-              Hai messo da parte {formatEuro(record.risparmioNetto)}, il {formatPercent(budget.quotaRisparmio)} delle entrate. L'obiettivo era {formatPercent(budget.targetRisparmio)}.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Esito budget: uscite totali del mese vs soglia target (primarie+secondarie) */}
-      <div className={`flex items-center gap-3 p-4 rounded-2xl border mb-4 ${
-        budget.sopraBudget
-          ? 'bg-down/15 border-down/30'
-          : 'bg-up/15 border-up/30'
+      {/* Il risultato del mese: l'unico riquadro pieno. Teal in chiaro, notte in scuro; neutro se l'obiettivo è mancato. */}
+      <div className={`relative isolate overflow-hidden flex items-center justify-between gap-4 p-5 rounded-2xl ${
+        risparmioOk
+          ? 'bg-accent-strong dark:bg-[#060a13] text-white'
+          : 'bg-canvas dark:bg-white/5 border border-hairline dark:border-white/10 text-ink dark:text-slate-100'
       }`}>
-        <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-          budget.sopraBudget ? 'bg-down/20 text-down' : 'bg-up/20 text-up'
-        }`}>
-          <BudgetIcon className="w-5 h-5" />
+        {/* Motivo "banconote" solo a destra del testo; in chiaro "screen" toglie il suo fondo notte e lascia le barre sul teal. */}
+        {risparmioOk && (
+          <img src="/icon/banconote-notte.svg" alt="" className="max-sm:hidden absolute inset-0 -z-10 w-full h-full object-cover object-right-bottom light:mix-blend-screen mask-[linear-gradient(90deg,transparent_60%,#000_96%)]" />
+        )}
+        <div className="min-w-0">
+          <p className="text-sm font-semibold">{risparmioOk ? 'Obiettivo di risparmio raggiunto' : 'Obiettivo di risparmio mancato'}</p>
+          <p className="text-4xl font-bold font-display tabular-nums leading-none my-2"><EuroAmount value={record.risparmioNetto} /></p>
+          <p className={`text-xs ${risparmioOk ? 'text-white dark:text-slate-300' : 'text-ink-soft dark:text-slate-400'}`}>
+            {formatPercent(budget.quotaRisparmio)} delle entrate, l'obiettivo era {formatPercent(budget.targetRisparmio, { minDecimals: 0 })}.
+            {!risparmioOk && mancante > 0 && <span className="text-down font-semibold"> Mancano {formatEuro(mancante)}.</span>}
+          </p>
+        </div>
+        {risparmioOk && <LogoWally animazione="crescita" className="h-14 w-auto shrink-0 sm:hidden" />}
+      </div>
+
+      {/* Esito delle spese (primarie + secondarie) rispetto alla soglia totale */}
+      <div className="flex items-center gap-3 mt-5">
+        <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-white dark:text-slate-950 ${budget.sopraBudget ? 'bg-down' : 'bg-up'}`}>
+          <EsitoIcon className="w-5 h-5" strokeWidth={2.5} aria-hidden="true" />
         </div>
         <div>
-          <span className={`text-lg font-bold block ${budget.sopraBudget ? 'text-down' : 'text-up'}`}>
-            {budget.sopraBudget ? 'Sopra budget' : 'Sotto budget'}
-          </span>
-          <span className={`text-xs font-normal block ${budget.sopraBudget ? 'text-down' : 'text-up'}`}>
-            di {formatEuro(Math.abs(budget.deltaEuro))}
-          </span>
-          <span className="text-xs text-ink-soft dark:text-slate-400">
-            Spese totali {formatPercent(budget.quotaSpeseTotali)} delle entrate, target {formatPercent(budget.targetSpeseTotali)}
-          </span>
+          <p className={`text-base font-bold font-display ${budget.sopraBudget ? 'text-down' : 'text-up'}`}>
+            {budget.sopraBudget ? 'Sopra budget' : 'Sotto budget'} di {formatEuro(Math.abs(budget.deltaEuro))}
+          </p>
+          <p className="text-xs text-ink-soft dark:text-slate-400">
+            Hai speso il {formatPercent(budget.quotaSpeseTotali)} dei {formatEuro(record.entrate)} entrati, la soglia è {formatPercent(budget.targetSpeseTotali, { minDecimals: 0 })}.
+          </p>
         </div>
       </div>
 
-      {/* Proposta di redistribuzione del margine risparmiato, solo informativa: nessuna
-          scrittura sui dati, solo un suggerimento su come allocare l'avanzo. Subito sotto
-          il riquadro budget perché è una diretta conseguenza dell'esito "sotto budget". */}
+      <div className="mt-2 divide-y divide-hairline dark:divide-white/10">
+        <RigaVoce label="Spese primarie" value={record.spesePrimarie} voce={primarie} verso="sotto" scala={scala} />
+        <RigaVoce label="Spese secondarie" value={record.speseSecondarie} voce={secondarie} verso="sotto" scala={scala} />
+        <RigaVoce label="Investito" value={record.investito} voce={investito} verso="sopra" scala={scala} />
+      </div>
+
+      {/* Proposta solo informativa: nessuna scrittura sui dati. */}
       {redistribuzione && (
-        <div className="p-4 rounded-2xl border border-accent/30 bg-accent/10 mb-5">
-          <div className="flex items-center gap-2 mb-3">
-            <PiggyBank className="w-4 h-4 text-accent-strong dark:text-accent shrink-0" />
-            <span className="text-sm font-bold text-accent-strong dark:text-accent">Margine da redistribuire (proposta)</span>
-          </div>
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div>
-              <span className="text-3xs text-ink-soft dark:text-slate-400 font-semibold uppercase block">Risparmio 50%</span>
-              <span className="text-sm font-bold text-ink dark:text-slate-200 block mt-1">{formatEuro(redistribuzione.risparmio)}</span>
-            </div>
-            <div>
-              <span className="text-3xs text-ink-soft dark:text-slate-400 font-semibold uppercase block">Investito 35%</span>
-              <span className="text-sm font-bold text-ink dark:text-slate-200 block mt-1">{formatEuro(redistribuzione.investito)}</span>
-            </div>
-            <div>
-              <span className="text-3xs text-ink-soft dark:text-slate-400 font-semibold uppercase block">Primarie 15%</span>
-              <span className="text-sm font-bold text-ink dark:text-slate-200 block mt-1">{formatEuro(redistribuzione.primarie)}</span>
-            </div>
-          </div>
+        <div className="mt-2 p-4 rounded-2xl bg-canvas dark:bg-white/5 border border-hairline dark:border-white/10">
+          <p className="text-sm font-bold text-ink dark:text-slate-100">Come potresti usare l'avanzo</p>
+          <dl className="grid grid-cols-3 gap-3 mt-2">
+            {([['Risparmio', redistribuzione.risparmio], ['Investito', redistribuzione.investito], ['Primarie', redistribuzione.primarie]] as const).map(([nome, valore]) => (
+              <div key={nome}>
+                <dt className="text-xs text-ink-soft dark:text-slate-400">{nome}</dt>
+                <dd className="text-base font-bold font-display tabular-nums text-accent-strong dark:text-accent"><EuroAmount value={valore} /></dd>
+              </div>
+            ))}
+          </dl>
         </div>
       )}
 
-      {/* Riga 1: spese primarie/secondarie, rosso se sopra soglia, verde se sotto (stesso
-          binario del riquadro budget qui sopra, non una scala graduata) */}
-      <div className="grid grid-cols-2 gap-3 mb-3">
-        {speseDinamiche.map(t => {
-          const sopra = t.quota > t.target;
-          return (
-            <div
-              key={t.label}
-              className={`p-3 rounded-2xl border ${
-                sopra
-                  ? 'bg-down/15 border-down/30'
-                  : 'bg-up/15 border-up/30'
-              }`}
-            >
-              <span className={`text-3xs font-bold uppercase tracking-wider block ${sopra ? 'text-down' : 'text-up'}`}>{t.label}</span>
-              <div className="flex items-baseline gap-2 mt-1">
-                <span className="text-lg font-bold font-display text-ink dark:text-slate-100">{formatEuro(t.value)}</span>
-                <span className={`text-xs font-bold ${sopra ? 'text-down' : 'text-up'}`}>
-                  {sopra ? '+' : '-'}{formatEuro(Math.abs(t.deltaEuro))}
-                </span>
-              </div>
-              <span className={`text-3xs font-semibold mt-0.5 ${sopra ? 'text-down' : 'text-up'}`}>{formatPercent(t.quota)} (target {formatPercent(t.target)})</span>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Riga 2: entrate/investito/risparmio. Entrate resta neutra (nessuna soglia propria);
-          Investito/Risparmio restano grigie ma con un pallino verde/rosso (glow animato)
-          accanto al nome se hanno rispettato o meno la loro soglia target. */}
-      <div className="grid grid-cols-3 gap-3 mb-5">
-        {tileStatiche.map(t => (
-          <div key={t.label} className="p-3 rounded-2xl border border-hairline dark:border-white/10 bg-canvas dark:bg-white/5">
-            <span className="text-3xs text-ink-soft dark:text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
-              {t.label}
-              {t.ok !== undefined && (
-                <span
-                  role="img"
-                  aria-label={t.ok ? 'Soglia rispettata' : 'Soglia non rispettata'}
-                  className="w-2 h-2 rounded-full shrink-0 animate-pulse dark:shadow-[0_0_6px_2px_var(--glow)]"
-                  style={{
-                    backgroundColor: t.ok ? '#10b981' : '#f43f5e',
-                    ['--glow' as string]: t.ok ? 'rgba(16,185,129,0.7)' : 'rgba(244,63,94,0.7)'
-                  }}
-                />
-              )}
-            </span>
-            <span className="text-base font-bold font-display block mt-1 text-ink dark:text-slate-200">{formatEuro(t.value)}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* Solo percentuali, mai importi: vedi utils/immagineMese.ts */}
-      {budget.quotaRisparmio > 0 && (
-        <div className="mb-5">
+      <div className="flex flex-col-reverse sm:flex-row gap-3 mt-5">
+        {/* Solo percentuali, mai importi: vedi utils/immagineMese.ts */}
+        {budget.quotaRisparmio > 0 && (
           <button
+            type="button"
             onClick={() => {
               setErroreImmagine(false);
               condividiMese(mese, anno, budget.quotaRisparmio, budget.targetRisparmio).catch(() => setErroreImmagine(true));
             }}
-            className="w-full py-2.5 rounded-xl border border-accent/40 text-accent-strong dark:text-accent font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer hover:bg-accent/10 transition-colors"
+            className="flex-1 py-3 rounded-xl border border-accent-strong/50 dark:border-accent/40 text-accent-strong dark:text-accent font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer hover:bg-accent/10 transition-colors"
           >
-            <Share2 className="w-4 h-4" /> Condividi il mese
+            <Share2 className="w-4 h-4" aria-hidden="true" /> Condividi il mese
           </button>
-          <p role="status" className="text-xs text-ink-soft dark:text-slate-400 text-center mt-1.5">
-            {erroreImmagine ? 'Non sono riuscito a creare l\'immagine. Riprova.' : 'Un\'immagine con le sole percentuali, senza importi.'}
-          </p>
-        </div>
+        )}
+        <button
+          type="button"
+          onClick={() => onClose(true)}
+          className="flex-1 py-3 rounded-xl bg-accent-strong text-white font-semibold text-sm cursor-pointer hover:brightness-110 transition"
+        >
+          Ho visto, chiudi
+        </button>
+      </div>
+      {budget.quotaRisparmio > 0 && (
+        <p role="status" className={`text-xs text-center mt-2 ${erroreImmagine ? 'text-down' : 'text-ink-soft dark:text-slate-400'}`}>
+          {erroreImmagine ? 'Non sono riuscito a creare l\'immagine. Riprova.' : 'L\'immagine da condividere ha solo percentuali, niente importi.'}
+        </p>
       )}
-
-      <label className="flex items-center gap-2 mb-4 cursor-pointer select-none">
-        <input
-          type="checkbox"
-          checked={visto}
-          onChange={(e) => setVisto(e.target.checked)}
-          className="w-4 h-4 rounded accent-accent-strong cursor-pointer"
-        />
-        <span className="text-sm text-ink-soft dark:text-slate-300">Ho preso visione</span>
-      </label>
-      <button
-        onClick={() => onClose(visto)}
-        disabled={!visto}
-        className="w-full py-2.5 rounded-xl bg-accent-strong text-white font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer hover:brightness-110 transition-colors"
-      >
-        Chiudi
-      </button>
     </Modal>
   );
 }
