@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import FinanceKpiCard from '../components/FinanceKpiCard';
 import { useEffect, useRef, useState } from 'react';
+import { useIbanConti } from '../hooks/useMovimentiBanca';
 import PatrimonioContoCard, { NOMI_FILTRO, importoConto, type FiltroCapitale } from '../components/patrimonio/PatrimonioContoCard';
 import PatrimonioCapitalSplitCard from '../components/patrimonio/PatrimonioCapitalSplitCard';
 import PatrimonioEngagedCapitalCard from '../components/patrimonio/PatrimonioEngagedCapitalCard';
@@ -82,6 +83,7 @@ export default function Patrimonio({ schedaIniziale, onAperta }: { schedaInizial
   // Pulsanti della Sintesi conti: Totale mostra tutti i conti col saldo, gli
   // altri solo i conti che hanno una quota in quel capitale, con quella quota.
   const [filtro, setFiltro] = useState<FiltroCapitale>('totale');
+  const ibanDi = useIbanConti();
   // Le 4 card in alto fanno lo stesso; ricliccare la card scelta torna a Totale
   const scegliFiltro = (f: FiltroCapitale) => setFiltro(prev => (prev === f ? 'totale' : f));
   const contiFiltrati = filtro === 'totale'
@@ -203,6 +205,7 @@ export default function Patrimonio({ schedaIniziale, onAperta }: { schedaInizial
                     isSelected={isContoSelected(conto)}
                     onToggle={() => toggleConto(conto)}
                     filtro={filtro}
+                    iban={ibanDi(conto.categoria)}
                   />
                 ))}
               </div>

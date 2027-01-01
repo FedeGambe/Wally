@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useFinanceData } from '../context/FinanceDataContext';
 import { useDatiBase } from './useDatiBase';
+import { ibanDelConto } from '../utils/iban';
 import {
   elaboraMovimentiBanca, leggiCollegamentiBanca, segnaMovimentiBanca, sincronizzaBancaOra,
   STATO_REGISTRATO, STATO_IGNORATO, type CollegamentoBanca, type MovimentoDaConfermare
@@ -49,6 +50,20 @@ export function useQuantiDaConfermare(): number {
     return () => window.removeEventListener(EVENTO_CACHE, rileggi);
   }, []);
   return accessToken && spreadsheetId && !isIncognito ? quanti : 0;
+}
+
+/** IBAN dei conti collegati alla banca, dalla stessa cache: dà una funzione che dal nome del
+ *  conto restituisce i suoi IBAN (nessuno se il conto non è collegato o in incognito). */
+export function useIbanConti(): (conto: string) => string[] {
+  const { accessToken, spreadsheetId, isIncognito } = useFinanceData();
+  const [collegamenti, setCollegamenti] = useState(() => leggiCache().collegamenti);
+  useEffect(() => {
+    const rileggi = () => setCollegamenti(leggiCache().collegamenti);
+    window.addEventListener(EVENTO_CACHE, rileggi);
+    return () => window.removeEventListener(EVENTO_CACHE, rileggi);
+  }, []);
+  const attivo = Boolean(accessToken && spreadsheetId && !isIncognito);
+  return useMemo(() => (conto: string) => (attivo ? ibanDelConto(collegamenti, conto) : []), [attivo, collegamenti]);
 }
 
 /**

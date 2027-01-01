@@ -1,16 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import { TriangleAlert } from 'lucide-react';
+import { ChevronDown, TriangleAlert } from 'lucide-react';
 import { Area, Line, Tooltip, XAxis, YAxis } from 'recharts';
 import EuroAmount from '../EuroAmount';
 import StatoVuoto from '../StatoVuoto';
 import { ASSE_X, Grafico, Suggerimento } from '../grafici/struttura';
 import { euroStima } from '../previsioni/comune';
 import { NOMI_FILTRO, eccessoSoglia, importoConto, type FiltroCapitale } from '../patrimonio/PatrimonioContoCard';
+import IbanConto from '../patrimonio/IbanConto';
 import PatrimonioEngagedCapitalCard from '../patrimonio/PatrimonioEngagedCapitalCard';
 import PatrimonioAccantonatoChart from '../patrimonio/PatrimonioAccantonatoChart';
 import PatrimonioInteressi from '../patrimonio/PatrimonioInteressi';
 import { useFinanceData } from '../../context/FinanceDataContext';
 import type { usePatrimonioData } from '../../hooks/usePatrimonioData';
+import { useIbanConti } from '../../hooks/useMovimentiBanca';
 import { chiaveEntrata } from '../../hooks/useAnalisiEntrateData';
 import { meseCorrenteChiave } from '../../hooks/usePeriodoAnalisi';
 import { formatEuro } from '../../utils/format';
@@ -34,6 +36,8 @@ export default function PatrimonioTelefono({ p, variazione, interessiAperti }: {
 }) {
   const { data } = useFinanceData();
   const [filtro, setFiltro] = useState<FiltroCapitale>('totale');
+  const ibanDi = useIbanConti();
+  const [contoAperto, setContoAperto] = useState<string | null>(null);
   const [mesi, setMesi] = useState<number>(13);
   const [aperto, setAperto] = useState<'accantonato' | 'interessi' | null>(interessiAperti ? 'interessi' : null);
 
@@ -121,8 +125,12 @@ export default function PatrimonioTelefono({ p, variazione, interessiAperti }: {
           {conti.map((c, i) => {
             const eccesso = eccessoSoglia(c);
             const quote = PARTI.filter(x => Math.abs(importoConto(c, x)) > 0.005);
-            return (
-              <li key={c.id || c.categoria || i} className="flex items-center gap-3 py-2.5">
+            // Un conto con l'IBAN si apre al tocco; gli altri non hanno altro da mostrare.
+            const iban = ibanDi(c.categoria);
+            const chiave = c.id || c.categoria;
+            const apertoOra = contoAperto === chiave;
+            const riga = (
+              <>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold text-ink">{c.categoria}</span>
                   {eccesso !== null && <span className="block text-xs font-semibold text-down">Fuori soglia di {formatEuro(eccesso)}</span>}
@@ -134,6 +142,18 @@ export default function PatrimonioTelefono({ p, variazione, interessiAperti }: {
                 {eccesso !== null && (
                   <span aria-hidden="true" className="w-9 h-9 rounded-xl bg-down/15 text-down flex items-center justify-center shrink-0"><TriangleAlert className="w-4.5 h-4.5" /></span>
                 )}
+              </>
+            );
+            return (
+              <li key={chiave || i}>
+                {iban.length === 0 ? <div className="flex items-center gap-3 py-2.5">{riga}</div> : (
+                  <button type="button" onClick={() => setContoAperto(apertoOra ? null : chiave)} aria-expanded={apertoOra}
+                    className="flex items-center gap-3 w-full min-h-11 py-2.5 text-left cursor-pointer">
+                    {riga}
+                    <ChevronDown className={`w-4 h-4 shrink-0 text-ink-soft transition-transform motion-reduce:transition-none ${apertoOra ? 'rotate-180' : ''}`} />
+                  </button>
+                )}
+                {apertoOra && <IbanConto iban={iban} className="pb-2" />}
               </li>
             );
           })}

@@ -214,6 +214,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | | `ConsumiCostoExtraKmPersi.tsx` | Grafici costo extra e km persi per guida poco efficiente |
 | | `ConsumiChartHelpers.tsx` | Pezzi comuni dei grafici consumi (assi, tooltip, interruttori) |
 | `patrimonio/` | `PatrimonioContoCard.tsx` | Riga di un conto, con dettaglio che si apre al clic |
+| | `IbanConto.tsx` | IBAN del conto con il pulsante Copia, nel dettaglio (anche su telefono). Viene da "Banca Collegamenti": c'è solo per i conti collegati alla banca |
 | | `PatrimonioCapitalSplitCard.tsx` | Ciambella del capitale diviso per tipo e per conto |
 | | `PatrimonioEngagedCapitalCard.tsx` | Ciambella del capitale accantonato |
 | | `PatrimonioTrendChart.tsx` | Grafico "Andamento Finanziario" con zoom e stime |

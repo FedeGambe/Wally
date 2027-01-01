@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Coins, ShieldAlert, AlertTriangle, Info, CreditCard, TrendingUp, Lock, CheckCircle2 } from 'lucide-react';
 import { formatEuro } from '../../utils/format';
 import type { ContoPatrimonio } from '../../data/mockData';
+import IbanConto from './IbanConto';
 
 // Estratto da Patrimonio.tsx: singola riga conto nell'elenco "Sintesi Situazione
 // Conti", con pannello di dettaglio espandibile al click (saldo, quota
@@ -34,9 +35,11 @@ interface PatrimonioContoCardProps {
   isSelected: boolean;
   onToggle: () => void;
   filtro?: FiltroCapitale;
+  /** IBAN del conto, se è collegato alla banca */
+  iban?: string[];
 }
 
-export default function PatrimonioContoCard({ conto, isSelected, onToggle, filtro = 'totale' }: PatrimonioContoCardProps) {
+export default function PatrimonioContoCard({ conto, isSelected, onToggle, filtro = 'totale', iban = [] }: PatrimonioContoCardProps) {
   // Nel riepilogo sotto il nome, la quota del capitale scelto risalta
   const forte = (f: FiltroCapitale) => filtro === f ? 'text-ink' : 'text-ink-soft';
   const isUnderThreshold = conto.capitaleTotale < conto.sogliaAllarme;
@@ -249,6 +252,8 @@ export default function PatrimonioContoCard({ conto, isSelected, onToggle, filtr
                   )}
                 </div>
               </div>
+
+              <IbanConto iban={iban} className="mt-2" />
 
               <div className="mt-4 pt-3.5 border-t border-hairline text-3xs text-ink-soft flex items-center gap-1.5">
                 <Info className="w-3.5 h-3.5 text-ink-soft" />
