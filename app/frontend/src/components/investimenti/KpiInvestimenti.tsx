@@ -25,7 +25,7 @@ export default function KpiInvestimenti({ voci }: { voci: VoceKpi[] }) {
         const cifra = Number(valore || 0);
         const colore = !conSegno || cifra === 0 ? 'text-ink dark:text-white' : cifra > 0 ? 'text-up' : 'text-down';
         return (
-          <div key={titolo} className="bg-white border border-hairline shadow-sm p-3 sm:p-5 rounded-2xl flex flex-col justify-between gap-2 min-h-[132px] sm:min-h-[156px]">
+          <div key={titolo} className="bg-white border border-hairline shadow-sm p-3 sm:p-5 rounded-3xl flex flex-col justify-between gap-2 min-h-[132px] sm:min-h-[156px]">
             <div className="flex justify-between items-start gap-2">
               <span className="text-3xs font-extrabold uppercase tracking-wider text-ink-soft">{titolo}</span>
               <Icona aria-hidden className="w-4 h-4 shrink-0 text-sky-600 dark:text-sky-400" />
