@@ -20,3 +20,14 @@ it('niente IBAN per un conto non collegato, senza IBAN o dal nome solo simile', 
 it('scrive a gruppi di quattro', () => {
   expect(formattaIban('IT60X0542811101000000123456')).toBe('IT60 X054 2811 1010 0000 0123 456');
 });
+
+it('riconosce i nomi usati in Patrimonio', () => {
+  const veri = [
+    { iban: 'IT1', contoWally: 'Unicredit prepagata' },
+    { iban: 'IT2', contoWally: 'Unicredit' },
+    { iban: 'IT3', contoWally: 'Trade Republic' },
+  ];
+  const trovati = [' Contanti', ' Conto Unicredit', ' Carta prepagata', ' Conto Trade Republic', ' Scalable', ' Santander ', ' Fondo Unicredit']
+    .map(nome => ibanDelConto(veri, nome));
+  expect(trovati).toEqual([[], ['IT2'], ['IT1'], ['IT3'], [], [], []]);
+});
