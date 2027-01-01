@@ -67,8 +67,8 @@ rounded:
   md: "6px"
   lg: "8px"
   xl: "12px"
-  2xl: "16px"
-  3xl: "24px"
+  2xl: "12px"
+  3xl: "16px"
   full: "9999px"
 spacing:
   xs: "6px"
@@ -131,7 +131,7 @@ Il tema di riferimento è quello **scuro "vetro"**: un fondo notte quasi nero co
 **Key Characteristics:**
 - Un colore per sezione, usato con coerenza in navigazione, azioni, focus e card.
 - Tema scuro vetro come riferimento: fondo notte, macchie sfocate, pannelli traslucidi.
-- Angoli generosi (12–24px) e forme piene, mai spigoli vivi.
+- Angoli morbidi (12–16px) e forme piene, mai spigoli vivi.
 - Cifre in Space Grotesk molto nero, centesimi più piccoli ma sempre presenti.
 - Etichette maiuscole minuscole e spaziate sopra ogni valore.
 
@@ -210,7 +210,7 @@ Questi quattro sono variabili CSS (`--color-up`, ecc.) che cambiano da sole col 
 
 ## Layout
 
-Su computer: barra laterale fissa (larga, o ridotta a 80px di sole icone) più intestazione in alto con anno e mese, contenuto a griglie di card. Su telefono (sotto 768px): niente barra laterale, barra in basso con quattro voci (Home, Transazioni, Investimenti, Altro) e al centro un "+" da 56px che sporge appena sopra la barra, con il bordo della barra che gli gira attorno; in alto il calendario col mese scelto (apre il popup di mese e anno), incognito e la campanella delle notifiche con i movimenti dalla banca; Impostazioni è in Altro; le card scendono da 24px a 16px di raggio e i riquadri interni da 16px a 12px; i popup di aggiunta diventano a tutto schermo. Le card KPI passano da 160px di altezza con padding 24px a 96px con padding 16px. Ritmo di spaziatura su multipli di 4px, con 12/16/20/24px come passi più usati. Su telefono ogni pulsante di pagina e di intestazione ha un'area minima di 36×36px, e i campi dei form salgono a 16px di testo per evitare lo zoom di Safari iOS.
+Su computer: barra laterale fissa (larga, o ridotta a 80px di sole icone) più intestazione in alto con anno e mese, contenuto a griglie di card. Su telefono (sotto 768px): niente barra laterale, barra in basso con quattro voci (Home, Transazioni, Investimenti, Altro) e al centro un "+" da 56px che sporge appena sopra la barra, con il bordo della barra che gli gira attorno; in alto il calendario col mese scelto (apre il popup di mese e anno), incognito e la campanella delle notifiche con i movimenti dalla banca; Impostazioni è in Altro; i popup di aggiunta diventano a tutto schermo. Le card KPI passano da 160px di altezza con padding 24px a 96px con padding 16px. Ritmo di spaziatura su multipli di 4px, con 12/16/20/24px come passi più usati. Su telefono ogni pulsante di pagina e di intestazione ha un'area minima di 36×36px, e i campi dei form salgono a 16px di testo per evitare lo zoom di Safari iOS.
 
 ## Elevation & Depth
 
@@ -227,7 +227,7 @@ Nel tema scuro la profondità viene dal vetro, non dalle ombre: macchie di color
 
 ## Shapes
 
-Forme morbide e piene. Card principali e popup a 24px, card interne e pannelli a 16px, pulsanti, campi e voci di navigazione a 12px, chip e badge a 8px, pallini e avatar tondi. I bordi sono fili da 1px (hairline in chiaro, bianco 6–12% in scuro); il bordo tratteggiato indica un'azione secondaria come "Aggiorna Google Sheets".
+Forme morbide e piene. Gli stessi raggi su computer e telefono: card principali e popup a 16px, card interne e pannelli a 12px, pulsanti, campi e voci di navigazione a 12px, chip e badge a 8px, pallini e avatar tondi. I bordi sono fili da 1px (hairline in chiaro, bianco 6–12% in scuro); il bordo tratteggiato indica un'azione secondaria come "Aggiorna Google Sheets".
 
 ## Components
 
@@ -242,7 +242,7 @@ Forme morbide e piene. Card principali e popup a 24px, card interne e pannelli a
 - **State:** i filtri a segmenti (Mensile/Cumulato) evidenziano la voce scelta col colore della sezione.
 
 ### Cards / Containers
-- **Corner Style:** 24px per le KPI e i widget principali, 16px per quelli annidati.
+- **Corner Style:** 16px per le KPI e i widget principali, 12px per quelli annidati.
 - **Background:** in chiaro bianco con hairline, senza sfumature né icone giganti sullo sfondo: il colore sta nel titolo e nel quadratino pieno dell'icona (`*-700`, testo bianco); la card scelta prende `*-50` in tinta unita e il bordo `*-700`; su telefono la card in cima è `*-200` con bordo `*-400`. In scuro `*-950` al 65%; vetro neutro per i widget generici.
 - **Shadow Strategy:** vedi Elevation & Depth; al passaggio ombra più grande e ingrandimento dell'1%.
 - **Border:** filo da 1px nella tinta della sezione.
@@ -255,7 +255,7 @@ Forme morbide e piene. Card principali e popup a 24px, card interne e pannelli a
 
 ### Menu a tendina
 - **Bottone:** come i campi (bianco 5% in scuro, 12px di raggio); aperto o a fuoco prende l'anello da 2px nel colore della sezione e la freccia si gira.
-- **Pannello:** vetro notte all'82% con sfocatura 30px e filo bianco 12% in scuro, bianco con hairline in chiaro; 16px di raggio.
+- **Pannello:** vetro notte all'82% con sfocatura 30px e filo bianco 12% in scuro, bianco con hairline in chiaro; 12px di raggio.
 - **Voce scelta:** piena nel colore della sezione con testo bianco, come la voce attiva della barra laterale.
 
 ### Navigation

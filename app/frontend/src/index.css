@@ -18,6 +18,10 @@
   --text-3xs: 0.625rem;  /* 10px — badge, etichette uppercase più piccole */
   --text-2xs: 0.6875rem; /* 11px — etichette secondarie, sottotitoli card */
 
+  /* Raggi uguali su computer e telefono, più stretti di quelli di Tailwind (24px e 16px). */
+  --radius-3xl: 1rem;    /* 16px — card principali e popup */
+  --radius-2xl: 0.75rem; /* 12px — card interne e pannelli */
+
   /* Neutri tema chiaro (dal brief logo: quasi nero + bianco), il tema scuro
      ha già i suoi neutri via classi dark:slate-* esistenti, non toccati qui. */
   --color-ink: #1D1D1B;      /* testo principale, tema chiaro */
@@ -26,14 +30,11 @@
   --color-hairline: #E7E7E5; /* bordi/divisori, tema chiaro */
 }
 
-/* Telefono: niente testo sotto gli 11px (etichette) e i 12px (testo secondario);
-   card e riquadri meno tondi (24px e 16px da tablet in su). */
+/* Telefono: niente testo sotto gli 11px (etichette) e i 12px (testo secondario). */
 @media (max-width: 767px) {
   :root {
     --text-3xs: 0.6875rem;
     --text-2xs: 0.75rem;
-    --radius-3xl: 1rem;
-    --radius-2xl: 0.75rem;
   }
 }
 @media (max-width: 359px) {
