@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Briefcase, ChevronRight } from 'lucide-react';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
+import { notaFette } from '../../utils/rendimenti';
 import SlideOverPanel from '../SlideOverPanel';
 
 // Estratto da CruscottoGenerale.tsx: la card "Ripartizione Asset e Strumenti"
@@ -101,7 +102,10 @@ const CATEGORY_STYLES: Record<string, { base: string; title: string; glow: strin
 
 interface CruscottoAssetAllocationCardProps {
   nestedPieData: { macroData: any[]; detailData: any[] };
+  /** Somma delle fette, base delle percentuali */
   totalAssetAllocation: number;
+  /** Versato vero, al centro della torta */
+  versatoTorta: number;
   selectedMacroCategories: Array<'Azioni' | 'Obbligazioni' | 'Monetari'>;
   setSelectedMacroCategories: (cats: Array<'Azioni' | 'Obbligazioni' | 'Monetari'>) => void;
   filteredDetailData: any[];
@@ -111,6 +115,7 @@ interface CruscottoAssetAllocationCardProps {
 export default function CruscottoAssetAllocationCard({
   nestedPieData,
   totalAssetAllocation,
+  versatoTorta,
   selectedMacroCategories,
   setSelectedMacroCategories,
   filteredDetailData,
@@ -121,6 +126,7 @@ export default function CruscottoAssetAllocationCard({
   const [isLegendCollapsed, setIsLegendCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
   const [areButtonsCollapsed, setAreButtonsCollapsed] = useState(false);
   const [showDetailDrawer, setShowDetailDrawer] = useState(false);
+  const nota = notaFette(totalAssetAllocation, versatoTorta);
   const sortedFilteredDetailData = [...filteredDetailData].sort((a, b) => b.value - a.value);
 
   // Raggruppamento SOLO per la legenda "Dettaglio Strumenti" (la torta esterna resta
@@ -139,7 +145,7 @@ export default function CruscottoAssetAllocationCard({
 
   // Tooltip personalizzato: Recharts di default non permette di calcolare la percentuale
   // sul totale, quindi la calcoliamo qui a mano dividendo il valore della fetta per
-  // totalAssetAllocation (il totale investito in tutte le asset class).
+  // totalAssetAllocation (la somma delle fette).
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
       const data = payload[0].payload;
@@ -177,6 +183,7 @@ export default function CruscottoAssetAllocationCard({
           <p className="text-xs text-ink-soft mb-2">
             Asset class all'interno, dettaglio strumenti all'esterno (Scalable e Trade Republic)
           </p>
+          {nota && <p className="text-2xs text-ink-soft">{nota}</p>}
         </div>
 
         <div className="flex-1 flex flex-col md:min-h-0 overflow-visible md:overflow-hidden mt-3">
@@ -291,9 +298,9 @@ export default function CruscottoAssetAllocationCard({
 
               {/* Centered Label for Donut chart */}
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none mt-1 z-10">
-                <span className="text-3xs uppercase tracking-wider text-ink-soft font-bold">Investito</span>
+                <span className="text-3xs uppercase tracking-wider text-ink-soft font-bold">Versato</span>
                 <span className="text-sm font-black text-ink font-mono">
-                  {formatEuro(totalAssetAllocation)}
+                  {formatEuro(versatoTorta)}
                 </span>
               </div>
             </div>
@@ -362,7 +369,7 @@ export default function CruscottoAssetAllocationCard({
         isOpen={showDetailDrawer}
         onClose={() => setShowDetailDrawer(false)}
         title="Capitale Investito per Strumento"
-        subtitle={`${formatEuro(totalAssetAllocation)} investiti (non riflette il valore attuale)`}
+        subtitle={`${formatEuro(totalAssetAllocation)} negli strumenti (non riflette il valore attuale)`}
       >
         <div className="flex-1 overflow-y-auto p-6 space-y-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pb-6">
           {legendRows.map((row, idx) => {

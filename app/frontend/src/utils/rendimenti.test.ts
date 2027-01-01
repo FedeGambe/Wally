@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mediaMobile12, riepilogoRendimenti, versatoFinoA } from './rendimenti';
+import { mediaMobile12, notaFette, riepilogoRendimenti, versatoFinoA } from './rendimenti';
 
 const mesi = Array.from({ length: 13 }, (_, i) => ({ mese: `m${i}`, rendimentoMensileEuro: i === 3 ? -50 : i * 10, rendimentoMensilePerc: i === 3 ? -1 : 1 }));
 
@@ -31,4 +31,10 @@ describe('versatoFinoA', () => {
     expect(versatoFinoA([riga(500, 500, 0)], 0)).toBe(500);
     expect(versatoFinoA([], -1)).toBe(0);
   });
+});
+
+it('notaFette: spiega la differenza solo se supera 1 €', () => {
+  expect(notaFette(20619.95, 20620)).toBeNull();
+  expect(notaFette(10189.34, 9742.42)).toContain('più del versato');
+  expect(notaFette(80, 90)).toContain('commissioni');
 });

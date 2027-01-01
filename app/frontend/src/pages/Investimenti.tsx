@@ -70,7 +70,7 @@ export default function Investimenti({
     timeRange, setTimeRange,
     CRUSCOTTO_GENERALE, CRUSCOTTO_ANNO,
     calculatedRendimentoAnnuo, elapsedMonthsForSelectedYear,
-    nestedPieData, totalAssetAllocation, filteredDetailData,
+    nestedPieData, totalAssetAllocation, versatoTorta, filteredDetailData,
     chartData, globalInspectorRecord, cruscottoRows,
     formatPercent,
     lastValidRendimento,
@@ -137,6 +137,7 @@ export default function Investimenti({
           globalSelectedYear={globalSelectedYear}
           nestedPieData={nestedPieData}
           totalAssetAllocation={totalAssetAllocation}
+          versatoTorta={versatoTorta}
           selectedMacroCategories={selectedMacroCategories}
           setSelectedMacroCategories={setSelectedMacroCategories}
           filteredDetailData={filteredDetailData}

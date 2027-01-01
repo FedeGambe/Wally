@@ -27,6 +27,7 @@ interface CruscottoGeneraleProps {
     detailData: any[];
   };
   totalAssetAllocation: number;
+  versatoTorta: number;
   selectedMacroCategories: Array<'Azioni' | 'Obbligazioni' | 'Monetari'>;
   setSelectedMacroCategories: (cats: Array<'Azioni' | 'Obbligazioni' | 'Monetari'>) => void;
   filteredDetailData: any[];
@@ -52,6 +53,7 @@ export default function CruscottoGenerale({
   globalSelectedYear,
   nestedPieData,
   totalAssetAllocation,
+  versatoTorta,
   selectedMacroCategories,
   setSelectedMacroCategories,
   filteredDetailData,
@@ -94,6 +96,7 @@ export default function CruscottoGenerale({
         <CruscottoAssetAllocationCard
           nestedPieData={nestedPieData}
           totalAssetAllocation={totalAssetAllocation}
+          versatoTorta={versatoTorta}
           selectedMacroCategories={selectedMacroCategories}
           setSelectedMacroCategories={setSelectedMacroCategories}
           filteredDetailData={filteredDetailData}

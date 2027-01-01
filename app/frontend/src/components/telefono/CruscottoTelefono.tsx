@@ -8,6 +8,7 @@ import { parseMeseStringToMonthYear, type useInvestimentiData } from '../../hook
 import { chiaveMese, meseCorrenteChiave } from '../../hooks/usePeriodoAnalisi';
 import { MESI_ITALIANI, aMese, toMeseCompatto } from '../../utils/date';
 import { formatAxisCompact, formatEuro, formatPercent } from '../../utils/format';
+import { notaFette } from '../../utils/rendimenti';
 import { COLORI_ASSET } from '../../utils/cruscottoInvestimenti';
 import { CARD_TELEFONO, CifraEroe, CifreEroe, EROE, RigaApribile, Titolo } from './comuni';
 import { BarraTipi, Esito, Guadagno, MenuPeriodo, Pallino, coloreSegno, euroSegno, ultimi, type Periodo } from './investimenti';
@@ -36,8 +37,8 @@ export default function CruscottoTelefono({ d, anno }: { d: ReturnType<typeof us
   const { macroData, detailData } = d.nestedPieData;
   const quota = (v: number) => (d.totalAssetAllocation > 0 ? formatPercent(v / d.totalAssetAllocation * 100) : '');
   const scegliTipo = (t: string) => setTipo(x => (x === t ? '' : t));
-  const alCentro = tipo ? macroData.find((m: any) => m.name === tipo)?.value ?? 0 : d.totalAssetAllocation;
-  const commissioni = Number(d.CRUSCOTTO_GENERALE.commissioniCum || 0);
+  const alCentro = tipo ? macroData.find((m: any) => m.name === tipo)?.value ?? 0 : d.versatoTorta;
+  const nota = notaFette(d.totalAssetAllocation, d.versatoTorta);
 
   // Valore a fine anno: l'ultimo mese con un portafoglio. Gli anni senza restano fuori.
   const anni = d.cruscottoRows.flatMap((r: any) => {
@@ -123,7 +124,7 @@ export default function CruscottoTelefono({ d, anno }: { d: ReturnType<typeof us
               </li>
             ))}
           </ul>
-          {commissioni > 0 && <p className="mt-2 text-xs text-ink-soft">Nel totale ci sono anche <span className="tabular-nums">{formatEuro(commissioni)}</span> di commissioni.</p>}
+          {nota && <p className="mt-2 text-xs text-ink-soft">{nota}</p>}
         </section>
       )}
 

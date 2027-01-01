@@ -636,12 +636,15 @@ export function useInvestimentiData(globalSelectedMonth: string, globalSelectedY
     };
   }, [localScalableInstruments, localTradeRepublicInstruments]);
 
-  // Somma delle fette (asset class) + commissioni cumulate: le commissioni non sono una fetta
-  // a sé (non compaiono nella torta né nella legenda), ma vanno contate nel totale "Investito"
-  // mostrato al centro, quindi le percentuali delle singole fette non sommano più esattamente a 100%.
-  const totalAssetAllocation = useMemo(() => {
-    return nestedPieData.macroData.reduce((acc, m) => acc + m.value, 0) + (CRUSCOTTO_GENERALE.commissioniCum || 0);
-  }, [nestedPieData, CRUSCOTTO_GENERALE.commissioniCum]);
+  // Somma delle fette: base delle percentuali, che così fanno 100%.
+  const totalAssetAllocation = useMemo(() => nestedPieData.macroData.reduce((acc, m) => acc + m.value, 0), [nestedPieData]);
+
+  // Versato vero (quello del foglio, come "Portafoglio attuale") fino al mese scelto: sta al centro
+  // della torta. Non è la somma delle fette, vedi notaFette in utils/rendimenti.ts.
+  const versatoTorta = useMemo(() => {
+    const versato = versatoFinoA(localRendimenti, inspectorTargetRawIndex);
+    return versato > 0 ? versato : totalAssetAllocation;
+  }, [localRendimenti, inspectorTargetRawIndex, totalAssetAllocation]);
 
   const filteredDetailData = useMemo(() => {
     return nestedPieData.detailData.filter(item => (selectedMacroCategories as string[]).includes(item.tipo));
@@ -653,7 +656,7 @@ export function useInvestimentiData(globalSelectedMonth: string, globalSelectedY
     timeRange, setTimeRange,
     CRUSCOTTO_GENERALE, CRUSCOTTO_ANNO,
     calculatedRendimentoAnnuo, elapsedMonthsForSelectedYear,
-    nestedPieData, totalAssetAllocation, filteredDetailData,
+    nestedPieData, totalAssetAllocation, versatoTorta, filteredDetailData,
     chartData, globalInspectorRecord, cruscottoRows,
     formatPercent,
     lastValidRendimento,

@@ -1,3 +1,5 @@
+import { formatEuro } from './format';
+
 /** Riepilogo dei mesi di rendimento (in ordine di tempo) per la card "Guadagno totale" da telefono. */
 export function riepilogoRendimenti(righe: any[]) {
   const n = (r: any, campo: string) => Number(r[campo]) || 0;
@@ -29,4 +31,15 @@ export function versatoFinoA(righe: any[], indice: number): number {
     dopo += Number(righe[i].importoMensileInvestito || 0);
   }
   return Number(righe[indice]?.importoInvestitoCumulato || 0);
+}
+
+/**
+ * Perché la somma delle fette della torta non è il versato al centro; null se coincidono (a meno di 1 €).
+ * Una vendita in guadagno e i saveback abbassano il versato ma non le fette; le commissioni sono solo nel versato.
+ */
+export function notaFette(fette: number, versato: number): string | null {
+  if (Math.abs(fette - versato) < 1) return null;
+  return fette > versato
+    ? `Gli strumenti sommano ${formatEuro(fette)}, più del versato: dal versato sono tolti i guadagni delle vendite e i saveback.`
+    : `Gli strumenti sommano ${formatEuro(fette)}, meno del versato, che comprende anche le commissioni.`;
 }
