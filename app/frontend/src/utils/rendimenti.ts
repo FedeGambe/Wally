@@ -15,3 +15,18 @@ export function riepilogoRendimenti(righe: any[]) {
 /** Media di `campo` sui 12 mesi che finiscono in ogni riga; null finché non ce ne sono 12. */
 export const mediaMobile12 = (righe: any[], campo: string): (number | null)[] => righe.map((_, i) =>
   i < 11 ? null : righe.slice(i - 11, i + 1).reduce((s, r) => s + (Number(r[campo]) || 0), 0) / 12);
+
+/**
+ * Totale versato fino alla riga `indice` di Rendimenti. Finché il mese non è verificato
+ * (portafoglio a 0) il totale del foglio può essere vuoto o a metà: si parte da quello
+ * dell'ultimo mese verificato e si aggiungono i versamenti dei mesi dopo.
+ * Esempio: dicembre verificato con 9.000 € versati, a gennaio 657 €: 9.657 €.
+ */
+export function versatoFinoA(righe: any[], indice: number): number {
+  let dopo = 0;
+  for (let i = indice; i >= 0; i--) {
+    if (Number(righe[i].valoreAttualePortafoglio) > 0) return Number(righe[i].importoInvestitoCumulato || 0) + dopo;
+    dopo += Number(righe[i].importoMensileInvestito || 0);
+  }
+  return Number(righe[indice]?.importoInvestitoCumulato || 0);
+}

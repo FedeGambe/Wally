@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { computeCruscottoData, computeRealAssetAllocation } from '../utils/cruscottoInvestimenti';
 import { useFinanceData } from '../context/FinanceDataContext';
+import { versatoFinoA } from '../utils/rendimenti';
 import { formatPercent as formatPercentBase } from '../utils/format';
 import { MESI_ITALIANI, MESI_ABBREVIATI, isMeseAnnoFuturo } from '../utils/date';
 
@@ -308,8 +309,8 @@ export function useInvestimentiData(globalSelectedMonth: string, globalSelectedY
 
   // Investito cumulato ad oggi (capitale totale versato di sempre, ad oggi).
   const investitoMeseCorrente = useMemo(() => {
-    return Number(rigaMeseCorrente?.importoInvestitoCumulato || 0);
-  }, [rigaMeseCorrente]);
+    return rigaMeseCorrente ? versatoFinoA(localRendimenti, localRendimenti.indexOf(rigaMeseCorrente)) : 0;
+  }, [localRendimenti, rigaMeseCorrente]);
 
   // Contributo versato nel solo mese corrente (non cumulato).
   const contributoMeseCorrente = useMemo(() => {
