@@ -179,7 +179,6 @@ export default function Investimenti({
       {activeTab === 'pensione' && (
         <FondoPensione
           FONDO_PENSIONE_DATA={localFondoPensione}
-          formatEuro={formatEuro}
           selectedMonthName={globalSelectedMonth}
           selectedYearStr={globalSelectedYear}
         />

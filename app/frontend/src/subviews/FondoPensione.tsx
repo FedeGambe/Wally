@@ -1,27 +1,17 @@
-import React, { useMemo } from 'react';
-import { ResponsiveContainer, Area, XAxis, YAxis, CartesianGrid, Tooltip, PieChart, Pie, Cell,  } from 'recharts';
-import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../components/grafici/struttura';
-import { TrendingUp, Shield, Coins, Wallet, Landmark } from 'lucide-react';
-import EuroAmount from '../components/EuroAmount';
-import BarreCategorie from '../components/BarreCategorie';
-import RigheTelefono from '../components/RigheTelefono';
+import { useMemo } from 'react';
 import { useIsMobile } from '../hooks/useIsMobile';
 import FondoPensioneTelefono from '../components/telefono/FondoPensioneTelefono';
-import { formatAxisCompact } from '../utils/format';
+import DettaglioFondoPensione from '../components/investimenti/DettaglioFondoPensione';
 
 // Sotto-vista "Fondo Pensione" della pagina Investimenti: mostra l'andamento del
 // fondo pensione complementare (TFR + contributo dipendente + contributo azienda).
 // Dati usati: FONDO_PENSIONE_DATA, un array di righe mensili che può arrivare sia
 // dai dati mock (chiavi es. "contrVolont") sia dal foglio Google (chiavi es.
 // "contrVolontaria", "totAccumulato") — normalizedData qui sotto unifica le due forme.
-// Contenuti principali:
-//  - 3 KPI (Valore Fondo Accumulato, Versamento Mensile Medio, Contributo Azienda Attivo)
-//  - torta con la ripartizione storica tra TFR / Azienda / Dipendente
-//  - grafico ad area con la crescita del capitale accumulato nel tempo
-//  - tabella "Registro Storico Versamenti"
+// Qui si leggono e ordinano le righe; il disegno sta in DettaglioFondoPensione (computer)
+// e in FondoPensioneTelefono.
 interface FondoPensioneProps {
   FONDO_PENSIONE_DATA: any[];
-  formatEuro: (val: any) => string;
   selectedMonthName: string;
   selectedYearStr: string;
 }
@@ -85,11 +75,9 @@ function parseMeseStringToMonthYear(meseStr: string): { month: number; year: num
 
 export default function FondoPensione({
   FONDO_PENSIONE_DATA,
-  formatEuro,
   selectedMonthName,
   selectedYearStr,
 }: FondoPensioneProps) {
-  const isMobile = useIsMobile();
   const isPhone = useIsMobile(768);
 
   // Normalize data to support both mock keys and Google Sheets keys dynamically
@@ -170,13 +158,6 @@ export default function FondoPensione({
       });
   }, [FONDO_PENSIONE_DATA]);
 
-  // Massimo assoluto della serie disegnata: decide se l'asse Y può usare la
-  // notazione compatta "k" su mobile (vedi formatAxisCompact in utils/format.ts).
-  const yAxisMaxAbs = useMemo(
-    () => normalizedData.reduce((m: number, r: any) => Math.max(m, Math.abs(Number(r.totCumulativo) || 0)), 0),
-    [normalizedData]
-  );
-
   // Derive key indicators dynamically
   // Trova la riga da usare per i KPI in base al mese/anno selezionati globalmente nell'header:
   // se non c'è una riga esatta per quel mese (es. mese corrente non ancora versato), usa l'ultima
@@ -212,26 +193,17 @@ export default function FondoPensione({
     return parsedRows[0];
   }, [normalizedData, selectedMonthName, selectedYearStr]);
 
-  const lastAccumulated = resolvedRecord?.totCumulativo || 0;
-
-  // Sorted list in descending chronological order for the records table
-  const descendingData = useMemo(() => {
-    return [...normalizedData].map(row => {
-      const parsed = parseMeseStringToMonthYear(row.mese);
-      return {
-        ...row,
-        parsedDate: parsed ? parsed.year * 12 + parsed.month : 0
-      };
-    }).sort((a, b) => b.parsedDate - a.parsedDate);
-  }, [normalizedData]);
+  // Dalla più vecchia. A parità di mese resta l'ordine del foglio, così l'ultima riga è davvero l'ultima.
+  const righe = useMemo(() => normalizedData.map(row => {
+    const parsed = parseMeseStringToMonthYear(row.mese);
+    return { ...row, k: parsed ? parsed.year * 12 + parsed.month - 1 : 0 };
+  }).sort((a, b) => a.k - b.k), [normalizedData]);
 
   const avgMonthly = useMemo(() => {
     if (normalizedData.length === 0) return 0;
     const total = normalizedData.reduce((sum, item) => sum + item.totMensile, 0);
     return total / normalizedData.length;
   }, [normalizedData]);
-
-  const activeCompanyContrib = resolvedRecord?.contrAzienda || 0;
 
   // Pie chart data: breakdown of all historical contributions summed up
   // Somma su tutto lo storico (non solo l'anno/mese selezionato) le 3 fonti di versamento,
@@ -255,32 +227,6 @@ export default function FondoPensione({
     ];
   }, [normalizedData]);
 
-  const totalHistoricalContributions = useMemo(() => {
-    return pieData.reduce((acc, curr) => acc + curr.value, 0);
-  }, [pieData]);
-
-  // Custom tooltips for recharts
-  const CustomPieTooltip = ({ active, payload }: any) => {
-    if (active && payload && payload.length) {
-      const data = payload[0].payload;
-      const val = payload[0].value;
-      const pct = totalHistoricalContributions > 0 ? ((val / totalHistoricalContributions) * 100).toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '0,0';
-      return (
-        <div className="bg-slate-900/95 backdrop-blur-xs text-slate-100 px-3 py-2 rounded-xl shadow-xl text-xs font-medium border border-slate-800 leading-tight">
-          <div className="flex items-center gap-1.5 mb-1 font-bold">
-            <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: data.color }} />
-            <span className="uppercase text-3xs tracking-wide text-slate-300">{data.name}</span>
-          </div>
-          <div className="flex items-center justify-between gap-3 font-mono font-bold text-white">
-            <span>{formatEuro(val)}</span>
-            <span className="text-emerald-400">({pct}%)</span>
-          </div>
-        </div>
-      );
-    }
-    return null;
-  };
-
   if (normalizedData.length === 0) {
     return (
       <div className="p-8 text-center text-ink-soft">
@@ -289,225 +235,7 @@ export default function FondoPensione({
     );
   }
 
-  if (isPhone) return <FondoPensioneTelefono righe={descendingData} mese={resolvedRecord} media={avgMonthly} quote={pieData} />;
+  if (isPhone) return <FondoPensioneTelefono righe={[...righe].reverse()} mese={resolvedRecord} media={avgMonthly} quote={pieData} />;
 
-  return (
-    <div className="space-y-6 text-left animate-fadeIn">
-      {/* Dynamic Key Summaries */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        {/* Valore Fondo Accumulato */}
-        <div className="bg-white dark:bg-[#0c1425]/45 p-5 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm flex flex-col justify-between h-32 transition-all duration-300 hover:shadow-md hover:border-hairline dark:hover:border-slate-700/80">
-          <div className="flex justify-between items-start">
-            <span className="text-3xs text-ink-soft dark:text-slate-400 font-black uppercase tracking-wider block">Valore Fondo Accumulato</span>
-            <Landmark className="w-4 h-4 text-ink-soft dark:text-slate-400" />
-          </div>
-          <span className="text-2xl font-black font-display text-ink dark:text-white block mt-1">
-            <EuroAmount value={lastAccumulated} />
-          </span>
-          <p className="text-3xs text-ink-soft dark:text-slate-500 mt-1">Capitale complessivo accumulato comprensivo di TFR</p>
-        </div>
-
-        {/* Versamento Mensile Medio */}
-        <div className="bg-white dark:bg-[#0c1425]/45 p-5 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm flex flex-col justify-between h-32 transition-all duration-300 hover:shadow-md hover:border-hairline dark:hover:border-slate-700/80">
-          <div className="flex justify-between items-start">
-            <span className="text-3xs text-ink-soft dark:text-slate-400 font-black uppercase tracking-wider block">Versamento Mensile Medio</span>
-            <Coins className="w-4 h-4 text-ink-soft dark:text-slate-400" />
-          </div>
-          <span className="text-2xl font-black font-display text-ink dark:text-white block mt-1">
-            <EuroAmount value={avgMonthly} />
-          </span>
-          <p className="text-3xs text-ink-soft dark:text-slate-500 mt-1">PAC integrato con contributo datore e TFR</p>
-        </div>
-
-        {/* Contributo Azienda Attivo */}
-        <div className="p-5 rounded-3xl border flex flex-col justify-between h-32 bg-sky-50/10 border-sky-500/40 dark:border-sky-500/40 dark:bg-sky-950/20 transition-all duration-300 hover:shadow-md">
-          <div className="flex justify-between items-start">
-            <span className="text-3xs text-sky-700 dark:text-sky-300 font-black uppercase tracking-wider block">Contributo Azienda Attivo</span>
-            <Wallet className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-          </div>
-          <span className="text-2xl font-black font-display text-ink dark:text-slate-100 block mt-1">
-            <EuroAmount value={activeCompanyContrib} />
-          </span>
-          <p className="text-3xs text-ink-soft dark:text-slate-400 font-medium mt-1">Ultimo versamento base datoriale sbloccato</p>
-        </div>
-      </div>
-
-      {/* Visual Charts: 1/3 Pie composition + 2/3 Line accumulated trend */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* 1/3 Pie Chart for Historical Contribution composition */}
-        <div className="lg:col-span-1 bg-white dark:bg-[#0c1425]/45 p-6 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm flex flex-col justify-between transition-all duration-300 hover:shadow-md md:min-h-[380px]">
-          <div>
-            <h2 className="font-bold text-ink dark:text-slate-100 font-display text-base flex items-center gap-2 mb-1">
-              <Shield className="w-5 h-5 text-sky-600 dark:text-sky-400" />
-              Ripartizione Totale Versamenti
-            </h2>
-            <p className="text-xs text-ink-soft dark:text-slate-400 mb-2 font-medium">
-              Somma delle quote di tutti i versamenti storici effettuati nel fondo
-            </p>
-          </div>
-
-          {/* Telefono: barre al posto della ciambella */}
-          <BarreCategorie
-            className="md:hidden -mx-3 mt-2"
-            voci={pieData.map(item => ({ nome: item.name, valore: item.value, colore: item.color }))}
-          />
-
-          <div className="hidden md:flex flex-1 flex-col justify-center relative min-h-[220px]">
-            <div className="h-[180px] w-full relative">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={pieData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={50}
-                    outerRadius={70}
-                    paddingAngle={4}
-                    dataKey="value"
-                    stroke="none"
-                    strokeWidth={0}
-                  >
-                    {pieData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} stroke="none" strokeWidth={0} />
-                    ))}
-                  </Pie>
-                  <Tooltip content={<CustomPieTooltip />} wrapperStyle={{ zIndex: 100 }} />
-                </PieChart>
-              </ResponsiveContainer>
-
-              {/* Centered Label for Donut chart */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10 mt-1">
-                <span className="text-3xs uppercase tracking-wider text-ink-soft dark:text-slate-500 font-black">Totale Versato</span>
-                <span className="text-xs font-black text-ink dark:text-slate-100 font-mono">
-                  {formatEuro(totalHistoricalContributions)}
-                </span>
-              </div>
-            </div>
-
-            {/* Custom Legends under Pie chart */}
-            <div className="space-y-1.5 mt-2 px-2">
-              {pieData.map((item, index) => {
-                const pct = totalHistoricalContributions > 0 ? ((item.value / totalHistoricalContributions) * 100).toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '0,0';
-                return (
-                  <div key={index} className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2 text-ink-soft dark:text-slate-350">
-                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
-                      <span className="font-medium truncate max-w-[130px]">{item.name}</span>
-                    </div>
-                    <div className="font-bold text-slate-850 dark:text-slate-100 font-mono text-right shrink-0">
-                      {formatEuro(item.value)} <span className="text-3xs text-ink-soft dark:text-slate-500 font-normal">({pct}%)</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* 2/3 Area/Line Chart for Accumulated Value over time */}
-        <div className="lg:col-span-2 bg-white dark:bg-[#0c1425]/45 p-6 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm flex flex-col justify-between transition-all duration-300 hover:shadow-md min-h-[380px]">
-          <div>
-            <h2 className="font-bold text-ink dark:text-slate-100 font-display text-base flex items-center gap-2 mb-1">
-              <TrendingUp className="w-5 h-5 text-sky-600 dark:text-sky-400" />
-              Andamento Valore Accumulato
-            </h2>
-            <p className="text-xs text-ink-soft dark:text-slate-400 mb-4 font-medium">
-              Crescita progressiva del capitale accumulato nel fondo pensione
-            </p>
-          </div>
-
-          <Grafico className="flex-1 min-h-[220px]" data={normalizedData}
-                margin={{ top: 10, right: 10, left: isMobile ? 0 : 10, bottom: 0 }}>
-            <defs>
-              <linearGradient id="colorFondoAccumulato" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.25} />
-                <stop offset="95%" stopColor="#4f46e5" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid {...GRIGLIA} />
-            <XAxis {...ASSE_X}
-              dataKey="mese"
-            />
-            <YAxis {...ASSE_Y}
-              width={isMobile ? 42 : 60}
-              tickFormatter={(val) => isMobile
-                ? formatAxisCompact(val, yAxisMaxAbs)
-                : `${Number(val).toLocaleString('it-IT')}\u00A0€`}
-            />
-            <Tooltip
-              formatter={(value: any) => formatEuro(value)}
-              contentStyle={{
-                background: '#1e293b',
-                border: 'none',
-                borderRadius: '12px',
-                color: '#fff',
-                fontSize: '11px',
-                boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
-              }}
-              itemStyle={{ color: '#fff' }}
-              labelStyle={{ color: '#94a3b8', fontWeight: 'bold' }}
-            />
-            <Area
-              type="monotone"
-              dataKey="totCumulativo"
-              name="Valore Accumulato"
-              stroke="#4f46e5"
-              strokeWidth={3}
-              fillOpacity={1}
-              fill="url(#colorFondoAccumulato)"
-            />
-          
-          </Grafico>
-        </div>
-      </div>
-
-      {/* Historical Records Table */}
-      <div className="bg-white dark:bg-[#0c1425]/45 p-6 rounded-3xl border border-hairline dark:border-slate-800/80 shadow-sm transition-all duration-300 hover:shadow-md">
-        <h2 className="font-bold text-ink dark:text-slate-100 font-display text-base mb-4">Registro Storico Versamenti Fondo Pensione</h2>
-        {/* Telefono: un mese per riga, totale del mese accanto, quote in griglia */}
-        <RigheTelefono
-          righe={descendingData.map((r, idx) => ({
-            chiave: idx,
-            titolo: r.mese,
-            destra: formatEuro(r.totMensile),
-            cifre: [
-              { etichetta: 'TFR', valore: formatEuro(r.tfr) },
-              { etichetta: 'Dipendente', valore: formatEuro(r.contrBase) },
-              { etichetta: 'Volontario', valore: formatEuro(r.contrVolont) },
-              { etichetta: 'Datoriale', valore: formatEuro(r.contrAzienda) },
-              { etichetta: 'Cumulato', valore: formatEuro(r.totCumulativo) }
-            ]
-          }))}
-        />
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-sm text-left border-collapse">
-            <thead>
-              <tr className="border-b border-hairline dark:border-slate-800/60 text-2xs font-bold text-ink-soft dark:text-slate-500 uppercase tracking-wider">
-                <th scope="col" className="py-3 px-4">Mese Rif</th>
-                <th scope="col" className="py-3 px-4 text-right">Quota TFR</th>
-                <th scope="col" className="py-3 px-4 text-right">Dipendente Base</th>
-                <th scope="col" className="py-3 px-4 text-right">Volontario</th>
-                <th scope="col" className="py-3 px-4 text-right">Quota Datoriale</th>
-                <th scope="col" className="py-3 px-4 text-right">Totale Mese</th>
-                <th scope="col" className="py-3 px-4 text-right">Importo Cumulativo</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-50 dark:divide-slate-800/50 text-xs">
-              {descendingData.map((r, idx) => (
-                <tr key={idx} className="hover:bg-canvas/60 dark:hover:bg-slate-800/20 transition-colors">
-                  <td className="py-3.5 px-4 font-semibold text-ink dark:text-slate-200 capitalize">{r.mese}</td>
-                  <td className="py-3.5 px-4 text-right font-mono">{formatEuro(r.tfr)}</td>
-                  <td className="py-3.5 px-4 text-right font-mono">{formatEuro(r.contrBase)}</td>
-                  <td className="py-3.5 px-4 text-right font-mono text-sky-500 dark:text-sky-400 font-semibold">{formatEuro(r.contrVolont)}</td>
-                  <td className="py-3.5 px-4 text-right font-mono">{formatEuro(r.contrAzienda)}</td>
-                  <td className="py-3.5 px-4 text-right font-mono font-bold text-ink dark:text-slate-200">{formatEuro(r.totMensile)}</td>
-                  <td className="py-3.5 px-4 text-right font-mono font-black text-sky-600 dark:text-sky-400">{formatEuro(r.totCumulativo)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  );
+  return <DettaglioFondoPensione righe={righe} />;
 }
