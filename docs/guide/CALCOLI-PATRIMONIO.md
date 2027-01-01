@@ -42,7 +42,7 @@ L'app legge l'accantonato dalla scheda **Capitale Accantonato** (una riga per me
 Va scritta per intero, con le quattro somme: una sola somma con la lista `{"Santander Impegnato";"BBVA Impegnato"}` dentro `SOMMA` in Fogli non conta il secondo conto. La formula è presente in tutte le righe, da dicembre 2021 a dicembre 2026.
 
 L'ultimo mese è 1.378,50 €: i 1.375,25 € della scheda **Capitale Impegnato** (che conta solo Santander) più 3,25 € che risultano ancora su BBVA Impegnato. L'app la legge dal campo `andamentoAccantonato` e la mostra in due posti:
-- come linea "Accantonato" nel grafico "Andamento Finanziario" di Patrimonio;
+- come linea "Accantonato" nel grafico "Andamento del capitale" di Patrimonio;
 - come area impilata "Accantonato" nel grafico "Patrimonio costruito, per origine" di Previsioni → Patrimonio. L'accantonato è già dentro la liquidità, quindi quando è incluso la liquidità del grafico diventa **liquidità libera** (liquidità − accantonato): il totale impilato non cambia e nulla è contato due volte.
 
 Nei mesi futuri la cella resta vuota. Nella demo la linea non compare perché il foglio demo non ha la colonna.

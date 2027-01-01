@@ -101,7 +101,7 @@ export default function PatrimonioCapitalSplitCard({
             <p className="text-xs text-ink-soft mt-0.5">{perTipo ? 'Capitale per tipologia' : 'Capitale per conto'}</p>
           </div>
         </div>
-        <Segmentato accento="amber" etichetta="Cosa mostrare dentro" attiva={livello} onChange={l => { setLivello(l); setScelta(null); }}
+        <Segmentato menu accento="amber" etichetta="Cosa mostrare dentro" attiva={livello} onChange={l => { setLivello(l); setScelta(null); }}
           voci={[['conto', 'Conto'], ['tipologia', 'Tipologia']]} />
       </div>
 

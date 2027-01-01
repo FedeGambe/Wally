@@ -1,17 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { TrendingUp } from 'lucide-react';
-import { Area, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceArea } from 'recharts';
+import { Area, Line, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceArea } from 'recharts';
 import { toMeseCompatto, getMonthIndex } from '../../utils/date';
-import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../grafici/struttura';
+import { ASSE_X, ASSE_Y, GRIGLIA, Grafico, Suggerimento } from '../grafici/struttura';
 import { formatEuro } from '../../utils/format';
 import type { RisparmioMese } from '../../data/mockData';
 import Segmentato from '../Segmentato';
 
-// Estratto da Patrimonio.tsx: la card "Andamento Finanziario" (grafico ad area
-// con zoom via drag del mouse, 3 linee attivabili Netto/Risparmio/Investito
-// con stime tratteggiate per i mesi mancanti, più il riepilogo mensile a fianco).
-// Contiene anche lo stato di interazione del grafico (zoom, toggle linee) dato
-// che è specifico e non serve al resto della pagina.
+// Card "Andamento del capitale": grafico ad area con periodo, zoom trascinando col mouse e serie
+// da accendere e spegnere, oppure la tabella mese per mese. I mesi senza la verifica degli
+// investimenti sono una stima: una fascia tra il caso peggiore e il migliore, come su telefono.
 
 interface CumulativeDatum {
   mese: string;
@@ -36,11 +34,27 @@ interface VisibleLines {
 
 /** Serie del grafico: la legenda le accende e spegne. */
 const SERIE = [
-  { id: 'netto', nome: 'Netto', colore: '#94a3b8' },
+  { id: 'netto', nome: 'Patrimonio', colore: '#94a3b8' },
   { id: 'risparmio', nome: 'Risparmio', colore: '#10b981' },
   { id: 'investito', nome: 'Investito', colore: '#0284c7' },
   { id: 'accantonato', nome: 'Accantonato', colore: '#f59e0b' },
 ] as const;
+
+/** Mesi mostrati (uno in più, per vedere da dove si parte); 0 = tutti. */
+const PERIODI = [['13', '1 anno'], ['37', '3 anni'], ['0', 'Tutto']] as const;
+
+type Coppia = [number, number];
+/** Il dato con le stime come fascia [peggiore, migliore] e il loro centro. */
+const conFasce = (d: CumulativeDatum) => {
+  const fascia = (a?: number | null, b?: number | null): Coppia | undefined => (a == null || b == null ? undefined : [a, b]);
+  const centro = (c?: Coppia) => c && (c[0] + c[1]) / 2;
+  const stimaNetto = fascia(d.andamentoNettoStimaPessimistica, d.andamentoNettoStimaOttimistica);
+  const stimaInvestito = fascia(d.investitoStimaPessimistica, d.investitoStimaOttimistica);
+  return { ...d, stimaNetto, stimaInvestito, centroNetto: centro(stimaNetto), centroInvestito: centro(stimaInvestito) };
+};
+/** Patrimonio del mese: quello vero, o il centro della stima. */
+const patrimonioDi = (d: ReturnType<typeof conFasce>) => d.andamentoNetto ?? d.centroNetto;
+const conSegno = (v: number) => `${v > 0 ? '+' : ''}${formatEuro(v)}`;
 
 interface PatrimonioTrendChartProps {
   cumulativeRisparmioData: CumulativeDatum[];
@@ -63,25 +77,26 @@ export default function PatrimonioTrendChart({
   const [zoomDomain, setZoomDomain] = useState<{ left: string; right: string } | null>(null);
   const [zoomSelection, setZoomSelection] = useState<{ left?: string; right?: string }>({});
   const [tabella, setTabella] = useState(false);
+  const [periodo, setPeriodo] = useState<'13' | '37' | '0'>('0');
+  const serie = useMemo(() => cumulativeRisparmioData.map(conFasce), [cumulativeRisparmioData]);
 
-  // Dati effettivamente disegnati nel grafico: se non c'è uno zoom attivo
-  // (zoomDomain null) si usa tutta la serie storica; altrimenti si ritaglia
-  // (slice) la porzione di array compresa tra i due punti selezionati con il
-  // drag del mouse, indipendentemente dall'ordine in cui sono stati scelti
-  // (da qui il confronto i1 <= i2 per capire quale sia "start" e quale "end").
+  // Mesi mostrati: il tratto scelto col mouse, altrimenti il periodo.
   const chartData = useMemo(() => {
-    if (!zoomDomain) return cumulativeRisparmioData;
-    const i1 = cumulativeRisparmioData.findIndex(d => d.uniqueKey === zoomDomain.left);
-    const i2 = cumulativeRisparmioData.findIndex(d => d.uniqueKey === zoomDomain.right);
-    if (i1 === -1 || i2 === -1) return cumulativeRisparmioData;
-    const [start, end] = i1 <= i2 ? [i1, i2] : [i2, i1];
-    return cumulativeRisparmioData.slice(start, end + 1);
-  }, [cumulativeRisparmioData, zoomDomain]);
+    const i1 = zoomDomain ? serie.findIndex(d => d.uniqueKey === zoomDomain.left) : -1;
+    const i2 = zoomDomain ? serie.findIndex(d => d.uniqueKey === zoomDomain.right) : -1;
+    if (i1 === -1 || i2 === -1) return serie.slice(-Number(periodo));
+    return serie.slice(Math.min(i1, i2), Math.max(i1, i2) + 1);
+  }, [serie, zoomDomain, periodo]);
 
-  // Etichette dell'asse X ogni 6 mesi (Gen e Lug). Con uno zoom stretto (12 mesi o meno) una per mese,
+  // Il cambio nel periodo si misura fino all'ultimo mese vero, senza le stime.
+  const veri = chartData.filter(d => d.andamentoNetto != null);
+  const primo = veri[0], ultimo = veri.at(-1);
+  const cambio = veri.length > 1 ? ultimo!.andamentoNetto! - primo.andamentoNetto! : null;
+
+  // Etichette dell'asse X ogni 6 mesi (Gen e Lug). Con uno tratto stretto (un anno o meno) una per mese,
   // altrimenti ne resterebbero una o due.
   const ticksAsse = useMemo(() => {
-    const passo = chartData.length <= 12 ? 1 : 6;
+    const passo = chartData.length <= 13 ? 1 : 6;
     return chartData
       .filter(d => getMonthIndex(`${d.mese} ${d.anno}`) % passo === 0)
       .map(d => d.uniqueKey);
@@ -109,39 +124,21 @@ export default function PatrimonioTrendChart({
     setZoomSelection({});
   };
 
-  // Le voci "Stima" (linee tratteggiate) compaiono in tooltip solo per il mese effettivamente mancante,
-  // non nel punto di raccordo dove duplicano il valore reale già mostrato dalla linea piena.
   const renderAndamentoTooltip = ({ active, payload }: any) => {
-    if (!active || !payload || payload.length === 0) return null;
-    const rowData = payload[0].payload;
-    const meseMancante = rowData.investito === undefined || rowData.investito === null;
-    const visible = payload.filter((p: any) => {
-      if (p.value === undefined || p.value === null) return false;
-      const isStima = typeof p.dataKey === 'string' && p.dataKey.includes('Stima');
-      return isStima ? meseMancante : true;
-    });
-    if (visible.length === 0) return null;
-    return (
-      <div
-        style={{
-          background: 'linear-gradient(135deg, rgba(30,41,59,0.92), rgba(15,23,42,0.96))',
-          backdropFilter: 'blur(4px)',
-          border: 'none',
-          borderRadius: '12px',
-          color: '#fff',
-          fontSize: '12px',
-          padding: '8px 12px'
-        }}
-      >
-        <div className="font-bold" style={{ marginBottom: 4 }}>{rowData.mese} {rowData.anno}</div>
-        {visible.map((p: any, idx: number) => (
-          <div key={idx} className="flex items-center gap-1.5" style={{ marginTop: idx > 0 ? 4 : 0 }}>
-            <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: p.color }} />
-            <span>{p.name}: {formatEuro(Number(p.value))}</span>
-          </div>
-        ))}
-      </div>
-    );
+    if (!active || !payload?.length) return null;
+    const d = payload[0].payload as typeof serie[number];
+    const prima = serie[serie.findIndex(x => x.uniqueKey === d.uniqueKey) - 1];
+    const fascia = (c: Coppia) => `~ ${formatEuro(c[0])} – ${formatEuro(c[1])}`;
+    const valori: Record<typeof SERIE[number]['id'], string | undefined> = {
+      netto: d.andamentoNetto != null ? formatEuro(d.andamentoNetto) : d.stimaNetto && fascia(d.stimaNetto),
+      risparmio: formatEuro(d.risparmioCumulativo),
+      investito: d.investito != null ? formatEuro(d.investito) : d.stimaInvestito && fascia(d.stimaInvestito),
+      accantonato: d.accantonato != null ? formatEuro(d.accantonato) : undefined,
+    };
+    const righe: { nome: string; valore: string; colore: string }[] = SERIE.filter(v => visibleLines[v.id] && valori[v.id]).map(v => ({ nome: v.nome, valore: valori[v.id]!, colore: v.colore }));
+    if (visibleLines.netto && d.andamentoNetto != null && prima?.andamentoNetto != null)
+      righe.push({ nome: 'Sul mese prima', valore: conSegno(d.andamentoNetto - prima.andamentoNetto), colore: '#fff' });
+    return righe.length ? <Suggerimento titolo={`${d.mese} ${d.anno}${d.andamentoNetto == null ? ' (stima)' : ''}`} righe={righe} /> : null;
   };
 
   return (
@@ -152,8 +149,10 @@ export default function PatrimonioTrendChart({
           <div>
             <h2 className="font-bold text-ink font-display text-base leading-snug">Andamento del capitale</h2>
             <p className="text-xs text-ink-soft mt-0.5">
-              Analisi storica e cumulativa del patrimonio netto
-              {isPointerFine && <span className="hidden sm:inline"> · trascina sul grafico per zoomare</span>}
+              {cambio !== null
+                ? <>Da {toMeseCompatto(primo.uniqueKey)} a {toMeseCompatto(ultimo!.uniqueKey)}: <strong className={`font-bold ${cambio < 0 ? 'text-down' : 'text-up'}`}>{conSegno(cambio)}</strong></>
+                : 'Il patrimonio a fine mese'}
+              {isPointerFine && !tabella && <span className="hidden sm:inline"> · trascina sul grafico per zoomare</span>}
             </p>
           </div>
         </div>
@@ -163,11 +162,12 @@ export default function PatrimonioTrendChart({
               onClick={() => setZoomDomain(null)}
               className="px-3 py-1.5 rounded-xl border text-xs font-semibold bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 dark:bg-amber-400/10 dark:text-amber-300 dark:border-amber-400/30 transition-all cursor-pointer"
             >
-              Reset zoom
+              Togli zoom
             </button>
           )}
-          <Segmentato accento="amber" etichetta="Vista della card" attiva={tabella ? 'tabella' : 'grafico'} onChange={v => setTabella(v === 'tabella')}
-            voci={[['grafico', 'Grafico'], ['tabella', 'Riepilogo mensile']]} />
+          <Segmentato menu accento="amber" etichetta="Periodo" attiva={periodo} onChange={v => { setPeriodo(v); setZoomDomain(null); }} voci={PERIODI} />
+          <Segmentato menu accento="amber" etichetta="Vista della card" attiva={tabella ? 'tabella' : 'grafico'} onChange={v => setTabella(v === 'tabella')}
+            voci={[['grafico', 'Grafico'], ['tabella', 'Tabella']]} />
         </div>
       </div>
 
@@ -180,10 +180,15 @@ export default function PatrimonioTrendChart({
                 <th scope="col" className="py-2.5 px-3">Mese</th>
                 <th scope="col" className="py-2.5 px-3 text-right">Risparmio</th>
                 <th scope="col" className="py-2.5 px-3 text-right">Investito</th>
+                <th scope="col" className="py-2.5 px-3 text-right">Patrimonio</th>
+                <th scope="col" className="py-2.5 px-3 text-right">Sul mese prima</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50 dark:divide-slate-800/50">
-              {[...sortedRisparmio].reverse().map(r => {
+              {[...chartData].reverse().map(d => {
+                const k = serie.indexOf(d), r = sortedRisparmio[k], prima = serie[k - 1];
+                const valore = patrimonioDi(d), stima = d.andamentoNetto == null;
+                const delta = !stima && prima?.andamentoNetto != null ? d.andamentoNetto! - prima.andamentoNetto : null;
                 // Le righe più vecchie del foglio usano i nomi "risparmio" e "investiti".
                 const risp = r.risparmioNetto ?? r.risparmio ?? 0;
                 return (
@@ -191,6 +196,8 @@ export default function PatrimonioTrendChart({
                     <td className="py-2.5 px-3 font-semibold text-ink">{r.mese} {r.anno}</td>
                     <td className={`py-2.5 px-3 text-right font-mono font-bold ${risp >= 0 ? 'text-up' : 'text-down'}`}>{formatEuro(risp)}</td>
                     <td className="py-2.5 px-3 text-right font-mono text-sky-600 dark:text-sky-400">{formatEuro(r.investito ?? r.investiti ?? 0)}</td>
+                    <td className="py-2.5 px-3 text-right font-mono font-bold text-ink">{valore == null ? '—' : `${stima ? '~ ' : ''}${formatEuro(valore)}`}</td>
+                    <td className={`py-2.5 px-3 text-right font-mono ${delta === null ? '' : delta < 0 ? 'text-down' : 'text-up'}`}>{delta === null ? '—' : conSegno(delta)}</td>
                   </tr>
                 );
               })}
@@ -211,7 +218,7 @@ export default function PatrimonioTrendChart({
             ))}
           </div>
           <Grafico className="flex-1 min-h-72 pointer-events-none md:pointer-events-auto" data={chartData}
-                margin={{ top: 10, right: 0, left: 0, bottom: 0 }}
+                margin={{ top: 10, right: 16, left: 0, bottom: 0 }}
                 onMouseDown={handleChartMouseDown}
                 onMouseMove={handleChartMouseMove}
                 onMouseUp={handleChartMouseUp}
@@ -260,7 +267,7 @@ export default function PatrimonioTrendChart({
             <Area
               type="monotone"
               yAxisId="left"
-              name="Andamento Netto"
+              name="Patrimonio"
               dataKey="andamentoNetto"
               stroke="#94a3b8"
               strokeWidth={2.5}
@@ -317,65 +324,11 @@ export default function PatrimonioTrendChart({
               hide={!visibleLines.accantonato}
             />
 
-            {/* Stima mese mancante Investito: scenario ottimistico e pessimistico (tratteggiate, stesso colore della linea Quota Investimenti) */}
-            <Area
-              type="monotone"
-              yAxisId="left"
-              name="Stima Investito (ottimistica)"
-              dataKey="investitoStimaOttimistica"
-              stroke="#0284c7"
-              strokeWidth={2}
-              strokeDasharray="2 2"
-              fill="url(#colorInvestitoPatrimonio)"
-              fillOpacity={1}
-              dot={false}
-              activeDot={false}
-              hide={!visibleLines.investito}
-            />
-            <Area
-              type="monotone"
-              yAxisId="left"
-              name="Stima Investito (pessimistica)"
-              dataKey="investitoStimaPessimistica"
-              stroke="#0284c7"
-              strokeWidth={2}
-              strokeDasharray="2 2"
-              fill="url(#colorInvestitoPatrimonio)"
-              fillOpacity={1}
-              dot={false}
-              activeDot={false}
-              hide={!visibleLines.investito}
-            />
-
-            {/* Stima mese mancante Andamento Netto: somma risparmio + stima investito, scenario ottimistico e pessimistico (tratteggiate, stesso grigio della linea Netto) */}
-            <Area
-              type="monotone"
-              yAxisId="left"
-              name="Stima Netto (ottimistica)"
-              dataKey="andamentoNettoStimaOttimistica"
-              stroke="#94a3b8"
-              strokeWidth={2}
-              strokeDasharray="2 2"
-              fill="url(#colorNettoPatrimonio)"
-              fillOpacity={1}
-              dot={false}
-              activeDot={false}
-              hide={!visibleLines.netto}
-            />
-            <Area
-              type="monotone"
-              yAxisId="left"
-              name="Stima Netto (pessimistica)"
-              dataKey="andamentoNettoStimaPessimistica"
-              stroke="#94a3b8"
-              strokeWidth={2}
-              strokeDasharray="2 2"
-              fill="url(#colorNettoPatrimonio)"
-              fillOpacity={1}
-              dot={false}
-              activeDot={false}
-              hide={!visibleLines.netto}
-            />
+            {/* Mesi senza verifica: fascia tra i due casi e il centro tratteggiato, del colore della serie */}
+            {([['stimaNetto', 'centroNetto', '#94a3b8', 'netto'], ['stimaInvestito', 'centroInvestito', '#0284c7', 'investito']] as const).flatMap(([fascia, centro, colore, id]) => [
+              <Area key={fascia} type="monotone" yAxisId="left" dataKey={fascia} stroke="none" fill={colore} fillOpacity={0.2} dot={false} activeDot={false} hide={!visibleLines[id]} />,
+              <Line key={centro} type="monotone" yAxisId="left" dataKey={centro} stroke={colore} strokeWidth={2.5} strokeDasharray="6 4" dot={false} activeDot={false} hide={!visibleLines[id]} />,
+            ])}
 
             {zoomSelection.left && zoomSelection.right && (
               <ReferenceArea

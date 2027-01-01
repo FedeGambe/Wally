@@ -218,7 +218,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | | `PatrimonioCapitalSplitCard.tsx` | Ciambella del capitale diviso per tipo e per conto |
 | | `PatrimonioEngagedCapitalCard.tsx` | Ciambella del capitale accantonato |
 | | `AccantonatoCategorie.tsx` | Accantonato per categoria: saldo, messi e usati in 12 mesi (`utils/accantonato.ts`) |
-| | `PatrimonioTrendChart.tsx` | Grafico "Andamento Finanziario" con zoom e stime |
+| | `PatrimonioTrendChart.tsx` | Card "Andamento del capitale": grafico con periodo, zoom e stime, oppure tabella |
 | `investimenti/` | `CruscottoKpiGroups.tsx` | Le 4 card KPI del Cruscotto |
 | | `InvestimentiResoconto.tsx` | Conti → Resoconto: i due broker a confronto |
 | | `DoveHaiInvestito.tsx` | Torta con i tre tipi apribili: telefono e Cruscotto in finestra stretta |

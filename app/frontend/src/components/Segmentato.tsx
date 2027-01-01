@@ -21,15 +21,17 @@ const ACCENTI = {
  * voce ne porti uno suo (terzo elemento).
  * Su telefono è compresso: si vede solo la voce scelta, toccandola si aprono le altre.
  */
-export default function Segmentato<T extends string>({ voci, attiva, onChange, etichetta, accento }: {
+export default function Segmentato<T extends string>({ voci, attiva, onChange, etichetta, accento, menu = false }: {
   voci: readonly (readonly [T, ReactNode, (keyof typeof ACCENTI)?])[];
   attiva: T;
   onChange: (v: T) => void;
   etichetta: string;
   accento: keyof typeof ACCENTI;
+  /** Compresso anche su computer: un menu a tendina, dove i segmenti occupano troppo spazio. */
+  menu?: boolean;
 }) {
   const isPhone = useIsMobile(768);
-  if (isPhone) {
+  if (isPhone || menu) {
     const scelta = voci.find(([v]) => v === attiva);
     return (
       <DropdownMenu compatto hideLabel label={etichetta} accent={scelta?.[2] ?? accento} value={attiva}
