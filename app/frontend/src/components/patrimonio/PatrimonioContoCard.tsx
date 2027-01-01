@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Coins, ShieldAlert, AlertTriangle, Info, CreditCard, TrendingUp, Lock, CheckCircle2 } from 'lucide-react';
-import { formatEuro } from '../../utils/format';
+import { Coins, ShieldAlert, AlertTriangle, CreditCard, TrendingUp, Lock, CheckCircle2 } from 'lucide-react';
+import { formatEuro, formatPercent } from '../../utils/format';
 import type { ContoPatrimonio } from '../../data/mockData';
 import IbanConto from './IbanConto';
 
@@ -85,12 +85,14 @@ export default function PatrimonioContoCard({ conto, isSelected, onToggle, filtr
       ? { classe: 'bg-warn/15 text-warn', Icona: ShieldAlert, testo: `Sotto soglia: mancano ${formatEuro(limitRemaining)}` }
       : null;
 
-  // Colori delle tipologie presenti nel conto, gli stessi della torta
-  const colori = [
-    conto.capitaleDisponibile > 0 && '#10b981',
-    conto.capitaleInvestito > 0 && '#0ea5e9',
-    conto.capitaleImpegnato > 0 && '#f59e0b',
-  ].filter(Boolean) as string[];
+  // Tipologie presenti nel conto, con i colori della torta
+  const quote = [
+    { nome: 'Disponibile', valore: conto.capitaleDisponibile, colore: '#10b981' },
+    { nome: 'Investito', valore: conto.capitaleInvestito, colore: '#0ea5e9' },
+    { nome: 'Accantonato', valore: conto.capitaleImpegnato, colore: '#f59e0b' },
+  ].filter(q => q.valore > 0);
+  const totaleQuote = quote.reduce((s, q) => s + q.valore, 0);
+  const colori = quote.map(q => q.colore);
 
   return (
     <div
@@ -138,7 +140,7 @@ export default function PatrimonioContoCard({ conto, isSelected, onToggle, filtr
               {conto.capitaleImpegnato > 0 && (
                 <>
                   <span>•</span>
-                  <span>Vincolato: <strong className={forte('accantonato')}>{formatEuro(conto.capitaleImpegnato)}</strong></span>
+                  <span>Accantonato: <strong className={forte('accantonato')}>{formatEuro(conto.capitaleImpegnato)}</strong></span>
                 </>
               )}
             </div>
@@ -204,61 +206,25 @@ export default function PatrimonioContoCard({ conto, isSelected, onToggle, filtr
             className="overflow-hidden rounded-b-2xl"
           >
             <div id={`conto-details-${conto.id}`} className="conto-panel-espanso px-5 pb-5 pt-4 border-t border-hairline dark:border-white/10 text-ink">
-              <div className="flex justify-between items-center border-b border-hairline pb-3 mb-3">
-                <div>
-                  <h3 className="font-bold font-display text-sm text-ink">{conto.categoria}</h3>
-                  <p className="text-3xs text-ink-soft">Analisi approfondita disponibilità del conto</p>
-                </div>
-                <span className="text-3xs bg-canvas dark:bg-white/10 text-ink-soft dark:text-slate-300 font-bold px-2.5 py-0.5 rounded-full border border-hairline dark:border-white/10">
-                  CONTO SELEZIONATO
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div className="space-y-2.5">
-                  <div className="flex justify-between border-b border-hairline pb-1.5">
-                    <span className="text-ink-soft font-medium">Saldo complessivo:</span>
-                    <span className="font-bold text-ink">{formatEuro(conto.capitaleTotale)}</span>
-                  </div>
-                  <div className="flex justify-between border-b border-hairline pb-1.5">
-                    <span className="text-ink-soft font-medium">Liquido disponibile:</span>
-                    <span className="font-bold text-up">{formatEuro(conto.capitaleDisponibile)}</span>
-                  </div>
-                  {hasSoglia && (
-                    <div className="flex justify-between border-b border-hairline pb-1.5">
-                      <span className="text-ink-soft font-medium">Allarme Soglia (%):</span>
-                      <span className={`font-bold ${conto.allarmeSoglia! > 100 ? 'text-down' : conto.allarmeSoglia! > 85 ? 'text-amber-500' : 'text-up'}`}>
-                        {conto.allarmeSoglia}%
-                      </span>
-                    </div>
-                  )}
-                </div>
-                <div className="space-y-2.5">
-                  <div className="flex justify-between border-b border-hairline pb-1.5">
-                    <span className="text-ink-soft font-medium">Quota investimenti:</span>
-                    <span className="font-bold text-sky-600">{formatEuro(conto.capitaleInvestito)}</span>
-                  </div>
-                  <div className="flex justify-between border-b border-hairline pb-1.5">
-                    <span className="text-ink-soft font-medium">Quota accantonamenti:</span>
-                    <span className="font-bold text-amber-600">{formatEuro(conto.capitaleImpegnato)}</span>
-                  </div>
-                  {hasSoglia && (
-                    <div className="flex justify-between border-b border-hairline pb-1.5">
-                      <span className="text-ink-soft font-medium">Rimanente Soglia:</span>
-                      <span className={`font-bold ${conto.allarmeSoglia !== undefined && conto.allarmeSoglia > 100 ? 'text-down' : 'text-ink'}`}>
-                        {formatEuro(conto.rimanenteSoglia!)}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
+              {/* Le cifre sono già nella riga: qui come si divide il conto e quanto manca alla soglia */}
+              <ul className="space-y-2.5 text-xs">
+                {quote.map(q => (
+                  <li key={q.nome}>
+                    <span className="flex justify-between gap-3 font-medium text-ink-soft">{q.nome}
+                      <span><strong className="font-bold text-ink">{formatEuro(q.valore)}</strong> · {formatPercent((q.valore / totaleQuote) * 100)}</span></span>
+                    <span aria-hidden className="block mt-1.5 h-1.5 rounded-full bg-canvas dark:bg-white/10 overflow-hidden">
+                      <span className="block h-full rounded-full" style={{ width: `${(q.valore / totaleQuote) * 100}%`, backgroundColor: q.colore }} />
+                    </span>
+                  </li>
+                ))}
+                {hasSoglia && (
+                  <li className="flex justify-between gap-3 pt-1 font-medium text-ink-soft">Soglia usata
+                    <span><strong className={`font-bold ${conto.allarmeSoglia! > 100 ? 'text-down' : conto.allarmeSoglia! > 85 ? 'text-warn' : 'text-up'}`}>{conto.allarmeSoglia}%</strong> · rimangono {formatEuro(conto.rimanenteSoglia!)}</span>
+                  </li>
+                )}
+              </ul>
 
               <IbanConto iban={iban} className="mt-2" />
-
-              <div className="mt-4 pt-3.5 border-t border-hairline text-3xs text-ink-soft flex items-center gap-1.5">
-                <Info className="w-3.5 h-3.5 text-ink-soft" />
-                <span>Valori dal foglio Google, aggiornati all'ultima sincronizzazione.</span>
-              </div>
             </div>
           </motion.div>
         )}

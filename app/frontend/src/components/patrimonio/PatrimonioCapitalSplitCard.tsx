@@ -56,7 +56,7 @@ export default function PatrimonioCapitalSplitCard({
   totalImpegnato,
   localConti
 }: PatrimonioCapitalSplitCardProps) {
-  const [livello, setLivello] = useState<Livello>('tipologia');
+  const [livello, setLivello] = useState<Livello>('conto'); // le tipologie sono già nelle card in alto
   const [scelta, setScelta] = useState<string | null>(null);
   const perTipo = livello === 'tipologia';
 
@@ -102,7 +102,7 @@ export default function PatrimonioCapitalSplitCard({
           </div>
         </div>
         <Segmentato accento="amber" etichetta="Cosa mostrare dentro" attiva={livello} onChange={l => { setLivello(l); setScelta(null); }}
-          voci={[['tipologia', 'Tipologia'], ['conto', 'Conto']]} />
+          voci={[['conto', 'Conto'], ['tipologia', 'Tipologia']]} />
       </div>
 
       {interno.length === 0 ? (
@@ -128,11 +128,11 @@ export default function PatrimonioCapitalSplitCard({
             </ResponsiveContainer>
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
               <span className="text-3xs text-ink-soft font-bold block uppercase tracking-wider">Complessivo</span>
-              <span className="text-sm font-black font-display text-amber-500">{formatEuro(totale)}</span>
+              <span className="text-sm font-black font-display text-ink">{formatEuro(totale)}</span>
             </div>
           </div>
 
-          <ul className="hidden md:block mt-3 space-y-1 max-h-32 overflow-y-auto pr-1">
+          <ul className="hidden md:block mt-3 space-y-1 max-h-60 overflow-y-auto pr-1">
             {interno.map(v => (
               <li key={v.name}>
                 <button type="button" onClick={() => tocca(v.name)} aria-pressed={scelta === v.name}
