@@ -1,25 +1,27 @@
 import React, { useState } from 'react';
-import { Check, ArrowDownRight, ArrowUpRight, ArrowLeftRight } from 'lucide-react';
+import { Check, ArrowDownRight, ArrowUpRight, ArrowLeftRight, LineChart } from 'lucide-react';
 import Modal from '../Modal';
 import AggiungiUscitaForm from '../uscite/AggiungiUscitaForm';
 import AggiungiEntrataForm from '../entrate/AggiungiEntrataForm';
 import AggiungiTrasferimentoForm from '../trasferimenti/AggiungiTrasferimentoForm';
+import RegistraSavebackForm from './RegistraSavebackForm';
 import { formatEuro } from '../../utils/format';
 import type { MovimentoDaConfermare } from '../../hooks/useMovimentiBanca';
 
-type Tipo = 'uscita' | 'entrata' | 'trasferimento';
+type Tipo = 'uscita' | 'entrata' | 'trasferimento' | 'saveback';
 
 interface RegistraMovimentoModalProps {
   movimento: MovimentoDaConfermare | null;
   onClose: () => void;
-  onRegistrato: (m: MovimentoDaConfermare) => void;
+  onRegistrato: (m: MovimentoDaConfermare) => void | Promise<void>;
 }
 
 // Colori del tipo selezionato: gli stessi del pulsante "Aggiungi" di ogni modulo.
 const TIPI: { id: Tipo; label: string; icon: React.ComponentType<{ className?: string }>; attivo: string }[] = [
   { id: 'uscita', label: 'Uscita', icon: ArrowDownRight, attivo: 'bg-orange-700 text-white' },
   { id: 'entrata', label: 'Entrata', icon: ArrowUpRight, attivo: 'bg-emerald-400 text-slate-950' },
-  { id: 'trasferimento', label: 'Trasferimento', icon: ArrowLeftRight, attivo: 'bg-accent-strong text-white' }
+  { id: 'trasferimento', label: 'Trasferimento', icon: ArrowLeftRight, attivo: 'bg-accent-strong text-white' },
+  { id: 'saveback', label: 'Saveback', icon: LineChart, attivo: 'bg-sky-700 text-white' }
 ];
 
 /**
@@ -27,6 +29,8 @@ const TIPI: { id: Tipo; label: string; icon: React.ComponentType<{ className?: s
  * "Aggiungi Dato", precompilati con data, conto e importo della banca: resta
  * da scegliere categoria e descrizione. Il tipo proposto segue il segno (o la
  * regola che l'ha riconosciuto, es. Stipendio → Entrata) e si può cambiare.
+ * Gli accrediti di Trade Republic possono essere anche un Saveback, che va
+ * negli investimenti e non tra le entrate.
  * Se sembra già inserito a mano, prima mostra il record trovato accanto al
  * movimento: "È la stessa" lo segna senza aggiungere niente, altrimenti si
  * passa ai moduli.
@@ -40,7 +44,7 @@ export default function RegistraMovimentoModal({ movimento, onClose, onRegistrat
   );
 }
 
-function Contenuto({ m, onRegistrato }: { m: MovimentoDaConfermare; onRegistrato: () => void }) {
+function Contenuto({ m, onRegistrato }: { m: MovimentoDaConfermare; onRegistrato: () => void | Promise<void> }) {
   const { movimento, proposta } = m;
   // L'altro lato di un trasferimento: dalla regola se lo sa, altrimenti dal
   // conto nominato nella causale (es. "... PER Accredito Scalable").
@@ -55,6 +59,9 @@ function Contenuto({ m, onRegistrato }: { m: MovimentoDaConfermare; onRegistrato
 
   const [anno, mese] = movimento.data.split('-').map(Number);
   const importo = Math.abs(movimento.importo);
+  // La banca non dà la causale: che sia un saveback lo sa solo l'utente.
+  const puoEssereSaveback = movimento.conto === 'Trade Republic' && movimento.importo > 0;
+  const tipi = TIPI.filter(t => t.id !== 'saveback' || puoEssereSaveback);
 
   return (
     <div className="space-y-4">
@@ -72,8 +79,8 @@ function Contenuto({ m, onRegistrato }: { m: MovimentoDaConfermare; onRegistrato
       </div>
 
       {confronto ? <Confronto m={m} onStessa={onRegistrato} onDiversa={() => setConfronto(false)} /> : <>
-      <div className="grid grid-cols-3 gap-2" role="tablist">
-        {TIPI.map(t => {
+      <div className={`grid gap-2 ${puoEssereSaveback ? 'grid-cols-2' : 'grid-cols-3'}`} role="tablist">
+        {tipi.map(t => {
           const Icon = t.icon;
           return (
             <button
@@ -117,6 +124,9 @@ function Contenuto({ m, onRegistrato }: { m: MovimentoDaConfermare; onRegistrato
             contoBeneficiario: movimento.importo > 0 ? movimento.conto : altroConto
           }}
         />
+      )}
+      {tipo === 'saveback' && (
+        <RegistraSavebackForm onSaved={onRegistrato} iniziale={{ meseIdx: mese - 1, anno, importo }} />
       )}
       </>}
     </div>

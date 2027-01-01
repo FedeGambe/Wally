@@ -104,6 +104,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | `useInvestimentiData.ts` | Investimenti | Dati delle 4 schede (Cruscotto, Rendimenti, Conti, Fondo pensione). `parseMeseStringToMonthYear` legge mesi scritti in modi diversi |
 | `useAnalisiConsumiData.ts` | Analisi consumi | Settimane (da martedì a lunedì), km/litro, costi, settimana selezionata |
 | `usePrevisioni.ts` | Previsioni | Manda al backend i dati in memoria e le ipotesi (con un attimo di attesa dopo l'ultimo cursore), ricorda le ipotesi sul dispositivo. Nella demo usa `data/demoPrevisioni.json` |
+| `useProdottiSaveback.ts` | Verifica mensile, saveback dalla banca | Legge gli strumenti in cui può andare il saveback e propone l'ultimo usato |
 | `useMovimentiBanca.ts` | Card "Dalla banca" | Chiede al backend di elaborare i movimenti, tiene la lista "Da confermare", evita due registrazioni automatiche in contemporanea |
 
 **Scrittura dei dati**
@@ -233,7 +234,8 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | | `AggiungiInvestimentoUnaTantumForm.tsx` | Investimento singolo (anche su uno strumento nuovo), vendita e ribilanciamento |
 | | `VerificaMensileForm.tsx` | Valori di fine mese da riportare dai broker; per il saveback chiede lo strumento in cui è investito (di default l'ultimo usato) |
 | `banca/` | `MovimentiBancaCard.tsx` | "Dalla banca", in Panoramica da tablet in su e nelle Notifiche su telefono (la Home mostra solo la riga "N movimenti da confermare", che le apre): registrati in automatico, da confermare, consensi in scadenza |
-| | `RegistraMovimentoModal.tsx` | Registra un movimento da confermare con i moduli di "Aggiungi Dato" già compilati; se sembra già inserito a mano, prima mostra la spesa o entrata trovata accanto al movimento |
+| | `RegistraMovimentoModal.tsx` | Registra un movimento da confermare con i moduli di "Aggiungi Dato" già compilati; se sembra già inserito a mano, prima mostra la spesa o entrata trovata accanto al movimento. Per gli accrediti di Trade Republic c'è anche "Saveback" |
+| | `RegistraSavebackForm.tsx` | Scrive l'accredito nella colonna Savebacks del mese e nello strumento scelto, come la Verifica mensile, senza contarlo tra le entrate |
 | `previsioni/` | `comune.tsx` | Pezzi comuni e la regola della pagina: una stima si arrotonda, ha la fascia, l'etichetta "stima" ed è tratteggiata; le cifre vere restano esatte |
 | | `PrevisioniFineMese.tsx` | Chiusura del mese: stima, soglie con probabilità di superarle, curva giorno per giorno |
 | | `PrevisioniProssimiMesi.tsx` | Avanzo, entrate o spese dei prossimi 12 mesi, con fascia |

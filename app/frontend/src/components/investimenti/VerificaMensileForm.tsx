@@ -1,8 +1,9 @@
 import CampiMancanti from '../CampiMancanti';
 import PiedeModulo from '../PiedeModulo';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Calendar, LineChart } from 'lucide-react';
 import { useFinanceData } from '../../context/FinanceDataContext';
+import { useProdottiSaveback } from '../../hooks/useProdottiSaveback';
 import { meseLabelBroker, valoreCampoBroker } from '../../utils/investimentiRicorrenti';
 import { MESI_ITALIANI } from '../../utils/date';
 import { formatEuro } from '../../utils/format';
@@ -57,23 +58,7 @@ export default function VerificaMensileForm({ onSaved }: VerificaMensileFormProp
   const [valori, setValori] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Strumenti Trade Republic per il saveback; null finché non arrivano (o se la lettura fallisce).
-  const [prodotti, setProdotti] = useState<string[] | null>(null);
-  const [prodottoSaveback, setProdottoSaveback] = useState('');
-
-  useEffect(() => {
-    if (!accessToken || !spreadsheetId) return;
-    let attivo = true;
-    import('../../lib/sheetsService')
-      .then(({ fetchProdottiSaveback }) => fetchProdottiSaveback(accessToken, spreadsheetId))
-      .then(({ prodotti, ultimo }) => {
-        if (!attivo) return;
-        setProdotti(prodotti);
-        setProdottoSaveback(ultimo && prodotti.includes(ultimo) ? ultimo : '');
-      })
-      .catch(() => { if (attivo) setProdotti(null); });
-    return () => { attivo = false; };
-  }, [accessToken, spreadsheetId]);
+  const { prodotti, prodotto: prodottoSaveback, setProdotto: setProdottoSaveback } = useProdottiSaveback();
 
   const meseDopo = new Date(mese.getFullYear(), mese.getMonth() + 1, 1);
   const meseDiVoce = (v: Voce) => (v.meseSuccessivo ? meseDopo : mese);
