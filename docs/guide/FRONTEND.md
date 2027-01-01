@@ -220,6 +220,7 @@ Un hook prende i dati da `useFinanceData()` e prepara i numeri per una pagina: c
 | | `PatrimonioTrendChart.tsx` | Grafico "Andamento Finanziario" con zoom e stime |
 | `investimenti/` | `CruscottoKpiGroups.tsx` | Le 4 card KPI del Cruscotto |
 | | `InvestimentiResoconto.tsx` | Conti → Resoconto: i due broker a confronto |
+| | `DoveHaiInvestito.tsx` | Torta con i tre tipi apribili: telefono e Cruscotto in finestra stretta |
 | | `DettaglioConto.tsx` | Conti → Scalable Capital e Trade Republic: cifre, strumenti, valore e versato, registro dei mesi |
 | | `DettaglioFondoPensione.tsx` | Fondo Pensione: versato, da dove arriva, registro dei versamenti (il rendimento non è nel foglio) |
 | | `CruscottoInspectorWidget.tsx` | Dettaglio del mese selezionato |

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Briefcase, ChevronRight } from 'lucide-react';
+import DoveHaiInvestito from './DoveHaiInvestito';
+import { useIsMobile } from '../../hooks/useIsMobile';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 import { notaFette } from '../../utils/rendimenti';
 import SlideOverPanel from '../SlideOverPanel';
@@ -124,6 +126,9 @@ export default function CruscottoAssetAllocationCard({
   // Su mobile il widget "Dettaglio Strumenti" parte collassato di default: aperto,
   // il contenuto non ci sta nell'altezza ridotta dello schermo e viene tagliato.
   const [isLegendCollapsed, setIsLegendCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
+  // Due card affiancate in una finestra stretta: l'elenco di fianco alla torta non ci sta.
+  const sotto1280 = useIsMobile(1280), sotto1024 = useIsMobile(1024);
+  const stretta = sotto1280 && !sotto1024;
   const [areButtonsCollapsed, setAreButtonsCollapsed] = useState(false);
   const [showDetailDrawer, setShowDetailDrawer] = useState(false);
   const nota = notaFette(totalAssetAllocation, versatoTorta);
@@ -170,6 +175,14 @@ export default function CruscottoAssetAllocationCard({
     }
     return null;
   };
+
+  if (stretta) return (
+    <div className="relative">
+      <div className="absolute inset-0 flex flex-col bg-white p-6 rounded-3xl border border-hairline shadow-sm">
+        <DoveHaiInvestito {...nestedPieData} totale={totalAssetAllocation} versato={versatoTorta} />
+      </div>
+    </div>
+  );
 
   return (
     // Affiancata al grafico (lg) l'altezza della riga la decide il grafico: la card la riempie.
@@ -251,8 +264,9 @@ export default function CruscottoAssetAllocationCard({
 
           {/* Chart/Legend Split Grid: legend collapses to a thin rail on the right, chart expands and stays centered */}
           <div className={`flex-1 grid grid-cols-1 gap-6 items-start md:items-center md:min-h-0 overflow-visible md:overflow-hidden transition-all duration-300 ${isLegendCollapsed ? 'md:grid-cols-[1fr_auto]' : 'md:grid-cols-2'}`}>
-            {/* Pie Chart Column */}
+            {/* Pie Chart Column: raggi in %, così la torta si stringe con la card invece di uscirne (al massimo 230 px) */}
             <div className="h-full min-h-[240px] md:min-h-[260px] flex items-center justify-center relative">
+              <div className="w-full h-full max-w-[240px] max-h-[240px]">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   {/* Inner Pie: Macro asset allocation */}
@@ -260,8 +274,8 @@ export default function CruscottoAssetAllocationCard({
                     data={nestedPieData.macroData}
                     cx="50%"
                     cy="50%"
-                    innerRadius={60}
-                    outerRadius={80}
+                    innerRadius="52%"
+                    outerRadius="70%"
                     stroke="none"
                     dataKey="value"
                   >
@@ -283,8 +297,8 @@ export default function CruscottoAssetAllocationCard({
                     data={filteredDetailData}
                     cx="50%"
                     cy="50%"
-                    innerRadius={85}
-                    outerRadius={115}
+                    innerRadius="74%"
+                    outerRadius="100%"
                     stroke="none"
                     dataKey="value"
                   >
@@ -295,6 +309,7 @@ export default function CruscottoAssetAllocationCard({
                   <Tooltip content={<CustomTooltip />} wrapperStyle={{ zIndex: 100 }} />
                 </PieChart>
               </ResponsiveContainer>
+              </div>
 
               {/* Centered Label for Donut chart */}
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none mt-1 z-10">
