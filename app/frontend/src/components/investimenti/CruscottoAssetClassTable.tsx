@@ -9,6 +9,10 @@ interface CruscottoAssetClassTableProps {
 
 // Valore assente nel foglio (formatEuro lo mostrerebbe come "***").
 const mancante = (v: any) => v === undefined || v === null || v === '' || isNaN(Number(v));
+
+// Nome della colonna e inizio dei campi della riga (…InvestitoCum, …InvestitoAnno).
+const CLASSI = [['Azioni', 'azioni'], ['Obbligazioni', 'obbligazioni'], ['Monetari', 'monetari']] as const;
+
 export default function CruscottoAssetClassTable({ cruscottoRows, formatEuro }: CruscottoAssetClassTableProps) {
   // Importo dell'anno col segno: "+" solo se il dato c'è ed è positivo, niente "+***".
   const conSegno = (v: any) => mancante(v) ? formatEuro(v) : `${Number(v) > 0 ? '+' : ''}${formatEuro(v)}`;
@@ -17,7 +21,8 @@ export default function CruscottoAssetClassTable({ cruscottoRows, formatEuro }: 
     // Su computer l'altezza della riga la decide l'Inspector accanto: la tabella la riempie e scorre dentro.
     <div className="lg:col-span-2 lg:relative">
     <div className="bg-white p-6 rounded-3xl border border-hairline shadow-sm transition-all duration-300 hover:shadow-md flex flex-col lg:absolute lg:inset-0">
-      <h2 className="font-bold text-ink font-display text-base mb-4 shrink-0">Distribuzione Asset Class per Anno</h2>
+      <h2 className="font-bold text-ink font-display text-base shrink-0">Distribuzione Asset Class per Anno</h2>
+      <p className="text-xs text-ink-soft mt-1 mb-3 shrink-0">Il totale investito a fine anno<span className="hidden md:inline"> e, sotto, quanto è cambiato nell'anno</span></p>
       {/* Telefono: un anno per riga, valutazione accanto all'anno, asset class in griglia */}
       <RigheTelefono
         righe={cruscottoRows.map((row: any) => {
@@ -41,20 +46,15 @@ export default function CruscottoAssetClassTable({ cruscottoRows, formatEuro }: 
       <div
         className="hidden md:block overflow-x-auto lg:overflow-y-auto lg:min-h-0"
       >
-        <table className="w-full text-sm text-left border-collapse">
+        <table className="w-full text-xs text-left whitespace-nowrap border-collapse">
           <thead>
-            <tr className="border-b border-hairline dark:border-slate-800/60 text-2xs font-bold text-ink-soft dark:text-slate-500 uppercase tracking-wider">
-              <th scope="col" className="py-3 px-4">Anno</th>
-              <th scope="col" className="py-3 px-4 text-right">Azioni Cum.</th>
-              <th scope="col" className="py-3 px-4 text-right">Azioni Ann.</th>
-              <th scope="col" className="py-3 px-4 text-right">Obblig. Cum.</th>
-              <th scope="col" className="py-3 px-4 text-right">Obblig. Ann.</th>
-              <th scope="col" className="py-3 px-4 text-right">Monet. Cum.</th>
-              <th scope="col" className="py-3 px-4 text-right">Monet. Ann.</th>
-              <th scope="col" className="py-3 px-4 text-right">Valutazione</th>
+            <tr className="border-b border-hairline dark:border-white/10 text-2xs font-bold text-ink-soft">
+              <th scope="col" className="py-3 px-3">Anno</th>
+              {CLASSI.map(([nome]) => <th key={nome} scope="col" className="py-3 px-3 text-right">{nome}</th>)}
+              <th scope="col" className="py-3 px-3 text-right">Valutazione</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-50 dark:divide-slate-800/50 text-xs">
+          <tbody className="divide-y divide-hairline dark:divide-white/10">
             {cruscottoRows.map((row: any) => {
               // Stessa formula del box "Portafoglio Attuale": capitale cumulato investito
               // nelle 3 asset class + plusvalenza cumulata a fine anno. Le commissioni NON
@@ -65,25 +65,15 @@ export default function CruscottoAssetClassTable({ cruscottoRows, formatEuro }: 
               const parti = [row.azioniInvestitoCum, row.obbligazioniInvestitoCum, row.monetariInvestitoCum, row.rendimentoCumulativoEuro];
               const valuationSum = parti.some(mancante) ? undefined : parti.reduce((s: number, v: any) => s + Number(v), 0);
               return (
-                <tr key={row.anno} className="hover:bg-canvas/60 dark:hover:bg-slate-800/20 transition-colors">
-                  <td className="py-3.5 px-4 font-semibold text-ink dark:text-slate-100">
-                    {row.anno}
-                  </td>
-                  <td className="py-3.5 px-4 text-right font-mono">{formatEuro(row.azioniInvestitoCum)}</td>
-                  <td className={`py-3.5 px-4 text-right font-bold font-mono ${Number(row.azioniInvestitoAnno) < 0 ? 'text-down' : 'text-up'}`}>
-                    {conSegno(row.azioniInvestitoAnno)}
-                  </td>
-                  <td className="py-3.5 px-4 text-right font-mono">{formatEuro(row.obbligazioniInvestitoCum)}</td>
-                  <td className={`py-3.5 px-4 text-right font-bold font-mono ${Number(row.obbligazioniInvestitoAnno) < 0 ? 'text-down' : 'text-up'}`}>
-                    {conSegno(row.obbligazioniInvestitoAnno)}
-                  </td>
-                  <td className="py-3.5 px-4 text-right font-mono">{formatEuro(row.monetariInvestitoCum)}</td>
-                  <td className={`py-3.5 px-4 text-right font-bold font-mono ${Number(row.monetariInvestitoAnno) < 0 ? 'text-down' : 'text-up'}`}>
-                    {conSegno(row.monetariInvestitoAnno)}
-                  </td>
-                  <td className="py-3.5 px-4 text-right font-bold text-sky-600 font-mono">
-                    {formatEuro(valuationSum)}
-                  </td>
+                <tr key={row.anno} className="hover:bg-canvas/60 dark:hover:bg-white/5">
+                  <th scope="row" className="py-3 px-3 text-left font-semibold text-ink">{row.anno}</th>
+                  {CLASSI.map(([nome, campo]) => (
+                    <td key={nome} className="py-3 px-3 text-right font-mono text-ink">
+                      {formatEuro(row[`${campo}InvestitoCum`])}
+                      <span className="block text-2xs text-ink-soft">{conSegno(row[`${campo}InvestitoAnno`])}</span>
+                    </td>
+                  ))}
+                  <td className="py-3 px-3 text-right font-bold font-mono text-ink">{formatEuro(valuationSum)}</td>
                 </tr>
               );
             })}
