@@ -69,12 +69,12 @@ export default function Investimenti({
     selectedMacroCategories, setSelectedMacroCategories,
     timeRange, setTimeRange,
     CRUSCOTTO_GENERALE, CRUSCOTTO_ANNO,
-    calculatedRendimentoAnnuo, elapsedMonthsForSelectedYear,
+    calculatedRendimentoAnnuo,
     nestedPieData, totalAssetAllocation, versatoTorta, filteredDetailData,
     chartData, globalInspectorRecord, cruscottoRows,
     formatPercent,
     lastValidRendimento,
-    investitoMeseCorrente, portafoglioStimatoAttuale, contributoMeseCorrente,
+    investitoMeseCorrente, portafoglioStimatoAttuale,
     accountKPIs,
     localScalableInstruments, localTradeRepublicInstruments,
     sortedFilteredRecords,
@@ -133,7 +133,6 @@ export default function Investimenti({
           CRUSCOTTO_GENERALE={CRUSCOTTO_GENERALE}
           CRUSCOTTO_ANNO={CRUSCOTTO_ANNO}
           calculatedRendimentoAnnuo={calculatedRendimentoAnnuo}
-          elapsedMonthsForSelectedYear={elapsedMonthsForSelectedYear}
           globalSelectedYear={globalSelectedYear}
           nestedPieData={nestedPieData}
           totalAssetAllocation={totalAssetAllocation}
@@ -152,7 +151,6 @@ export default function Investimenti({
           lastValidRendimento={lastValidRendimento}
           investitoMeseCorrente={investitoMeseCorrente}
           portafoglioStimatoAttuale={portafoglioStimatoAttuale}
-          contributoMeseCorrente={contributoMeseCorrente}
         />
       )}
 

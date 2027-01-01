@@ -20,7 +20,6 @@ interface CruscottoGeneraleProps {
   CRUSCOTTO_GENERALE: any;
   CRUSCOTTO_ANNO: any;
   calculatedRendimentoAnnuo: number | undefined;
-  elapsedMonthsForSelectedYear: number;
   globalSelectedYear: string;
   nestedPieData: {
     macroData: any[];
@@ -42,14 +41,12 @@ interface CruscottoGeneraleProps {
   lastValidRendimento: any;
   investitoMeseCorrente: number;
   portafoglioStimatoAttuale: number;
-  contributoMeseCorrente: number;
 }
 
 export default function CruscottoGenerale({
   CRUSCOTTO_GENERALE,
   CRUSCOTTO_ANNO,
   calculatedRendimentoAnnuo,
-  elapsedMonthsForSelectedYear,
   globalSelectedYear,
   nestedPieData,
   totalAssetAllocation,
@@ -68,7 +65,6 @@ export default function CruscottoGenerale({
   lastValidRendimento,
   investitoMeseCorrente,
   portafoglioStimatoAttuale,
-  contributoMeseCorrente,
 }: CruscottoGeneraleProps) {
   return (
     <div className="space-y-6 text-left animate-fadeIn">
@@ -76,15 +72,12 @@ export default function CruscottoGenerale({
         CRUSCOTTO_GENERALE={CRUSCOTTO_GENERALE}
         CRUSCOTTO_ANNO={CRUSCOTTO_ANNO}
         calculatedRendimentoAnnuo={calculatedRendimentoAnnuo}
-        elapsedMonthsForSelectedYear={elapsedMonthsForSelectedYear}
         globalSelectedYear={globalSelectedYear}
         cruscottoRows={cruscottoRows}
         formatEuro={formatEuro}
-        formatPercent={formatPercent}
         lastValidRendimento={lastValidRendimento}
         investitoMeseCorrente={investitoMeseCorrente}
         portafoglioStimatoAttuale={portafoglioStimatoAttuale}
-        contributoMeseCorrente={contributoMeseCorrente}
       />
 
       {/* Filtro Mese Selezionato: solo mobile, subito dopo i 4 KPI card in alto (su desktop resta in fondo, vedi sotto) */}

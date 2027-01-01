@@ -1,8 +1,10 @@
 import { useState, useMemo, useEffect } from 'react';
-import { TrendingUp, BarChart3, Euro, Percent, Wallet, Database, Coins } from 'lucide-react';
+import { TrendingUp, BarChart3, Euro, Percent, Database, Trophy, CalendarCheck } from 'lucide-react';
 import { Area, Line, Bar, CartesianGrid, XAxis, YAxis, Tooltip, Cell } from 'recharts';
 import { ASSE_X, ASSE_Y, GRIGLIA, Grafico } from '../components/grafici/struttura';
 import KpiInvestimenti from '../components/investimenti/KpiInvestimenti';
+import { euroSegno } from '../components/telefono/investimenti';
+import { riepilogoRendimenti } from '../utils/rendimenti';
 import DropdownMenu from '../components/DropdownMenu';
 import { formatAxisCompact } from '../utils/format';
 import RigheTelefono from '../components/RigheTelefono';
@@ -19,7 +21,7 @@ import StatoVuoto from '../components/StatoVuoto';
 // e globalInspectorRecord (il mese
 // selezionato nel filtro globale dell'header).
 // Contenuti principali:
-//  - 4 KPI del mese scelto, ciascuno rapportato allo storico
+//  - 4 KPI: mese scelto, ultimi 12 mesi, mese migliore e peggiore, mesi in guadagno
 //  - 2 grafici affiancati: "Crescita Rendimento" (cumulato, area+linea) e "Rendimenti Mensili" (barre)
 //  - tabella "Registro Rendimenti" filtrabile per anno con colori in base a quanto un valore
 //    si discosta dalla mediana storica (vedi kpiColorScale)
@@ -162,35 +164,29 @@ export default function Rendimenti({
     return { min: Math.min(...values), median: median(values), max: Math.max(...values) };
   }, [localRendimenti]);
 
-  // Le 4 card: il mese scelto in alto (globalInspectorRecord) rispetto allo storico.
+  // Le 4 card: come rendono i soldi. Quanto c'è e quanto si è versato sta nel Cruscotto.
   const mese = globalInspectorRecord;
   const indice = activeRendimenti.findIndex((r: any) => r.mese === mese?.mese);
   const mesePrima = indice > 0 ? activeRendimenti[indice - 1] : null;
-  const massimo = (campo: string) => Math.max(0, ...activeRendimenti.map((r: any) => Number(r[campo]) || 0));
-  const media = (righe: any[], campo: string) => righe.length ? righe.reduce((t: number, r: any) => t + (Number(r[campo]) || 0), 0) / righe.length : 0;
-  const scarto = (valore: any, base: number) => (base > 0 ? (Number(valore || 0) / base - 1) * 100 : undefined);
-  const massimoValore = massimo('valoreAttualePortafoglio');
-  const massimoPlus = massimo('rendimentoCumulativoEuro');
-  const mediaRendimento = media(activeRendimenti, 'rendimentoMensileEuro');
-  const mediaVersato = media(activeRendimenti.filter((r: any) => Number(r.importoMensileInvestito)), 'importoMensileInvestito');
+  const somma = (campo: string) => last12MonthsRendimenti.reduce((t: number, r: any) => t + (Number(r[campo]) || 0), 0);
+  const nMesi = last12MonthsRendimenti.length;
+  const riepilogo = activeRendimenti.length > 0 ? riepilogoRendimenti(activeRendimenti) : null;
 
   return (
     <div className="space-y-6 text-left animate-fadeIn">
       <KpiInvestimenti voci={[
-        // Riquadrino: variazione sul mese prima.
-        { titolo: `Portafoglio a ${mese?.mese || 'N/D'}`, icona: Wallet, valore: mese?.valoreAttualePortafoglio,
-          percentuale: scarto(mese?.valoreAttualePortafoglio, Number(mesePrima?.valoreAttualePortafoglio || 0)), sotto: 'Massimo storico', sottoValore: formatEuro(massimoValore) },
-        // Riquadrino: distanza dal massimo.
-        { titolo: `Plusvalenza a ${mese?.mese || 'N/D'}`, icona: TrendingUp, valore: mese?.rendimentoCumulativoEuro, conSegno: true,
-          esito: [mese?.rendimentoCumulativoPerc, 15],
-          percentuale: scarto(mese?.rendimentoCumulativoEuro, massimoPlus), sotto: 'Massimo storico', sottoValore: formatEuro(massimoPlus) },
-        { titolo: `Rendimento ${mese?.mese || 'N/D'}`, icona: BarChart3, valore: mese?.rendimentoMensileEuro, conSegno: true,
-          esito: [mese?.rendimentoMensilePerc, 3],
-          percentuale: mese?.rendimentoMensilePerc, sotto: 'Media storica', sottoValore: formatEuro(mediaRendimento) },
-        // Riquadrino: scarto dal versato medio.
-        { titolo: `Versato a ${mese?.mese || 'N/D'}`, icona: Coins, valore: mese?.importoMensileInvestito,
-          esito: [scarto(mese?.importoMensileInvestito, mediaVersato), 20],
-          percentuale: scarto(mese?.importoMensileInvestito, mediaVersato), sotto: 'Media storica', sottoValore: formatEuro(mediaVersato) },
+        { titolo: `Rendimento ${mese?.mese || ''}`, icona: BarChart3, valore: mese?.rendimentoMensileEuro, conSegno: true,
+          percentuale: mese?.rendimentoMensilePerc,
+          sotto: mesePrima ? `Mese prima, ${mesePrima.mese}` : 'Mese prima', sottoValore: mesePrima ? euroSegno(Number(mesePrima.rendimentoMensileEuro || 0)) : '—' },
+        // Percentuali mensili sommate, come il guadagno dell'anno nel Cruscotto.
+        { titolo: nMesi === 1 ? 'Ultimo mese' : `Ultimi ${nMesi} mesi`, icona: TrendingUp, valore: somma('rendimentoMensileEuro'), conSegno: true,
+          percentuale: somma('rendimentoMensilePerc'),
+          sotto: 'In media al mese', sottoValore: nMesi > 0 ? euroSegno(somma('rendimentoMensileEuro') / nMesi) : '—' },
+        { titolo: riepilogo ? `Mese migliore, ${riepilogo.migliore.mese}` : 'Mese migliore', icona: Trophy, valore: riepilogo?.migliore.rendimentoMensileEuro, conSegno: true,
+          percentuale: riepilogo?.migliore.rendimentoMensilePerc,
+          sotto: riepilogo ? `Il peggiore, ${riepilogo.peggiore.mese}` : 'Il peggiore', sottoValore: riepilogo ? euroSegno(Number(riepilogo.peggiore.rendimentoMensileEuro || 0)) : '—' },
+        { titolo: 'Mesi in guadagno', icona: CalendarCheck, valore: riepilogo ? `${riepilogo.positivi} su ${activeRendimenti.length}` : '—',
+          sotto: 'Media di sempre al mese', sottoValore: riepilogo ? euroSegno(riepilogo.mediaEuro) : '—' },
       ]} />
 
       {/* Widget unico: Andamento Rendimenti, con i due grafici affiancati dentro */}
