@@ -20,18 +20,18 @@ type Tono = 'spese' | 'risparmio' | 'neutro' | 'stima';
 
 const TONI: Record<Tono, { card: string; titolo: string; icona: string; bordo: string; anello: string; colore: string }> = {
   spese: {
-    card: 'bg-linear-to-br from-orange-100 to-orange-50/30 dark:bg-none dark:bg-orange-950/65 border-orange-300/70 dark:border-orange-900/50',
+    card: 'light:bg-white dark:bg-orange-950/65 border-hairline dark:border-orange-900/50',
     titolo: 'text-orange-700 dark:text-orange-300',
-    icona: 'bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300',
-    bordo: 'border-orange-300/50 dark:border-orange-900/50',
+    icona: 'light:bg-orange-700 light:text-white dark:bg-orange-950/60 dark:text-orange-300',
+    bordo: 'border-hairline dark:border-orange-900/50',
     anello: 'ring-orange-600 dark:ring-orange-500',
     colore: COLORI.spese,
   },
   risparmio: {
-    card: 'bg-linear-to-br from-fuchsia-100 to-fuchsia-50/30 dark:bg-none dark:bg-fuchsia-950/65 border-fuchsia-300/70 dark:border-fuchsia-900/50',
+    card: 'light:bg-white dark:bg-fuchsia-950/65 border-hairline dark:border-fuchsia-900/50',
     titolo: 'text-fuchsia-700 dark:text-fuchsia-300',
-    icona: 'bg-fuchsia-100 dark:bg-fuchsia-950/60 text-fuchsia-700 dark:text-fuchsia-300',
-    bordo: 'border-fuchsia-300/50 dark:border-fuchsia-900/50',
+    icona: 'light:bg-fuchsia-700 light:text-white dark:bg-fuchsia-950/60 dark:text-fuchsia-300',
+    bordo: 'border-hairline dark:border-fuchsia-900/50',
     anello: 'ring-fuchsia-600 dark:ring-fuchsia-500',
     colore: COLORI.risparmio,
   },
@@ -44,10 +44,10 @@ const TONI: Record<Tono, { card: string; titolo: string; icona: string; bordo: s
     colore: COLORI.neutro,
   },
   stima: {
-    card: 'bg-linear-to-br from-violet-100 to-violet-50/30 dark:bg-none dark:bg-violet-950/65 border-violet-300/70 dark:border-violet-900/50',
+    card: 'light:bg-white dark:bg-violet-950/65 border-hairline dark:border-violet-900/50',
     titolo: 'text-violet-700 dark:text-violet-300',
-    icona: 'bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300',
-    bordo: 'border-violet-300/50 dark:border-violet-900/50',
+    icona: 'light:bg-violet-700 light:text-white dark:bg-violet-950/60 dark:text-violet-300',
+    bordo: 'border-hairline dark:border-violet-900/50',
     anello: 'ring-violet-600 dark:ring-violet-500',
     colore: COLORI.stima,
   },
@@ -100,7 +100,7 @@ function Card({ tono, icona: Icona, titolo, stima, valore, barra, sotto, attiva,
           {sotto}
         </div>
       </div>
-      <Icona className="absolute -right-5 -bottom-5 w-28 h-28 opacity-[0.04] pointer-events-none" />
+      <Icona className="light:hidden absolute -right-5 -bottom-5 w-28 h-28 opacity-[0.04] pointer-events-none" />
     </Contenitore>
   );
 }

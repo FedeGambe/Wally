@@ -39,8 +39,8 @@ export default function EntrateBentoCards({ selectedRecord, prevRecord, totalInc
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       {/* Box Entrate Mensili */}
       <button type="button" onClick={() => onPeriodo('mese')} aria-pressed={periodo === 'mese'}
-        className={`w-full text-left cursor-pointer bg-emerald-700 text-white light:bg-white light:bg-linear-to-br light:from-emerald-100 light:to-emerald-50/30 light:text-ink light:shadow-sm rounded-3xl p-6 flex flex-col justify-between shadow-lg relative overflow-hidden h-40 border border-emerald-800 light:border-emerald-500 transition-all duration-300 hover:shadow-xl hover:scale-[1.01] ${periodo === 'mese' ? 'ring-4 ring-emerald-500/20 light:ring-2' : 'opacity-80 light:opacity-100 hover:opacity-100'}`}>
-        <div className="absolute right-4 top-4 w-12 h-12 rounded-xl bg-white/10 light:bg-emerald-200/60 flex items-center justify-center text-emerald-100 light:text-emerald-800 backdrop-blur-xs">
+        className={`w-full text-left cursor-pointer bg-emerald-700 text-white light:text-ink light:shadow-sm rounded-3xl p-6 flex flex-col justify-between shadow-lg relative overflow-hidden h-40 border border-emerald-800 transition-all duration-300 hover:shadow-xl hover:scale-[1.01] ${periodo === 'mese' ? 'ring-4 ring-emerald-500/20 light:bg-emerald-50 light:border-emerald-700 light:ring-emerald-700/15' : 'light:bg-white light:border-hairline opacity-80 light:opacity-100 hover:opacity-100'}`}>
+        <div className="absolute right-4 top-4 w-12 h-12 rounded-xl bg-white/10 light:bg-emerald-700 flex items-center justify-center text-emerald-100 light:text-white backdrop-blur-xs">
           <ArrowUpRight className="w-6 h-6" />
         </div>
         <div className="z-10 text-left">
@@ -57,15 +57,15 @@ export default function EntrateBentoCards({ selectedRecord, prevRecord, totalInc
         <p className="text-xs text-emerald-100/95 light:text-ink-soft mt-auto z-10 font-medium text-left">
           Totale flussi reali accreditati nel mese selezionato
         </p>
-        <div className="absolute -right-4 -bottom-4 opacity-10 light:text-emerald-600">
+        <div className="absolute -right-4 -bottom-4 opacity-10 light:hidden">
           <ArrowUpRight className="w-32 h-32" />
         </div>
       </button>
 
       {/* Box Entrate Annuali */}
       <button type="button" onClick={() => onPeriodo('anno')} aria-pressed={periodo === 'anno'}
-        className={`w-full text-left cursor-pointer bg-transparent light:bg-white text-ink rounded-3xl p-6 flex flex-col justify-between shadow-sm relative overflow-hidden h-40 border-2 light:border border-emerald-500 light:border-emerald-300/70 transition-all duration-300 hover:shadow-md hover:scale-[1.01] ${periodo === 'anno' ? 'ring-4 ring-emerald-500/20 light:ring-2' : 'opacity-80 light:opacity-100 hover:opacity-100'}`}>
-        <div className="absolute right-4 top-4 w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-up">
+        className={`w-full text-left cursor-pointer bg-transparent text-ink rounded-3xl p-6 flex flex-col justify-between shadow-sm relative overflow-hidden h-40 border-2 light:border border-emerald-500 transition-all duration-300 hover:shadow-md hover:scale-[1.01] ${periodo === 'anno' ? 'ring-4 ring-emerald-500/20 light:bg-emerald-50 light:border-emerald-700 light:ring-emerald-700/15' : 'light:bg-white light:border-hairline opacity-80 light:opacity-100 hover:opacity-100'}`}>
+        <div className="absolute right-4 top-4 w-12 h-12 rounded-xl bg-emerald-50 light:bg-emerald-700 flex items-center justify-center text-up light:text-white">
           <Calendar className="w-6 h-6" />
         </div>
         <div className="z-10 text-left">
@@ -81,7 +81,7 @@ export default function EntrateBentoCards({ selectedRecord, prevRecord, totalInc
         <p className="text-xs text-ink-soft mt-auto z-10 font-medium text-left">
           Media mensile di <strong className="font-bold text-ink">{formatEuro(avgMonthlyIncome)}</strong>
         </p>
-        <div className="absolute -right-4 -bottom-4 text-emerald-500/10">
+        <div className="absolute -right-4 -bottom-4 text-emerald-500/10 light:hidden">
           <TrendingUp className="w-32 h-32" />
         </div>
       </button>

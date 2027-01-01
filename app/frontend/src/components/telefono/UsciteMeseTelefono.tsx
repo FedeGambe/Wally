@@ -111,7 +111,7 @@ function Corpo({ u, previsione, grafico, fuoriNorma, onTutti }: Props & { previs
               <Variazione ora={r.speseTotali} prima={p.speseTotali} />
             </span>
           )}
-          <span className="block mt-4 mb-2"><BarraSoglia {...sTot} classe="from-orange-200 to-amber-200 light:from-orange-500 light:to-orange-700" fondo="bg-white/20 light:bg-orange-200/60" /></span>
+          <span className="block mt-4 mb-2"><BarraSoglia {...sTot} classe="from-orange-200 to-amber-200 light:from-orange-500 light:to-orange-700" fondo="bg-white/20 light:bg-white/70" /></span>
           <span className="flex flex-wrap justify-between gap-x-3 text-sm">
             <span>{previsione && <>Chiudi a <strong>~ {euroStima(previsione.stima.totale.centrale)}</strong></>}</span>
             <span>{sTot.testo}{sTot.superata && <strong>, superata</strong>}</span>

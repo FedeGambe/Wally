@@ -63,7 +63,7 @@ export default function PanoramicaRendicontoWidget({ currentMonthData, sogliaRis
     <button
       type="button"
       onClick={onOpenDetail}
-      className="fondo-sidebar bordo-sidebar relative overflow-hidden isolate w-full h-full bg-canvas dark:bg-slate-900 border border-hairline dark:border-slate-800 text-ink dark:text-white p-5 lg:p-6 rounded-3xl shadow-sm text-left flex flex-col cursor-pointer transition-transform duration-200 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="fondo-sidebar bordo-sidebar relative overflow-hidden isolate w-full h-full light:bg-white dark:bg-slate-900 border border-hairline dark:border-slate-800 text-ink dark:text-white p-5 lg:p-6 rounded-3xl shadow-sm text-left flex flex-col cursor-pointer transition-transform duration-200 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       <MotivoWally sfumato />
       <span className="flex items-center justify-between gap-3">

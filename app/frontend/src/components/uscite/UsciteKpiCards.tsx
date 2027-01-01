@@ -65,13 +65,13 @@ export default function UsciteKpiCards({
         type="button"
         onClick={() => setActiveChartFilter('all')}
         aria-pressed={activeChartFilter === 'all'}
-        className={`w-full text-left cursor-pointer text-white light:text-ink light:shadow-sm light:bg-linear-to-br light:from-orange-100 light:to-orange-50/30 rounded-3xl p-6 flex flex-col justify-between shadow-lg relative overflow-hidden ${altezzaTotali} border transition-all duration-300 hover:shadow-xl hover:scale-[1.01] ${
+        className={`w-full text-left cursor-pointer text-white light:text-ink light:shadow-sm rounded-3xl p-6 flex flex-col justify-between shadow-lg relative overflow-hidden ${altezzaTotali} border transition-all duration-300 hover:shadow-xl hover:scale-[1.01] ${
           activeChartFilter === 'all'
-            ? 'bg-orange-600 light:bg-white! border-orange-400 ring-4 ring-orange-500/20 light:ring-2'
-            : 'bg-orange-700/80 light:bg-white! border-orange-800 light:border-orange-300/70 opacity-80 light:opacity-100 hover:opacity-100'
+            ? 'bg-orange-600 light:bg-orange-50! border-orange-400 light:border-orange-700 ring-4 ring-orange-500/20 light:ring-orange-700/15'
+            : 'bg-orange-700/80 light:bg-white border-orange-800 light:border-hairline opacity-80 light:opacity-100 hover:opacity-100'
         }`}
       >
-        <div className="absolute right-4 top-4 w-12 h-12 rounded-xl bg-white/10 light:bg-orange-200/60 flex items-center justify-center text-orange-100 light:text-orange-800 backdrop-blur-xs">
+        <div className="absolute right-4 top-4 w-12 h-12 rounded-xl bg-white/10 light:bg-orange-700 flex items-center justify-center text-orange-100 light:text-white backdrop-blur-xs">
           <ArrowDownLeft className="w-6 h-6" />
         </div>
         <div className="z-10 text-left">
@@ -126,7 +126,7 @@ export default function UsciteKpiCards({
           </div>
         </div>}
 
-        <div className="absolute -right-4 -bottom-4 opacity-10 light:text-orange-600">
+        <div className="absolute -right-4 -bottom-4 opacity-10 light:hidden">
           <ArrowDownLeft className="w-32 h-32" />
         </div>
       </button>

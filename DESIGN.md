@@ -243,7 +243,7 @@ Forme morbide e piene. Card principali e popup a 24px, card interne e pannelli a
 
 ### Cards / Containers
 - **Corner Style:** 24px per le KPI e i widget principali, 16px per quelli annidati.
-- **Background:** in chiaro sfumatura leggera della tinta di sezione (da `*-100` a `*-50` al 30%, bordo `*-300` al 70%), in scuro `*-950` al 65%; vetro neutro per i widget generici.
+- **Background:** in chiaro bianco con hairline, senza sfumature né icone giganti sullo sfondo: il colore sta nel titolo e nel quadratino pieno dell'icona (`*-700`, testo bianco); la card scelta prende `*-50` in tinta unita e il bordo `*-700`; su telefono la card in cima è `*-200` con bordo `*-400`. In scuro `*-950` al 65%; vetro neutro per i widget generici.
 - **Shadow Strategy:** vedi Elevation & Depth; al passaggio ombra più grande e ingrandimento dell'1%.
 - **Border:** filo da 1px nella tinta della sezione.
 - **Internal Padding:** 16px su telefono, 24px su computer.

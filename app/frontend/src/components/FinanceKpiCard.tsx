@@ -40,32 +40,33 @@ export default function FinanceKpiCard({
     onClick,
     selected = false
 }: FinanceKpiCardProps) {
+    // In chiaro la card è bianca e il colore sta nel titolo e nell'icona piena; in scuro è tinta.
     // Dynamic classes per card type (stile a riquadro chiaro/scuro, coerente con i widget del Cruscotto Investimenti)
     const typeConfigs = {
         disponibile: {
             ring: 'ring-emerald-600 dark:ring-emerald-500',
-            cardClass: 'bg-linear-to-br from-emerald-100 to-emerald-50/30 dark:bg-none dark:bg-emerald-950/65 border-emerald-300/70 dark:border-emerald-900/50',
+            cardClass: 'light:bg-white dark:bg-emerald-950/65 border-hairline dark:border-emerald-900/50',
             titleColor: 'text-up',
-            iconWrapper: 'bg-emerald-100 dark:bg-emerald-950/60 text-up',
-            borderT: 'border-emerald-200/70 dark:border-emerald-900/50',
+            iconWrapper: 'light:bg-emerald-700 light:text-white dark:bg-emerald-950/60 dark:text-up',
+            borderT: 'border-hairline dark:border-emerald-900/50',
             textColor: 'text-ink-soft dark:text-slate-400',
             bgIconColor: 'text-emerald-500/5 dark:text-emerald-400/5'
         },
         investito: {
             ring: 'ring-sky-600 dark:ring-sky-500',
-            cardClass: 'bg-linear-to-br from-sky-100 to-sky-50/30 dark:bg-none dark:bg-sky-950/65 border-sky-300/70 dark:border-sky-900/50',
+            cardClass: 'light:bg-white dark:bg-sky-950/65 border-hairline dark:border-sky-900/50',
             titleColor: 'text-sky-600 dark:text-sky-400',
-            iconWrapper: 'bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400',
-            borderT: 'border-sky-200/70 dark:border-sky-900/50',
+            iconWrapper: 'light:bg-sky-700 light:text-white dark:bg-sky-950/60 dark:text-sky-400',
+            borderT: 'border-hairline dark:border-sky-900/50',
             textColor: 'text-ink-soft dark:text-slate-400',
             bgIconColor: 'text-sky-500/5 dark:text-sky-400/5'
         },
         impegnato: {
             ring: 'ring-amber-500 dark:ring-amber-500',
-            cardClass: 'bg-linear-to-br from-amber-100 to-amber-50/30 dark:bg-none dark:bg-amber-950/65 border-amber-300/70 dark:border-amber-900/50',
+            cardClass: 'light:bg-white dark:bg-amber-950/65 border-hairline dark:border-amber-900/50',
             titleColor: 'text-amber-600 dark:text-amber-400',
-            iconWrapper: 'bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400',
-            borderT: 'border-amber-200/70 dark:border-amber-900/50',
+            iconWrapper: 'light:bg-amber-600 light:text-white dark:bg-amber-950/60 dark:text-amber-400',
+            borderT: 'border-hairline dark:border-amber-900/50',
             textColor: 'text-ink-soft dark:text-slate-400',
             bgIconColor: 'text-amber-500/5 dark:text-amber-400/5'
         },
@@ -131,7 +132,7 @@ export default function FinanceKpiCard({
             </div>
 
             {/* Faded large background icon */}
-            <div className={`absolute -right-4 -bottom-4 ${config.bgIconColor} pointer-events-none transition-transform duration-500 group-hover:scale-110`}>
+            <div className={`light:hidden absolute -right-4 -bottom-4 ${config.bgIconColor} pointer-events-none transition-transform duration-500 group-hover:scale-110`}>
                 <Icon className="w-32 h-32" />
             </div>
         </div>

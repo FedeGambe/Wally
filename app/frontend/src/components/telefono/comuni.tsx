@@ -6,13 +6,13 @@ import { formatEuro, formatPercent } from '../../utils/format';
 /** Pezzi comuni delle pagine da telefono (Uscite, Entrate, Patrimonio). Su computer le pagine hanno i loro componenti. */
 
 export const CARD_TELEFONO = 'bg-white border border-hairline rounded-3xl shadow-sm p-5 text-left';
-/** Card piena in cima alla pagina: scura nel tema scuro, bianca con bordo colorato in quello chiaro. */
+/** Card piena in cima alla pagina: scura nel tema scuro, in tinta unita (niente sfumatura) in quello chiaro, dove il testo tenue è più scuro per leggersi sul colore. */
 export const EROE = {
-  uscite: 'bg-linear-to-br from-orange-700 to-orange-900 border-orange-500/50 light:from-orange-100 light:to-orange-50 light:border-orange-300',
-  entrate: 'bg-linear-to-br from-emerald-700 to-emerald-900 border-emerald-500/50 light:from-emerald-100 light:to-emerald-50 light:border-emerald-300',
-  previsioni: 'bg-linear-to-br from-violet-800 to-violet-950 border-violet-400/50 light:from-violet-100 light:to-violet-50 light:border-violet-300',
-  consumi: 'bg-linear-to-br from-rose-800 to-rose-950 border-rose-400/50 light:from-rose-100 light:to-rose-50 light:border-rose-300',
-  investimenti: 'bg-linear-to-br from-sky-800 to-sky-950 border-sky-500/50 light:from-sky-100 light:to-sky-50 light:border-sky-300',
+  uscite: 'bg-linear-to-br from-orange-700 to-orange-900 border-orange-500/50 light:bg-none light:bg-orange-200 light:border-orange-400 light:[--color-ink-soft:#4b4b49]',
+  entrate: 'bg-linear-to-br from-emerald-700 to-emerald-900 border-emerald-500/50 light:bg-none light:bg-emerald-200 light:border-emerald-400 light:[--color-ink-soft:#4b4b49]',
+  previsioni: 'bg-linear-to-br from-violet-800 to-violet-950 border-violet-400/50 light:bg-none light:bg-violet-200 light:border-violet-400 light:[--color-ink-soft:#4b4b49]',
+  consumi: 'bg-linear-to-br from-rose-800 to-rose-950 border-rose-400/50 light:bg-none light:bg-rose-200 light:border-rose-400 light:[--color-ink-soft:#4b4b49]',
+  investimenti: 'bg-linear-to-br from-sky-800 to-sky-950 border-sky-500/50 light:bg-none light:bg-sky-200 light:border-sky-400 light:[--color-ink-soft:#4b4b49]',
 };
 
 /** Tinta (grafici, tema chiaro) e versione piena, su cui il testo bianco si legge a 4,5:1 (tema scuro). */

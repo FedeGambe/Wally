@@ -36,9 +36,9 @@ export function FineMeseTelefono({ dati: f }: { dati: FineMese | NonDisponibile 
     <div className="space-y-4 text-left">
       <EroeStima titolo={`Spese${tipo === 'totale' ? '' : ` ${tipo}`} a fine ${nomeMese}`} valore={stimaEuro(stima.centrale)}
         sotto={restano > 0 ? `stima, ${traEuro(stima)}` : 'Ultimo giorno del mese: la cifra è quasi definitiva.'}>
-        <span aria-hidden="true" className="relative block h-3 mt-4 rounded-full overflow-hidden bg-black/30 light:bg-ink/10">
-          <span className="absolute inset-y-0 left-0 bg-white/25 light:bg-violet-200" style={largo(stima.alto)} />
-          <span className="absolute inset-y-0 left-0 bg-violet-300 light:bg-violet-400" style={largo(stima.centrale)} />
+        <span aria-hidden="true" className="relative block h-3 mt-4 rounded-full overflow-hidden bg-black/30 light:bg-white/70">
+          <span className="absolute inset-y-0 left-0 bg-white/25 light:bg-violet-300" style={largo(stima.alto)} />
+          <span className="absolute inset-y-0 left-0 bg-violet-300 light:bg-violet-500" style={largo(stima.centrale)} />
           <span className="absolute inset-y-0 left-0 bg-orange-500" style={largo(speso)} />
           {limite !== null && <span className="absolute inset-y-0 w-0.5 bg-white light:bg-slate-700" style={{ left: `${limite / scala * 100}%` }} />}
         </span>
@@ -54,7 +54,7 @@ export function FineMeseTelefono({ dati: f }: { dati: FineMese | NonDisponibile 
         <div role="group" aria-label="Spese da mostrare" className="grid grid-cols-3 gap-1 mt-4 -mx-2 pt-2.5 border-t border-white/20 light:border-ink/10">
           {(Object.keys(TIPI) as (keyof typeof TIPI)[]).map(t => (
             <button key={t} type="button" onClick={() => setTipo(t)} aria-pressed={tipo === t}
-              className={`min-w-0 min-h-14 p-2 rounded-2xl text-left cursor-pointer ${tipo === t ? 'bg-white/15 light:bg-violet-200/70' : ''}`}>
+              className={`min-w-0 min-h-14 p-2 rounded-2xl text-left cursor-pointer ${tipo === t ? 'bg-white/15 light:bg-white/60' : ''}`}>
               <span className="block text-xs font-semibold text-white/85 light:text-ink-soft">{TIPI[t][0]}</span>
               <span className="block mt-1.5 text-base max-[374px]:text-sm font-bold font-display leading-none whitespace-nowrap tabular-nums">{stimaEuro(f.stima[t].centrale)}</span>
             </button>

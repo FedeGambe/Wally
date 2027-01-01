@@ -30,7 +30,7 @@ function Scarto({ ora, prima, suBene }: { ora: number; prima?: number; suBene: b
   const v = (ora / prima - 1) * 100;
   return (
     <span className={`inline-block align-middle rounded-md px-1.5 py-1 text-xs font-bold font-sans leading-none whitespace-nowrap ${(v >= 0) === suBene
-      ? 'bg-emerald-800 text-emerald-100 light:bg-emerald-200 light:text-emerald-900' : 'bg-[#2a0410] text-rose-200 light:bg-rose-200 light:text-rose-900'}`}>
+      ? 'bg-emerald-800 text-emerald-100 light:bg-emerald-800 light:text-emerald-50' : 'bg-[#2a0410] text-rose-200 light:bg-rose-800 light:text-rose-50'}`}>
       {v < 0 ? '↓' : '↑'} {formatPercent(Math.abs(v))}
     </span>
   );
